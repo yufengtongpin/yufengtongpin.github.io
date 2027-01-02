@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>与风同频 · Personal Mathematics Knowledge Base</title>
+<meta name="description" content="一位南开数学与应用数学专业本科生的个人数学知识库：按课程组织的长篇笔记，定理与推导尽量写全每一步，公式用 KaTeX 在本地渲染。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">与风同频</a>
+
+    <form class="topsearch" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="active" href="index.html">首页</a>
+      <a class="" href="courses.html">课程库</a>
+      <a class="" href="topics.html">专题库</a>
+      <a class="" href="search.html">搜索</a>
+      <a class="" href="about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page home">
+
+  <section class="kb-hero">
+    <p class="kb-eyebrow">Personal Mathematics Knowledge Base</p>
+    <h1 class="kb-title">与风同频</h1>
+    <p class="kb-tagline">你本无意穿堂风，偏偏孤倨引山洪</p>
+    <p class="kb-intro">一位南开数学与应用数学专业本科生的个人数学知识库：按课程组织的长篇笔记，定理与推导尽量写全每一步，公式用 KaTeX 在本地渲染。</p>
+
+    <form class="kb-search" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索标题、正文、课程、知识点…" aria-label="全站搜索（首页）" autocomplete="off">
+      <button type="submit">搜索</button>
+    </form>
+
+    <dl class="kb-stats">
+      <div><dt>已开设课程</dt><dd>2</dd></div>
+      <div><dt>已发布笔记</dt><dd>17</dd></div>
+      <div><dt>总字数</dt><dd>261900</dd></div>
+    </dl>
+    <p class="kb-stats-note">另有 8 门课程在规划中，见<a href="courses.html">课程库</a>。</p>
+  </section>
+
+  <section class="kb-section">
+    <div class="kb-section-head">
+      <h2>课程入口</h2>
+      <a class="kb-more" href="courses.html">全部课程 →</a>
+    </div>
+    <div class="course-grid"><a class="course-card status-active" href="courses/shulifangcheng.html"><div class="course-card-top"><h3>数理方程</h3><span class="course-status">已开设</span></div><p class="course-en">Partial Differential Equations</p><p class="course-desc">以广义函数与 Fourier 变换为工具，讲偏微分方程的一般理论：基本解与方程分类，椭圆型方程的极值原理、Green 函数与 Poisson 核，抛物型方程的热核与极值原理，波动方程的行波、能量与唯一性。</p><p class="course-meta">9 章 · 1 篇通读版 · 约 189628 字 · 最近更新 2027-01-01</p></a>
+<a class="course-card status-active" href="courses/changweifenfangcheng.html"><div class="course-card-top"><h3>常微分方程</h3><span class="course-status">已开设</span></div><p class="course-en">Ordinary Differential Equations</p><p class="course-desc">一阶方程的初等解法、存在唯一性理论、高阶线性方程、线性微分方程组、定性与稳定性理论，附录为拉普拉斯变换。</p><p class="course-meta">6 章 · 1 篇通读版 · 约 72272 字 · 最近更新 2027-01-01</p></a></div>
+    
+  </section>
+
+  <section class="kb-section">
+    <div class="kb-section-head">
+      <h2>最近更新</h2>
+      <a class="kb-more" href="search.html">全部笔记 →</a>
+    </div>
+    <ul class="recent-list"><li class="recent-item"><a class="recent-title" href="notes/2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 4389 字</span></li>
+<li class="recent-item"><a class="recent-title" href="notes/2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 7297 字</span></li>
+<li class="recent-item"><a class="recent-title" href="notes/2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 7795 字</span></li>
+<li class="recent-item"><a class="recent-title" href="notes/2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 6990 字</span></li>
+<li class="recent-item"><a class="recent-title" href="notes/2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 6529 字</span></li>
+<li class="recent-item"><a class="recent-title" href="notes/2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 3103 字</span></li></ul>
+    
+  </section>
+
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

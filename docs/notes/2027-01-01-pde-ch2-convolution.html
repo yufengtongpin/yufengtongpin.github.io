@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章 卷积 · 与风同频</title>
+<meta name="description" content="从函数卷积出发，逐层推广到分布与试验函数、分布与分布的卷积，整理其定义合法性、光滑性、支集、微分、交换律、结合律与单位元。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shulifangcheng.html">数理方程</a><span class="rail-meta">9 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a></li><li class="current"><a href="2027-01-01-pde-ch2-convolution.html" aria-current="page">第 2 章 卷积</a></li><li><a href="2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a></li><li><a href="2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a></li><li><a href="2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a></li><li><a href="2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a></li><li><a href="2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a></li><li><a href="2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a></li><li><a href="2027-01-01-pde-ch7-wave-2.html">第 7 章 波动方程（二）</a></li><li class="rail-full"><a href="2027-01-01-pde-full-book.html">数理方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shulifangcheng.html">数理方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数理方程</span>
+      <h1 class="note-title">第 2 章 卷积</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 9883 字</span>
+        <span class="dot">·</span>
+        <span>预计 28 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=卷积">卷积</a><a class="tag tag-click" href="../search.html?tag=广义函数">广义函数</a><a class="tag tag-click" href="../search.html?tag=分布卷积">分布卷积</a><a class="tag tag-click" href="../search.html?tag=磨光逼近">磨光逼近</a><a class="tag tag-click" href="../search.html?tag=紧支集分布">紧支集分布</a><a class="tag tag-click" href="../search.html?tag=单位元">单位元</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-pde-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>卷积（convolution）是把"一个对象平移后叠加到另一个对象上"这一操作写成积分或分布配对的统一语言。本章之前的第 1 章已经建立了试验函数空间 <span class="arithmatex">\(D(\mathbb R^n)\)</span>、分布空间 <span class="arithmatex">\(D'(\mathbb R^n)\)</span>、紧支集分布空间 <span class="arithmatex">\(E'(\mathbb R^n)\)</span>、磨光核 <span class="arithmatex">\(J_\varepsilon\)</span> 与反射 <span class="arithmatex">\(\check f\)</span> 等概念；本章回答的问题是：<strong>在函数与函数、分布与函数、分布与分布这三种组合下，卷积各自在什么条件下有定义，定义之后又具有哪些性质。</strong></p>
+<p>卷积在后续内容中反复出现：偏微分方程的基本解与右端项作卷积给出常系数方程的特解；第 1 章的磨光逼近写成 <span class="arithmatex">\(f_\varepsilon=f*J_\varepsilon\)</span>；Fourier 变换把卷积变成乘积。因此本章既是分布理论的基本运算，也是后面各章的工具性章节。</p>
+<p>本章的内容按对象分成三层，逐层放宽合法性条件：</p>
+<ul>
+<li><strong>函数与函数</strong>：用普通积分定义卷积，要求至少一个因子具有紧支集；</li>
+<li><strong>分布与试验函数</strong>：用分布对平移后的试验函数的配对定义卷积，结果自动成为光滑函数；</li>
+<li><strong>分布与分布</strong>：用两层配对定义卷积，要求至少一个因子具有紧支集。</li>
+</ul>
+<p>每一层都必须先回答"何时有定义"，再谈光滑性、支集、微分、交换律与结合律。不能默认任意两个分布都可以作卷积。</p>
+<h3 id="12">1.2 本章要解决什么</h3>
+<p>下表列出本章涉及的全部组合形式及其合法性条件：</p>
+<table>
+<thead>
+<tr>
+<th>对象组合</th>
+<th>卷积记号</th>
+<th>有定义所需条件</th>
+<th>卷积结果的正则性</th>
+<th>主要结论位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连续函数与连续函数</td>
+<td><span class="arithmatex">\(f*g\)</span></td>
+<td><span class="arithmatex">\(f,g\in C(\mathbb R^n)\)</span>，至少一因子紧支集</td>
+<td>连续函数</td>
+<td>定理 2.1，4.1 节</td>
+</tr>
+<tr>
+<td>分布与试验函数</td>
+<td><span class="arithmatex">\(f*\varphi\)</span></td>
+<td><span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span></td>
+<td><span class="arithmatex">\(C^\infty(\mathbb R^n)\)</span> 函数</td>
+<td>定理 2.2，4.3 节</td>
+</tr>
+<tr>
+<td>紧支集分布与光滑函数</td>
+<td><span class="arithmatex">\(f*g\)</span></td>
+<td><span class="arithmatex">\(f\in E'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in C^\infty(\mathbb R^n)\)</span></td>
+<td><span class="arithmatex">\(C^\infty(\mathbb R^n)\)</span> 函数</td>
+<td>4.3 节</td>
+</tr>
+<tr>
+<td>分布与分布</td>
+<td><span class="arithmatex">\(f*g\)</span></td>
+<td><span class="arithmatex">\(f,g\in D'(\mathbb R^n)\)</span>，至少一因子紧支集</td>
+<td><span class="arithmatex">\(D'(\mathbb R^n)\)</span> 中的分布；两因子均紧支时属于 <span class="arithmatex">\(E'(\mathbb R^n)\)</span></td>
+<td>定理 2.4，4.5 节</td>
+</tr>
+<tr>
+<td>三个分布</td>
+<td><span class="arithmatex">\((f*g)*h\)</span></td>
+<td><span class="arithmatex">\(f,g,h\in D'(\mathbb R^n)\)</span>，至少两个因子紧支集</td>
+<td>结合律成立</td>
+<td>定理 2.5，4.6 节</td>
+</tr>
+</tbody>
+</table>
+<p>做题时先对照这张表判断：卷积写出来之前，两个（或三个）因子分别属于哪个空间、紧支集条件是否满足；合法性核对完毕后，再使用光滑性、支集包含、微分分配等性质。</p>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.1（函数与函数的卷积）</p>
+<p>设 <span class="arithmatex">\(f,g\in C(\mathbb R^n)\)</span>，且至少一个具有紧支集。对 <span class="arithmatex">\(x\in\mathbb R^n\)</span>，定义</p>
+<div class="arithmatex">\[
+(f*g)(x)=\int_{\mathbb R^n} f(y)g(x-y)\,dy .
+\]</div>
+<p>若不妨设 <span class="arithmatex">\(\operatorname{supp}f\subset K\)</span>（<span class="arithmatex">\(K\)</span> 为紧集），则积分实际上只在 <span class="arithmatex">\(K\)</span> 上进行：<span class="arithmatex">\((f*g)(x)=\int_K f(y)g(x-y)\,dy\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.2（分布与试验函数的卷积）</p>
+<p>设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\varphi\in C_0^\infty(\mathbb R^n)=D(\mathbb R^n)\)</span>。对 <span class="arithmatex">\(x\in\mathbb R^n\)</span>，定义</p>
+<div class="arithmatex">\[
+(f*\varphi)(x)=\langle f(y),\varphi(x-y)\rangle .
+\]</div>
+<p>若 <span class="arithmatex">\(f\in E'(\mathbb R^n)\)</span>、<span class="arithmatex">\(g\in C^\infty(\mathbb R^n)\)</span>，同样定义 <span class="arithmatex">\((f*g)(x)=\langle f(y),g(x-y)\rangle\)</span>；此时先用一个在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 邻域内恒等于 <span class="arithmatex">\(1\)</span> 的截断函数把 <span class="arithmatex">\(g(x-\cdot)\)</span> 乘成试验函数，再作配对，结果与截断的选取无关。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.3（分布与分布的卷积）</p>
+<p>设 <span class="arithmatex">\(f,g\in D'(\mathbb R^n)\)</span>，其中至少一个具有紧支集，不妨设 <span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>。对任意 <span class="arithmatex">\(\varphi\in C_0^\infty(\mathbb R^n)\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle f*g,\varphi\rangle
+=\langle f(x),\langle g(y),\varphi(x+y)\rangle\rangle .
+\]</div>
+<p>内层配对先作用于 <span class="arithmatex">\(y\)</span>，外层配对再作用于 <span class="arithmatex">\(x\)</span>。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>试验函数空间</td>
+<td><span class="arithmatex">\(D(\mathbb R^n)=C_0^\infty(\mathbb R^n)\)</span></td>
+<td>紧支集光滑函数</td>
+</tr>
+<tr>
+<td>光滑函数空间及其对偶</td>
+<td><span class="arithmatex">\(E(\mathbb R^n)=C^\infty(\mathbb R^n)\)</span>，<span class="arithmatex">\(E'(\mathbb R^n)\)</span></td>
+<td><span class="arithmatex">\(E'\)</span> 为紧支集分布空间；与基本解记号 <span class="arithmatex">\(E\)</span> 靠上下文区分</td>
+</tr>
+<tr>
+<td>分布空间</td>
+<td><span class="arithmatex">\(D'(\mathbb R^n)\)</span></td>
+<td>分布一般记 <span class="arithmatex">\(f\)</span>，配对记 <span class="arithmatex">\(\langle f,\varphi\rangle\)</span></td>
+</tr>
+<tr>
+<td>反射</td>
+<td><span class="arithmatex">\(\check f(x)=f(-x)\)</span></td>
+<td>分布与函数均按此式反射</td>
+</tr>
+<tr>
+<td>原点 Dirac 分布</td>
+<td><span class="arithmatex">\(\delta\)</span></td>
+<td><span class="arithmatex">\(\langle\delta,\varphi\rangle=\varphi(0)\)</span>；其他中心写 <span class="arithmatex">\(\delta(x-Q)\)</span></td>
+</tr>
+<tr>
+<td>磨光核</td>
+<td><span class="arithmatex">\(J_\varepsilon(x)=\dfrac{1}{c\varepsilon^n}g\!\left(\dfrac{x}{\varepsilon}\right)\)</span></td>
+<td><span class="arithmatex">\(g\in D(\mathbb R^n)\)</span> 非负、<span class="arithmatex">\(\operatorname{supp}g\subset\overline B(0,1)\)</span>，<span class="arithmatex">\(c=\int g&gt;0\)</span>；<span class="arithmatex">\(J_1=g/c\)</span></td>
+</tr>
+<tr>
+<td>磨光函数</td>
+<td><span class="arithmatex">\(f_\varepsilon=f*J_\varepsilon\)</span></td>
+<td>即正则化后的光滑逼近</td>
+</tr>
+<tr>
+<td>多重指标微分</td>
+<td><span class="arithmatex">\(\partial_x^\alpha\)</span></td>
+<td><span class="arithmatex">\(\alpha=(\alpha_1,\dots,\alpha_n)\)</span>，<span class="arithmatex">\(\vert\alpha\vert=\alpha_1+\cdots+\alpha_n\)</span>；只对 <span class="arithmatex">\(x\)</span> 微分时可写 <span class="arithmatex">\(\partial^\alpha\)</span></td>
+</tr>
+<tr>
+<td>支集的集合和</td>
+<td><span class="arithmatex">\(\operatorname{supp}f+\operatorname{supp}g\)</span></td>
+<td><span class="arithmatex">\(\{y+z:y\in\operatorname{supp}f,\ z\in\operatorname{supp}g\}\)</span>；集合差 <span class="arithmatex">\(K-\operatorname{supp}g\)</span> 表示 <span class="arithmatex">\(\{x-y:x\in K,\ y\in\operatorname{supp}g\}\)</span></td>
+</tr>
+<tr>
+<td>有限阶估计</td>
+<td><span class="arithmatex">\(c\sum_{\vert\alpha\vert\le k}\sup_{y\in K}\vert\partial_y^\alpha\psi(y)\vert\)</span></td>
+<td>直接写显式多重指标求和，不另起半范数简称</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.1（函数卷积的存在性与连续性）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f,g\in C(\mathbb R^n)\)</span>，且至少一个具有紧支集。</p>
+<p><strong>结论</strong>：定义 2.1 中的积分对每个 <span class="arithmatex">\(x\in\mathbb R^n\)</span> 都有意义，<span class="arithmatex">\(f*g\in C(\mathbb R^n)\)</span>。若紧支集的是 <span class="arithmatex">\(f\)</span>，则在任意紧集 <span class="arithmatex">\(L\)</span> 上，<span class="arithmatex">\(x-y\)</span> 落在固定紧集 <span class="arithmatex">\(L-\operatorname{supp}f\)</span> 内，<span class="arithmatex">\(g\)</span> 在该紧集上有界，积分收敛且 <span class="arithmatex">\(f*g\)</span> 连续。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.2（分布与试验函数卷积的光滑性）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(f*\varphi\in C^\infty(\mathbb R^n)\)</span>，且其任意阶导数可把导数移入配对：</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(f*\varphi)(x)=\langle f(y),\partial_x^\alpha\varphi(x-y)\rangle .
+\]</div>
+<p>支集满足 <span class="arithmatex">\(\operatorname{supp}(f*\varphi)\subset\operatorname{supp}f+\operatorname{supp}\varphi\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.3（分布正则化定理）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(J_\varepsilon\)</span> 为第 1 章定义的磨光核，<span class="arithmatex">\(f_\varepsilon=f*J_\varepsilon\)</span>。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(f_\varepsilon\in C^\infty(\mathbb R^n)\)</span>，且当 <span class="arithmatex">\(\varepsilon\to 0^+\)</span> 时 <span class="arithmatex">\(f_\varepsilon\to f\)</span> 于 <span class="arithmatex">\(D'(\mathbb R^n)\)</span> 中。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.4（分布卷积的定义合法性）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f,g\in D'(\mathbb R^n)\)</span>，至少一个具有紧支集，不妨设 <span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>。</p>
+<p><strong>结论</strong>：定义 2.3 中的两层配对合法，<span class="arithmatex">\(f*g\in D'(\mathbb R^n)\)</span>；其支集满足 <span class="arithmatex">\(\operatorname{supp}(f*g)\subset\operatorname{supp}f+\operatorname{supp}g\)</span>。若 <span class="arithmatex">\(f\)</span> 与 <span class="arithmatex">\(g\)</span> 都具有紧支集，则 <span class="arithmatex">\(f*g\in E'(\mathbb R^n)\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.5（三因子卷积的结合律条件）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f,g,h\in D'(\mathbb R^n)\)</span>，其中至少两个因子具有紧支集。</p>
+<p><strong>结论</strong>：两种括号的卷积都有定义，且</p>
+<div class="arithmatex">\[
+(f*g)*h=f*(g*h) .
+\]</div>
+<p>只有一个因子紧支集时，结合律一般不成立（反例见例 2.7）。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-21">4.1 函数卷积的存在性、连续性及基本性质（定理 2.1）</h3>
+<p><strong>存在性与连续性（定理 2.1）</strong>。设 <span class="arithmatex">\(f,g\in C(\mathbb R^n)\)</span>，且至少一个具有紧支集。固定 <span class="arithmatex">\(x\in\mathbb R^n\)</span>，若 <span class="arithmatex">\(f\)</span> 紧支集，则被积函数 <span class="arithmatex">\(f(y)g(x-y)\)</span> 作为 <span class="arithmatex">\(y\)</span> 的函数支集包含在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 内；若 <span class="arithmatex">\(g\)</span> 紧支集，作换元 <span class="arithmatex">\(z=x-y\)</span> 后积分区域限制在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 内。两种情形下被积函数都连续且支集含于固定紧集，故积分对每个 <span class="arithmatex">\(x\)</span> 有限。</p>
+<p>证明连续性。设 <span class="arithmatex">\(f\)</span> 紧支集，取定闭球 <span class="arithmatex">\(L=B_R(0)\subset\mathbb R^n\)</span>。当 <span class="arithmatex">\(x\in L\)</span> 且 <span class="arithmatex">\(y\in\operatorname{supp}f\)</span> 时，<span class="arithmatex">\(x-y\in L-\operatorname{supp}f\)</span>，后者是两个紧集的和集，故为紧集。连续函数 <span class="arithmatex">\(g\)</span> 在紧集 <span class="arithmatex">\(L-\operatorname{supp}f\)</span> 上一致连续且有界，记界为 <span class="arithmatex">\(M\)</span>。</p>
+<p>对 <span class="arithmatex">\(x_1,x_2\in L\)</span>，有</p>
+<div class="arithmatex">\[
+\begin{aligned}
+|(f*g)(x_1)-(f*g)(x_2)|
+&amp;=\left|\int_{\operatorname{supp}f}f(y)\bigl[g(x_1-y)-g(x_2-y)\bigr]\,dy\right|\\
+&amp;\le \int_{\operatorname{supp}f}|f(y)|\,|g(x_1-y)-g(x_2-y)|\,dy\\
+&amp;\le \|f\|_{L^1}\sup_{y\in\operatorname{supp}f}|g(x_1-y)-g(x_2-y)| .
+\end{aligned}
+\]</div>
+<p>当 <span class="arithmatex">\(x_1\to x_2\)</span> 时 <span class="arithmatex">\(|(x_1-y)-(x_2-y)|=|x_1-x_2|\)</span> 关于 <span class="arithmatex">\(y\in\operatorname{supp}f\)</span> 一致地小，由 <span class="arithmatex">\(g\)</span> 在上述紧集上的一致连续性，最后的上确界趋于 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(f*g\)</span> 在 <span class="arithmatex">\(L\)</span> 内连续。<span class="arithmatex">\(L\)</span> 是任意闭球，故 <span class="arithmatex">\(f*g\in C(\mathbb R^n)\)</span>。若紧支集的是 <span class="arithmatex">\(g\)</span>，把积分变量换元 <span class="arithmatex">\(z=x-y\)</span> 即化为 <span class="arithmatex">\(g(z)\)</span> 与 <span class="arithmatex">\(f\)</span> 在紧支集上的积分，作完全相同的紧集平移估计即可。</p>
+<p><strong>交换律。</strong> 设 <span class="arithmatex">\(f,g\in C(\mathbb R^n)\)</span>，至少一因子紧支集。在 <span class="arithmatex">\(f*g\)</span> 的积分中作换元 <span class="arithmatex">\(z=x-y\)</span>，即 <span class="arithmatex">\(y=x-z\)</span>，<span class="arithmatex">\(n\)</span> 维平移与反射的 Jacobian 绝对值为 <span class="arithmatex">\(1\)</span>，故 <span class="arithmatex">\(dy=dz\)</span>：</p>
+<div class="arithmatex">\[
+(f*g)(x)=\int_{\mathbb R^n}f(y)g(x-y)\,dy
+=\int_{\mathbb R^n}f(x-z)g(z)\,dz
+=(g*f)(x).
+\]</div>
+<p>换元在紧支集一侧的积分域上进行，可积性由紧支集条件保证。</p>
+<p><strong>结合律。</strong> 设 <span class="arithmatex">\(f,g,h\in C(\mathbb R^n)\)</span>，至少两个因子紧支集。先把两种括号展开。以 <span class="arithmatex">\(f,g\)</span> 紧支集为例：</p>
+<div class="arithmatex">\[
+((f*g)*h)(x)=\int_{\mathbb R^n}(f*g)(y)h(x-y)\,dy
+=\int_{\mathbb R^n}\int_{\mathbb R^n}f(z)g(y-z)h(x-y)\,dz\,dy .
+\]</div>
+<p>作换元 <span class="arithmatex">\(w=y-z\)</span>，则 <span class="arithmatex">\(y=z+w\)</span>，<span class="arithmatex">\(dy=dw\)</span>：</p>
+<div class="arithmatex">\[
+((f*g)*h)(x)
+=\int_{\mathbb R^n}\int_{\mathbb R^n}f(z)g(w)h(x-z-w)\,dz\,dw .
+\]</div>
+<p>另一侧展开：</p>
+<div class="arithmatex">\[
+(f*(g*h))(x)=\int_{\mathbb R^n}f(y)(g*h)(x-y)\,dy
+=\int_{\mathbb R^n}\int_{\mathbb R^n}f(y)g(z)h(x-y-z)\,dz\,dy ,
+\]</div>
+<p>与上式是同一个二重积分。两个紧支集因子把 <span class="arithmatex">\(y,z\)</span> 限制在固定紧集内，<span class="arithmatex">\(h\)</span> 在其所涉及的紧集上有界，故 Fubini 换序合法。紧支集因子是其余位置时，换用相应的积分变量作同样控制，结论一致。</p>
+<p><strong>微分性质。</strong> 设 <span class="arithmatex">\(g\in C^k(\mathbb R^n)\)</span>，<span class="arithmatex">\(f\in C_0(\mathbb R^n)\)</span>（<span class="arithmatex">\(C_0\)</span> 表示紧支集连续函数）。沿第 <span class="arithmatex">\(i\)</span> 个坐标方向取差商，<span class="arithmatex">\(e_i\)</span> 为单位坐标向量：</p>
+<div class="arithmatex">\[
+\frac{(f*g)(x+he_i)-(f*g)(x)}{h}
+=\int_{\mathbb R^n}f(y)\frac{g(x+he_i-y)-g(x-y)}{h}\,dy .
+\]</div>
+<p>差商 <span class="arithmatex">\(\dfrac{g(x+he_i-y)-g(x-y)}{h}\)</span> 由 <span class="arithmatex">\(g\)</span> 的相应一阶偏导数在固定紧集上的上确界控制；<span class="arithmatex">\(f\)</span> 在其紧支集上可积，故被积函数有可积控制函数。由 Lebesgue 控制收敛定理，令 <span class="arithmatex">\(h\to 0\)</span> 可把极限移入积分号：</p>
+<div class="arithmatex">\[
+\partial_{x_i}(f*g)(x)=\int_{\mathbb R^n}f(y)\partial_{x_i}g(x-y)\,dy
+=(f*\partial_{x_i}g)(x).
+\]</div>
+<p>逐阶重复该论证即得，对任意多重指标 <span class="arithmatex">\(|\alpha|\le k\)</span>，</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(f*g)=f*(\partial_x^\alpha g).
+\]</div>
+<p>若 <span class="arithmatex">\(f\in C_0^k(\mathbb R^n)\)</span>，在包含其支集的大球上逐次分部积分，可把导数移到 <span class="arithmatex">\(f\)</span> 一侧：<span class="arithmatex">\(f\)</span> 及其低阶导数在支集邻域外为零，边界项消失；每次由 <span class="arithmatex">\(x-y\)</span> 产生的负号与分部积分的负号抵消，得 <span class="arithmatex">\(\partial_x^\alpha(f*g)=g*(\partial_x^\alpha f)\)</span>。</p>
+<p><strong>支集包含。</strong> 若 <span class="arithmatex">\(f*g\)</span> 有意义，则</p>
+<div class="arithmatex">\[
+\operatorname{supp}(f*g)\subset\operatorname{supp}f+\operatorname{supp}g .
+\]</div>
+<p>任取 <span class="arithmatex">\(x\notin\operatorname{supp}f+\operatorname{supp}g\)</span>。由于该和集在至少一因子紧支集时为闭集，存在 <span class="arithmatex">\(x\)</span> 的邻域 <span class="arithmatex">\(V_x\)</span> 与该和集不交。对每个 <span class="arithmatex">\(y\in\operatorname{supp}f\)</span>，必有 <span class="arithmatex">\(x-y\notin\operatorname{supp}g\)</span>；否则 <span class="arithmatex">\(x=y+(x-y)\in\operatorname{supp}f+\operatorname{supp}g\)</span>，矛盾。于是 <span class="arithmatex">\(g(x-\cdot)\)</span> 在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 的某个邻域内恒为零，被积函数在该邻域外为零，故 <span class="arithmatex">\((f*g)(x)=0\)</span>。<span class="arithmatex">\(x\)</span> 的整个邻域内卷积都为零，因而 <span class="arithmatex">\(x\)</span> 不在卷积的支集内。</p>
+<h3 id="42">4.2 引理：分布作用于带参数试验函数</h3>
+<div class="admonition lemma">
+<p class="admonition-title">引理 2.1（参数微分可移入配对）</p>
+<p>设 <span class="arithmatex">\(\varphi(x,y)\in C^\infty(U_x\times\Omega_y)\)</span>，<span class="arithmatex">\(U_x\)</span> 为开集，且对每个 <span class="arithmatex">\(x\in U_x\)</span>，<span class="arithmatex">\(\varphi(x,\cdot)\in C^\infty(\Omega_y)\)</span>，其关于 <span class="arithmatex">\(y\)</span> 的支集包含在与 <span class="arithmatex">\(x\)</span> 无关的固定紧集 <span class="arithmatex">\(K\subset\subset\Omega_y\)</span> 内。令 <span class="arithmatex">\(F(x)=\langle f(y),\varphi(x,y)\rangle\)</span>，<span class="arithmatex">\(f\in D'(\Omega_y)\)</span>。则对任意多重指标 <span class="arithmatex">\(\beta\)</span>，</p>
+<div class="arithmatex">\[
+\partial_x^\beta F(x)=\langle f(y),\partial_x^\beta\varphi(x,y)\rangle .
+\]</div>
+</div>
+<div class="admonition proof">
+<p class="admonition-title">引理 2.1 的证明</p>
+<p>取 <span class="arithmatex">\(|h|\)</span> 充分小，使 <span class="arithmatex">\(x\in U_x\)</span> 且 <span class="arithmatex">\(x+h\in U_x\)</span>（<span class="arithmatex">\(U_x\)</span> 为开集）。把 <span class="arithmatex">\(\varphi(x+h,y)-\varphi(x,y)\)</span> 按 <span class="arithmatex">\(x\)</span> 作 Taylor 展开：</p>
+<div class="arithmatex">\[
+\varphi(x+h,y)-\varphi(x,y)
+=\sum_{j=1}^n h_j\partial_{x_j}\varphi(x,y)+R(x,y,h),
+\]</div>
+<p>其中余项 <span class="arithmatex">\(R(x,y,h)=O(|h|^2)\)</span>。作用分布 <span class="arithmatex">\(f\)</span> 后：</p>
+<div class="arithmatex">\[
+F(x+h)-F(x)
+=\sum_{j=1}^n h_j\langle f(y),\partial_{x_j}\varphi(x,y)\rangle
+ +\langle f(y),R(x,y,h)\rangle .
+\]</div>
+<p>分布 <span class="arithmatex">\(f\)</span> 在紧集 <span class="arithmatex">\(K\)</span> 上满足有限阶估计：存在常数 <span class="arithmatex">\(c\)</span> 与阶数 <span class="arithmatex">\(k_0\)</span>，使对支集在 <span class="arithmatex">\(K\)</span> 内的任意试验函数 <span class="arithmatex">\(\psi\)</span>，</p>
+<div class="arithmatex">\[
+|\langle f,\psi\rangle|
+\le c\sum_{|\alpha|\le k_0}\sup_{y\in K}|\partial_y^\alpha\psi(y)|.
+\]</div>
+<p>代入余项 <span class="arithmatex">\(R\)</span>：<span class="arithmatex">\(R\)</span> 及其各固定阶 <span class="arithmatex">\(y\)</span> 导数在 <span class="arithmatex">\(K\)</span> 上一致为 <span class="arithmatex">\(O(|h|^2)\)</span>，故</p>
+<div class="arithmatex">\[
+|\langle f(y),R(x,y,h)\rangle|
+\le c\sum_{|\alpha|\le k_0}\sup_{y\in K}|\partial_y^\alpha R(x,y,h)|
+=O(|h|^2)\xrightarrow[|h|\to 0]{}0 .
+\]</div>
+<p>令 <span class="arithmatex">\(h=(0,\dots,0,h_j,0,\dots,0)\)</span>，除以 <span class="arithmatex">\(h_j\)</span> 后取极限，余项项趋于零，得到</p>
+<div class="arithmatex">\[
+\partial_{x_j}F(x)=\langle f(y),\partial_{x_j}\varphi(x,y)\rangle .
+\]</div>
+<p>对高阶 <span class="arithmatex">\(x\)</span> 导数逐次重复上述论证，即得 <span class="arithmatex">\(\partial_x^\beta F(x)=\langle f(y),\partial_x^\beta\varphi(x,y)\rangle\)</span>。</p>
+</div>
+<h3 id="43-22">4.3 分布与试验函数卷积的性质（定理 2.2）</h3>
+<p><strong>光滑性（定理 2.2 的光滑部分）。</strong> 设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>。固定 <span class="arithmatex">\(x_0\in\mathbb R^n\)</span>，当 <span class="arithmatex">\(x\)</span> 在 <span class="arithmatex">\(x_0\)</span> 的一个闭球邻域内变化时，<span class="arithmatex">\(y\)</span> 的切片支集都包含在该闭球与 <span class="arithmatex">\(-\operatorname{supp}\varphi\)</span> 的和集中，这是一个与 <span class="arithmatex">\(x\)</span> 无关的紧集。把引理 2.1 用于 <span class="arithmatex">\(\varphi(x,y)=\varphi(x-y)\)</span>，条件全部满足，故</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(f*\varphi)(x)=\langle f(y),\partial_x^\alpha\varphi(x-y)\rangle
+\]</div>
+<p>对任意 <span class="arithmatex">\(\alpha\)</span> 成立，因而 <span class="arithmatex">\(f*\varphi\in C^\infty(\mathbb R^n)\)</span>。</p>
+<p>若 <span class="arithmatex">\(f\in E'(\mathbb R^n)\)</span>、<span class="arithmatex">\(g\in C^\infty(\mathbb R^n)\)</span>，先取在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 邻域恒为 <span class="arithmatex">\(1\)</span> 的截断 <span class="arithmatex">\(\chi\)</span>，把 <span class="arithmatex">\(\langle f,g(x-\cdot)\rangle\)</span> 理解为 <span class="arithmatex">\(\langle f,\chi(\cdot)g(x-\cdot)\rangle\)</span>；两种这样的截断之差在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 邻域为零，配对相同。固定 <span class="arithmatex">\(\chi\)</span> 后仍由引理 2.1 逐阶求导，故 <span class="arithmatex">\(f*g\in C^\infty(\mathbb R^n)\)</span>，导数公式同上。</p>
+<p><strong>导数分配。</strong> 设 <span class="arithmatex">\(\alpha_1+\alpha_2=\alpha\)</span>。先由引理 2.1 把 <span class="arithmatex">\(x\)</span> 导数移入配对：</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(f*\varphi)(x)
+=\langle f(y),\partial_x^\alpha\varphi(x-y)\rangle .
+\]</div>
+<p>由链式法则，<span class="arithmatex">\(\partial_{x_i}\varphi(x-y)=-\partial_{y_i}\varphi(x-y)\)</span>，故 <span class="arithmatex">\(\partial_x^{\alpha_1}\varphi(x-y)=(-1)^{|\alpha_1|}\partial_y^{\alpha_1}\varphi(x-y)\)</span>。再用分布导数定义 <span class="arithmatex">\(\langle\partial_y^{\alpha_1}f,\psi\rangle=(-1)^{|\alpha_1|}\langle f,\partial_y^{\alpha_1}\psi\rangle\)</span>，两个 <span class="arithmatex">\((-1)^{|\alpha_1|}\)</span> 相消：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\partial_x^\alpha(f*\varphi)(x)
+&amp;=\langle f(y),(-1)^{|\alpha_1|}\partial_y^{\alpha_1}
+  [(\partial^{\alpha_2}\varphi)(x-y)]\rangle\\
+&amp;=\langle\partial_y^{\alpha_1}f(y),(\partial^{\alpha_2}\varphi)(x-y)\rangle\\
+&amp;=((\partial^{\alpha_1}f)*(\partial^{\alpha_2}\varphi))(x).
+\end{aligned}
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(f*\varphi)
+=(\partial^{\alpha_1}f)*(\partial^{\alpha_2}\varphi)
+=(\partial^\alpha f)*\varphi
+=f*(\partial^\alpha\varphi).
+\]</div>
+<p><strong>支集包含。</strong> 若 <span class="arithmatex">\(x\notin\operatorname{supp}f+\operatorname{supp}\varphi\)</span>，则 <span class="arithmatex">\(x-\operatorname{supp}\varphi\)</span> 与 <span class="arithmatex">\(\operatorname{supp}f\)</span> 不交，<span class="arithmatex">\(\varphi(x-\cdot)\)</span> 的支集与 <span class="arithmatex">\(\operatorname{supp}f\)</span> 不交，配对为零。和集在 <span class="arithmatex">\(\varphi\)</span> 紧支集时为闭集，故整个补集上 <span class="arithmatex">\((f*\varphi)(x)=0\)</span>，即</p>
+<div class="arithmatex">\[
+\operatorname{supp}(f*\varphi)\subset\operatorname{supp}f+\operatorname{supp}\varphi .
+\]</div>
+<p>下面证明结合律所需的交换引理。</p>
+<div class="admonition lemma">
+<p class="admonition-title">引理 2.2（积分与分布作用可交换）</p>
+<p>设 <span class="arithmatex">\(\varphi(x,y)\in C_0^\infty(\Omega\times\omega)\)</span>，<span class="arithmatex">\(\operatorname{supp}\varphi\subset K_1\times K_2\)</span>，<span class="arithmatex">\(K_1,K_2\)</span> 均为紧集，<span class="arithmatex">\(f\in D'(\Omega)\)</span>。则</p>
+<div class="arithmatex">\[
+\int_\omega\langle f(x),\varphi(x,y)\rangle\,dy
+=\left\langle f(x),\int_\omega\varphi(x,y)\,dy\right\rangle .
+\]</div>
+</div>
+<div class="admonition proof">
+<p class="admonition-title">引理 2.2 的证明</p>
+<p>由引理 2.1，<span class="arithmatex">\(\langle f(x),\varphi(x,y)\rangle\in C^\infty(\omega)\)</span>，其支集包含在 <span class="arithmatex">\(K_2\subset\subset\omega\)</span> 内，故关于 <span class="arithmatex">\(y\)</span> 可积。取包含 <span class="arithmatex">\(K_2\)</span> 的方体 <span class="arithmatex">\(Q\subset\omega\)</span>，积分只需在 <span class="arithmatex">\(Q\)</span> 上进行。</p>
+<p>用边长为 <span class="arithmatex">\(h\)</span> 的网格把 <span class="arithmatex">\(Q\)</span> 等分，把积分写成 Riemann 和。当 <span class="arithmatex">\(h\to 0\)</span> 时，对每个固定的 <span class="arithmatex">\(x\)</span> 导数，相应导数的 Riemann 和由该导数在紧集上的一致连续性控制，误差关于 <span class="arithmatex">\(x\)</span> 一致趋于零；各和式的 <span class="arithmatex">\(x\)</span> 支集都在 <span class="arithmatex">\(K_1\)</span> 内。因此 Riemann 和在 <span class="arithmatex">\(D(\Omega)\)</span> 中趋于 <span class="arithmatex">\(\int_\omega\varphi(x,y)\,dy\)</span>。分布 <span class="arithmatex">\(f\)</span> 是 <span class="arithmatex">\(D(\Omega)\)</span> 上的连续线性泛函，配对可移过极限：</p>
+<div class="arithmatex">\[
+\int_\omega\langle f(x),\varphi(x,y)\rangle\,dy
+=\left\langle f(x),\int_\omega\varphi(x,y)\,dy\right\rangle .
+\]</div>
+</div>
+<p><strong>分布与试验函数卷积的结合律。</strong> 设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\varphi,\psi\in D(\mathbb R^n)\)</span>。展开左侧：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+((f*\varphi)*\psi)(x)
+&amp;=\int_{\mathbb R^n}(f*\varphi)(y)\psi(x-y)\,dy\\
+&amp;=\int_{\mathbb R^n}\langle f(z),\varphi(y-z)\rangle\psi(x-y)\,dy\\
+&amp;=\int_{\mathbb R^n}\langle f(z),\varphi(y-z)\psi(x-y)\rangle\,dy .
+\end{aligned}
+\]</div>
+<p>固定 <span class="arithmatex">\(x\)</span> 后，<span class="arithmatex">\(\varphi(y-z)\psi(x-y)\)</span> 对 <span class="arithmatex">\((y,z)\)</span> 联合紧支集：先由 <span class="arithmatex">\(\psi\)</span> 限制 <span class="arithmatex">\(y\)</span>，再由 <span class="arithmatex">\(\varphi\)</span> 限制 <span class="arithmatex">\(z\)</span>。由引理 2.2 把分布作用移出积分号，再作换元 <span class="arithmatex">\(w=y-z\)</span>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+((f*\varphi)*\psi)(x)
+&amp;=\left\langle f(z),\int_{\mathbb R^n}\varphi(y-z)\psi(x-y)\,dy\right\rangle\\
+&amp;=\left\langle f(z),\int_{\mathbb R^n}\varphi(w)\psi(x-z-w)\,dw\right\rangle\\
+&amp;=\langle f(z),(\varphi*\psi)(x-z)\rangle\\
+&amp;=(f*(\varphi*\psi))(x).
+\end{aligned}
+\]</div>
+<p>故 <span class="arithmatex">\((f*\varphi)*\psi=f*(\varphi*\psi)\)</span>。</p>
+<h3 id="44-23">4.4 分布正则化定理的证明（定理 2.3）</h3>
+<p>先回顾反射记号：<span class="arithmatex">\(\check\varphi(x)=\varphi(-x)\in D(\mathbb R^n)\)</span>。对任意 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，把 <span class="arithmatex">\(x=0\)</span> 代入定义 2.2：</p>
+<div class="arithmatex">\[
+(f*\check\varphi)(0)
+=\langle f(y),\check\varphi(0-y)\rangle
+=\langle f(y),\varphi(y)\rangle
+=\langle f,\varphi\rangle .
+\]</div>
+<p>设 <span class="arithmatex">\(f_\varepsilon=f*J_\varepsilon\)</span>。对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，由结合律（4.3 节）与上式：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle f_\varepsilon,\varphi\rangle
+&amp;=(f_\varepsilon*\check\varphi)(0)\\
+&amp;=((f*J_\varepsilon)*\check\varphi)(0)\\
+&amp;=(f*(J_\varepsilon*\check\varphi))(0)\\
+&amp;=\langle f,\check{J_\varepsilon*\check\varphi}\rangle .
+\end{aligned}
+\]</div>
+<p>由卷积与反射的关系，<span class="arithmatex">\(\check{J_\varepsilon*\check\varphi}=\check J_\varepsilon*\varphi\)</span>，故</p>
+<div class="arithmatex">\[
+\langle f_\varepsilon,\varphi\rangle
+=\langle f,\check J_\varepsilon*\varphi\rangle .
+\]</div>
+<p>剩下只需证明 <span class="arithmatex">\(\check J_\varepsilon*\varphi\to\varphi\)</span> 于 <span class="arithmatex">\(D(\mathbb R^n)\)</span> 中。对 <span class="arithmatex">\(0&lt;\varepsilon\le 1\)</span>，所有 <span class="arithmatex">\(\check J_\varepsilon*\varphi\)</span> 的支集都包含在 <span class="arithmatex">\(\operatorname{supp}\varphi+\overline B(0,1)\)</span> 内，这是一个共同紧集，且包含 <span class="arithmatex">\(\operatorname{supp}\varphi\)</span>。任取固定多重指标 <span class="arithmatex">\(\alpha\)</span>，利用 <span class="arithmatex">\(J_\varepsilon\)</span> 的总质量为 <span class="arithmatex">\(1\)</span> 并作换元 <span class="arithmatex">\(y=z/\varepsilon\)</span>：</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(\check J_\varepsilon*\varphi-\varphi)(x)
+=\frac{1}{c}\int_{\mathbb R^n}g(y)
+\bigl[\partial_x^\alpha\varphi(x+\varepsilon y)-\partial_x^\alpha\varphi(x)\bigr]\,dy .
+\]</div>
+<p>其绝对值不超过</p>
+<div class="arithmatex">\[
+\frac{\int_{\mathbb R^n}|g(y)|\,dy}{|c|}
+\sup_{\substack{x\in\mathbb R^n\\|y|\le 1}}
+\bigl|\partial_x^\alpha\varphi(x+\varepsilon y)-\partial_x^\alpha\varphi(x)\bigr| .
+\]</div>
+<p><span class="arithmatex">\(\partial_x^\alpha\varphi\)</span> 光滑且紧支集，故在全空间一致连续；右端当 <span class="arithmatex">\(\varepsilon\to 0^+\)</span> 时趋于零。共同紧支集加上各固定阶导数的一致收敛，给出 <span class="arithmatex">\(\check J_\varepsilon*\varphi\to\varphi\)</span> 于 <span class="arithmatex">\(D(\mathbb R^n)\)</span> 中。分布 <span class="arithmatex">\(f\)</span> 连续，配对连续，故 <span class="arithmatex">\(\langle f,\check J_\varepsilon*\varphi\rangle\to\langle f,\varphi\rangle\)</span>，即 <span class="arithmatex">\(f_\varepsilon\to f\)</span> 于 <span class="arithmatex">\(D'(\mathbb R^n)\)</span> 中。</p>
+<h3 id="45-24">4.5 分布与分布卷积的合法性、交换律、微分与支集（定理 2.4）</h3>
+<p><strong>合法性（定理 2.4 的证明）。</strong> 设 <span class="arithmatex">\(f,g\in D'(\mathbb R^n)\)</span>，至少一因子紧支集，不妨设 <span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>。对 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，先看内层：</p>
+<div class="arithmatex">\[
+I(x)=\langle g(y),\varphi(x+y)\rangle
+=\langle \check g(\eta),\varphi(x-\eta)\rangle
+=(\check g*\varphi)(x),
+\]</div>
+<p>其中 <span class="arithmatex">\(\eta=-y\)</span>，第二个等号用反射分布的定义 <span class="arithmatex">\(\langle\check g,\psi\rangle=\langle g,\check\psi\rangle\)</span>。</p>
+<p>由定理 2.2，这是 <span class="arithmatex">\(x\)</span> 的光滑函数；当 <span class="arithmatex">\(x\notin\operatorname{supp}\varphi-\operatorname{supp}g\)</span> 时，<span class="arithmatex">\(x+\operatorname{supp}g\)</span> 与 <span class="arithmatex">\(\operatorname{supp}\varphi\)</span> 不交，内层配对为零，故内层结果关于 <span class="arithmatex">\(x\)</span> 的支集包含在紧集 <span class="arithmatex">\(\operatorname{supp}\varphi-\operatorname{supp}g\)</span> 内，外层与 <span class="arithmatex">\(f\)</span> 的配对成立。</p>
+<p>再核对 <span class="arithmatex">\(f*g\)</span> 确为分布。设 <span class="arithmatex">\(\varphi_j\to 0\)</span> 于 <span class="arithmatex">\(D(\mathbb R^n)\)</span>，取其共同支集所在的紧集 <span class="arithmatex">\(K\)</span>。所有内层结果的支集都包含于 <span class="arithmatex">\(K-\operatorname{supp}g\)</span>。在 <span class="arithmatex">\(y\)</span> 变量取一个固定截断 <span class="arithmatex">\(\chi\)</span>，其支集紧且在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 邻域恒为 <span class="arithmatex">\(1\)</span>。对任意固定的多重指标 <span class="arithmatex">\(\beta\)</span>，由 <span class="arithmatex">\(g\)</span> 在截断支集上的有限阶估计：</p>
+<div class="arithmatex">\[
+\sup_{x\in K-\operatorname{supp}g}
+\left|\partial_x^\beta\langle g(y),\varphi_j(x+y)\rangle\right|
+\le c\sum_{|\alpha|\le k}
+\sup_{\substack{x\in K-\operatorname{supp}g\\y\in\operatorname{supp}\chi}}
+\left|\partial_y^\alpha\bigl[\chi(y)\partial_x^\beta\varphi_j(x+y)\bigr]\right|
+\longrightarrow 0 .
+\]</div>
+<p>极限来自 Leibniz 公式与 <span class="arithmatex">\(\varphi_j\)</span> 各固定阶导数的一致趋零。于是内层在 <span class="arithmatex">\(D(\mathbb R^n)\)</span> 中趋零，外层 <span class="arithmatex">\(f\)</span> 连续，故 <span class="arithmatex">\(f*g\in D'(\mathbb R^n)\)</span>。若 <span class="arithmatex">\(f,g\)</span> 均紧支集，由下面的支集包含关系，<span class="arithmatex">\(\operatorname{supp}(f*g)\)</span> 仍为紧集，故 <span class="arithmatex">\(f*g\in E'(\mathbb R^n)\)</span>。</p>
+<p><strong>交换律。</strong> 设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>，则 <span class="arithmatex">\(f*g=g*f\)</span>。</p>
+<p>先对联合紧支集的试验函数 <span class="arithmatex">\(\varphi(x,y)\)</span> 证明两次配对可以交换。把 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\(y\)</span> 变量磨光：<span class="arithmatex">\(\varphi_\varepsilon(x,y)=\int\varphi(x,z)J_\varepsilon(y-z)\,dz\)</span>。两种配对次序分别应用引理 2.2，都得到</p>
+<div class="arithmatex">\[
+\int \langle f(x),\varphi(x,z)\rangle
+      \langle g(y),J_\varepsilon(y-z)\rangle\,dz .
+\]</div>
+<p>对固定 <span class="arithmatex">\(\varepsilon\)</span>，<span class="arithmatex">\(z\)</span> 只在原联合支集的投影内变化，相应的 <span class="arithmatex">\(x,y\)</span> 支集有共同紧集。令 <span class="arithmatex">\(\varepsilon\to 0^+\)</span>，<span class="arithmatex">\(\varphi_\varepsilon\)</span> 在乘积空间的 <span class="arithmatex">\(D\)</span> 中趋于 <span class="arithmatex">\(\varphi\)</span>；对任意固定的混合导数取一致连续性，证明与 4.4 节的试验函数估计相同。每次配对都保持这个收敛，故原两种配对相等。</p>
+<p>回到 <span class="arithmatex">\(\varphi(x+y)\)</span>。在 <span class="arithmatex">\(y\)</span> 变量乘截断 <span class="arithmatex">\(\chi_2(y)\)</span>，它在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 邻域恒为 <span class="arithmatex">\(1\)</span>；在 <span class="arithmatex">\(x\)</span> 变量乘截断 <span class="arithmatex">\(\chi_1(x)\)</span>，它在紧集 <span class="arithmatex">\(\operatorname{supp}\varphi-\operatorname{supp}g\)</span> 邻域恒为 <span class="arithmatex">\(1\)</span>，二者均可取为光滑紧支集函数。按 <span class="arithmatex">\(g\)</span> 在内层的次序，截断不改变配对；按 <span class="arithmatex">\(g\)</span> 在外层的次序，只需在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 的一个邻域内比较内层结果，<span class="arithmatex">\(\chi_1=1\)</span> 已覆盖该邻域，该次序同样不受截断影响。于是可使用联合紧支集上的交换结论：</p>
+<div class="arithmatex">\[
+\langle f(x),\langle g(y),\varphi(x+y)\rangle\rangle
+=\langle g(y),\langle f(x),\varphi(x+y)\rangle\rangle .
+\]</div>
+<p>左侧即 <span class="arithmatex">\(\langle f*g,\varphi\rangle\)</span>，右侧即 <span class="arithmatex">\(\langle g*f,\varphi\rangle\)</span>，由 <span class="arithmatex">\(\varphi\)</span> 任意得 <span class="arithmatex">\(f*g=g*f\)</span>。</p>
+<p><strong>微分性质。</strong> 设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\alpha_1+\alpha_2=\alpha\)</span>。对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，由分布导数定义：</p>
+<div class="arithmatex">\[
+\langle\partial^\alpha(f*g),\varphi\rangle
+=(-1)^{|\alpha|}\langle f(x),\langle g(y),\partial_x^\alpha\varphi(x+y)\rangle\rangle .
+\]</div>
+<p>另一侧：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g),\varphi\rangle
+&amp;=(-1)^{|\alpha_1|+|\alpha_2|}
+\langle f(x),\langle g(y),
+\partial_x^{\alpha_1}\partial_y^{\alpha_2}\varphi(x+y)\rangle\rangle .
+\end{aligned}
+\]</div>
+<p>第二式中 <span class="arithmatex">\(x\)</span> 导数穿过内层配对的依据是引理 2.1，截断把 <span class="arithmatex">\(y\)</span> 限制在紧集。对 <span class="arithmatex">\(\varphi(x+y)\)</span> 分别作 <span class="arithmatex">\(x,y\)</span> 求导时，链式法则均给正号，而 <span class="arithmatex">\(|\alpha_1|+|\alpha_2|=|\alpha|\)</span>，故两个配对相同：</p>
+<div class="arithmatex">\[
+\partial^\alpha(f*g)
+=(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g)
+=(\partial^\alpha f)*g
+=f*(\partial^\alpha g).
+\]</div>
+<p><strong>支集包含。</strong> 设 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span> 的支集与 <span class="arithmatex">\(\operatorname{supp}f+\operatorname{supp}g\)</span> 不交。对 <span class="arithmatex">\(x\in\operatorname{supp}f\)</span>，当 <span class="arithmatex">\(y\in\operatorname{supp}g\)</span> 时 <span class="arithmatex">\(\varphi(x+y)=0\)</span>，故 <span class="arithmatex">\(\langle g(y),\varphi(x+y)\rangle=0\)</span>；当 <span class="arithmatex">\(y\notin\operatorname{supp}g\)</span> 时内层配对同样为零。于是 <span class="arithmatex">\(\langle f*g,\varphi\rangle=0\)</span>，即 <span class="arithmatex">\(\operatorname{supp}\varphi\cap\operatorname{supp}(f*g)=\varnothing\)</span>。由分布支集的定义，</p>
+<div class="arithmatex">\[
+\operatorname{supp}(f*g)\subset\operatorname{supp}f+\operatorname{supp}g .
+\]</div>
+<h3 id="46-25">4.6 三因子结合律与单位元（定理 2.5）</h3>
+<p><strong>结合律（定理 2.5 的证明）。</strong> 设 <span class="arithmatex">\(f,g,h\in D'(\mathbb R^n)\)</span>，至少两个因子紧支集，不妨设 <span class="arithmatex">\(g,h\in E'(\mathbb R^n)\)</span>。左侧 <span class="arithmatex">\(f*g\in D'\)</span> 可与 <span class="arithmatex">\(h\)</span> 卷积，右侧 <span class="arithmatex">\(g*h\in E'\)</span> 可与 <span class="arithmatex">\(f\)</span> 卷积，两边定义都合法。固定 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，两边按定义 2.3 展开：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle(f*g)*h,\varphi\rangle
+&amp;=\langle(f*g)(x),\langle h(y),\varphi(x+y)\rangle\rangle\\
+&amp;=\langle f(x),\langle g(z),\langle h(y),\varphi(x+z+y)\rangle\rangle\rangle,
+\end{aligned}
+\]</div>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle f*(g*h),\varphi\rangle
+&amp;=\langle f(x),\langle(g*h)(y),\varphi(x+y)\rangle\rangle\\
+&amp;=\langle f(x),\langle g(z),\langle h(y),\varphi(x+z+y)\rangle\rangle\rangle .
+\end{aligned}
+\]</div>
+<p>最内层由 <span class="arithmatex">\(\operatorname{supp}h\)</span> 控制，次内层由 <span class="arithmatex">\(\operatorname{supp}g\)</span> 控制，外层试验函数的支集在 <span class="arithmatex">\(\operatorname{supp}\varphi-\operatorname{supp}g-\operatorname{supp}h\)</span> 内，两层配对均合法。显式展开后是同一个三重配对，故两边对任意 <span class="arithmatex">\(\varphi\)</span> 相等。</p>
+<p>若两个紧支集因子的位置不同，先用交换律把内层或外层因子交换，归到上述"非紧因子与两个紧支因子"的形式；已证明这一形式相等，两个紧支因子的顺序又可由交换律调换，故结论覆盖所有位置。</p>
+<p><strong>单位元 <span class="arithmatex">\(\delta\)</span>。</strong> <span class="arithmatex">\(\delta\)</span> 具有紧支集 <span class="arithmatex">\(\{0\}\)</span>，与任意 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span> 的卷积都有定义。对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle f*\delta,\varphi\rangle
+&amp;=\langle f(x),\langle\delta(y),\varphi(x+y)\rangle\rangle\\
+&amp;=\langle f(x),\varphi(x)\rangle
+=\langle f,\varphi\rangle .
+\end{aligned}
+\]</div>
+<p>由交换律，<span class="arithmatex">\(\delta*f=f*\delta\)</span>。因此</p>
+<div class="arithmatex">\[
+f*\delta=\delta*f=f .
+\]</div>
+<p>对连续函数 <span class="arithmatex">\(f\in C(\mathbb R^n)\)</span>，把 <span class="arithmatex">\(f\)</span> 看成正则分布，同样可直接写出 <span class="arithmatex">\((f*\delta)(x)=\int_{\mathbb R^n}f(y)\delta(x-y)\,dy=f(x)\)</span>。<span class="arithmatex">\(\delta\)</span> 是卷积的单位元。</p>
+<h3 id="47-delta">4.7 分布极限趋于 <span class="arithmatex">\(\delta\)</span> 的判别准则</h3>
+<p>把分布极限归结为原函数收敛的区间积分判据已在第 1 章定理 1.8 给出并证明（见第 1 章 4.17 节）。本章判别逼近单位核时直接引用定理 1.8，只需核对两条区间积分条件：区间质量的一致有界性，以及同号区间积分趋于 <span class="arithmatex">\(0\)</span>、跨原点区间积分趋于 <span class="arithmatex">\(1\)</span>。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 2.1 · 紧支集分布与多项式的卷积</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f\in E'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\)</span> 是一个 <span class="arithmatex">\(m\)</span> 次多项式，证明 <span class="arithmatex">\(f*g\)</span> 是至多 <span class="arithmatex">\(m\)</span> 次多项式；并求 <span class="arithmatex">\(f*1\)</span>。</p>
+<p><strong>思路</strong>：<span class="arithmatex">\(f\)</span> 紧支集，可与光滑函数 <span class="arithmatex">\(g(x-y)\)</span> 作配对；把多项式按 <span class="arithmatex">\(y\)</span> 的单项式作有限 Taylor 展开，分布对每个单项式的配对是与 <span class="arithmatex">\(x\)</span> 无关的常数，剩下只含 <span class="arithmatex">\(x\)</span> 的多项式。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：设 <span class="arithmatex">\(g\)</span> 为 <span class="arithmatex">\(m\)</span> 次多项式，按 <span class="arithmatex">\(y\)</span> 在 <span class="arithmatex">\(x\)</span> 处展开。由多重指标 Taylor 公式：</p>
+<div class="arithmatex">\[
+g(x-y)=\sum_{|\alpha|\le m}\frac{(-1)^{|\alpha|}}{\alpha!}\,y^\alpha\,\partial_x^\alpha g(x).
+\]</div>
+<p><strong>第 2 步</strong>：代入定义 2.2。<span class="arithmatex">\(f\in E'\)</span>，先用在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 邻域恒为 <span class="arithmatex">\(1\)</span> 的截断把 <span class="arithmatex">\(g(x-\cdot)\)</span> 乘成试验函数：</p>
+<div class="arithmatex">\[
+(f*g)(x)=\langle f(y),g(x-y)\rangle
+=\sum_{|\alpha|\le m}
+\frac{(-1)^{|\alpha|}}{\alpha!}
+\langle f(y),y^\alpha\rangle\,\partial_x^\alpha g(x).
+\]</div>
+<p><strong>第 3 步</strong>：每个配对 <span class="arithmatex">\(\langle f(y),y^\alpha\rangle\)</span> 是与 <span class="arithmatex">\(x\)</span> 无关的常数；<span class="arithmatex">\(\partial_x^\alpha g(x)\)</span> 是次数不超过 <span class="arithmatex">\(m-|\alpha|\)</span> 的多项式。故右端每一项次数至多 <span class="arithmatex">\(m\)</span>，有限项之和仍是至多 <span class="arithmatex">\(m\)</span> 次多项式。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(f*g\)</span> 为至多 <span class="arithmatex">\(m\)</span> 次多项式；可能出现次数下降，也可能退化为零多项式。</p>
+<p>取 <span class="arithmatex">\(g(x)\equiv 1\)</span>（<span class="arithmatex">\(m=0\)</span>），由同一结论 <span class="arithmatex">\(f*1\)</span> 是零次多项式，即常数：</p>
+<div class="arithmatex">\[
+f*1=\langle f(y),1\rangle .
+\]</div>
+<p><strong>验证</strong>：当 <span class="arithmatex">\(f\)</span> 是由局部可积函数给出的正则分布时，<span class="arithmatex">\(\langle f,1\rangle=\int_{\mathbb R^n}f(y)\,dy\)</span>；一般的紧支集分布没有对应的普通函数，<span class="arithmatex">\(f*1\)</span> 只能写成配对 <span class="arithmatex">\(\langle f,1\rangle\)</span>，不能冒充函数积分。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.2 · Cauchy 型核在 <span class="arithmatex">\(D'\)</span> 中趋于 <span class="arithmatex">\(\delta\)</span></p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f_n(x)=\dfrac{n}{\pi(n^2x^2+1)}\)</span>，<span class="arithmatex">\(n=1,2,\dots\)</span>，证明 <span class="arithmatex">\(f_n\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span> 中。</p>
+<p><strong>思路</strong>：核对第 1 章定理 1.8 的两个条件。先算出区间积分，再用换元 <span class="arithmatex">\(y=nx\)</span> 控制一致有界性，最后按 <span class="arithmatex">\(a,b\)</span> 同号、异号分别取极限。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对固定的 <span class="arithmatex">\(a,b\)</span>，作换元 <span class="arithmatex">\(y=nx\)</span>，<span class="arithmatex">\(dx=dy/n\)</span>：</p>
+<div class="arithmatex">\[
+\int_a^b f_n(x)\,dx
+=\int_a^b\frac{n}{\pi(n^2x^2+1)}\,dx
+=\frac{1}{\pi}\int_{na}^{nb}\frac{dy}{1+y^2}
+=\frac{1}{\pi}\bigl(\arctan nb-\arctan na\bigr).
+\]</div>
+<p><strong>第 2 步</strong>：验证条件（i）。对任意 <span class="arithmatex">\(M&gt;0\)</span>，<span class="arithmatex">\(|a|,|b|&lt;M\)</span>：</p>
+<div class="arithmatex">\[
+\left|\int_a^b f_n(x)\,dx\right|
+\le\frac{1}{\pi}\int_{-\infty}^{+\infty}\frac{dy}{1+y^2}
+=\frac{1}{\pi}\cdot\pi=1,
+\]</div>
+<p>上界 <span class="arithmatex">\(1\)</span> 与 <span class="arithmatex">\(n\)</span> 无关。</p>
+<p><strong>第 3 步</strong>：验证条件（ii）。若 <span class="arithmatex">\(a,b\)</span> 同号，<span class="arithmatex">\(n\to\infty\)</span> 时 <span class="arithmatex">\(\arctan nb\)</span> 与 <span class="arithmatex">\(\arctan na\)</span> 同时趋于 <span class="arithmatex">\(\pi/2\)</span>（同为正）或同时趋于 <span class="arithmatex">\(-\pi/2\)</span>（同为负），差为 <span class="arithmatex">\(0\)</span>。若 <span class="arithmatex">\(a&lt;0&lt;b\)</span>，则 <span class="arithmatex">\(\arctan nb\to\pi/2\)</span>，<span class="arithmatex">\(\arctan na\to-\pi/2\)</span>，差为 <span class="arithmatex">\(1\)</span>：</p>
+<div class="arithmatex">\[
+\lim_{n\to\infty}\int_a^b f_n(x)\,dx
+=
+\begin{cases}
+0,&amp; a,b\text{ 同号},\\
+1,&amp; a&lt;0&lt;b.
+\end{cases}
+\]</div>
+<p><strong>结果</strong>：由第 1 章定理 1.8，<span class="arithmatex">\(f_n\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span> 中。</p>
+<p><strong>验证</strong>：对任意 <span class="arithmatex">\(\varphi\in C_0^\infty(\mathbb R)\)</span>，<span class="arithmatex">\(f_n\)</span> 的质量集中在 <span class="arithmatex">\(0\)</span> 附近宽度约 <span class="arithmatex">\(1/n\)</span> 的区间内，<span class="arithmatex">\(\varphi\)</span> 在该区间上近似为 <span class="arithmatex">\(\varphi(0)\)</span>，故 <span class="arithmatex">\(\int f_n\varphi\,dx\to\varphi(0)=\langle\delta,\varphi\rangle\)</span>，与判别准则一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.3 · Gauss 核在 <span class="arithmatex">\(t\to 0^+\)</span> 时趋于 <span class="arithmatex">\(\delta\)</span></p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f_t(x)=\dfrac{1}{2\sqrt{\pi t}}\exp\!\left(-\dfrac{x^2}{4t}\right)\)</span>，<span class="arithmatex">\(t&gt;0\)</span>，证明 <span class="arithmatex">\(f_t\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span> 中。</p>
+<p><strong>思路</strong>：同样核对第 1 章定理 1.8 的两个条件；换元 <span class="arithmatex">\(y=x/(2\sqrt t)\)</span> 后区间积分化为误差函数型积分，需先用极坐标算出 Gauss 积分。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：Gauss 积分。由平方转二维再用极坐标：</p>
+<div class="arithmatex">\[
+\int_{-\infty}^{+\infty}e^{-y^2}\,dy
+=\sqrt{\left(\int_{-\infty}^{+\infty}e^{-y^2}\,dy\right)^2}
+=\sqrt{\iint_{\mathbb R^2}e^{-(y^2+z^2)}\,dy\,dz}
+=\sqrt{\int_0^{2\pi}\int_0^\infty e^{-r^2}r\,dr\,d\theta}
+=\sqrt{\pi}.
+\]</div>
+<p><strong>第 2 步</strong>：作换元 <span class="arithmatex">\(y=x/(2\sqrt t)\)</span>，<span class="arithmatex">\(dx=2\sqrt t\,dy\)</span>：</p>
+<div class="arithmatex">\[
+\int_a^b f_t(x)\,dx
+=\frac{1}{\sqrt\pi}\int_{a/(2\sqrt t)}^{b/(2\sqrt t)}e^{-y^2}\,dy .
+\]</div>
+<p>由此 <span class="arithmatex">\(\left|\int_a^b f_t(x)\,dx\right|\le\dfrac{1}{\sqrt\pi}\int_{-\infty}^{+\infty}e^{-y^2}\,dy=1\)</span>，与 <span class="arithmatex">\(t\)</span> 无关，条件（i）成立。</p>
+<p><strong>第 3 步</strong>：<span class="arithmatex">\(t\to 0^+\)</span> 时，<span class="arithmatex">\(2\sqrt t\to 0^+\)</span>。若 <span class="arithmatex">\(a,b\)</span> 同号，积分上下限同时趋于 <span class="arithmatex">\(+\infty\)</span> 或同时趋于 <span class="arithmatex">\(-\infty\)</span>，积分趋于 <span class="arithmatex">\(0\)</span>；若 <span class="arithmatex">\(a&lt;0&lt;b\)</span>，下限趋于 <span class="arithmatex">\(-\infty\)</span>，上限趋于 <span class="arithmatex">\(+\infty\)</span>，积分趋于</p>
+<div class="arithmatex">\[
+\frac{1}{\sqrt\pi}\int_{-\infty}^{+\infty}e^{-y^2}\,dy=1.
+\]</div>
+<p><strong>结果</strong>：由第 1 章定理 1.8，<span class="arithmatex">\(f_t\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span> 中。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(f_t\)</span> 是正态分布 <span class="arithmatex">\(N(0,2t)\)</span> 的概率密度，全空间质量恒为 <span class="arithmatex">\(1\)</span>，方差 <span class="arithmatex">\(2t\to 0\)</span>，质量向原点集中，与 <span class="arithmatex">\(\delta\)</span> 的分布极限一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.4 · 微分分配：<span class="arithmatex">\(g\in D(\mathbb R^n)\)</span> 的情形</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in D(\mathbb R^n)\)</span>，<span class="arithmatex">\(\alpha_1+\alpha_2=\alpha\)</span>，证明</p>
+<div class="arithmatex">\[
+\partial^\alpha(f*g)=(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g).
+\]</div>
+<p><strong>思路</strong>：固定 <span class="arithmatex">\(x\)</span> 后 <span class="arithmatex">\(g(x-\cdot)\)</span> 是试验函数，先用引理 2.1 把 <span class="arithmatex">\(x\)</span> 导数移入配对，再用链式法则与分布导数定义把导数分配到两个因子。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：按定义 2.2，<span class="arithmatex">\((f*g)(x)=\langle f(y),g(x-y)\rangle\)</span>。由引理 2.1：</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(f*g)(x)=\langle f(y),\partial_x^\alpha g(x-y)\rangle .
+\]</div>
+<p><strong>第 2 步</strong>：链式法则给出 <span class="arithmatex">\(\partial_{x_i}g(x-y)=-\partial_{y_i}g(x-y)\)</span>，故</p>
+<div class="arithmatex">\[
+\partial_x^{\alpha_1}g(x-y)=(-1)^{|\alpha_1|}\partial_y^{\alpha_1}g(x-y).
+\]</div>
+<p><strong>第 3 步</strong>：代入分布导数定义 <span class="arithmatex">\(\langle\partial_y^{\alpha_1}f,\psi\rangle=(-1)^{|\alpha_1|}\langle f,\partial_y^{\alpha_1}\psi\rangle\)</span>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\partial_x^\alpha(f*g)(x)
+&amp;=\langle f(y),(-1)^{|\alpha_1|}\partial_y^{\alpha_1}
+  [(\partial^{\alpha_2}g)(x-y)]\rangle\\
+&amp;=\langle\partial_y^{\alpha_1}f(y),(\partial^{\alpha_2}g)(x-y)\rangle\\
+&amp;=((\partial^{\alpha_1}f)*(\partial^{\alpha_2}g))(x).
+\end{aligned}
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(\partial^\alpha(f*g)=(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g)\)</span>，两个 <span class="arithmatex">\((-1)^{|\alpha_1|}\)</span> 相消。</p>
+<p><strong>验证</strong>：取 <span class="arithmatex">\(\alpha_2=0\)</span> 得 <span class="arithmatex">\(\partial^\alpha(f*g)=(\partial^\alpha f)*g\)</span>；取 <span class="arithmatex">\(\alpha_1=0\)</span> 得 <span class="arithmatex">\(\partial^\alpha(f*g)=f*(\partial^\alpha g)\)</span>，与 4.3 节的微分性质一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.5 · 微分分配：<span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span> 的情形</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\alpha_1+\alpha_2=\alpha\)</span>，证明</p>
+<div class="arithmatex">\[
+\partial^\alpha(f*g)=(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g).
+\]</div>
+<p><strong>思路</strong>：此时 <span class="arithmatex">\(g\)</span> 本身也是分布，不能写成点值函数；在任意试验函数上按定义 2.3 展开两层配对，分别用广义导数定义核对负号。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，左侧由分布导数定义：</p>
+<div class="arithmatex">\[
+\langle\partial^\alpha(f*g),\varphi\rangle
+=(-1)^{|\alpha|}\langle f(x),\langle g(y),\partial_x^\alpha\varphi(x+y)\rangle\rangle .
+\]</div>
+<p><strong>第 2 步</strong>：右侧由定义 2.3：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g),\varphi\rangle
+&amp;=(-1)^{|\alpha_1|}\langle\partial^{\alpha_1}f(x),
+  \langle(\partial^{\alpha_2}g)(y),\varphi(x+y)\rangle\rangle\\
+&amp;=(-1)^{|\alpha_1|+|\alpha_2|}
+\langle f(x),\langle g(y),
+\partial_x^{\alpha_1}\partial_y^{\alpha_2}\varphi(x+y)\rangle\rangle .
+\end{aligned}
+\]</div>
+<p><strong>第 3 步</strong>：<span class="arithmatex">\(\varphi(x+y)\)</span> 对 <span class="arithmatex">\(x\)</span> 与对 <span class="arithmatex">\(y\)</span> 求导链式法则均给正号，故 <span class="arithmatex">\(\partial_x^{\alpha_1}\partial_y^{\alpha_2}\varphi(x+y)=\partial_x^\alpha\varphi(x+y)\)</span>；又 <span class="arithmatex">\(|\alpha_1|+|\alpha_2|=|\alpha|\)</span>，两式右端相同。</p>
+<p><strong>结果</strong>：由 <span class="arithmatex">\(\varphi\)</span> 任意，<span class="arithmatex">\(\partial^\alpha(f*g)=(\partial^{\alpha_1}f)*(\partial^{\alpha_2}g)\)</span>。</p>
+<p><strong>验证</strong>：与例 2.4 相比，负号来源不同：本例两个负号都来自广义导数定义；例 2.4 中一个来自链式法则、一个来自广义导数定义，二者相消。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.6 · 平移分布与 <span class="arithmatex">\(\delta\)</span> 的卷积</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\delta(\cdot-a)\)</span> 是以 <span class="arithmatex">\(a\in\mathbb R^n\)</span> 为中心的 Dirac 分布，即 <span class="arithmatex">\(\langle\delta(\cdot-a),\varphi(x)\rangle=\varphi(a)\)</span>。证明 <span class="arithmatex">\(f*\delta(\cdot-a)=f(\cdot-a)\)</span>。</p>
+<p><strong>思路</strong>：按定义 2.3 作两层配对，内层取出 <span class="arithmatex">\(\varphi(x+a)\)</span>，再与第 1 章的平移分布定义对照。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle f*\delta(\cdot-a),\varphi\rangle
+&amp;=\langle f(x),\langle\delta(y-a),\varphi(x+y)\rangle\rangle\\
+&amp;=\langle f(x),\varphi(x+a)\rangle .
+\end{aligned}
+\]</div>
+<p><strong>第 2 步</strong>：按第 1 章平移分布的定义，<span class="arithmatex">\(\langle f(\cdot-a),\varphi\rangle=\langle f(x),\varphi(x+a)\rangle\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(f*\delta(\cdot-a)=f(\cdot-a)\)</span>。</p>
+<p><strong>验证</strong>：若内层误写成 <span class="arithmatex">\(\varphi(x-y)\)</span>，取出的将是 <span class="arithmatex">\(\varphi(x-a)\)</span>，对应 <span class="arithmatex">\(f(\cdot+a)\)</span>；这是平移方向写反的常见错误。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.7 · 结合律条件的反例：只有一个紧支集因子</p>
+<p><strong>题目</strong>：在一维取 <span class="arithmatex">\(f=1\)</span>（常值分布）、<span class="arithmatex">\(g=\delta'\)</span>、<span class="arithmatex">\(h=H\)</span>，其中 <span class="arithmatex">\(H\)</span> 是 Heaviside 函数，<span class="arithmatex">\(H'=\delta\)</span>。分别计算 <span class="arithmatex">\((f*g)*h\)</span> 与 <span class="arithmatex">\(f*(g*h)\)</span>，说明结合律的紧支集条件不能减为一个。</p>
+<p><strong>思路</strong>：先逐层核对每一步卷积是否有定义，再用微分与卷积的相容性计算；比较两种括号的结果。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：左侧。<span class="arithmatex">\(1*\delta'=\partial_x(1*\delta)=\partial_x 1=0\)</span>，这里 <span class="arithmatex">\(1*\delta=1\)</span> 由单位元性质给出。零分布的支集为空集，仍是紧集，故 <span class="arithmatex">\(0*H=0\)</span>：</p>
+<div class="arithmatex">\[
+(1*\delta')*H=0*H=0.
+\]</div>
+<p><strong>第 2 步</strong>：右侧。<span class="arithmatex">\(\delta'*H=\partial_x(\delta*H)=H'=\delta\)</span>，<span class="arithmatex">\(\delta\)</span> 紧支集，与 <span class="arithmatex">\(1\)</span> 的卷积有定义：</p>
+<div class="arithmatex">\[
+1*(\delta'*H)=1*\delta=1.
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\((1*\delta')*H=0\)</span>，而 <span class="arithmatex">\(1*(\delta'*H)=1\)</span>，二者不等。</p>
+<p><strong>验证</strong>：每一步卷积都有定义（每一步至少一因子紧支集），但原始三个因子中只有 <span class="arithmatex">\(\delta'\)</span> 紧支集，<span class="arithmatex">\(1\)</span> 与 <span class="arithmatex">\(H\)</span> 都非紧支集；中间出现的 <span class="arithmatex">\(\delta\)</span> 是计算结果，不是初始因子。这说明仅有一个紧支集因子不足以保证结合律，定理 2.5 要求至少两个因子紧支集是必要的。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：默认任意两个分布都能作卷积</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(f*g\)</span> 写成积分或两层配对时，不先核对 <span class="arithmatex">\(f,g\)</span> 所属空间与紧支集条件。</p>
+<p><strong>为什么错</strong>：一般的 <span class="arithmatex">\(D'(\mathbb R^n)\)</span> 分布增长可以很快，<span class="arithmatex">\(\varphi(x+y)\)</span> 平移后可能落在 <span class="arithmatex">\(f\)</span> 无法作用的对象上；没有紧支集条件，内层结果未必是合法的试验函数，外层配对也可能发散。</p>
+<p><strong>正确做法</strong>：落笔前先对照 1.2 节的识别表：函数卷积要求至少一因子紧支集；分布与分布卷积要求至少一因子属于 <span class="arithmatex">\(E'(\mathbb R^n)\)</span>；三因子结合律要求至少两个因子紧支集。条件不满足时卷积不能定义。</p>
+</details>
+<details class="note">
+<summary>卡点二：把 <span class="arithmatex">\(f*\varphi\)</span> 的光滑性当成逐点形式求导</summary>
+<p><strong>错在哪</strong>：直接写 <span class="arithmatex">\(\partial_x(f*\varphi)=\langle f(y),\partial_x\varphi(x-y)\rangle\)</span>，不说明差商为何能移入分布配对。</p>
+<p><strong>为什么错</strong>：分布的连续性只对 <span class="arithmatex">\(D(\mathbb R^n)\)</span> 中的收敛成立；逐点差商即使趋于零，也未必在共同紧支集上各固定阶导数一致收敛，配对就不能移过极限。</p>
+<p><strong>正确做法</strong>：按引理 2.1 处理：在 <span class="arithmatex">\(x\)</span> 的紧邻域内找出与 <span class="arithmatex">\(x\)</span> 无关的共同 <span class="arithmatex">\(y\)</span> 支集，Taylor 展开控制余项，用有限阶估计把差商误差压到一致趋零，再逐阶取极限。</p>
+</details>
+<details class="note">
+<summary>卡点三：分布卷积定义内层把 <span class="arithmatex">\(x+y\)</span> 写成 <span class="arithmatex">\(x-y\)</span></summary>
+<p><strong>错在哪</strong>：定义 2.3 写成 <span class="arithmatex">\(\langle f(x),\langle g(y),\varphi(x-y)\rangle\rangle\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(x-y\)</span> 的配对对应的是 <span class="arithmatex">\(f*\check g\)</span>；符号写反会导致平移方向、反射关系全部出错，例如例 2.6 中把 <span class="arithmatex">\(f(\cdot-a)\)</span> 算成 <span class="arithmatex">\(f(\cdot+a)\)</span>。</p>
+<p><strong>正确做法</strong>：记住定义 2.3 的内层是 <span class="arithmatex">\(\varphi(x+y)\)</span>；普通函数情形的 <span class="arithmatex">\(\varphi(x-y)\)</span> 来自换元 <span class="arithmatex">\(x-y=z\)</span> 后变量改名，两层配对形式本身用加号。</p>
+</details>
+<details class="note">
+<summary>卡点四：导数分配的负号抵消算错</summary>
+<p><strong>错在哪</strong>：写微分公式时漏掉链式法则的负号，或重复扣减广义导数的负号。</p>
+<p><strong>为什么错</strong>：分布与试验函数卷积中，<span class="arithmatex">\(\partial_{x_i}\varphi(x-y)=-\partial_{y_i}\varphi(x-y)\)</span> 给一个负号，广义导数定义再给一个 <span class="arithmatex">\((-1)^{|\alpha_1|}\)</span>，两者抵消；分布与分布卷积中两个负号都来自广义导数定义，链式法则对 <span class="arithmatex">\(\varphi(x+y)\)</span> 给正号。两类情形的负号来源不同。</p>
+<p><strong>正确做法</strong>：按例 2.4、例 2.5 的分层推导写：先标清负号来自链式法则还是广义导数定义，再核对 <span class="arithmatex">\(|\alpha_1|+|\alpha_2|=|\alpha|\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：误写卷积交换律不成立</summary>
+<p><strong>错在哪</strong>：在有定义的卷积情形下声称 <span class="arithmatex">\(f*\delta\neq\delta*f\)</span>，或把交换律当作普遍不成立。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(\delta\)</span> 是紧支集分布，<span class="arithmatex">\(f*\delta\)</span> 与 <span class="arithmatex">\(\delta*f\)</span> 都有定义；按定义 2.3 展开两层配对，二者都等于 <span class="arithmatex">\(f\)</span>。有定义的分布卷积满足交换律 <span class="arithmatex">\(f*g=g*f\)</span>（4.5 节）。</p>
+<p><strong>正确做法</strong>：牢记 <span class="arithmatex">\(f*\delta=\delta*f=f\)</span>；交换律只在卷积合法的前提下使用，不能用它把未定义的卷积强行配对。</p>
+</details>
+<details class="note">
+<summary>卡点六：把 <span class="arithmatex">\(f*1\)</span> 写成普通函数积分</summary>
+<p><strong>错在哪</strong>：对一般紧支集分布直接写 <span class="arithmatex">\(f*1=\int_{\mathbb R^n}f(y)\,dy\)</span>。</p>
+<p><strong>为什么错</strong>：只有当 <span class="arithmatex">\(f\)</span> 是由局部可积函数给出的正则分布时，配对才能写成积分；一般分布没有对应的普通函数，<span class="arithmatex">\(\langle f,1\rangle\)</span> 是分布对常值函数的作用，不能冒充函数积分。</p>
+<p><strong>正确做法</strong>：先核对 <span class="arithmatex">\(f\)</span> 是否为正则分布；一般情形写 <span class="arithmatex">\(f*1=\langle f,1\rangle\)</span>，并注明它是常数。</p>
+</details>
+<details class="note">
+<summary>卡点七：把结合律条件从两个紧支集因子减为一个</summary>
+<p><strong>错在哪</strong>：三因子卷积中只看到一个紧支集因子就直接套用结合律。</p>
+<p><strong>为什么错</strong>：例 2.7 中 <span class="arithmatex">\(1,\delta',H\)</span> 的每一步卷积都有定义，但 <span class="arithmatex">\((1*\delta')*H=0\)</span>、<span class="arithmatex">\(1*(\delta'*H)=1\)</span>，结果不等；一个紧支集因子不足以控制两层以上配对的支集。</p>
+<p><strong>正确做法</strong>：三因子结合律前数清紧支集因子个数；少于两个时，只能按实际合法的括号逐层计算，不能换括号。</p>
+</details>
+<details class="note">
+<summary>卡点八：支集包含只验证某一点函数值为零</summary>
+<p><strong>错在哪</strong>：证明 <span class="arithmatex">\(\operatorname{supp}(f*g)\subset\operatorname{supp}f+\operatorname{supp}g\)</span> 时，只在一个孤立点算出 <span class="arithmatex">\((f*g)(x)=0\)</span>。</p>
+<p><strong>为什么错</strong>：分布与连续函数的支集是"函数不恒为零的最大开集"；一点为零不能推出邻域为零，必须给出一个与支集和集不交的邻域，在该邻域内被积函数恒为零。</p>
+<p><strong>正确做法</strong>：按 4.1 节的邻域论证：<span class="arithmatex">\(x\)</span> 在和集外时，取 <span class="arithmatex">\(x\)</span> 的不交邻域 <span class="arithmatex">\(V_x\)</span>，说明对 <span class="arithmatex">\(y\in\operatorname{supp}f\)</span>，<span class="arithmatex">\(x-y\)</span> 都不在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 内，<span class="arithmatex">\(g(x-\cdot)\)</span> 在 <span class="arithmatex">\(\operatorname{supp}f\)</span> 邻域恒为零，从而整个邻域内卷积为零。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">卷积三层推广的一条主线</p>
+<p>本章从函数卷积出发，按"对象越一般、合法性条件越强"的顺序推广到分布与试验函数、分布与分布的卷积。主线是：<strong>先核对合法性条件（紧支集、试验函数身份），再用配对把积分运算翻译成分布作用，最后核对光滑性、支集、微分与代数性质。</strong></p>
+<p>做题的固定步骤为：第一步，对照 1.2 节识别表判断每个因子属于哪个空间、紧支集条件是否满足；第二步，按对应定义写出积分或两层配对，必要时先用截断把光滑函数乘成试验函数；第三步，光滑性与导数移入配对时调用引理 2.1，积分换序调用引理 2.2；第四步，代数性质按交换律、结合律、单位元 <span class="arithmatex">\(\delta\)</span> 使用，并记住结合律需要至少两个紧支集因子。</p>
+<p>本章的两个落点工具：磨光逼近 <span class="arithmatex">\(f_\varepsilon=f*J_\varepsilon\in C^\infty\)</span> 且 <span class="arithmatex">\(f_\varepsilon\to f\)</span> 于 <span class="arithmatex">\(D'\)</span>，是后续用光滑函数逼近分布的基础；紧支集分布与多项式、常值函数的卷积，化为分布对单项式的有限个配对。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-pde-ch1-distributions.html"><span class="pager-label">← 上一章</span><span class="pager-title">第 1 章 广义函数</span></a><a class="pager-item next" href="2027-01-01-pde-ch3-fourier-transform.html"><span class="pager-label">下一章 →</span><span class="pager-title">第 3 章 Fourier 变换</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本章要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-21">4.1 函数卷积的存在性、连续性及基本性质（定理 2.1）</a></li>
+<li><a href="#42">4.2 引理：分布作用于带参数试验函数</a></li>
+<li><a href="#43-22">4.3 分布与试验函数卷积的性质（定理 2.2）</a></li>
+<li><a href="#44-23">4.4 分布正则化定理的证明（定理 2.3）</a></li>
+<li><a href="#45-24">4.5 分布与分布卷积的合法性、交换律、微分与支集（定理 2.4）</a></li>
+<li><a href="#46-25">4.6 三因子结合律与单位元（定理 2.5）</a></li>
+<li><a href="#47-delta">4.7 分布极限趋于 \(\delta\) 的判别准则</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

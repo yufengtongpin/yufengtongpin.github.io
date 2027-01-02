@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常微分方程 · 课程库 · 与风同频</title>
+<meta name="description" content="一阶方程的初等解法、存在唯一性理论、高阶线性方程、线性微分方程组、定性与稳定性理论，附录为拉普拉斯变换。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="active" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page course-page">
+
+  <nav class="breadcrumb">
+    <a href="../index.html">首页</a>
+    <span>/</span>
+    <a href="../courses.html">课程库</a>
+    <span>/</span>
+    <span>常微分方程</span>
+  </nav>
+
+  <header class="course-head">
+    <div class="course-head-top">
+      <h1>常微分方程</h1>
+      <span class="course-status">已开设</span>
+    </div>
+    <p class="course-en">Ordinary Differential Equations</p>
+    <p class="course-desc">一阶方程的初等解法、存在唯一性理论、高阶线性方程、线性微分方程组、定性与稳定性理论，附录为拉普拉斯变换。</p>
+    
+    <dl class="kb-stats">
+      <div><dt>章节</dt><dd>6</dd></div>
+      <div><dt>文章</dt><dd>7</dd></div>
+      <div><dt>总字数</dt><dd>72272</dd></div>
+      <div><dt>最近更新</dt><dd class="stat-date">2027-01-01</dd></div>
+    </dl>
+  </header>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>章节目录</h2></div>
+    <ol class="chapter-list"><li><a href="../notes/2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a><span class="ch-meta">约 4389 字 · 13 分钟</span></li><li><a href="../notes/2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a><span class="ch-meta">约 7297 字 · 21 分钟</span></li><li><a href="../notes/2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a><span class="ch-meta">约 7795 字 · 22 分钟</span></li><li><a href="../notes/2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a><span class="ch-meta">约 6990 字 · 20 分钟</span></li><li><a href="../notes/2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a><span class="ch-meta">约 6529 字 · 19 分钟</span></li><li><a href="../notes/2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a><span class="ch-meta">约 3103 字 · 9 分钟</span></li><li class="ch-full"><a href="../notes/2027-01-01-ode-full.html">常微分方程 全册通读</a><span class="ch-meta">全册通读版 · 约 36169 字</span><a class="ch-pdf" href="../pdf/2027-01-01-ode-full.pdf">PDF</a></li></ol>
+  </section>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>各章节文章</h2></div>
+    <div class="note-list"><article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a></h2>
+        <p class="summary">先给出类型识别表，再系统推导变量分离、齐次、一阶线性、伯努利、恰当方程与积分因子及一阶隐式方程的初等解法。</p>
+        <div class="card-foot">
+          <span class="stat">约 4389 字 · 13 分钟</span>
+          <span class="tags"><span class="tag">一阶微分方程</span><span class="tag">变量分离</span><span class="tag">齐次方程</span><span class="tag">一阶线性</span><span class="tag">伯努利方程</span><span class="tag">积分因子</span><span class="tag">参数法</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a></h2>
+        <p class="summary">用 Picard 逐步逼近法证明一阶初值问题的局部存在唯一性并给出误差估计，再用 Gronwall 不等式、参数变分方程与单调性条件处理唯一性与解对参数的依赖。</p>
+        <div class="card-foot">
+          <span class="stat">约 7297 字 · 21 分钟</span>
+          <span class="tags"><span class="tag">存在唯一性</span><span class="tag">Picard 逐步逼近</span><span class="tag">误差估计</span><span class="tag">Gronwall 不等式</span><span class="tag">参数依赖</span><span class="tag">唯一性证明</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a></h2>
+        <p class="summary">从可降阶方程入手，系统给出常系数齐次与非齐次线性方程的特征根法和待定系数法、欧拉方程换元、朗斯基行列式判别、齐次线性方程降阶与常数变易法，并给出 Bessel 方程的两类幂级数解。</p>
+        <div class="card-foot">
+          <span class="stat">约 7795 字 · 22 分钟</span>
+          <span class="tags"><span class="tag">高阶微分方程</span><span class="tag">可降阶</span><span class="tag">常系数线性方程</span><span class="tag">欧拉方程</span><span class="tag">朗斯基行列式</span><span class="tag">常数变易法</span><span class="tag">Bessel方程</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a></h2>
+        <p class="summary">从高阶方程化为一阶方程组出发，给出线性方程组解的存在唯一性、基本解矩阵与矩阵指数，系统推导常系数齐次方程组的特征值解法（含重根、广义特征向量与复特征值）。</p>
+        <div class="card-foot">
+          <span class="stat">约 6990 字 · 20 分钟</span>
+          <span class="tags"><span class="tag">线性微分方程组</span><span class="tag">矩阵指数</span><span class="tag">特征值法</span><span class="tag">Jordan标准型</span><span class="tag">朗斯基行列式</span><span class="tag">广义特征向量</span><span class="tag">Picard逼近</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a></h2>
+        <p class="summary">从平衡点稳定性的定义出发，依次给出线性化特征根判别、Routh–Hurwitz 判据、Lyapunov 直接法与平面线性系统的奇点分类。</p>
+        <div class="card-foot">
+          <span class="stat">约 6529 字 · 19 分钟</span>
+          <span class="tags"><span class="tag">稳定性</span><span class="tag">线性化</span><span class="tag">Routh-Hurwitz判据</span><span class="tag">平面奇点</span><span class="tag">Lyapunov函数</span><span class="tag">相图</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a></h2>
+        <p class="summary">定义单边拉普拉斯变换，推导线性性质、导数像公式与卷积定理，给出用变换求解常系数线性方程初值问题的完整流程与例题。</p>
+        <div class="card-foot">
+          <span class="stat">约 3103 字 · 9 分钟</span>
+          <span class="tags"><span class="tag">拉普拉斯变换</span><span class="tag">像函数</span><span class="tag">导数像公式</span><span class="tag">卷积定理</span><span class="tag">部分分式分解</span><span class="tag">常系数线性方程初值问题</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          <span class="mode-badge">通读版</span>
+          
+          <time datetime="2027-01-01">2027-01-01</time>
+        </div>
+        <h2><a href="../notes/2027-01-01-ode-full.html">常微分方程 全册通读</a></h2>
+        <p class="summary">把第一章到第五章与附录合并成一份完整笔记：初等解法、存在唯一性、高阶方程、线性方程组、定性与稳定性、拉普拉斯变换。</p>
+        <div class="card-foot">
+          <span class="stat">约 36169 字 · 103 分钟</span>
+          <span class="tags"><span class="tag">一阶微分方程</span><span class="tag">高阶微分方程</span><span class="tag">线性微分方程组</span><span class="tag">定性与稳定性</span><span class="tag">拉普拉斯变换</span></span>
+        </div>
+      </article></div>
+  </section>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>最近更新记录</h2></div>
+    <ul class="recent-list"><li class="recent-item"><a class="recent-title" href="../notes/2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 3103 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 4389 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 7297 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 7795 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a><span class="recent-meta">常微分方程 · 2027-01-01 · 约 6990 字</span></li></ul>
+  </section>
+
+  <section class="kb-section">
+    <div class="kb-section-head"><h2>相关知识点</h2></div>
+    <div class="tag-row"><a class="tag tag-click" href="../search.html?tag=拉普拉斯变换">拉普拉斯变换<em>2</em></a><a class="tag tag-click" href="../search.html?tag=一阶微分方程">一阶微分方程<em>2</em></a><a class="tag tag-click" href="../search.html?tag=高阶微分方程">高阶微分方程<em>2</em></a><a class="tag tag-click" href="../search.html?tag=朗斯基行列式">朗斯基行列式<em>2</em></a><a class="tag tag-click" href="../search.html?tag=线性微分方程组">线性微分方程组<em>2</em></a><a class="tag tag-click" href="../search.html?tag=像函数">像函数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=导数像公式">导数像公式<em>1</em></a><a class="tag tag-click" href="../search.html?tag=卷积定理">卷积定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=部分分式分解">部分分式分解<em>1</em></a><a class="tag tag-click" href="../search.html?tag=常系数线性方程初值问题">常系数线性方程初值问题<em>1</em></a><a class="tag tag-click" href="../search.html?tag=变量分离">变量分离<em>1</em></a><a class="tag tag-click" href="../search.html?tag=齐次方程">齐次方程<em>1</em></a><a class="tag tag-click" href="../search.html?tag=一阶线性">一阶线性<em>1</em></a><a class="tag tag-click" href="../search.html?tag=伯努利方程">伯努利方程<em>1</em></a><a class="tag tag-click" href="../search.html?tag=积分因子">积分因子<em>1</em></a><a class="tag tag-click" href="../search.html?tag=参数法">参数法<em>1</em></a><a class="tag tag-click" href="../search.html?tag=存在唯一性">存在唯一性<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Picard 逐步逼近">Picard 逐步逼近<em>1</em></a><a class="tag tag-click" href="../search.html?tag=误差估计">误差估计<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Gronwall 不等式">Gronwall 不等式<em>1</em></a><a class="tag tag-click" href="../search.html?tag=参数依赖">参数依赖<em>1</em></a><a class="tag tag-click" href="../search.html?tag=唯一性证明">唯一性证明<em>1</em></a><a class="tag tag-click" href="../search.html?tag=可降阶">可降阶<em>1</em></a><a class="tag tag-click" href="../search.html?tag=常系数线性方程">常系数线性方程<em>1</em></a><a class="tag tag-click" href="../search.html?tag=欧拉方程">欧拉方程<em>1</em></a><a class="tag tag-click" href="../search.html?tag=常数变易法">常数变易法<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Bessel方程">Bessel方程<em>1</em></a><a class="tag tag-click" href="../search.html?tag=矩阵指数">矩阵指数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=特征值法">特征值法<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Jordan标准型">Jordan标准型<em>1</em></a><a class="tag tag-click" href="../search.html?tag=广义特征向量">广义特征向量<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Picard逼近">Picard逼近<em>1</em></a><a class="tag tag-click" href="../search.html?tag=稳定性">稳定性<em>1</em></a><a class="tag tag-click" href="../search.html?tag=线性化">线性化<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Routh-Hurwitz判据">Routh-Hurwitz判据<em>1</em></a><a class="tag tag-click" href="../search.html?tag=平面奇点">平面奇点<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Lyapunov函数">Lyapunov函数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=相图">相图<em>1</em></a><a class="tag tag-click" href="../search.html?tag=定性与稳定性">定性与稳定性<em>1</em></a></div>
+  </section>
+
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

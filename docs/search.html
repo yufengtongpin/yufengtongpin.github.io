@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜索 · 与风同频</title>
+<meta name="description" content="搜索文章标题、摘要、正文、课程名称与知识点标签，支持模糊匹配。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/vendor/fuse/fuse.min.js" defer></script><script src="search-data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">与风同频</a>
+
+    <form class="topsearch" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="index.html">首页</a>
+      <a class="" href="courses.html">课程库</a>
+      <a class="" href="topics.html">专题库</a>
+      <a class="active" href="search.html">搜索</a>
+      <a class="" href="about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page search-page">
+  <header class="page-head">
+    <h1>搜索</h1>
+    <p class="page-sub">搜索范围：文章标题、摘要、正文、课程名称与知识点标签。支持多个关键词（空格分隔）与模糊匹配。</p>
+  </header>
+
+  <form id="kb-search-form" class="kb-search" action="search.html" method="get" role="search">
+    <input id="kb-q" type="search" name="q" placeholder="输入关键词，例如：卷积 磨光 极值原理" aria-label="全站搜索（搜索页）" autocomplete="off">
+    <button type="submit">搜索</button>
+  </form>
+
+  <div class="search-filters">
+    <details class="filter-box">
+      <summary>按课程筛选</summary>
+      <div id="filter-courses" class="chip-row"></div>
+    </details>
+    <details class="filter-box">
+      <summary>按知识点筛选</summary>
+      <div id="filter-tags" class="chip-row"></div>
+    </details>
+  </div>
+
+  <p id="kb-count" class="muted"></p>
+  <div id="kb-results" class="results"></div>
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

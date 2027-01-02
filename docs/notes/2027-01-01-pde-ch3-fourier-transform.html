@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章 Fourier 变换 · 与风同频</title>
+<meta name="description" content="从急减函数空间 S(\mathbb R^n) 出发建立 Fourier 变换的微分、乘子、平移、缩放、卷积与乘积公式，经对偶推广到缓增广义函数 S&#x27;(\mathbb R^n)，并给出常系数方程基本解的 Fourier 求法套路。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shulifangcheng.html">数理方程</a><span class="rail-meta">9 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a></li><li><a href="2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a></li><li class="current"><a href="2027-01-01-pde-ch3-fourier-transform.html" aria-current="page">第 3 章 Fourier 变换</a></li><li><a href="2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a></li><li><a href="2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a></li><li><a href="2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a></li><li><a href="2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a></li><li><a href="2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a></li><li><a href="2027-01-01-pde-ch7-wave-2.html">第 7 章 波动方程（二）</a></li><li class="rail-full"><a href="2027-01-01-pde-full-book.html">数理方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shulifangcheng.html">数理方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数理方程</span>
+      <h1 class="note-title">第 3 章 Fourier 变换</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 11731 字</span>
+        <span class="dot">·</span>
+        <span>预计 34 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=Fourier变换">Fourier变换</a><a class="tag tag-click" href="../search.html?tag=急减函数">急减函数</a><a class="tag tag-click" href="../search.html?tag=缓增广义函数">缓增广义函数</a><a class="tag tag-click" href="../search.html?tag=卷积定理">卷积定理</a><a class="tag tag-click" href="../search.html?tag=逆变换">逆变换</a><a class="tag tag-click" href="../search.html?tag=算子象征">算子象征</a><a class="tag tag-click" href="../search.html?tag=基本解">基本解</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-pde-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>第 1 章建立了分布的概念，第 2 章建立了分布卷积。本章要在这套分布语言上引入一个在偏微分方程中反复使用的工具：Fourier 变换（Fourier transform）。</p>
+<p>普通函数的 Fourier 变换是一个积分。它在偏微分方程中之所以重要，根本原因是下面这条对应关系：</p>
+<ul>
+<li>对自变量 <span class="arithmatex">\(x\)</span> 求偏导，在频率侧变成乘上频率变量 <span class="arithmatex">\(\xi\)</span>；</li>
+<li>乘上自变量 <span class="arithmatex">\(x\)</span>，在频率侧变成对频率变量求导；</li>
+<li>两个函数的卷积，在频率侧变成两个变换的普通乘积。</li>
+</ul>
+<p>这意味着：在空间 <span class="arithmatex">\(x\)</span> 侧看起来是微分方程的问题，换到频率 <span class="arithmatex">\(\xi\)</span> 侧往往变成代数方程或常系数乘法问题。第 4 章用它构造常系数偏微分方程的基本解，第 6 章热传导方程、第 7 章波动方程的 Cauchy 问题，也都先用空间 Fourier 变换把偏微分方程化成关于时间的常微分方程，再逆变换回空间变量。本章的全部公式都是这些后续章节的直接工具。</p>
+<p>但普通积分式 Fourier 变换只对衰减足够快的函数有定义。本章先界定一类衰减快于任意多项式增长的函数——急减函数空间 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，在它上面把变换、反演和各类对应关系做完整；再通过分布配对，把 Fourier 推广到更宽的缓增广义函数空间 <span class="arithmatex">\(S'(\mathbb R^n)\)</span>。</p>
+<h3 id="12">1.2 本章要解决什么</h3>
+<p>本章依次回答五个问题：</p>
+<ol>
+<li>什么样的函数可以直接写积分形式的 Fourier 变换？这类函数空间上的收敛是什么含义？</li>
+<li>Fourier 变换怎样把微分、乘多项式、平移、缩放、反射、卷积、乘积分别对应到频率侧？对应的符号和归一化常数是什么？</li>
+<li>反演公式是什么？核的总质量和 <span class="arithmatex">\((2\pi)\)</span> 的幂次怎样确定？</li>
+<li>怎样通过对偶配对把 Fourier 变换推广到广义函数？缓增分布上的微分、乘子、卷积公式怎样从函数侧转移过来？</li>
+<li>用 Fourier 变换求常系数偏微分方程基本解的固定套路是什么？</li>
+</ol>
+<p>不同对象所属的空间与变换的定义方式对照如下：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>所在空间</th>
+<th>Fourier 变换的定义方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>急减函数 <span class="arithmatex">\(\varphi\)</span></td>
+<td><span class="arithmatex">\(S(\mathbb R^n)\)</span></td>
+<td>积分式 <span class="arithmatex">\(\widehat\varphi(\xi)=\int_{\mathbb R^n}e^{-ix\cdot\xi}\varphi(x)\,dx\)</span>，变换后仍在 <span class="arithmatex">\(S(\mathbb R^n)\)</span></td>
+</tr>
+<tr>
+<td>普通可积函数 <span class="arithmatex">\(f\)</span></td>
+<td><span class="arithmatex">\(L^1(\mathbb R^n)\)</span></td>
+<td>积分式，变换后一般只是连续有界函数，不保证可积</td>
+</tr>
+<tr>
+<td>缓增广义函数 <span class="arithmatex">\(f\)</span></td>
+<td><span class="arithmatex">\(S'(\mathbb R^n)\)</span></td>
+<td>对偶配对 <span class="arithmatex">\(\langle\widehat f,\varphi\rangle=\langle f,\widehat\varphi\rangle\)</span></td>
+</tr>
+<tr>
+<td>紧支广义函数 <span class="arithmatex">\(g\)</span></td>
+<td><span class="arithmatex">\(E'(\mathbb R^n)\)</span></td>
+<td>配对 <span class="arithmatex">\(\widehat g(\xi)=\langle g(x),e^{-ix\cdot\xi}\rangle\)</span>，结果是缓增光滑函数</td>
+</tr>
+<tr>
+<td>缓增光滑函数 <span class="arithmatex">\(a\)</span></td>
+<td>缓增 <span class="arithmatex">\(C^\infty(\mathbb R^n)\)</span></td>
+<td>作为 <span class="arithmatex">\(S'\)</span> 的乘子参与运算，本身不单独作变换</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">本章与前面章节的衔接</p>
+<p>分布的配对、微分与卷积定义沿用第 1 章的分布基本运算和第 2 章的分布卷积；本章只在需要处引用，不再重复定义。涉及 <span class="arithmatex">\(D(\Omega)\)</span>、<span class="arithmatex">\(E'(\Omega)\)</span> 等记号时，含义与第 1 章一致。</p>
+</div>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.1（<span class="arithmatex">\(L^1\)</span> 函数的 Fourier 变换）</p>
+<p>设 <span class="arithmatex">\(f\in L^1(\mathbb R^n)\)</span>。对 <span class="arithmatex">\(\xi\in\mathbb R^n\)</span>，定义其 Fourier 变换为</p>
+<div class="arithmatex">\[
+\widehat f(\xi)=\int_{\mathbb R^n}e^{-ix\cdot\xi}f(x)\,dx
+\]</div>
+<p>其中 <span class="arithmatex">\(x\cdot\xi=\sum_{j=1}^n x_j\xi_j\)</span>。因 <span class="arithmatex">\(|e^{-ix\cdot\xi}|=1\)</span>，积分对每个 <span class="arithmatex">\(\xi\)</span> 绝对收敛，<span class="arithmatex">\(\widehat f\)</span> 是 <span class="arithmatex">\(\mathbb R^n\)</span> 上的连续有界函数；此时不保证 <span class="arithmatex">\(\widehat f\in L^1(\mathbb R^n)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.2（急减函数空间 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 与 <span class="arithmatex">\(S\)</span> 中的收敛）</p>
+<p>设 <span class="arithmatex">\(\varphi\in C^\infty(\mathbb R^n)\)</span>。若对任意多重指标 <span class="arithmatex">\(\alpha,\beta\in\mathbb N^n\)</span>，都存在常数 <span class="arithmatex">\(C(\alpha,\beta)&gt;0\)</span>，使得</p>
+<div class="arithmatex">\[
+\sup_{x\in\mathbb R^n}\bigl|x^\alpha\partial_x^\beta\varphi(x)\bigr|\le C(\alpha,\beta)
+\]</div>
+<p>则称 <span class="arithmatex">\(\varphi\)</span> 为急减函数（Schwartz function），全体急减函数组成的集合记为 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。</p>
+<p>对序列 <span class="arithmatex">\(\{\varphi_j\}\subset S(\mathbb R^n)\)</span>，称 <span class="arithmatex">\(\varphi_j\to 0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，如果对每一对固定的多重指标 <span class="arithmatex">\(\alpha,\beta\)</span>，都有</p>
+<div class="arithmatex">\[
+\sup_{x\in\mathbb R^n}\bigl|x^\alpha\partial_x^\beta\varphi_j(x)\bigr|\longrightarrow 0\qquad(j\to\infty)
+\]</div>
+<p>若 <span class="arithmatex">\(\varphi_j-\varphi\to 0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，则称 <span class="arithmatex">\(\varphi_j\to\varphi\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。</p>
+<p>条件 <span class="arithmatex">\(|x^\alpha|\to\infty\)</span> 时要求 <span class="arithmatex">\(\partial_x^\beta\varphi(x)\to 0\)</span>，其衰减速度快于任意多项式增长；多项式权与各阶导数可以任意搭配，不要求 <span class="arithmatex">\(\alpha,\beta\)</span> 之间有一致性。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.3（Fourier 逆变换）</p>
+<p>对 <span class="arithmatex">\(\psi\in S(\mathbb R^n)\)</span>，定义逆变换</p>
+<div class="arithmatex">\[
+F^{-1}\psi(x)=(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\xi}\psi(\xi)\,d\xi
+\]</div>
+<p>指数取正号，整体带归一化常数 <span class="arithmatex">\((2\pi)^{-n}\)</span>。本章证明它确实是 <span class="arithmatex">\(F:S(\mathbb R^n)\to S(\mathbb R^n)\)</span> 的逆映射（定理 3.2）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.4（缓增广义函数 <span class="arithmatex">\(S'(\mathbb R^n)\)</span>）</p>
+<p><span class="arithmatex">\(S(\mathbb R^n)\)</span> 上的连续线性泛函称为缓增广义函数（tempered distribution），全体记为 <span class="arithmatex">\(S'(\mathbb R^n)\)</span>。</p>
+<p>具体地，<span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span> 指：<span class="arithmatex">\(f\)</span> 是 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 到 <span class="arithmatex">\(\mathbb C\)</span> 的线性映射，并且对任意序列 <span class="arithmatex">\(\varphi_j\to 0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，都有</p>
+<div class="arithmatex">\[
+\langle f,\varphi_j\rangle\to 0\qquad(j\to\infty)
+\]</div>
+<p>其中 <span class="arithmatex">\(\langle f,\varphi\rangle\)</span> 表示 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\varphi\)</span> 上的取值。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.5（缓增 <span class="arithmatex">\(C^\infty\)</span> 函数）</p>
+<p>设 <span class="arithmatex">\(a(x)\in C^\infty(\mathbb R^n)\)</span>。若对任意多重指标 <span class="arithmatex">\(\alpha\in\mathbb N^n\)</span>，都存在常数 <span class="arithmatex">\(C_\alpha&gt;0\)</span> 与非负整数 <span class="arithmatex">\(N_\alpha\)</span>，使得</p>
+<div class="arithmatex">\[
+\bigl|\partial_x^\alpha a(x)\bigr|\le C_\alpha(1+|x|^2)^{N_\alpha}
+\]</div>
+<p>则称 <span class="arithmatex">\(a(x)\)</span> 为缓增 <span class="arithmatex">\(C^\infty\)</span> 函数（slowly increasing smooth function）。即各阶导数都被某个多项式所控制。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.6（线性偏微分算子及其象征）</p>
+<p>一个 <span class="arithmatex">\(m\)</span> 阶线性偏微分算子定义为</p>
+<div class="arithmatex">\[
+P=\sum_{|\alpha|\le m}a_\alpha(x)D_x^\alpha
+\]</div>
+<p>其中 <span class="arithmatex">\(a_\alpha(x)\in C^\infty(\mathbb R^n)\)</span>（基本情形可取 <span class="arithmatex">\(a_\alpha\in C_0^\infty(\mathbb R^n)\)</span>）。对应的象征（symbol）为</p>
+<div class="arithmatex">\[
+\sigma(x,\xi)=\sum_{|\alpha|\le m}a_\alpha(x)\xi^\alpha
+\]</div>
+<p>象征中系数 <span class="arithmatex">\(a_\alpha(x)\)</span> 仍依赖空间变量 <span class="arithmatex">\(x\)</span>；只有常系数情形 <span class="arithmatex">\(a_\alpha\)</span> 为常数时，象征才是纯粹的频率变量 <span class="arithmatex">\(\xi\)</span> 的多项式。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空间变量与频率变量</td>
+<td><span class="arithmatex">\(x\in\mathbb R^n\)</span>，<span class="arithmatex">\(\xi\in\mathbb R^n\)</span></td>
+<td>全章固定，不互换</td>
+</tr>
+<tr>
+<td>多重指标</td>
+<td><span class="arithmatex">\(\alpha=(\alpha_1,\dots,\alpha_n)\in\mathbb N^n\)</span>，<span class="arithmatex">\(\vert\alpha\vert=\sum\alpha_j\)</span>，<span class="arithmatex">\(x^\alpha=\prod x_j^{\alpha_j}\)</span>，<span class="arithmatex">\(\partial_x^\alpha=\prod\partial_{x_j}^{\alpha_j}\)</span></td>
+<td>只对 <span class="arithmatex">\(x\)</span> 微分时可简记 <span class="arithmatex">\(\partial^\alpha=\partial_x^\alpha\)</span></td>
+</tr>
+<tr>
+<td>Fourier 微分约定</td>
+<td><span class="arithmatex">\(D_{x_j}=\dfrac{1}{i}\partial_{x_j}=-i\partial_{x_j}\)</span>，<span class="arithmatex">\(D_x^\alpha=i^{-\vert\alpha\vert}\partial_x^\alpha\)</span></td>
+<td>仅本章 Fourier 公式使用；普通分布微分仍写 <span class="arithmatex">\(\partial\)</span>，不写成 <span class="arithmatex">\(D\)</span></td>
+</tr>
+<tr>
+<td>Fourier 变换与逆变换</td>
+<td><span class="arithmatex">\(F\varphi=\widehat\varphi\)</span>，<span class="arithmatex">\(F^{-1}\)</span></td>
+<td>变换指数为 <span class="arithmatex">\(-ix\cdot\xi\)</span>，逆变换指数为 <span class="arithmatex">\(ix\cdot\xi\)</span> 并带 <span class="arithmatex">\((2\pi)^{-n}\)</span></td>
+</tr>
+<tr>
+<td>反射</td>
+<td><span class="arithmatex">\(\check f(x)=f(-x)\)</span></td>
+<td>与 <span class="arithmatex">\(\widehat f\)</span> 区分；配对中 <span class="arithmatex">\(\langle\check f,\varphi\rangle=\langle f,\check\varphi\rangle\)</span></td>
+</tr>
+<tr>
+<td>原点 Dirac 分布</td>
+<td><span class="arithmatex">\(\delta\)</span>，<span class="arithmatex">\(\langle\delta,\varphi\rangle=\varphi(0)\)</span></td>
+<td>其他中心写 <span class="arithmatex">\(\delta(x-Q)\)</span></td>
+</tr>
+<tr>
+<td>分布配对</td>
+<td><span class="arithmatex">\(\langle f,\varphi\rangle\)</span></td>
+<td>双线性配对，不取复共轭；不要写成复 Hilbert 内积</td>
+</tr>
+<tr>
+<td>紧支广义函数空间</td>
+<td><span class="arithmatex">\(E'(\mathbb R^n)\)</span></td>
+<td>与第 1 章一致；<span class="arithmatex">\(E'\)</span> 与基本解 <span class="arithmatex">\(E\)</span> 靠上下文区分</td>
+</tr>
+<tr>
+<td>多重指标组合数</td>
+<td><span class="arithmatex">\(\binom{\alpha}{\gamma}=\prod_j\binom{\alpha_j}{\gamma_j}\)</span>，<span class="arithmatex">\(\gamma\le\alpha\)</span> 指 <span class="arithmatex">\(\gamma_j\le\alpha_j\)</span> 对所有 <span class="arithmatex">\(j\)</span></td>
+<td>用于 Leibniz 公式展开</td>
+</tr>
+</tbody>
+</table>
+<p>本章新引入的记号只有 <span class="arithmatex">\(S(\mathbb R^n)\)</span>、<span class="arithmatex">\(S'(\mathbb R^n)\)</span>、<span class="arithmatex">\(D_{x_j}\)</span>、<span class="arithmatex">\(F^{-1}\)</span>、<span class="arithmatex">\(\check f\)</span> 与象征 <span class="arithmatex">\(\sigma(x,\xi)\)</span>，均在本节声明；不再另设缩写。</p>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.1（Fourier 变换保持 <span class="arithmatex">\(S\)</span> 且连续，微分与乘子公式）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，<span class="arithmatex">\(\alpha,\beta\in\mathbb N^n\)</span> 为任意多重指标。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(\widehat\varphi\in S(\mathbb R^n)\)</span>，即 <span class="arithmatex">\(F:S(\mathbb R^n)\to S(\mathbb R^n)\)</span> 是线性映射，并且对任意多重指标 <span class="arithmatex">\(\alpha\)</span> 有</p>
+<div class="arithmatex">\[
+F(D_x^\alpha\varphi)=\xi^\alpha F(\varphi),\qquad
+F(x^\alpha\varphi)=(-D_\xi)^\alpha F(\varphi)
+\]</div>
+<p>进一步，<span class="arithmatex">\(F\)</span> 是 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 上的连续线性映射：若 <span class="arithmatex">\(\varphi_j\to 0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，则 <span class="arithmatex">\(\widehat{\varphi_j}\to 0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。</p>
+<p>两条等式的含义是：对 <span class="arithmatex">\(x\)</span> 求导在频率侧变成乘 <span class="arithmatex">\(\xi^\alpha\)</span>；乘自变量 <span class="arithmatex">\(x^\alpha\)</span> 在频率侧变成 <span class="arithmatex">\((-D_\xi)^\alpha\)</span>，符号与 <span class="arithmatex">\(i\)</span> 因子已由 <span class="arithmatex">\(D_{x_j}=\frac1i\partial_{x_j}\)</span> 约定吸收。</p>
+</div>
+<div class="admonition lemma">
+<p class="admonition-title">引理 3.1（Gauss 核的 Fourier 变换）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(g(x)=e^{-|x|^2/2}\)</span>，<span class="arithmatex">\(x\in\mathbb R^n\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+\widehat g(\xi)=(2\pi)^{n/2}e^{-|\xi|^2/2}
+\]</div>
+<p>且其总质量为</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}\widehat g(\xi)\,d\xi=(2\pi)^n
+\]</div>
+<p>Gauss 函数的 Fourier 变换仍是 Gauss 函数；归一化常数 <span class="arithmatex">\((2\pi)^{n/2}\)</span> 来自一维 Gauss 积分 <span class="arithmatex">\(\int_{\mathbb R}e^{-t^2/2}\,dt=\sqrt{2\pi}\)</span>，多维由乘积分解得到。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.2（反演公式与连续逆映射）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\varphi,\psi\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(F:S(\mathbb R^n)\to S(\mathbb R^n)\)</span> 有连续的逆映射 <span class="arithmatex">\(F^{-1}\)</span>，对每个 <span class="arithmatex">\(x\in\mathbb R^n\)</span> 成立</p>
+<div class="arithmatex">\[
+\varphi(x)=F^{-1}\widehat\varphi(x)=(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\xi}\widehat\varphi(\xi)\,d\xi
+\]</div>
+<p>即 <span class="arithmatex">\(F^{-1}F\varphi=\varphi\)</span>，并且 <span class="arithmatex">\(FF^{-1}\psi=\psi\)</span>。<span class="arithmatex">\(F^{-1}\)</span> 同样是 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 上的连续线性映射。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.3（双线性配对的转移公式）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f,g\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+\langle\widehat f,g\rangle=\langle f,\widehat g\rangle
+\]</div>
+<p>配对为双线性，不取复共轭。该公式是把函数侧 Fourier 公式推广到 <span class="arithmatex">\(S'\)</span> 上的桥梁：两侧分别是 <span class="arithmatex">\(S\)</span> 上的配对，积分由 <span class="arithmatex">\(f,g\in L^1\)</span> 及其变换的可积性保证。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.4（卷积定理与乘积定理）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f,g\in S(\mathbb R^n)\)</span>；卷积 <span class="arithmatex">\((f*g)(x)=\int_{\mathbb R^n}f(y)g(x-y)\,dy\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+\widehat{f*g}=\widehat f\cdot\widehat g
+\]</div>
+<div class="arithmatex">\[
+\widehat{fg}=(2\pi)^{-n}\bigl(\widehat f*\widehat g\bigr)
+\]</div>
+<p>第一式把卷积变成频率侧的普通乘积；第二式把空间侧的乘积变成频率侧的卷积，并带归一化常数 <span class="arithmatex">\((2\pi)^{-n}\)</span>，该常数来自 <span class="arithmatex">\(g\)</span> 的逆变换公式。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.5（<span class="arithmatex">\(S\)</span> 包含于各 <span class="arithmatex">\(L^q\)</span>，<span class="arithmatex">\(L^p\)</span> 函数诱导缓增分布）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，<span class="arithmatex">\(1\le q&lt;\infty\)</span>；<span class="arithmatex">\(f\in L^p(\mathbb R^n)\)</span>，<span class="arithmatex">\(1\le p\le\infty\)</span>，共轭指数 <span class="arithmatex">\(q\)</span> 满足 <span class="arithmatex">\(\frac1p+\frac1q=1\)</span>（<span class="arithmatex">\(p=\infty\)</span> 时 <span class="arithmatex">\(q=1\)</span>，<span class="arithmatex">\(p=1\)</span> 时 <span class="arithmatex">\(q=\infty\)</span>）。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(\varphi\in L^q(\mathbb R^n)\)</span>，即 <span class="arithmatex">\(S(\mathbb R^n)\subset L^q(\mathbb R^n)\)</span>；且由</p>
+<div class="arithmatex">\[
+\langle f,\varphi\rangle=\int_{\mathbb R^n}f(x)\varphi(x)\,dx
+\]</div>
+<p>定义的泛函是 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 上的连续线性泛函，故 <span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>。通常陈述的范围为 <span class="arithmatex">\(1\le p&lt;\infty\)</span>；<span class="arithmatex">\(p=\infty\)</span> 情形改用 <span class="arithmatex">\(\|\varphi\|_{L^1}\)</span> 估计，结论同样成立。</p>
+<p>证明见 4.1 节（<span class="arithmatex">\(S\subset L^q\)</span>）与 4.10 节（<span class="arithmatex">\(L^p\)</span> 函数诱导缓增分布）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.6（<span class="arithmatex">\(S'\)</span> 上的微分与乘子公式）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\alpha\in\mathbb N^n\)</span> 为任意多重指标。</p>
+<p><strong>结论</strong>：在 <span class="arithmatex">\(S'(\mathbb R^n)\)</span> 中成立广义相等关系</p>
+<div class="arithmatex">\[
+\widehat{D_x^\alpha f}=\xi^\alpha\widehat f,\qquad
+\widehat{x^\alpha f}=(-D_\xi)^\alpha\widehat f
+\]</div>
+<p>公式与函数侧（定理 3.1）形式相同；推导经配对转移完成，每一步参与配对的试验函数仍属于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.7（缓增分布与急减函数卷积的 Fourier 公式）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in S(\mathbb R^n)\)</span>；卷积按第 2 章分布卷积的形式定义为 <span class="arithmatex">\((f*g)(x)=\langle f(y),g(x-y)\rangle\)</span>。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(f*g\)</span> 是缓增 <span class="arithmatex">\(C^\infty\)</span> 函数，且在 <span class="arithmatex">\(S'(\mathbb R^n)\)</span> 中成立</p>
+<div class="arithmatex">\[
+F(f*g)=\widehat f\cdot\widehat g
+\]</div>
+<p>即分布与急减函数的卷积在频率侧仍对应乘积。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.8（紧支广义函数的 Fourier 变换）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>，即 <span class="arithmatex">\(g\)</span> 是紧支广义函数。</p>
+<p><strong>结论</strong>：其 Fourier 变换为缓增 <span class="arithmatex">\(C^\infty\)</span> 函数，对每个 <span class="arithmatex">\(\xi\in\mathbb R^n\)</span> 由配对给出</p>
+<div class="arithmatex">\[
+\widehat g(\xi)=\bigl\langle g(x),e^{-ix\cdot\xi}\bigr\rangle
+\]</div>
+<p>即紧支分布的变换不是分布，而是一个各阶导数至多按多项式增长的光滑函数。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-smathbb-rnsubset-lqmathbb-rn-35">4.1 急减性给出可积性：<span class="arithmatex">\(S(\mathbb R^n)\subset L^q(\mathbb R^n)\)</span>（定理 3.5 前半）</h3>
+<p>取整数 <span class="arithmatex">\(N&gt;n/2\)</span>。可积权函数 <span class="arithmatex">\((1+|x|^2)^{-N}\)</span> 在 <span class="arithmatex">\(\mathbb R^n\)</span> 上可积：在单位球外用极坐标，径向部分由 <span class="arithmatex">\(\int_1^\infty r^{n-1-2N}\,dr\)</span> 控制，<span class="arithmatex">\(2N&gt;n\)</span> 时该积分收敛。</p>
+<p>设 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>。由定义 3.2，对任意多项式 <span class="arithmatex">\(P(x)\)</span>，乘积 <span class="arithmatex">\(P(x)\varphi(x)\)</span> 在全空间有界。于是</p>
+<div class="arithmatex">\[
+|\varphi(x)|\le \sup_{z\in\mathbb R^n}(1+|z|^2)^N|\varphi(z)|\cdot(1+|x|^2)^{-N}
+\]</div>
+<p>其中 <span class="arithmatex">\((1+|x|^2)^N\)</span> 展开后是有限个单项式 <span class="arithmatex">\(x^\gamma\)</span> 的和，其有界性由 <span class="arithmatex">\(S\)</span> 的条件保证。积分得</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}|\varphi(x)|\,dx
+\le
+\sup_z(1+|z|^2)^N|\varphi(z)|\int_{\mathbb R^n}(1+|x|^2)^{-N}\,dx
+\le C\sum_{|\gamma|\le 2N}\sup_x|x^\gamma\varphi(x)|&lt;\infty
+\]</div>
+<p>故 <span class="arithmatex">\(\varphi\in L^1(\mathbb R^n)\)</span>。</p>
+<p>对 <span class="arithmatex">\(1\le q&lt;\infty\)</span>，把上式用于 <span class="arithmatex">\(|\varphi|^q\)</span>：</p>
+<div class="arithmatex">\[
+|\varphi(x)|^q\le
+\sup_z\bigl((1+|z|^2)^N|\varphi(z)|\bigr)^q(1+|x|^2)^{-Nq}
+\]</div>
+<p>因 <span class="arithmatex">\(q\ge1\)</span>，有 <span class="arithmatex">\(Nq\ge N\)</span>，在 <span class="arithmatex">\(|x|\)</span> 较大处 <span class="arithmatex">\((1+|x|^2)^{-Nq}\le(1+|x|^2)^{-N}\)</span>，单位球内被有界值控制。故 <span class="arithmatex">\(\int|\varphi|^q&lt;\infty\)</span>，即 <span class="arithmatex">\(\varphi\in L^q(\mathbb R^n)\)</span>。<span class="arithmatex">\(q=\infty\)</span> 情形直接由 <span class="arithmatex">\(\varphi\)</span> 有界得到。这就是定理 3.5 的空间包含部分。</p>
+<h3 id="42-31">4.2 微分变乘子、乘子变微分（定理 3.1 的两条等式）</h3>
+<p>先证 <span class="arithmatex">\(F(D_{x_j}\varphi)=\xi_jF(\varphi)\)</span>。由 <span class="arithmatex">\(D_{x_j}=\frac1i\partial_{x_j}\)</span>，沿 <span class="arithmatex">\(x_j\)</span> 作一维分部积分：</p>
+<div class="arithmatex">\[
+F(D_{x_j}\varphi)(\xi)
+=
+\int_{\mathbb R^n}e^{-ix\cdot\xi}\frac1i\partial_{x_j}\varphi(x)\,dx
+\]</div>
+<p>边界项在 <span class="arithmatex">\(|x_j|\to\infty\)</span> 处消失：<span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，故 <span class="arithmatex">\(\varphi\)</span> 在每个方向都急减趋于零，分部积分的边界贡献为零。于是</p>
+<div class="arithmatex">\[
+F(D_{x_j}\varphi)(\xi)
+=
+-\frac1i\int_{\mathbb R^n}\varphi(x)\,\partial_{x_j}e^{-ix\cdot\xi}\,dx
+\]</div>
+<p>由 <span class="arithmatex">\(\partial_{x_j}e^{-ix\cdot\xi}=-i\xi_j e^{-ix\cdot\xi}\)</span>，得</p>
+<div class="arithmatex">\[
+-\frac1i(-i\xi_j)\int_{\mathbb R^n}e^{-ix\cdot\xi}\varphi(x)\,dx
+=
+\xi_jF(\varphi)(\xi)
+\]</div>
+<p>逐个坐标重复，得到多重指标形式</p>
+<div class="arithmatex">\[
+F(D_x^\alpha\varphi)=\xi^\alpha F(\varphi)
+\]</div>
+<p>再证 <span class="arithmatex">\(F(x_j\varphi)=(-D_{\xi_j})F(\varphi)\)</span>。对频率变量求导时，由 <span class="arithmatex">\(\partial_{\xi_j}e^{-ix\cdot\xi}=-ix_j e^{-ix\cdot\xi}\)</span>，有</p>
+<div class="arithmatex">\[
+(-D_{\xi_j})e^{-ix\cdot\xi}
+=
+-\frac1i(-ix_j)e^{-ix\cdot\xi}
+=
+x_j e^{-ix\cdot\xi}
+\]</div>
+<p>积分号下可以对 <span class="arithmatex">\(\xi_j\)</span> 求导：<span class="arithmatex">\(|x_j\varphi(x)|\in L^1(\mathbb R^n)\)</span>，求导后的被积函数被 <span class="arithmatex">\(|x_j\varphi(x)|\)</span> 一致控制，满足含参积分求导的条件。因此</p>
+<div class="arithmatex">\[
+F(x_j\varphi)(\xi)
+=
+\int_{\mathbb R^n}e^{-ix\cdot\xi}x_j\varphi(x)\,dx
+=
+(-D_{\xi_j})F(\varphi)(\xi)
+\]</div>
+<p>迭代各坐标即得</p>
+<div class="arithmatex">\[
+F(x^\alpha\varphi)=(-D_\xi)^\alpha F(\varphi)
+\]</div>
+<h3 id="43-f-s-31">4.3 <span class="arithmatex">\(F\)</span> 保持 <span class="arithmatex">\(S\)</span> 且连续（定理 3.1 的映射部分）</h3>
+<p><strong>光滑性</strong>：<span class="arithmatex">\(\varphi\in S(\mathbb R^n)\subset C^\infty(\mathbb R^n)\)</span>，且对任意 <span class="arithmatex">\(\beta\)</span>，<span class="arithmatex">\(x^\beta\varphi\in L^1(\mathbb R^n)\)</span>。积分号下可对 <span class="arithmatex">\(\xi\)</span> 逐阶求导，故 <span class="arithmatex">\(\widehat\varphi\in C^\infty(\mathbb R^n)\)</span>。</p>
+<p><strong>带权导数估计</strong>：固定多重指标 <span class="arithmatex">\(\alpha,\beta\)</span>。由 4.2 的两条等式，<span class="arithmatex">\(D_\xi^\beta\widehat\varphi=(-1)^{|\beta|}F(x^\beta\varphi)\)</span>，再用 <span class="arithmatex">\(F(D_x^\alpha u)=\xi^\alpha F u\)</span>，得</p>
+<div class="arithmatex">\[
+\xi^\alpha D_\xi^\beta\widehat\varphi(\xi)
+=
+(-1)^{|\beta|}F\bigl(D_x^\alpha[x^\beta\varphi]\bigr)(\xi)
+\]</div>
+<p>因 <span class="arithmatex">\(|e^{-ix\cdot\xi}|=1\)</span>，</p>
+<div class="arithmatex">\[
+\sup_\xi|\xi^\alpha D_\xi^\beta\widehat\varphi(\xi)|
+\le
+\int_{\mathbb R^n}\bigl|D_x^\alpha[x^\beta\varphi](x)\bigr|\,dx
+\]</div>
+<p>由多重指标 Leibniz 公式展开</p>
+<div class="arithmatex">\[
+D_x^\alpha[x^\beta\varphi]
+=
+\sum_{\gamma\le\alpha}\binom{\alpha}{\gamma}
+(D_x^\gamma x^\beta)\,D_x^{\alpha-\gamma}\varphi
+\]</div>
+<p>其中 <span class="arithmatex">\(D_x^\gamma x^\beta\)</span> 是次数为 <span class="arithmatex">\(|\beta|-|\gamma|\)</span> 的多项式（若 <span class="arithmatex">\(\gamma\not\le\beta\)</span> 则该项为零）。每项乘可积权 <span class="arithmatex">\((1+|x|^2)^{-N}\)</span> 后，正幂权展开为有限个单项式，被相应的 <span class="arithmatex">\(S\)</span> 上确界控制。于是右端不超过有限个 <span class="arithmatex">\(\sup_x|x^\nu D_x^\delta\varphi(x)|\)</span> 的线性组合，对 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span> 有限。故 <span class="arithmatex">\(\widehat\varphi\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>连续性</strong>：上述估计中常数只依赖 <span class="arithmatex">\(\alpha,\beta,N\)</span>，与 <span class="arithmatex">\(\varphi\)</span> 无关。若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，有限和中的每个上确界随 <span class="arithmatex">\(j\to\infty\)</span> 趋于零，因此 <span class="arithmatex">\(\widehat{\varphi_j}\to0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。线性性直接来自积分对函数的线性。</p>
+<h3 id="44-gauss-fourier-31">4.4 Gauss 核的 Fourier 变换（引理 3.1）</h3>
+<p>先处理一维 <span class="arithmatex">\(g(x)=e^{-x^2/2}\)</span>。配方得</p>
+<div class="arithmatex">\[
+e^{-ix\xi}e^{-x^2/2}
+=
+e^{-\xi^2/2}e^{-(x+i\xi)^2/2}
+\]</div>
+<p>对整函数 <span class="arithmatex">\(e^{-z^2/2}\)</span> 在端点为 <span class="arithmatex">\(\pm R\)</span>、<span class="arithmatex">\(\pm R+i\xi\)</span> 的矩形上用 Cauchy 积分定理。两条竖边积分的模不超过 <span class="arithmatex">\(|\xi|e^{-R^2/2+\xi^2/2}\)</span>，令 <span class="arithmatex">\(R\to\infty\)</span> 时趋于零；两条水平线上的积分相等，故平移后的积分与实轴上的积分相等：</p>
+<div class="arithmatex">\[
+\int_{\mathbb R}e^{-(x+i\xi)^2/2}\,dx
+=
+\int_{\mathbb R}e^{-x^2/2}\,dx
+\]</div>
+<p>一维 Gauss 积分由极坐标计算：</p>
+<div class="arithmatex">\[
+\left(\int_{\mathbb R}e^{-x^2/2}\,dx\right)^2
+=
+2\pi\int_0^\infty e^{-r^2/2}r\,dr
+=
+2\pi
+\]</div>
+<p>故 <span class="arithmatex">\(\int_{\mathbb R}e^{-x^2/2}\,dx=\sqrt{2\pi}\)</span>，从而</p>
+<div class="arithmatex">\[
+\widehat g(\xi)=\sqrt{2\pi}\,e^{-\xi^2/2}
+\]</div>
+<p>多维情形 <span class="arithmatex">\(g(x)=\prod_{j=1}^n e^{-x_j^2/2}\)</span>，各因子绝对可积，由 Fubini 定理分解为一维积分的乘积：</p>
+<div class="arithmatex">\[
+\widehat g(\xi)
+=
+\prod_{j=1}^n\sqrt{2\pi}\,e^{-\xi_j^2/2}
+=
+(2\pi)^{n/2}e^{-|\xi|^2/2}
+\]</div>
+<p>其总质量为</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}\widehat g(\xi)\,d\xi
+=
+(2\pi)^{n/2}\int_{\mathbb R^n}e^{-|\xi|^2/2}\,d\xi
+=
+(2\pi)^{n/2}(2\pi)^{n/2}
+=
+(2\pi)^n
+\]</div>
+<h3 id="45-32">4.5 反演公式（定理 3.2）</h3>
+<p>直接把 <span class="arithmatex">\(\widehat\varphi\)</span> 的定义代回逆变换积分，双重积分在频率方向没有衰减因子，不能立即交换积分次序。为此插入 Gauss 正则化因子 <span class="arithmatex">\(g(\varepsilon\xi)=e^{-\varepsilon^2|\xi|^2/2}\)</span>，<span class="arithmatex">\(\varepsilon&gt;0\)</span>，考察</p>
+<div class="arithmatex">\[
+I_\varepsilon(x)=\int_{\mathbb R^n}e^{ix\cdot\xi}\widehat\varphi(\xi)g(\varepsilon\xi)\,d\xi
+\]</div>
+<p>固定 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 时，双重积分绝对收敛（控制函数由 <span class="arithmatex">\(\|\varphi\|_{L^1}\)</span> 与 <span class="arithmatex">\(\varepsilon^{-n}\|g\|_{L^1}\)</span> 给出），可用 Fubini 定理交换次序。代入 <span class="arithmatex">\(\widehat\varphi(\xi)=\int e^{-iy\cdot\xi}\varphi(y)\,dy\)</span>：</p>
+<div class="arithmatex">\[
+I_\varepsilon(x)
+=
+\int_{\mathbb R^n}\varphi(y)
+\left(\int_{\mathbb R^n}e^{i(x-y)\cdot\xi}g(\varepsilon\xi)\,d\xi\right)dy
+\]</div>
+<p>对内层积分令 <span class="arithmatex">\(\eta=\varepsilon\xi\)</span>，<span class="arithmatex">\(d\xi=\varepsilon^{-n}d\eta\)</span>，得</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}e^{i(x-y)\cdot\xi}g(\varepsilon\xi)\,d\xi
+=
+\varepsilon^{-n}\widehat g\!\left(\frac{y-x}{\varepsilon}\right)
+\]</div>
+<p>（<span class="arithmatex">\(\widehat g\)</span> 为偶函数，负号可去掉。）再令 <span class="arithmatex">\(y=x+\varepsilon z_1\)</span>，<span class="arithmatex">\(dy=\varepsilon^n dz_1\)</span>，两项缩放抵消：</p>
+<div class="arithmatex">\[
+I_\varepsilon(x)=\int_{\mathbb R^n}\varphi(x+\varepsilon z_1)\widehat g(z_1)\,dz_1
+\]</div>
+<p>现在令 <span class="arithmatex">\(\varepsilon\to0\)</span>。</p>
+<ul>
+<li>左侧：<span class="arithmatex">\(g(\varepsilon\xi)\to1\)</span>，被积函数被 <span class="arithmatex">\(|\widehat\varphi(\xi)|\)</span> 控制，而 <span class="arithmatex">\(\widehat\varphi\in L^1(\mathbb R^n)\)</span>，由控制收敛定理</li>
+</ul>
+<div class="arithmatex">\[
+I_\varepsilon(x)\longrightarrow\int_{\mathbb R^n}e^{ix\cdot\xi}\widehat\varphi(\xi)\,d\xi
+\]</div>
+<ul>
+<li>右侧：<span class="arithmatex">\(\varphi(x+\varepsilon z_1)\to\varphi(x)\)</span>，被积函数被 <span class="arithmatex">\(\sup|\varphi|\,|\widehat g(z_1)|\)</span> 控制，<span class="arithmatex">\(\widehat g\in L^1(\mathbb R^n)\)</span>，由控制收敛定理</li>
+</ul>
+<div class="arithmatex">\[
+I_\varepsilon(x)\longrightarrow\varphi(x)\int_{\mathbb R^n}\widehat g(z_1)\,dz_1
+=
+(2\pi)^n\varphi(x)
+\]</div>
+<p>两侧极限相等，故</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}e^{ix\cdot\xi}\widehat\varphi(\xi)\,d\xi=(2\pi)^n\varphi(x)
+\]</div>
+<p>两边乘 <span class="arithmatex">\((2\pi)^{-n}\)</span> 即得反演公式。<span class="arithmatex">\(F^{-1}\)</span> 把 <span class="arithmatex">\(S\)</span> 映入 <span class="arithmatex">\(S\)</span> 且连续，是因为它由反射（保持 <span class="arithmatex">\(S\)</span> 的上确界条件）与连续线性映射 <span class="arithmatex">\(F\)</span> 复合而成；<span class="arithmatex">\(F^{-1}F\varphi=\varphi\)</span> 与 <span class="arithmatex">\(FF^{-1}\psi=\psi\)</span> 由反演公式分别代入 <span class="arithmatex">\(\varphi\)</span> 与 <span class="arithmatex">\(\psi\)</span> 得到。</p>
+<h3 id="46-fourier">4.6 反射、平移、缩放与二次 Fourier 变换</h3>
+<p><strong>反射</strong>。设 <span class="arithmatex">\(\check\varphi(x)=\varphi(-x)\)</span>。令 <span class="arithmatex">\(y=-x\)</span>，Jacobian 绝对值为 <span class="arithmatex">\(1\)</span>，则</p>
+<div class="arithmatex">\[
+F(\check\varphi)(\xi)
+=
+\int_{\mathbb R^n}e^{-ix\cdot\xi}\varphi(-x)\,dx
+=
+\int_{\mathbb R^n}e^{iy\cdot\xi}\varphi(y)\,dy
+=
+\check{\widehat\varphi}(\xi)
+=
+(2\pi)^nF^{-1}\varphi(\xi)
+\]</div>
+<p><strong>平移</strong>。记 <span class="arithmatex">\(\tau_h\varphi(x)=\varphi(x-h)\)</span>。令 <span class="arithmatex">\(y=x-h\)</span>，<span class="arithmatex">\(e^{-ix\cdot\xi}=e^{-iy\cdot\xi}e^{-ih\cdot\xi}\)</span>，故</p>
+<div class="arithmatex">\[
+F(\tau_h\varphi)(\xi)=e^{-ih\cdot\xi}F(\varphi)(\xi)
+\]</div>
+<p>把频率变量平移 <span class="arithmatex">\(\xi\mapsto\xi-h\)</span> 代入定义，得</p>
+<div class="arithmatex">\[
+\tau_hF(\varphi)(\xi)=F(e^{ix\cdot h}\varphi)(\xi)
+\]</div>
+<p><strong>缩放</strong>。设 <span class="arithmatex">\(c\in\mathbb R\setminus\{0\}\)</span>。令 <span class="arithmatex">\(y=cx\)</span>，<span class="arithmatex">\(dx=|c|^{-n}dy\)</span>，则</p>
+<div class="arithmatex">\[
+F(\varphi(cx))(\xi)=|c|^{-n}\widehat\varphi(\xi/c)
+\]</div>
+<p>把自变量换成 <span class="arithmatex">\(x/c\)</span>，对称地有</p>
+<div class="arithmatex">\[
+\widehat\varphi(c\xi)=|c|^{-n}F(\varphi(x/c))(\xi)
+\]</div>
+<p>若 <span class="arithmatex">\(\varphi\)</span> 是 <span class="arithmatex">\(k\)</span> 次齐次函数，即 <span class="arithmatex">\(\varphi(cx)=|c|^k\varphi(x)\)</span>，代入上式得变换后的齐次阶数</p>
+<div class="arithmatex">\[
+\widehat\varphi(c\xi)=|c|^{-(n+k)}\widehat\varphi(\xi)
+\]</div>
+<p><strong>二次变换</strong>。由反演公式 <span class="arithmatex">\(F^{-1}\varphi=(2\pi)^{-n}F(\check\varphi)\)</span> 与反射关系，<span class="arithmatex">\(F\)</span> 作用两次得到</p>
+<div class="arithmatex">\[
+F^2\varphi(x)=(2\pi)^n\check\varphi(x)=(2\pi)^n\varphi(-x)
+\]</div>
+<p>即 <span class="arithmatex">\(F^2\)</span> 等于 <span class="arithmatex">\((2\pi)^n\)</span> 乘以反射算子。该式在 <span class="arithmatex">\(S'\)</span> 上同样成立（定理 3.6 的推广）。</p>
+<h3 id="47-34">4.7 卷积定理与乘积定理（定理 3.4）</h3>
+<p><strong>卷积仍在 <span class="arithmatex">\(S\)</span> 中</strong>。设 <span class="arithmatex">\(f,g\in S(\mathbb R^n)\)</span>。展开 <span class="arithmatex">\(x^\alpha=[y+(x-y)]^\alpha\)</span>，逐项估计</p>
+<div class="arithmatex">\[
+x^\alpha\partial_x^\beta(f*g)(x)
+=
+\sum_{\gamma\le\alpha}\binom{\alpha}{\gamma}
+\int y^\gamma f(y)(x-y)^{\alpha-\gamma}\partial_z^\beta g(x-y)\,dy
+\]</div>
+<p>每项被 <span class="arithmatex">\(\|y^\gamma f\|_{L^1}\sup_z|z^{\alpha-\gamma}\partial_z^\beta g(z)|\)</span> 控制，有限项之和有限，故 <span class="arithmatex">\(f*g\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>卷积定理</strong>。展开卷积：</p>
+<div class="arithmatex">\[
+F(f*g)(\xi)
+=
+\int_{\mathbb R^n}e^{-ix\cdot\xi}\left(\int_{\mathbb R^n}f(y)g(x-y)\,dy\right)dx
+\]</div>
+<p>双重绝对积分为 <span class="arithmatex">\(\|f\|_{L^1}\|g\|_{L^1}&lt;\infty\)</span>，可用 Fubini。令 <span class="arithmatex">\(z=x-y\)</span>，指数拆为两项：</p>
+<div class="arithmatex">\[
+F(f*g)(\xi)
+=
+\int_{\mathbb R^n}f(y)e^{-iy\cdot\xi}\,dy
+\int_{\mathbb R^n}g(z)e^{-iz\cdot\xi}\,dz
+=
+\widehat f(\xi)\widehat g(\xi)
+\]</div>
+<p><strong>乘积定理</strong>。对 <span class="arithmatex">\(g\)</span> 使用逆变换公式</p>
+<div class="arithmatex">\[
+g(x)=(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\eta}\widehat g(\eta)\,d\eta
+\]</div>
+<p>代入 <span class="arithmatex">\(F(fg)\)</span>，双重绝对积分以 <span class="arithmatex">\((2\pi)^{-n}\|f\|_{L^1}\|\widehat g\|_{L^1}\)</span> 为上界，Fubini 可用：</p>
+<div class="arithmatex">\[
+F(fg)(\xi)
+=
+(2\pi)^{-n}\int_{\mathbb R^n}\widehat g(\eta)
+\left(\int_{\mathbb R^n}f(x)e^{-ix\cdot(\xi-\eta)}\,dx\right)d\eta
+=
+(2\pi)^{-n}\int_{\mathbb R^n}\widehat g(\eta)\widehat f(\xi-\eta)\,d\eta
+\]</div>
+<p>内层正是 <span class="arithmatex">\(\widehat f(\xi-\eta)\)</span>，故</p>
+<div class="arithmatex">\[
+\widehat{fg}=(2\pi)^{-n}(\widehat f*\widehat g)
+\]</div>
+<p>常数 <span class="arithmatex">\((2\pi)^{-n}\)</span> 来自 <span class="arithmatex">\(g\)</span> 的逆变换公式，不能省略。</p>
+<h3 id="48-33">4.8 双线性配对的转移公式（定理 3.3）</h3>
+<p>设 <span class="arithmatex">\(f,g\in S(\mathbb R^n)\)</span>。由变换定义与 Fubini 定理（绝对积分以 <span class="arithmatex">\(\|f\|_{L^1}\|g\|_{L^1}\)</span> 为界）：</p>
+<div class="arithmatex">\[
+\langle\widehat f,g\rangle
+=
+\int_{\mathbb R^n}\widehat f(\xi)g(\xi)\,d\xi
+=
+\int_{\mathbb R^n}f(y)\left(\int_{\mathbb R^n}e^{-iy\cdot\xi}g(\xi)\,d\xi\right)dy
+=
+\langle f,\widehat g\rangle
+\]</div>
+<p>配对不取复共轭，指数 <span class="arithmatex">\(-iy\cdot\xi\)</span> 对两侧对称，换序后负指数随 <span class="arithmatex">\(g\)</span> 一同转移到另一侧。该公式是把函数侧全部 Fourier 公式推广到 <span class="arithmatex">\(S'\)</span> 的桥梁。</p>
+<h3 id="49">4.9 缓增分布的有限和判据</h3>
+<p><span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span> 的连续性等价于：存在非负整数 <span class="arithmatex">\(k,m\)</span> 与常数 <span class="arithmatex">\(C_{k,m}&gt;0\)</span>，使得对所有 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，</p>
+<div class="arithmatex">\[
+|\langle f,\varphi\rangle|
+\le
+C_{k,m}\sum_{\substack{|\alpha|\le k\\|\beta|\le m}}
+\sup_{x\in\mathbb R^n}|x^\alpha D_x^\beta\varphi(x)|
+\]</div>
+<p><strong>由估计推出连续</strong>：若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>，上式右端有限和中的每个上确界趋于零，故 <span class="arithmatex">\(\langle f,\varphi_j\rangle\to0\)</span>。</p>
+<p><strong>由连续推出估计</strong>：反证。若不存在这样的 <span class="arithmatex">\(k,m,C_{k,m}\)</span>，则对每个正整数 <span class="arithmatex">\(j\)</span>，可取 <span class="arithmatex">\(\varphi_j\in S(\mathbb R^n)\)</span> 使</p>
+<div class="arithmatex">\[
+|\langle f,\varphi_j\rangle|
+&gt;
+j\sum_{\substack{|\alpha|\le j\\|\beta|\le j}}
+\sup_x|x^\alpha D_x^\beta\varphi_j(x)|
+\]</div>
+<p>此时 <span class="arithmatex">\(\langle f,\varphi_j\rangle\neq0\)</span>。令 <span class="arithmatex">\(\psi_j=\varphi_j/\langle f,\varphi_j\rangle\)</span>，则 <span class="arithmatex">\(\langle f,\psi_j\rangle=1\)</span>，且有限和小于 <span class="arithmatex">\(1/j\)</span>。对任意固定的多重指标 <span class="arithmatex">\(\alpha,\beta\)</span>，当 <span class="arithmatex">\(j\ge\max(|\alpha|,|\beta|)\)</span> 时对应的上确界已包含在有限和中并随 <span class="arithmatex">\(j\to\infty\)</span> 趋于零，故 <span class="arithmatex">\(\psi_j\to0\)</span> 于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。由连续性应有 <span class="arithmatex">\(\langle f,\psi_j\rangle\to0\)</span>，与 <span class="arithmatex">\(\langle f,\psi_j\rangle=1\)</span> 矛盾。</p>
+<h3 id="410-lp-35">4.10 <span class="arithmatex">\(L^p\)</span> 函数、缓增光滑函数与光滑乘子（定理 3.5 后半）</h3>
+<p><strong><span class="arithmatex">\(L^p\)</span> 函数给出缓增分布</strong>。设 <span class="arithmatex">\(f\in L^p(\mathbb R^n)\)</span>，共轭指数 <span class="arithmatex">\(q\)</span> 满足 <span class="arithmatex">\(\frac1p+\frac1q=1\)</span>。由 Hölder 不等式</p>
+<div class="arithmatex">\[
+|\langle f,\varphi\rangle|
+=
+\left|\int_{\mathbb R^n}f(x)\varphi(x)\,dx\right|
+\le
+\|f\|_{L^p}\|\varphi\|_{L^q}
+\]</div>
+<p>由 4.1，<span class="arithmatex">\(\|\varphi\|_{L^q}\)</span> 被有限个 <span class="arithmatex">\(S\)</span> 上确界线性控制，故右端满足 4.9 的有限和估计，<span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>。<span class="arithmatex">\(p=\infty\)</span> 时 <span class="arithmatex">\(q=1\)</span>，改用 <span class="arithmatex">\(\|\varphi\|_{L^1}\)</span> 估计；<span class="arithmatex">\(p=1\)</span> 时 <span class="arithmatex">\(q=\infty\)</span>，用 <span class="arithmatex">\(\sup|\varphi|\)</span> 估计。</p>
+<p><strong>缓增光滑函数给出缓增分布</strong>。设 <span class="arithmatex">\(a(x)\)</span> 是缓增 <span class="arithmatex">\(C^\infty\)</span> 函数，其零阶导数满足 <span class="arithmatex">\(|a(x)|\le C_0(1+|x|^2)^{N_0}\)</span>。取整数 <span class="arithmatex">\(N&gt;N_0+\frac n2\)</span>，插入可积权（此时 <span class="arithmatex">\(N-N_0&gt;\frac n2\)</span>，保证 <span class="arithmatex">\((1+|x|^2)^{N_0-N}\)</span> 在 <span class="arithmatex">\(\mathbb R^n\)</span> 上可积，且自然满足 <span class="arithmatex">\(N&gt;n/2\)</span>）：</p>
+<div class="arithmatex">\[
+\left|\int_{\mathbb R^n}a(x)\varphi(x)\,dx\right|
+\le
+C_0\int_{\mathbb R^n}(1+|x|^2)^{N_0}|\varphi(x)|\,dx
+=
+C_0\int_{\mathbb R^n}(1+|x|^2)^{N_0-N}
+\cdot(1+|x|^2)^N|\varphi(x)|\,dx
+\]</div>
+<p>第二个因子的上确界有限（Schwartz 性质），第一个因子所配权在 <span class="arithmatex">\(\mathbb R^n\)</span> 可积，故积分有限，<span class="arithmatex">\(a\in S'(\mathbb R^n)\)</span>。</p>
+<p><strong>缓增光滑函数作为 <span class="arithmatex">\(S'\)</span> 的乘子</strong>。对 <span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle af,\varphi\rangle=\langle f,a\varphi\rangle
+\]</div>
+<p>合法性需要 <span class="arithmatex">\(a\varphi\in S(\mathbb R^n)\)</span> 且 <span class="arithmatex">\(\varphi\mapsto a\varphi\)</span> 连续。由 Leibniz 公式</p>
+<div class="arithmatex">\[
+x^\alpha D_x^\beta(a\varphi)
+=
+\sum_{\gamma\le\beta}\binom{\beta}{\gamma}
+x^\alpha(D_x^\gamma a)(D_x^{\beta-\gamma}\varphi)
+\]</div>
+<p><span class="arithmatex">\(D_x^\gamma a\)</span> 被多项式控制，取整数 <span class="arithmatex">\(M\ge\max_{\gamma\le\beta}N_\gamma\)</span>，每项被 <span class="arithmatex">\(|x^\alpha|(1+|x|^2)^M|D_x^{\beta-\gamma}\varphi|\)</span> 控制，展开为有限个 <span class="arithmatex">\(S\)</span> 上确界之和，常数与 <span class="arithmatex">\(\varphi\)</span> 一致。故 <span class="arithmatex">\(a\varphi\in S\)</span>，且有限和估计对 <span class="arithmatex">\(\varphi\)</span> 一致，乘子定义合法。</p>
+<h3 id="411-s-36">4.11 <span class="arithmatex">\(S'\)</span> 上的微分与乘子公式（定理 3.6）</h3>
+<p>先定义广义 Fourier 变换与逆变换：对 <span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>，<span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，</p>
+<div class="arithmatex">\[
+\langle\widehat f,\varphi\rangle=\langle f,\widehat\varphi\rangle,\qquad
+\langle F^{-1}f,\varphi\rangle=\langle f,F^{-1}\varphi\rangle
+\]</div>
+<p>因为 <span class="arithmatex">\(F,F^{-1}:S\to S\)</span> 都是连续线性映射，右侧是 <span class="arithmatex">\(S\)</span> 上的连续线性泛函，定义合法；若 <span class="arithmatex">\(f_j\to f\)</span> 于 <span class="arithmatex">\(S'\)</span>，取试验函数为 <span class="arithmatex">\(\widehat\varphi\)</span> 即得 <span class="arithmatex">\(\widehat f_j\to\widehat f\)</span>。</p>
+<p><strong>微分公式</strong>。设 <span class="arithmatex">\(\alpha\)</span> 为多重指标。由分布微分定义（第 1 章），</p>
+<div class="arithmatex">\[
+\langle\widehat{D_x^\alpha f},\varphi\rangle
+=
+\langle D_x^\alpha f,\widehat\varphi\rangle
+=
+(-1)^{|\alpha|}\langle f,D_x^\alpha\widehat\varphi\rangle
+=
+\langle f,(-D_x)^\alpha\widehat\varphi\rangle
+\]</div>
+<p>由函数侧乘子公式，<span class="arithmatex">\((-D_x)^\alpha\widehat\varphi=F(\xi^\alpha\varphi)\)</span>（源变量为 <span class="arithmatex">\(\xi\)</span>，输出变量为 <span class="arithmatex">\(x\)</span>），故</p>
+<div class="arithmatex">\[
+\langle\widehat{D_x^\alpha f},\varphi\rangle
+=
+\langle f,F(\xi^\alpha\varphi)\rangle
+=
+\langle\widehat f,\xi^\alpha\varphi\rangle
+=
+\langle\xi^\alpha\widehat f,\varphi\rangle
+\]</div>
+<p><strong>乘子公式</strong>。同理，</p>
+<div class="arithmatex">\[
+\langle\widehat{x^\alpha f},\varphi\rangle
+=
+\langle x^\alpha f,\widehat\varphi\rangle
+=
+\langle f,x^\alpha\widehat\varphi\rangle
+\]</div>
+<p>由函数侧微分公式 <span class="arithmatex">\(F(D_\xi^\alpha\varphi)=x^\alpha\widehat\varphi\)</span>，</p>
+<div class="arithmatex">\[
+\langle\widehat{x^\alpha f},\varphi\rangle
+=
+\langle f,F(D_\xi^\alpha\varphi)\rangle
+=
+\langle\widehat f,D_\xi^\alpha\varphi\rangle
+=
+\langle(-D_\xi)^\alpha\widehat f,\varphi\rangle
+\]</div>
+<p>每一步参与配对的试验函数仍是 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 中的元素，由定理 3.1 保证其合法性。</p>
+<h3 id="412-s-s-fourier-37">4.12 <span class="arithmatex">\(S'\)</span> 与 <span class="arithmatex">\(S\)</span> 卷积的光滑性与 Fourier 公式（定理 3.7）</h3>
+<p><strong>光滑性与增长阶</strong>。设 <span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span>，<span class="arithmatex">\(g\in S(\mathbb R^n)\)</span>，卷积写成</p>
+<div class="arithmatex">\[
+(f*g)(x)=\langle f(y),g(x-y)\rangle
+\]</div>
+<p>固定 <span class="arithmatex">\(x\)</span> 后 <span class="arithmatex">\(g(x-\cdot)\in S(\mathbb R^n)\)</span>。展开 <span class="arithmatex">\(y^\alpha=[x-(x-y)]^\alpha\)</span>，可得</p>
+<div class="arithmatex">\[
+\sup_y|y^\alpha D_y^\beta g(x-y)|
+\le
+\sum_{\gamma\le\alpha}\binom{\alpha}{\gamma}
+|x^{\alpha-\gamma}|
+\sup_z|z^\gamma D_z^\beta g(z)|
+\]</div>
+<p>沿任意坐标对 <span class="arithmatex">\(g(x-y)\)</span> 取差商，一阶 Taylor 公式带二阶余项，上式保证每个加权导数上确界中的余项为 <span class="arithmatex">\(O(|h|)\)</span>，故可在 <span class="arithmatex">\(S\)</span> 中对 <span class="arithmatex">\(x\)</span> 求导，再与 <span class="arithmatex">\(f\)</span> 配对：</p>
+<div class="arithmatex">\[
+D_x^\nu(f*g)(x)=\langle f(y),D_x^\nu g(x-y)\rangle
+\]</div>
+<p>代入 <span class="arithmatex">\(f\)</span> 的有限和估计（4.9），右端各阶导数都至多按 <span class="arithmatex">\(x\)</span> 的多项式增长，故 <span class="arithmatex">\(f*g\)</span> 是缓增 <span class="arithmatex">\(C^\infty\)</span> 函数。</p>
+<p><strong>Fourier 公式</strong>。由第 2 章的卷积配对，<span class="arithmatex">\(\langle f*g,\varphi\rangle=\langle f,\check g*\varphi\rangle\)</span>。于是</p>
+<div class="arithmatex">\[
+\langle F(f*g),\varphi\rangle
+=
+\langle f*g,\widehat\varphi\rangle
+=
+\langle f,\check g*\widehat\varphi\rangle
+\]</div>
+<p>由二次变换公式 <span class="arithmatex">\(F^2g=(2\pi)^n\check g\)</span> 与乘积定理，<span class="arithmatex">\(\check g*\widehat\varphi=F(\widehat g\,\varphi)\)</span>：</p>
+<div class="arithmatex">\[
+F(\widehat g\,\varphi)
+=
+(2\pi)^{-n}\bigl(\widehat{\widehat g}*\widehat\varphi\bigr)
+=
+(2\pi)^{-n}(2\pi)^n(\check g*\widehat\varphi)
+=
+\check g*\widehat\varphi
+\]</div>
+<p>因此</p>
+<div class="arithmatex">\[
+\langle F(f*g),\varphi\rangle
+=
+\langle f,F(\widehat g\,\varphi)\rangle
+=
+\langle\widehat f,\widehat g\,\varphi\rangle
+=
+\langle\widehat f\,\widehat g,\varphi\rangle
+\]</div>
+<p>由 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span> 的任意性，<span class="arithmatex">\(F(f*g)=\widehat f\,\widehat g\)</span> 于 <span class="arithmatex">\(S'(\mathbb R^n)\)</span>。</p>
+<h3 id="413-fourier-38">4.13 紧支广义函数的 Fourier 变换（定理 3.8）</h3>
+<p>设 <span class="arithmatex">\(g\in E'(\mathbb R^n)\)</span>，取光滑截断函数 <span class="arithmatex">\(\chi\)</span>，在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 的邻域内恒等于 <span class="arithmatex">\(1\)</span>。指数 <span class="arithmatex">\(e^{-ix\cdot\xi}\)</span> 本身不是试验函数，但乘以 <span class="arithmatex">\(\chi\)</span> 后成为 <span class="arithmatex">\(D(\mathbb R^n)\)</span> 中元素；且两个这样的截断之差在 <span class="arithmatex">\(\operatorname{supp}g\)</span> 外为零，与 <span class="arithmatex">\(g\)</span> 的配对为零，故</p>
+<div class="arithmatex">\[
+\widehat g(\xi)=\langle g(x),e^{-ix\cdot\xi}\rangle
+=
+\langle g(x),\chi(x)e^{-ix\cdot\xi}\rangle
+\]</div>
+<p>与 <span class="arithmatex">\(\chi\)</span> 的选取无关。</p>
+<p><strong>光滑性</strong>。对 <span class="arithmatex">\(\xi\)</span> 求导可移入配对：</p>
+<div class="arithmatex">\[
+\partial_\xi^\alpha\widehat g(\xi)
+=
+\bigl\langle g(x),\chi(x)(-ix)^\alpha e^{-ix\cdot\xi}\bigr\rangle
+\]</div>
+<p><strong>增长阶</strong>。<span class="arithmatex">\(g\)</span> 在紧集 <span class="arithmatex">\(\operatorname{supp}g\)</span> 上满足有限阶估计。Leibniz 展开中，落在 <span class="arithmatex">\(\chi\)</span> 或多项式 <span class="arithmatex">\((-ix)^\alpha\)</span> 上的导数在固定紧集上有界；只有落在指数上的导数产生 <span class="arithmatex">\(\xi\)</span> 的多项式，次数不超过 <span class="arithmatex">\(g\)</span> 的有限阶 <span class="arithmatex">\(k\)</span>。故存在常数 <span class="arithmatex">\(C_\alpha\)</span> 使</p>
+<div class="arithmatex">\[
+|\partial_\xi^\alpha\widehat g(\xi)|\le C_\alpha(1+|\xi|)^k
+\]</div>
+<p><span class="arithmatex">\(\alpha\)</span> 改变时常数改变，但增长阶 <span class="arithmatex">\(k\)</span> 不变。因此 <span class="arithmatex">\(\widehat g\)</span> 是缓增 <span class="arithmatex">\(C^\infty\)</span> 函数。</p>
+<p><strong>与广义变换一致</strong>。任取 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，紧集上的有限阶估计配合 <span class="arithmatex">\(|\varphi(\xi)|\)</span> 的可积性，允许把积分移入配对，内层为 <span class="arithmatex">\(\chi(x)\widehat\varphi(x)\)</span>，所得正是 <span class="arithmatex">\(\langle g,\widehat\varphi\rangle=\langle\widehat g,\varphi\rangle\)</span>，故该点态公式表示的就是 <span class="arithmatex">\(g\)</span> 的广义 Fourier 变换。</p>
+<h3 id="414">4.14 算子象征与常系数、变系数的区别</h3>
+<p>设 <span class="arithmatex">\(P=\sum_{|\alpha|\le m}a_\alpha(x)D_x^\alpha\)</span>，象征 <span class="arithmatex">\(\sigma(x,\xi)=\sum_{|\alpha|\le m}a_\alpha(x)\xi^\alpha\)</span>。对 <span class="arithmatex">\(u\in S(\mathbb R^n)\)</span>，固定输出点 <span class="arithmatex">\(x\)</span>，把系数 <span class="arithmatex">\(a_\alpha(x)\)</span> 提出频率积分：</p>
+<div class="arithmatex">\[
+F^{-1}\bigl[\sigma(x,\xi)\widehat u(\xi)\bigr](x)
+=
+(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\xi}\sum_{|\alpha|\le m}a_\alpha(x)\xi^\alpha\widehat u(\xi)\,d\xi
+=
+\sum_{|\alpha|\le m}a_\alpha(x)F^{-1}\bigl[\xi^\alpha\widehat u\bigr](x)
+\]</div>
+<p>由微分公式 <span class="arithmatex">\(F^{-1}[\xi^\alpha\widehat u]=D_x^\alpha u\)</span>，故</p>
+<div class="arithmatex">\[
+F^{-1}\bigl[\sigma(x,\xi)\widehat u\bigr](x)
+=
+\sum_{|\alpha|\le m}a_\alpha(x)D_x^\alpha u(x)=Pu(x)
+\]</div>
+<p>即 <span class="arithmatex">\(P=F^{-1}\sigma(x,\xi)F\)</span>。</p>
+<p>需要特别注意：系数 <span class="arithmatex">\(a_\alpha(x)\)</span> 在逆变换积分之外，是输出点 <span class="arithmatex">\(x\)</span> 处的取值，<span class="arithmatex">\(x\)</span> 在这里是外部参数。只有当 <span class="arithmatex">\(a_\alpha\)</span> 全为常数时，象征才不含 <span class="arithmatex">\(x\)</span>，<span class="arithmatex">\(P\)</span> 才能直接读作频率侧的纯乘子复合；变系数情形不能把 <span class="arithmatex">\(a_\alpha(x)\)</span> 与 Fourier 逆变换随意交换。</p>
+<h3 id="415-fourier">4.15 用 Fourier 变换求常系数方程基本解的套路</h3>
+<p>对常系数线性偏微分算子 <span class="arithmatex">\(P(D)\)</span>，基本解 <span class="arithmatex">\(E\)</span> 满足 <span class="arithmatex">\(P(D)E=\delta\)</span>。在 <span class="arithmatex">\(S'(\mathbb R^n)\)</span> 上作 Fourier 变换，利用定理 3.6 的微分公式：</p>
+<div class="arithmatex">\[
+\sigma(\xi)\widehat E=\widehat\delta=1
+\]</div>
+<p>形式上 <span class="arithmatex">\(\widehat E=1/\sigma(\xi)\)</span>，再作逆变换得 <span class="arithmatex">\(E=F^{-1}(1/\sigma(\xi))\)</span>。实际执行分四步：</p>
+<ol>
+<li>变换：对方程两边作 Fourier 变换，把微分算子变成象征 <span class="arithmatex">\(\sigma(\xi)\)</span> 乘频率变量；</li>
+<li>频域代数：解出 <span class="arithmatex">\(\widehat E=1/\sigma(\xi)\)</span>，处理象征的零点（必要时按分布或主值意义理解）；</li>
+<li>逆变换：对 <span class="arithmatex">\(\widehat E\)</span> 作逆变换，得到 <span class="arithmatex">\(E\)</span> 的表达式；</li>
+<li>验证：在配对意义下验证 <span class="arithmatex">\(P(D)E=\delta\)</span>，并讨论齐次解与因果、反因果分支的选取。</li>
+</ol>
+<p>具体的一阶常系数算子基本解见第 4 章，热传导算子与波动方程的基本解分别见第 6 章、第 7 章；基本解不唯一，加上齐次方程的解仍是基本解。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.1 · 证明 Gauss 型函数 <span class="arithmatex">\(e^{-x^2}\in S(\mathbb R)\)</span></p>
+<p><strong>题目</strong>：证明 <span class="arithmatex">\(f(x)=e^{-x^2}\)</span> 属于 <span class="arithmatex">\(S(\mathbb R)\)</span>；并说明 <span class="arithmatex">\(e^{-|x|^2}\)</span> 属于 <span class="arithmatex">\(S(\mathbb R^n)\)</span>。</p>
+<p><strong>思路</strong>：先归纳证明任意阶导数仍是多项式乘 Gauss 函数，再核对任意单项式权乘该导数后的上确界有限。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：归纳证明 <span class="arithmatex">\(f^{(k)}(x)=P_k(x)e^{-x^2}\)</span>，其中 <span class="arithmatex">\(P_k\)</span> 是 <span class="arithmatex">\(k\)</span> 次多项式。<span class="arithmatex">\(k=0\)</span> 时 <span class="arithmatex">\(P_0=1\)</span>。若 <span class="arithmatex">\(f^{(k)}=P_ke^{-x^2}\)</span>，则</p>
+<div class="arithmatex">\[
+f^{(k+1)}(x)=\bigl(P_k'(x)-2xP_k(x)\bigr)e^{-x^2}
+\]</div>
+<p>括号内是 <span class="arithmatex">\(k+1\)</span> 次多项式，记为 <span class="arithmatex">\(P_{k+1}\)</span>，归纳成立。</p>
+<p><strong>第 2 步</strong>：对任意多重指标（一维下即非负整数）<span class="arithmatex">\(\alpha,\beta\)</span>，</p>
+<div class="arithmatex">\[
+x^\alpha f^{(\beta)}(x)=x^\alpha P_\beta(x)e^{-x^2}
+=\sum_{k=0}^{\alpha+\beta}c_k x^k e^{-x^2}
+\]</div>
+<p><strong>第 3 步</strong>：每个 <span class="arithmatex">\(x^k e^{-x^2}\)</span> 在 <span class="arithmatex">\(\mathbb R\)</span> 上有界。令其导数为零：</p>
+<div class="arithmatex">\[
+\bigl(x^k e^{-x^2}\bigr)'
+=
+(kx^{k-1}-2x^{k+1})e^{-x^2}=0
+\]</div>
+<p>驻点为 <span class="arithmatex">\(x=\pm\sqrt{k/2}\)</span>，其上 <span class="arithmatex">\(|x^k e^{-x^2}|=(k/2)^{k/2}e^{-k/2}\)</span>，有限；<span class="arithmatex">\(x\to\pm\infty\)</span> 时 Gauss 因子压倒多项式因子趋于零。故 <span class="arithmatex">\(\sup_x|x^k e^{-x^2}|&lt;\infty\)</span>，有限个有界项之和仍有界。</p>
+<p><strong>结果</strong>：对任意 <span class="arithmatex">\(\alpha,\beta\)</span>，<span class="arithmatex">\(\sup_x|x^\alpha\partial_x^\beta f(x)|&lt;\infty\)</span>，且 <span class="arithmatex">\(f\in C^\infty(\mathbb R)\)</span>，故 <span class="arithmatex">\(e^{-x^2}\in S(\mathbb R)\)</span>。多维情形 <span class="arithmatex">\(e^{-|x|^2}=\prod_{j=1}^n e^{-x_j^2}\)</span>，对各坐标重复上述归纳与有界性估计，即得 <span class="arithmatex">\(e^{-|x|^2}\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>验证</strong>：任取多项式 <span class="arithmatex">\(P(x)\)</span>，<span class="arithmatex">\(P(x)e^{-x^2}\)</span> 有界；任意阶导数仍是多项式乘 <span class="arithmatex">\(e^{-x^2}\)</span>，满足定义 3.2 的全部上确界条件。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.2 · <span class="arithmatex">\(S\)</span> 的等价刻画：多项式乘子与微分算子</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(P(\xi),Q(\xi)\)</span> 为常系数多项式。证明下列三个命题等价：(1) <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>；(2) 对任意 <span class="arithmatex">\(P,Q\)</span>，<span class="arithmatex">\(P(x)Q(D)\varphi\in S(\mathbb R^n)\)</span>；(3) 对任意 <span class="arithmatex">\(P,Q\)</span>，<span class="arithmatex">\(Q(D)\bigl[P(x)\varphi\bigr]\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>思路</strong>：沿 (1)⇒(2)⇒(3)⇒(1) 循环推进；(2)⇒(3) 的关键是 Leibniz 展开，把乘积的导数拆成多项式乘导数的有限和。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>(1)⇒(2)</strong>：<span class="arithmatex">\(\varphi\in S\)</span> 时，<span class="arithmatex">\(Q(D)\varphi\)</span> 仍是急减函数：各阶导数都保留 <span class="arithmatex">\(S\)</span> 的带权上确界条件；再乘多项式 <span class="arithmatex">\(P(x)\)</span>，定义 3.2 的上确界条件仍成立，故 <span class="arithmatex">\(P(x)Q(D)\varphi\in S\)</span>。</p>
+<p><strong>(2)⇒(3)</strong>：设 <span class="arithmatex">\(Q(D)=\sum_{|\beta|\le m}b_\beta D_x^\beta\)</span>。由多重指标 Leibniz 公式</p>
+<div class="arithmatex">\[
+D_x^\beta\bigl[P(x)\varphi\bigr]
+=
+\sum_{\gamma\le\beta}\binom{\beta}{\gamma}
+(D_x^\gamma P(x))\,D_x^{\beta-\gamma}\varphi
+\]</div>
+<p><span class="arithmatex">\(D_x^\gamma P\)</span> 仍是多项式。对每一项取 <span class="arithmatex">\(P_1(x)=D_x^\gamma P(x)\)</span>、<span class="arithmatex">\(Q_1(D)=D_x^{\beta-\gamma}\)</span>，由条件 (2)，<span class="arithmatex">\(P_1(x)Q_1(D)\varphi\in S\)</span>；有限个 <span class="arithmatex">\(S\)</span> 中元素之和仍在 <span class="arithmatex">\(S\)</span>，故 <span class="arithmatex">\(Q(D)[P(x)\varphi]\in S\)</span>。</p>
+<p><strong>(3)⇒(1)</strong>：在条件 (3) 中取 <span class="arithmatex">\(P(x)\equiv1\)</span>、<span class="arithmatex">\(Q(D)\equiv1\)</span>，直接得 <span class="arithmatex">\(1(D)[1\cdot\varphi]=\varphi\in S(\mathbb R^n)\)</span>。</p>
+<p><strong>结果</strong>：(1)、(2)、(3) 等价。</p>
+<p><strong>验证</strong>：若 <span class="arithmatex">\(\varphi\in S\)</span>，则多项式乘法、任意阶微分都保持 <span class="arithmatex">\(S\)</span>；反之条件 (3) 取平凡多项式即退回 <span class="arithmatex">\(\varphi\)</span> 本身，没有循环论证。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.3 · 证明 <span class="arithmatex">\(S(\mathbb R^n)\subset L^p(\mathbb R^n)\)</span></p>
+<p><strong>题目</strong>：证明每个急减函数都属于 <span class="arithmatex">\(L^p(\mathbb R^n)\)</span>，<span class="arithmatex">\(1\le p\le\infty\)</span>。</p>
+<p><strong>思路</strong>：取足够高次的可积权函数把多项式衰减分离出来，<span class="arithmatex">\(p\)</span> 有限时对 <span class="arithmatex">\(|\varphi|^p\)</span> 估计，<span class="arithmatex">\(p=\infty\)</span> 单独用有界性。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：取整数 <span class="arithmatex">\(N&gt;n/2\)</span>，则 <span class="arithmatex">\((1+|x|^2)^{-N}\)</span> 在 <span class="arithmatex">\(\mathbb R^n\)</span> 可积（极坐标径向积分 <span class="arithmatex">\(\int_1^\infty r^{n-1-2N}\,dr\)</span> 收敛）。</p>
+<p><strong>第 2 步</strong>：<span class="arithmatex">\(1\le p&lt;\infty\)</span> 时，由 <span class="arithmatex">\(\varphi\in S\)</span>，<span class="arithmatex">\(\sup_z(1+|z|^2)^N|\varphi(z)|&lt;\infty\)</span>，故</p>
+<div class="arithmatex">\[
+|\varphi(x)|^p
+\le
+\sup_z\bigl((1+|z|^2)^N|\varphi(z)|\bigr)^p(1+|x|^2)^{-Np}
+\]</div>
+<p>取 <span class="arithmatex">\(Np&gt;n\)</span>；在 <span class="arithmatex">\(|x|\)</span> 较大处 <span class="arithmatex">\((1+|x|^2)^{-Np}\le(1+|x|^2)^{-N}\)</span>，单位球内被有界值控制，积分有限。</p>
+<p><strong>第 3 步</strong>：<span class="arithmatex">\(p=\infty\)</span> 时，<span class="arithmatex">\(\varphi\in S\)</span> 直接给出 <span class="arithmatex">\(\sup_x|\varphi(x)|&lt;\infty\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(\varphi\in L^p(\mathbb R^n)\)</span> 对 <span class="arithmatex">\(1\le p\le\infty\)</span> 成立，即 <span class="arithmatex">\(S(\mathbb R^n)\subset L^p(\mathbb R^n)\)</span>。</p>
+<p><strong>验证</strong>：衰减趋零本身不能推出可积性；这里必须显式给出可积权 <span class="arithmatex">\((1+|x|^2)^{-N}\)</span> 并核对其径向积分收敛，不能只写"急减所以可积"。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.4 · 卷积定理与乘积定理的证明</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f,g\in S(\mathbb R^n)\)</span>，证明 <span class="arithmatex">\(\widehat{f*g}=\widehat f\,\widehat g\)</span> 与 <span class="arithmatex">\(\widehat{fg}=(2\pi)^{-n}(\widehat f*\widehat g)\)</span>。</p>
+<p><strong>思路</strong>：两式都先交代双重积分的绝对可积性再换序；卷积定理用 <span class="arithmatex">\(z=x-y\)</span> 换元，乘积定理先插入 <span class="arithmatex">\(g\)</span> 的逆变换公式。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（卷积定理）</strong>：</p>
+<div class="arithmatex">\[
+F(f*g)(\xi)
+=
+\int_{\mathbb R^n}e^{-ix\cdot\xi}\left(\int_{\mathbb R^n}f(y)g(x-y)\,dy\right)dx
+\]</div>
+<p>双重绝对积分为 <span class="arithmatex">\(\|f\|_{L^1}\|g\|_{L^1}&lt;\infty\)</span>，Fubini 可用。令 <span class="arithmatex">\(z=x-y\)</span>：</p>
+<div class="arithmatex">\[
+F(f*g)(\xi)
+=
+\int_{\mathbb R^n}f(y)e^{-iy\cdot\xi}\,dy
+\int_{\mathbb R^n}g(z)e^{-iz\cdot\xi}\,dz
+=
+\widehat f(\xi)\widehat g(\xi)
+\]</div>
+<p><strong>第 2 步（乘积定理）</strong>：由逆变换公式</p>
+<div class="arithmatex">\[
+g(x)=(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\eta}\widehat g(\eta)\,d\eta
+\]</div>
+<p>代入 <span class="arithmatex">\(F(fg)\)</span>，双重绝对积分以 <span class="arithmatex">\((2\pi)^{-n}\|f\|_{L^1}\|\widehat g\|_{L^1}\)</span> 为界，换序合法：</p>
+<div class="arithmatex">\[
+F(fg)(\xi)
+=
+(2\pi)^{-n}\int_{\mathbb R^n}\widehat g(\eta)
+\left(\int_{\mathbb R^n}f(x)e^{-ix\cdot(\xi-\eta)}\,dx\right)d\eta
+=
+(2\pi)^{-n}\int_{\mathbb R^n}\widehat g(\eta)\widehat f(\xi-\eta)\,d\eta
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(\widehat{f*g}=\widehat f\,\widehat g\)</span>，<span class="arithmatex">\(\widehat{fg}=(2\pi)^{-n}(\widehat f*\widehat g)\)</span>。</p>
+<p><strong>验证</strong>：乘积定理的 <span class="arithmatex">\((2\pi)^{-n}\)</span> 来自逆变换公式；若换用其他归一化约定，该常数会改变，不能与卷积定理的无常数版本混用。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.5 · <span class="arithmatex">\(\delta\)</span>、常数 <span class="arithmatex">\(1\)</span> 与多项式的 Fourier 变换</p>
+<p><strong>题目</strong>：求 <span class="arithmatex">\(\widehat\delta\)</span>、<span class="arithmatex">\(F(1)\)</span> 以及 <span class="arithmatex">\(F(x^\alpha)\)</span>（<span class="arithmatex">\(\alpha\in\mathbb N^n\)</span>）。</p>
+<p><strong>思路</strong>：<span class="arithmatex">\(\delta\)</span> 用紧支分布变换的点态公式；常数 <span class="arithmatex">\(1\)</span> 用反演在零点的取值；多项式用 <span class="arithmatex">\(S'\)</span> 上的乘子公式由 <span class="arithmatex">\(F(1)\)</span> 推出。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\(\widehat\delta(\xi)=\langle\delta(x),e^{-ix\cdot\xi}\rangle=e^0=1\)</span>。</p>
+<p><strong>第 2 步</strong>：对任意 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，</p>
+<div class="arithmatex">\[
+\langle F(1),\varphi\rangle
+=
+\langle1,\widehat\varphi\rangle
+=
+\int_{\mathbb R^n}\widehat\varphi(\xi)\,d\xi
+\]</div>
+<p>由反演公式在 <span class="arithmatex">\(x=0\)</span> 处取值，<span class="arithmatex">\(\int\widehat\varphi(\xi)\,d\xi=(2\pi)^n\varphi(0)=(2\pi)^n\langle\delta,\varphi\rangle\)</span>。</p>
+<p><strong>第 3 步</strong>：由乘子公式 <span class="arithmatex">\(\widehat{x^\alpha f}=(-D_\xi)^\alpha\widehat f\)</span>，取 <span class="arithmatex">\(f=1\)</span>：</p>
+<div class="arithmatex">\[
+F(x^\alpha)=(-D_\xi)^\alpha F(1)=(2\pi)^n(-D_\xi)^\alpha\delta
+\]</div>
+<p>写成普通偏导数形式，因 <span class="arithmatex">\(D_\xi^\alpha=i^{-|\alpha|}\partial_\xi^\alpha\)</span>，有 <span class="arithmatex">\((-D_\xi)^\alpha=i^{|\alpha|}\partial_\xi^\alpha\)</span>，故</p>
+<div class="arithmatex">\[
+F(x^\alpha)=(2\pi)^n i^{|\alpha|}\partial_\xi^\alpha\delta
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(\widehat\delta=1\)</span>，<span class="arithmatex">\(F(1)=(2\pi)^n\delta\)</span>，<span class="arithmatex">\(F(x^\alpha)=(2\pi)^n(-D_\xi)^\alpha\delta=(2\pi)^n i^{|\alpha|}\partial_\xi^\alpha\delta\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(F(1)\)</span> 与 <span class="arithmatex">\(\widehat\delta\)</span> 互为对偶：<span class="arithmatex">\(F^2\delta=(2\pi)^n\check\delta=(2\pi)^n\delta\)</span>，与 <span class="arithmatex">\(F(1)=(2\pi)^n\delta\)</span> 一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.6 · 变系数线性偏微分算子的象征关系</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(P(x,D)=\sum_{|\alpha|\le m}a_\alpha(x)D_x^\alpha\)</span>，<span class="arithmatex">\(a_\alpha\in C^\infty(\mathbb R^n)\)</span>，象征 <span class="arithmatex">\(\sigma(x,\xi)=\sum_{|\alpha|\le m}a_\alpha(x)\xi^\alpha\)</span>。证明在 <span class="arithmatex">\(u\in S(\mathbb R^n)\)</span> 上 <span class="arithmatex">\(P=F^{-1}\sigma(x,\xi)F\)</span>，并说明变系数情形的含义。</p>
+<p><strong>思路</strong>：把象征乘 <span class="arithmatex">\(\widehat u\)</span> 后作逆变换，固定输出点 <span class="arithmatex">\(x\)</span> 把系数提出频率积分，逐项用微分公式。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：写出逆变换积分</p>
+<div class="arithmatex">\[
+F^{-1}\bigl[\sigma(x,\xi)\widehat u(\xi)\bigr](x)
+=
+(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\xi}
+\sum_{|\alpha|\le m}a_\alpha(x)\xi^\alpha\widehat u(\xi)\,d\xi
+\]</div>
+<p><strong>第 2 步</strong>：<span class="arithmatex">\(x\)</span> 固定时 <span class="arithmatex">\(a_\alpha(x)\)</span> 与频率积分无关，提出积分号：</p>
+<div class="arithmatex">\[
+=
+\sum_{|\alpha|\le m}a_\alpha(x)
+F^{-1}\bigl[\xi^\alpha\widehat u\bigr](x)
+\]</div>
+<p><strong>第 3 步</strong>：由微分公式 <span class="arithmatex">\(F^{-1}[\xi^\alpha\widehat u]=D_x^\alpha u\)</span>，故</p>
+<div class="arithmatex">\[
+F^{-1}\bigl[\sigma(x,\xi)\widehat u\bigr](x)
+=
+\sum_{|\alpha|\le m}a_\alpha(x)D_x^\alpha u(x)=Pu(x)
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(P=F^{-1}\sigma(x,\xi)F\)</span> 在 <span class="arithmatex">\(u\in S(\mathbb R^n)\)</span> 上成立。系数 <span class="arithmatex">\(a_\alpha(x)\)</span> 是输出点 <span class="arithmatex">\(x\)</span> 处的取值，<span class="arithmatex">\(x\)</span> 为外部参数；只有系数全为常数时，象征才不含 <span class="arithmatex">\(x\)</span>，算子才能读作频率侧的纯乘子复合，变系数情形不能把 <span class="arithmatex">\(a_\alpha(x)\)</span> 与逆变换交换。</p>
+<p><strong>验证</strong>：常系数情形下 <span class="arithmatex">\(P\)</span> 作用于 <span class="arithmatex">\(u\)</span> 等价于先变换、乘 <span class="arithmatex">\(\sigma(\xi)\)</span>、再逆变换，这是频域乘子法；变系数情形该积分只表示点态作用，不代表频域乘法。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.7 · 只对部分变量作 Fourier 变换</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(x\in\mathbb R^n\)</span>，<span class="arithmatex">\(y\in\mathbb R^m\)</span>，求 <span class="arithmatex">\(\delta(x,y)\)</span> 关于变量 <span class="arithmatex">\(x\)</span> 的 Fourier 变换 <span class="arithmatex">\(F_x\delta(x,y)\)</span>。</p>
+<p><strong>思路</strong>：在联合试验函数 <span class="arithmatex">\(\varphi(\xi,y)\in S(\mathbb R^{n+m})\)</span> 上配对，把 <span class="arithmatex">\(x\)</span> 方向的变换转移到试验函数上，再对 <span class="arithmatex">\(x\)</span> 积分。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：任取 <span class="arithmatex">\(\varphi(\xi,y)\in S(\mathbb R^{n+m})\)</span>。由广义变换的配对定义，</p>
+<div class="arithmatex">\[
+\langle F_x\delta(x,y),\varphi\rangle
+=
+\langle\delta(x,y),F_\xi\varphi\rangle
+\]</div>
+<p><strong>第 2 步</strong>：<span class="arithmatex">\(F_\xi\varphi(x,y)=\int_{\mathbb R^n}e^{-ix\cdot\xi}\varphi(\xi,y)\,d\xi\)</span>。由 <span class="arithmatex">\(\delta(x,y)\)</span> 的配对，在 <span class="arithmatex">\(x=0,y=0\)</span> 取值：</p>
+<div class="arithmatex">\[
+\langle\delta(x,y),F_\xi\varphi\rangle
+=
+\int_{\mathbb R^n}\varphi(\xi,0)\,d\xi
+\]</div>
+<p><strong>第 3 步</strong>：右端正是 <span class="arithmatex">\(\delta(y)\)</span> 与 <span class="arithmatex">\(\varphi\)</span> 的配对：</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}\varphi(\xi,0)\,d\xi
+=
+\langle\delta(y),\varphi\rangle
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(F_x\delta(x,y)=\delta(y)\)</span>，即对 <span class="arithmatex">\(x\)</span> 作变换后，剩余变量 <span class="arithmatex">\(y\)</span> 上仍为 Dirac 分布。</p>
+<p><strong>验证</strong>：部分变量变换保持联合 <span class="arithmatex">\(S\)</span> 空间：4.1 的估计可在固定 <span class="arithmatex">\(y\)</span> 时使用，再对 <span class="arithmatex">\(y\)</span> 施加导数与权并取上确界；配对中 <span class="arithmatex">\(\varphi(\xi,0)\)</span> 对 <span class="arithmatex">\(\xi\)</span> 可积，积分合法。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：归一化常数与 <span class="arithmatex">\((2\pi)\)</span> 的幂次记错</summary>
+<p><strong>错在哪</strong>：把逆变换写成不带 <span class="arithmatex">\((2\pi)^{-n}\)</span>，或把乘积定理的 <span class="arithmatex">\((2\pi)^{-n}\)</span> 漏掉，或把 Gauss 核总质量写成 <span class="arithmatex">\((2\pi)^{n/2}\)</span>。</p>
+<p><strong>为什么错</strong>：本章约定下变换指数为 <span class="arithmatex">\(-ix\cdot\xi\)</span>、逆变换指数为 <span class="arithmatex">\(ix\cdot\xi\)</span> 并整体带 <span class="arithmatex">\((2\pi)^{-n}\)</span>；<span class="arithmatex">\((2\pi)\)</span> 的幂次在反演、乘积定理、二次变换中反复出现，靠记忆容易错配。Gauss 核 <span class="arithmatex">\(g(x)=e^{-|x|^2/2}\)</span> 的变换为 <span class="arithmatex">\((2\pi)^{n/2}e^{-|\xi|^2/2}\)</span>，其总质量 <span class="arithmatex">\(\int\widehat g\,d\xi=(2\pi)^n\)</span>，两个 <span class="arithmatex">\((2\pi)^{n/2}\)</span> 相乘才是 <span class="arithmatex">\((2\pi)^n\)</span>。</p>
+<p><strong>正确做法</strong>：以本章记号表为准。常用等式固定为：逆变换带 <span class="arithmatex">\((2\pi)^{-n}\)</span>；<span class="arithmatex">\(\widehat{fg}=(2\pi)^{-n}(\widehat f*\widehat g)\)</span>；<span class="arithmatex">\(F^2f=(2\pi)^n\check f\)</span>；<span class="arithmatex">\(F(1)=(2\pi)^n\delta\)</span>。若题目改用其他归一化约定（例如变换与逆变换各带 <span class="arithmatex">\((2\pi)^{-n/2}\)</span>），全部常数要随之重算，不能照搬本章结果。</p>
+</details>
+<details class="note">
+<summary>卡点二：微分公式的符号与 <span class="arithmatex">\(i\)</span> 因子混乱</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(F(D_x^\alpha\varphi)=\xi^\alpha F\varphi\)</span> 写成带负号，或把 <span class="arithmatex">\(F(x^\alpha\varphi)=(-D_\xi)^\alpha F\varphi\)</span> 写成 <span class="arithmatex">\(D_\xi^\alpha\)</span>；在普通分布导数上也误用 <span class="arithmatex">\(D\)</span> 记号。</p>
+<p><strong>为什么错</strong>：符号来自两条不同路径。微分变乘子走分部积分，边界项消失后 <span class="arithmatex">\(D_{x_j}=\frac1i\partial_{x_j}\)</span> 与指数导数 <span class="arithmatex">\(-i\xi_j\)</span> 相消，结果为正号 <span class="arithmatex">\(\xi_j\)</span>；乘子变微分走对指数求导，<span class="arithmatex">\((-D_{\xi_j})e^{-ix\cdot\xi}=x_j e^{-ix\cdot\xi}\)</span>，故频率侧带负号。<span class="arithmatex">\(D_{x_j}=\frac1i\partial_{x_j}\)</span> 只是本章 Fourier 约定，第 1 章的普通分布微分仍写 <span class="arithmatex">\(\partial\)</span>。</p>
+<p><strong>正确做法</strong>：临场从指数导数重新推一遍符号：<span class="arithmatex">\(\partial_{x_j}e^{-ix\cdot\xi}=-i\xi_j e^{-ix\cdot\xi}\)</span>，<span class="arithmatex">\(\partial_{\xi_j}e^{-ix\cdot\xi}=-ix_j e^{-ix\cdot\xi}\)</span>；需要写成普通偏导数时，<span class="arithmatex">\((-D_\xi)^\alpha=i^{|\alpha|}\partial_\xi^\alpha\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点三：卷积定理与乘积定理的方向和常数混用</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(\widehat{f*g}=\widehat f\,\widehat g\)</span> 与 <span class="arithmatex">\(\widehat{fg}=(2\pi)^{-n}\widehat f*\widehat g\)</span> 对调，或在乘积定理中漏掉卷积号。</p>
+<p><strong>为什么错</strong>：空间侧的卷积对应频率侧的乘积，空间侧的乘积对应频率侧的卷积；两个方向互为对偶。常数 <span class="arithmatex">\((2\pi)^{-n}\)</span> 只出现在乘积定理一侧，来自 <span class="arithmatex">\(g\)</span> 的逆变换公式。</p>
+<p><strong>正确做法</strong>：记忆"卷积变乘积无常数，乘积变卷积带 <span class="arithmatex">\((2\pi)^{-n}\)</span>"；做题时先写双重积分的绝对可积上界，再决定能否 Fubini，常数随逆变换公式带入。</p>
+</details>
+<details class="note">
+<summary>卡点四：把变系数算子当成频域纯乘子</summary>
+<p><strong>错在哪</strong>：对 <span class="arithmatex">\(P(x,D)=\sum a_\alpha(x)D_x^\alpha\)</span>，直接写成 <span class="arithmatex">\(F^{-1}\sigma(\xi)F\)</span> 并把 <span class="arithmatex">\(a_\alpha(x)\)</span> 与频率积分自由交换，仿佛 <span class="arithmatex">\(x\)</span> 也是频率变量。</p>
+<p><strong>为什么错</strong>：象征 <span class="arithmatex">\(\sigma(x,\xi)=\sum a_\alpha(x)\xi^\alpha\)</span> 中系数仍依赖空间变量 <span class="arithmatex">\(x\)</span>。逆变换积分中 <span class="arithmatex">\(x\)</span> 是固定的输出点（外部参数），<span class="arithmatex">\(a_\alpha(x)\)</span> 只能提出该频率积分，不能与逆变换或 <span class="arithmatex">\(\xi\)</span> 的多项式交换。只有常系数算子（<span class="arithmatex">\(a_\alpha\)</span> 为常数）才有纯粹的频域乘子。</p>
+<p><strong>正确做法</strong>：写算子关系时保留 <span class="arithmatex">\(\sigma(x,\xi)\)</span> 的 <span class="arithmatex">\(x\)</span>；解释积分时分三步：固定输出点 <span class="arithmatex">\(x\)</span> → 提出系数 → 逐项用微分公式。题目若给的是光滑无界增长系数，逐点积分仍成立，但 <span class="arithmatex">\(Pu\)</span> 是否仍属 <span class="arithmatex">\(S\)</span> 需另行核对增长条件。</p>
+</details>
+<details class="note">
+<summary>卡点五：把缓增分布当成普通函数写积分</summary>
+<p><strong>错在哪</strong>：对 <span class="arithmatex">\(f\in S'(\mathbb R^n)\)</span> 直接写 <span class="arithmatex">\(\widehat f(\xi)=\int e^{-ix\cdot\xi}f(x)\,dx\)</span>，或在配对中把分布换成点值函数。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(S'\)</span> 中一般元素不是局部可积函数，积分式没有定义；广义 Fourier 变换只能经配对 <span class="arithmatex">\(\langle\widehat f,\varphi\rangle=\langle f,\widehat\varphi\rangle\)</span> 定义，运算（微分、乘子、卷积）都要在试验函数上转移后核对合法性。</p>
+<p><strong>正确做法</strong>：涉及 <span class="arithmatex">\(S'\)</span> 的命题一律先任取 <span class="arithmatex">\(\varphi\in S(\mathbb R^n)\)</span>，写出两侧配对；每一步检查转移后的试验函数仍在 <span class="arithmatex">\(S\)</span> 中，最后由 <span class="arithmatex">\(\varphi\)</span> 的任意性得出广义相等。</p>
+</details>
+<details class="note">
+<summary>卡点六：反演证明中未经正则化就交换双重积分</summary>
+<p><strong>错在哪</strong>：直接把 <span class="arithmatex">\(\widehat\varphi\)</span> 的定义代入逆变换积分，交换 <span class="arithmatex">\(x,\xi\)</span> 次序后取极限，不提衰减因子。</p>
+<p><strong>为什么错</strong>：逆变换积分里频率方向没有衰减，双重积分缺少可积控制，Fubini 与控制收敛都不能直接用。必须先插入 Gauss 正则化因子 <span class="arithmatex">\(g(\varepsilon\xi)\)</span>，固定 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 时换序合法，再分别在两侧取 <span class="arithmatex">\(\varepsilon\to0\)</span> 的极限。</p>
+<p><strong>正确做法</strong>：按 4.5 的顺序：加因子 → Fubini → 两次换元（<span class="arithmatex">\(\eta=\varepsilon\xi\)</span>，<span class="arithmatex">\(y=x+\varepsilon z_1\)</span>）→ 两侧控制收敛 → 核质量 <span class="arithmatex">\((2\pi)^n\)</span> → 乘 <span class="arithmatex">\((2\pi)^{-n}\)</span>。两侧控制函数分别是 <span class="arithmatex">\(|\widehat\varphi(\xi)|\)</span> 与 <span class="arithmatex">\(\sup|\varphi|\,|\widehat g(z_1)|\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点七：混淆 <span class="arithmatex">\(E'\)</span> 变换与一般 <span class="arithmatex">\(S'\)</span> 变换的对象</summary>
+<p><strong>错在哪</strong>：对一般 <span class="arithmatex">\(f\in S'\)</span> 直接写 <span class="arithmatex">\(\widehat f(\xi)=\langle f,e^{-ix\cdot\xi}\rangle\)</span>，或忘记紧支条件是指数能够参与配对的前提。</p>
+<p><strong>为什么错</strong>：指数 <span class="arithmatex">\(e^{-ix\cdot\xi}\)</span> 不是试验函数（不紧支、不衰减），一般 <span class="arithmatex">\(S'\)</span> 泛函不能作用于它。只有 <span class="arithmatex">\(g\in E'\)</span>（紧支广义函数）才能借助截断函数在紧集上与指数配对；其变换结果是缓增 <span class="arithmatex">\(C^\infty\)</span> 函数，而一般 <span class="arithmatex">\(S'\)</span> 的变换仍是 <span class="arithmatex">\(S'\)</span> 中的分布。</p>
+<p><strong>正确做法</strong>：先判断对象属于 <span class="arithmatex">\(E'\)</span>、<span class="arithmatex">\(S'\)</span> 还是 <span class="arithmatex">\(S\)</span>：<span class="arithmatex">\(E'\)</span> 用点态配对公式，<span class="arithmatex">\(S'\)</span> 用对偶配对，<span class="arithmatex">\(S\)</span> 用积分式；证明 <span class="arithmatex">\(E'\)</span> 变换时先写截断独立性，再移入 <span class="arithmatex">\(\xi\)</span> 导数，最后核对与广义变换一致。</p>
+</details>
+<details class="note">
+<summary>卡点八：Gauss 函数的尺度与常数配套出错</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(e^{-|x|^2}\)</span> 的变换写成 <span class="arithmatex">\((2\pi)^{n/2}e^{-|\xi|^2/2}\)</span>，或混淆 <span class="arithmatex">\(e^{-|x|^2/2}\)</span> 与 <span class="arithmatex">\(e^{-|x|^2}\)</span> 两个尺度。</p>
+<p><strong>为什么错</strong>：引理 3.1 的核是 <span class="arithmatex">\(g(x)=e^{-|x|^2/2}\)</span>，变换为 <span class="arithmatex">\((2\pi)^{n/2}e^{-|\xi|^2/2}\)</span>；若核改为 <span class="arithmatex">\(e^{-|x|^2}\)</span>，配方法与尺度换元都会改变指数系数和归一化常数，必须重算，不能套用 <span class="arithmatex">\((2\pi)^{n/2}\)</span>。</p>
+<p><strong>正确做法</strong>：见到 Gauss 函数先确认指数是 <span class="arithmatex">\(-|x|^2/2\)</span> 还是 <span class="arithmatex">\(-|x|^2\)</span>；一维标准值 <span class="arithmatex">\(\int e^{-x^2/2}\,dx=\sqrt{2\pi}\)</span>，<span class="arithmatex">\(\int e^{-x^2}\,dx=\sqrt{\pi}\)</span>，多维由乘积分解得到维数因子。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">一条主线：函数侧把变换做完整，再经对偶推广到分布侧</p>
+<p>本章的主线是：先在急减空间 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 上用积分定义 Fourier 变换，证明它把微分变成乘子、把乘子变成微分、把卷积变成乘积，并由 Gauss 核正则化得到反演公式；再用配对转移公式 <span class="arithmatex">\(\langle\widehat f,\varphi\rangle=\langle f,\widehat\varphi\rangle\)</span>，把同一套微分、乘子、卷积公式推广到缓增分布 <span class="arithmatex">\(S'(\mathbb R^n)\)</span>。</p>
+<p>做题时按四步走：<strong>认对象</strong>（<span class="arithmatex">\(S\)</span>、<span class="arithmatex">\(L^p\)</span>、<span class="arithmatex">\(S'\)</span>、<span class="arithmatex">\(E'\)</span> 决定用积分还是配对）→ <strong>选公式</strong>（微分/乘子/平移/缩放/卷积/乘积，核对符号与 <span class="arithmatex">\((2\pi)\)</span> 常数）→ <strong>交代合法性</strong>（绝对可积、Fubini、控制收敛、试验函数仍在 <span class="arithmatex">\(S\)</span>）→ <strong>收尾</strong>（分布结果由试验函数任意性得出广义相等，基本解最后回到 <span class="arithmatex">\(PE=\delta\)</span> 验证）。后续章节的热核、波核与各类基本解，都是在这条主线上代入具体算子的象征。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-pde-ch2-convolution.html"><span class="pager-label">← 上一章</span><span class="pager-title">第 2 章 卷积</span></a><a class="pager-item next" href="2027-01-01-pde-ch4-general-theory.html"><span class="pager-label">下一章 →</span><span class="pager-title">第 4 章 偏微分方程一般理论</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本章要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-smathbb-rnsubset-lqmathbb-rn-35">4.1 急减性给出可积性：\(S(\mathbb R^n)\subset L^q(\mathbb R^n)\)（定理 3.5 前半）</a></li>
+<li><a href="#42-31">4.2 微分变乘子、乘子变微分（定理 3.1 的两条等式）</a></li>
+<li><a href="#43-f-s-31">4.3 \(F\) 保持 \(S\) 且连续（定理 3.1 的映射部分）</a></li>
+<li><a href="#44-gauss-fourier-31">4.4 Gauss 核的 Fourier 变换（引理 3.1）</a></li>
+<li><a href="#45-32">4.5 反演公式（定理 3.2）</a></li>
+<li><a href="#46-fourier">4.6 反射、平移、缩放与二次 Fourier 变换</a></li>
+<li><a href="#47-34">4.7 卷积定理与乘积定理（定理 3.4）</a></li>
+<li><a href="#48-33">4.8 双线性配对的转移公式（定理 3.3）</a></li>
+<li><a href="#49">4.9 缓增分布的有限和判据</a></li>
+<li><a href="#410-lp-35">4.10 \(L^p\) 函数、缓增光滑函数与光滑乘子（定理 3.5 后半）</a></li>
+<li><a href="#411-s-36">4.11 \(S'\) 上的微分与乘子公式（定理 3.6）</a></li>
+<li><a href="#412-s-s-fourier-37">4.12 \(S'\) 与 \(S\) 卷积的光滑性与 Fourier 公式（定理 3.7）</a></li>
+<li><a href="#413-fourier-38">4.13 紧支广义函数的 Fourier 变换（定理 3.8）</a></li>
+<li><a href="#414">4.14 算子象征与常系数、变系数的区别</a></li>
+<li><a href="#415-fourier">4.15 用 Fourier 变换求常系数方程基本解的套路</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

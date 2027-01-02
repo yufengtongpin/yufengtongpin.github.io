@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 定性与稳定性理论 · 与风同频</title>
+<meta name="description" content="从平衡点稳定性的定义出发，依次给出线性化特征根判别、Routh–Hurwitz 判据、Lyapunov 直接法与平面线性系统的奇点分类。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/changweifenfangcheng.html">常微分方程</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a></li><li><a href="2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a></li><li><a href="2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a></li><li><a href="2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a></li><li class="current"><a href="2027-01-01-ode-ch5-stability.html" aria-current="page">第五章 定性与稳定性理论</a></li><li><a href="2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a></li><li class="rail-full"><a href="2027-01-01-ode-full.html">常微分方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/changweifenfangcheng.html">常微分方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">常微分方程</span>
+      <h1 class="note-title">第五章 定性与稳定性理论</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 6529 字</span>
+        <span class="dot">·</span>
+        <span>预计 19 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=稳定性">稳定性</a><a class="tag tag-click" href="../search.html?tag=线性化">线性化</a><a class="tag tag-click" href="../search.html?tag=Routh-Hurwitz判据">Routh-Hurwitz判据</a><a class="tag tag-click" href="../search.html?tag=平面奇点">平面奇点</a><a class="tag tag-click" href="../search.html?tag=Lyapunov函数">Lyapunov函数</a><a class="tag tag-click" href="../search.html?tag=相图">相图</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-ode-full.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>此前各章的主要任务是把方程"解出来"：分离变量、积分因子、矩阵指数、待定系数法等。但对绝大多数非线性微分方程，通解写不出来，也不需要写出通解才能回答最关心的问题：扰动之后解会不会跑远？
+轨线在平衡点附近围成什么形状？</p>
+<p>定性理论（qualitative theory）不追求解公式，直接研究解族在相空间中的整体行为。本章只讨论两类最基础的问题：一是<strong>平衡点的稳定性</strong>——受到小扰动后解是回到平衡点、
+保持有界还是发散；二是<strong>平面线性系统的奇点分类与相图</strong>——平衡点附近的轨线究竟是结点、鞍点、焦点还是中心。</p>
+<h3 id="12">1.2 拿到问题怎么认</h3>
+<p>面对一个微分系统，先判断它属于哪一类问题，再选判别工具：</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>判别工具</th>
+<th>结论位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非线性系统平衡点是否稳定</td>
+<td>线性化矩阵的特征根（定理 5.1）</td>
+<td>3.1 节</td>
+</tr>
+<tr>
+<td>特征根不便直接求出</td>
+<td>Routh–Hurwitz 判据（定理 5.3）</td>
+<td>3.2 节</td>
+</tr>
+<tr>
+<td>临界情形，或能构造出正定函数 <span class="arithmatex">\(V(\boldsymbol{x})\)</span></td>
+<td>Lyapunov 直接法（定理 5.4、定理 5.5）</td>
+<td>3.3 节</td>
+</tr>
+<tr>
+<td>平面线性系统轨线的几何形状</td>
+<td>奇点分类表（定理 5.6）</td>
+<td>3.4 节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><strong>自治系统</strong>（autonomous system）：不显含自变量 <span class="arithmatex">\(t\)</span> 的一阶方程组
+  <span class="arithmatex">\(\dot{\boldsymbol{x}}=\boldsymbol{F}(\boldsymbol{x})\)</span>，其中 
+  <span class="arithmatex">\(\boldsymbol{x}\in D\subset\mathbb{R}^n\)</span>，<span class="arithmatex">\(\boldsymbol{F}:D\to\mathbb{R}^n\)</span>。本章的稳定性结论都针对自治系统。</li>
+<li><strong>平衡点 / 奇点</strong>（equilibrium point）：
+  满足 <span class="arithmatex">\(\boldsymbol{F}(\boldsymbol{x}_0)=\boldsymbol{0}\)</span> 的点 <span class="arithmatex">\(\boldsymbol{x}_0\)</span>；
+  常值函数 <span class="arithmatex">\(\boldsymbol{x}(t)\equiv\boldsymbol{x}_0\)</span> 就是系统的一个解。</li>
+<li><strong>Lyapunov 稳定</strong>（Lyapunov stable）：任意小扰动下解始终留在平衡点附近，定义见定义 5.1。</li>
+<li><strong>渐近稳定</strong>（asymptotically stable）：既 Lyapunov 稳定，又在扰动足够小时最终收敛到平衡点，定义见定义 5.2。</li>
+<li><strong>不稳定</strong>（unstable）：不满足 Lyapunov 稳定。</li>
+<li><strong>正定函数</strong>（positive definite function）：在平衡点处取零、其余位置恒正的连续可微函数，用作 Lyapunov 函数，定义见定义 5.5。</li>
+<li><strong>相平面与相图</strong>（phase plane, phase portrait）：以状态变量为坐标的平面称为相平面；系统的全部轨线在相平面上的分布图称为相图。</li>
+</ul>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.1（Lyapunov 稳定）</p>
+<p>设 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 是自治系统 <span class="arithmatex">\(\dot{\boldsymbol{x}}=\boldsymbol{F}(\boldsymbol{x})\)</span> 的平衡点，
+<span class="arithmatex">\(\boldsymbol{F}\)</span> 在 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 的邻域内连续。若对任意 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，
+存在 <span class="arithmatex">\(\delta=\delta(\varepsilon)&gt;0\)</span>，使得凡是初值满足
+<span class="arithmatex">\(\|\boldsymbol{x}(0)-\boldsymbol{x}_0\|&lt;\delta\)</span> 的解 <span class="arithmatex">\(\boldsymbol{x}(t)\)</span>，在所有 <span class="arithmatex">\(t\geq 0\)</span> 上都满足
+<span class="arithmatex">\(\|\boldsymbol{x}(t)-\boldsymbol{x}_0\|&lt;\varepsilon\)</span>，则称平衡点 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 是 Lyapunov 稳定的。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.2（渐近稳定）</p>
+<p>称 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 渐近稳定，若它同时满足两条：</p>
+<p>（i）<span class="arithmatex">\(\boldsymbol{x}_0\)</span> 是定义 5.1 意义下的 Lyapunov 稳定；</p>
+<p>（ii）存在 <span class="arithmatex">\(\delta_0&gt;0\)</span>，使得凡是初值满足 <span class="arithmatex">\(\|\boldsymbol{x}(0)-\boldsymbol{x}_0\|&lt;\delta_0\)</span> 的解，都有
+<span class="arithmatex">\(\displaystyle\lim_{t\to\infty}\boldsymbol{x}(t)=\boldsymbol{x}_0\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.3（不稳定）</p>
+<p>若平衡点 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 不是定义 5.1 意义下的 Lyapunov 稳定，则称它不稳定。换言之，存在某个 <span class="arithmatex">\(\varepsilon_0&gt;0\)</span>，
+对任意 <span class="arithmatex">\(\delta&gt;0\)</span>，都有满足 <span class="arithmatex">\(\|\boldsymbol{x}(0)-\boldsymbol{x}_0\|&lt;\delta\)</span> 的解在某一时刻跑到 
+<span class="arithmatex">\(\|\boldsymbol{x}(t)-\boldsymbol{x}_0\|\geq\varepsilon_0\)</span> 的位置。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.4（轨线沿 <span class="arithmatex">\(V\)</span> 的导数）</p>
+<p>设 <span class="arithmatex">\(V(\boldsymbol{x})\in C^1(D)\)</span>。沿系统的轨线 <span class="arithmatex">\(\boldsymbol{x}(t)\)</span> 对 <span class="arithmatex">\(t\)</span> 求导，由复合函数求导法则，</p>
+<div class="arithmatex">\[
+\dot{V}(\boldsymbol{x})=\frac{\mathrm{d}}{\mathrm{d}t}V(\boldsymbol{x}(t))
+=\nabla V(\boldsymbol{x})\cdot\boldsymbol{F}(\boldsymbol{x})
+\]</div>
+<p>其中 <span class="arithmatex">\(\nabla V\)</span> 是 <span class="arithmatex">\(V\)</span> 关于状态变量的梯度。<span class="arithmatex">\(\dot{V}\)</span> 是只含状态变量的函数，不显含 <span class="arithmatex">\(t\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.5（正定、负定、常正、常负函数）</p>
+<p>设 <span class="arithmatex">\(V\in C^1(D)\)</span> 且 <span class="arithmatex">\(V(\boldsymbol{x}_0)=0\)</span>。</p>
+<p>（i）若对一切 <span class="arithmatex">\(\boldsymbol{x}\in D,\ \boldsymbol{x}\neq\boldsymbol{x}_0\)</span> 都有 <span class="arithmatex">\(V(\boldsymbol{x})&gt;0\)</span>，
+称 <span class="arithmatex">\(V\)</span> 正定；若 <span class="arithmatex">\(V(\boldsymbol{x})&lt;0\)</span>，称 <span class="arithmatex">\(V\)</span> 负定。</p>
+<p>（ii）若对一切 <span class="arithmatex">\(\boldsymbol{x}\in D\)</span> 都有 <span class="arithmatex">\(V(\boldsymbol{x})\geq 0\)</span>，称 <span class="arithmatex">\(V\)</span> 常正（半正定）；
+若 <span class="arithmatex">\(V(\boldsymbol{x})\leq 0\)</span>，称 <span class="arithmatex">\(V\)</span> 常负（半负定）。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自变量</td>
+<td><span class="arithmatex">\(t\)</span></td>
+<td>按全册约定，本章与第四章同用 <span class="arithmatex">\(t\)</span></td>
+</tr>
+<tr>
+<td>状态向量</td>
+<td><span class="arithmatex">\(\boldsymbol{x}(t)=(x_1(t),\dots,x_n(t))^T\)</span></td>
+<td>平面情形直接用坐标 <span class="arithmatex">\(x,y\)</span></td>
+</tr>
+<tr>
+<td>右端向量场</td>
+<td><span class="arithmatex">\(\boldsymbol{F}(\boldsymbol{x})=(F_1,\dots,F_n)^T\)</span></td>
+<td>自治系统，不显含 <span class="arithmatex">\(t\)</span></td>
+</tr>
+<tr>
+<td>平衡点</td>
+<td><span class="arithmatex">\(\boldsymbol{x}_0\)</span></td>
+<td>满足 <span class="arithmatex">\(\boldsymbol{F}(\boldsymbol{x}_0)=\boldsymbol{0}\)</span></td>
+</tr>
+<tr>
+<td>线性化矩阵</td>
+<td><span class="arithmatex">\(A_0=\left.\dfrac{\partial\boldsymbol{F}}{\partial\boldsymbol{x}}\right\rvert_{\boldsymbol{x}_0}\)</span></td>
+<td>即向量场的 Jacobian；避开第四章系数矩阵 <span class="arithmatex">\(A\)</span> 与 Jordan 标准型 <span class="arithmatex">\(J\)</span></td>
+</tr>
+<tr>
+<td>特征值</td>
+<td><span class="arithmatex">\(\lambda_1,\dots,\lambda_n\)</span>，实部记 <span class="arithmatex">\(\mathrm{Re}\lambda_i\)</span></td>
+<td>复根写作 <span class="arithmatex">\(\alpha\pm i\beta\)</span></td>
+</tr>
+<tr>
+<td>Lyapunov 函数</td>
+<td><span class="arithmatex">\(V(\boldsymbol{x})\)</span>，沿轨线导数记 <span class="arithmatex">\(\dot{V}\)</span></td>
+<td>见定义 5.4、5.5</td>
+</tr>
+<tr>
+<td>平面线性系统系数</td>
+<td><span class="arithmatex">\(a,b,c,d\)</span>；迹 <span class="arithmatex">\(\tau=a+d\)</span>；行列式 <span class="arithmatex">\(\delta=ad-bc\)</span></td>
+<td>仅在定理 5.6 与例 5.1 中使用</td>
+</tr>
+<tr>
+<td>Lyapunov 方程中的矩阵</td>
+<td><span class="arithmatex">\(C\)</span>（给定正定对称）、<span class="arithmatex">\(B\)</span>（待定对称）、<span class="arithmatex">\(D=B_1-B_2\)</span>、<span class="arithmatex">\(G(t)=e^{A_0^Tt}De^{A_0t}\)</span></td>
+<td>仅在定理 5.5 与 4.7 节使用</td>
+</tr>
+<tr>
+<td>指数衰减估计常数</td>
+<td><span class="arithmatex">\(K&gt;0,\ \mu&gt;0\)</span>，使 <span class="arithmatex">\(\lVert e^{A_0t}\rVert\le Ke^{-\mu t}\)</span>（<span class="arithmatex">\(t\ge 0\)</span>）</td>
+<td>仅在 4.7 节使用</td>
+</tr>
+<tr>
+<td>Jordan 标准型记号</td>
+<td><span class="arithmatex">\(A_0=TJT^{-1}\)</span>，第 <span class="arithmatex">\(k\)</span> 块 <span class="arithmatex">\(J_k=\lambda_kE+N_k\)</span>，<span class="arithmatex">\(N_k^{m_k}=0\)</span></td>
+<td>仅在 4.7 节使用，沿用第四章 4.5 节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<h3 id="31">3.1 线性化判定</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.1（一阶近似判定，Lyapunov 间接法）</p>
+<p><strong>条件</strong>：设 <span class="arithmatex">\(\boldsymbol{F}\in C^1(D)\)</span>，<span class="arithmatex">\(\boldsymbol{x}_0\in D\)</span> 是平衡点 
+<span class="arithmatex">\(\boldsymbol{F}(\boldsymbol{x}_0)=\boldsymbol{0}\)</span>，线性化矩阵
+<span class="arithmatex">\(A_0=\left.\dfrac{\partial\boldsymbol{F}}{\partial\boldsymbol{x}}\right|_{\boldsymbol{x}_0}\)</span>，其特
+征值为 <span class="arithmatex">\(\lambda_1,\dots,\lambda_n\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<p>（i）若 <span class="arithmatex">\(\max\limits_i\mathrm{Re}\lambda_i&lt;0\)</span>，则 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 渐近稳定；</p>
+<p>（ii）若存在某个 <span class="arithmatex">\(i\)</span> 使 <span class="arithmatex">\(\mathrm{Re}\lambda_i&gt;0\)</span>，则 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 不稳定；</p>
+<p>（iii）若所有特征值都满足 <span class="arithmatex">\(\mathrm{Re}\lambda_i\leq 0\)</span>，且至少有一个 <span class="arithmatex">\(\mathrm{Re}\lambda_i=0\)</span>（临界情形），
+仅靠线性化矩阵不能判定非线性系统的稳定性，结论取决于高阶非线性项，需改用定理 5.4 的 Lyapunov 直接法。</p>
+<p><code>[待核]</code> 第（iii）条临界情形的表述为通行标准写法；本条仅展开（i）（ii）两条，临界情形是否另有补充结论需进一步核实。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.2（线性系统 <span class="arithmatex">\(\dot{\boldsymbol{x}}=A_0\boldsymbol{x}\)</span> 的稳定性）</p>
+<p><strong>条件</strong>：设线性系统 <span class="arithmatex">\(\dot{\boldsymbol{x}}=A_0\boldsymbol{x}\)</span>，<span class="arithmatex">\(A_0\)</span> 的特征值为 <span class="arithmatex">\(\lambda_1,\dots,\lambda_n\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<p>（i）所有特征值满足 <span class="arithmatex">\(\mathrm{Re}\lambda_i&lt;0\)</span>：零解渐近稳定；</p>
+<p>（ii）存在特征值满足 <span class="arithmatex">\(\mathrm{Re}\lambda_i&gt;0\)</span>：零解不稳定；</p>
+<p>（iii）无正实部特征值；零实部特征值若均为一重根：零解 Lyapunov 稳定但非渐近稳定；若存在重数 <span class="arithmatex">\(\geq 2\)</span> 的零实部特征值：零解不稳定。</p>
+</div>
+<h3 id="32-routhhurwitz">3.2 Routh–Hurwitz 判据</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.3（Routh–Hurwitz 判据）</p>
+<p><strong>条件</strong>：设特征多项式为</p>
+<div class="arithmatex">\[
+P(\lambda)=a_0\lambda^n+a_1\lambda^{n-1}+\cdots+a_{n-1}\lambda+a_n=0,\qquad a_0&gt;0
+\]</div>
+<p>下标超出 <span class="arithmatex">\(n\)</span> 的系数一律取 <span class="arithmatex">\(0\)</span>。定义 Hurwitz 行列式</p>
+<div class="arithmatex">\[
+\Delta_1=a_1,\quad
+\Delta_2=\begin{vmatrix}a_1&amp;a_0\\a_3&amp;a_2\end{vmatrix},\quad
+\Delta_3=\begin{vmatrix}a_1&amp;a_0&amp;0\\a_3&amp;a_2&amp;a_1\\a_5&amp;a_4&amp;a_3\end{vmatrix}
+\]</div>
+<div class="arithmatex">\[
+\Delta_n=\begin{vmatrix}
+a_1&amp;a_0&amp;0&amp;\cdots&amp;0\\
+a_3&amp;a_2&amp;a_1&amp;\cdots&amp;0\\
+\vdots&amp;\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\
+a_{2n-1}&amp;a_{2n-2}&amp;a_{2n-3}&amp;\cdots&amp;a_n
+\end{vmatrix}
+\]</div>
+<p><strong>结论</strong>：<span class="arithmatex">\(P(\lambda)=0\)</span> 的全部根都具有负实部，当且仅当
+<span class="arithmatex">\(\Delta_1&gt;0,\ \Delta_2&gt;0,\ \dots,\ \Delta_n&gt;0\)</span>。</p>
+<p>两个常用低阶展开：</p>
+<ul>
+<li><span class="arithmatex">\(n=2\)</span>：<span class="arithmatex">\(P(\lambda)=a_0\lambda^2+a_1\lambda+a_2\)</span>，条件为 <span class="arithmatex">\(a_1&gt;0,\ a_2&gt;0\)</span>（连同 <span class="arithmatex">\(a_0&gt;0\)</span>）。</li>
+<li><span class="arithmatex">\(n=3\)</span>：<span class="arithmatex">\(P(\lambda)=a_0\lambda^3+a_1\lambda^2+a_2\lambda+a_3\)</span>，条件为
+  <span class="arithmatex">\(a_1&gt;0,\ a_1a_2-a_0a_3&gt;0,\ a_3&gt;0\)</span>。</li>
+</ul>
+</div>
+<h3 id="33-lyapunov">3.3 Lyapunov 直接法</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.4（Lyapunov 直接法：渐近稳定与不稳定）</p>
+<p><strong>条件</strong>：设 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 是平衡点，存在 <span class="arithmatex">\(C^1\)</span> 函数 <span class="arithmatex">\(V(\boldsymbol{x})\)</span>，<span class="arithmatex">\(V(\boldsymbol{x}_0)=0\)</span>，
+<span class="arithmatex">\(\dot{V}\)</span> 由定义 5.4 给出。</p>
+<p><strong>结论</strong>：</p>
+<p>（i）若 <span class="arithmatex">\(V\)</span> 正定且 <span class="arithmatex">\(\dot{V}\)</span> 负定，则 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 渐近稳定；</p>
+<p>（ii）若 <span class="arithmatex">\(V\)</span> 正定、<span class="arithmatex">\(\dot{V}\)</span> 常负，且集合 <span class="arithmatex">\(\{\boldsymbol{x}:\dot{V}(\boldsymbol{x})=0\}\)</span> 不包含除零解以外、
+<span class="arithmatex">\(t\geq t_0\)</span> 的整条正半轨线，则 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 渐近稳定；</p>
+<p>（iii）若 <span class="arithmatex">\(V\)</span> 正定且 <span class="arithmatex">\(\dot{V}\)</span> 正定，则 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 不稳定。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.5（线性系统的 Lyapunov 方程）</p>
+<p><strong>条件</strong>：设线性系统 <span class="arithmatex">\(\dot{\boldsymbol{x}}=A_0\boldsymbol{x}\)</span> 的零解渐近稳定
+（即 <span class="arithmatex">\(A_0\)</span> 的全部特征值满足 <span class="arithmatex">\(\mathrm{Re}\lambda_i&lt;0\)</span>），<span class="arithmatex">\(C\)</span> 是任给的正定对称矩阵。</p>
+<p><strong>结论</strong>：存在唯一的对称矩阵 <span class="arithmatex">\(B\)</span> 满足</p>
+<div class="arithmatex">\[
+A_0^TB+BA_0=-C
+\]</div>
+<p>且 <span class="arithmatex">\(B\)</span> 也是正定矩阵。取 <span class="arithmatex">\(V(\boldsymbol{x})=\boldsymbol{x}^TB\boldsymbol{x}\)</span>，则沿轨线有</p>
+<div class="arithmatex">\[
+\dot{V}=-\boldsymbol{x}^TC\boldsymbol{x}&lt;0\qquad(\boldsymbol{x}\neq\boldsymbol{0})
+\]</div>
+<p>故 <span class="arithmatex">\(V\)</span> 是该线性系统的一个 Lyapunov 函数。</p>
+<p>渐近稳定蕴含 <span class="arithmatex">\(\mathrm{Re}\lambda_i&lt;0\)</span>，从而对所有 <span class="arithmatex">\(i,j\)</span> 都有 <span class="arithmatex">\(\lambda_i+\lambda_j\neq 0\)</span>；
+方程的可解性与唯一性由 4.7 节的证明给出。</p>
+</div>
+<h3 id="34">3.4 平面线性系统的奇点分类</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.6（平面线性系统的奇点分类）</p>
+<p><strong>条件</strong>：设平面线性系统</p>
+<div class="arithmatex">\[
+\dot{x}=ax+by,\qquad \dot{y}=cx+dy
+\]</div>
+<p>且 <span class="arithmatex">\(\det\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}=\delta=ad-bc\neq 0\)</span>，即原点是孤立奇点。记迹 <span class="arithmatex">\(\tau=a+d\)</span>，
+特征方程为 <span class="arithmatex">\(\lambda^2-\tau\lambda+\delta=0\)</span>。</p>
+<p><strong>结论</strong>：按特征值的实部与重数，奇点分为以下各类。下表用文字描述轨线走向，不另绘相图。</p>
+<table>
+<thead>
+<tr>
+<th>特征值情形</th>
+<th>奇点名称</th>
+<th>相图行为（文字描述）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\lambda_1,\lambda_2\in\mathbb{R}\)</span>，同号且均为负</td>
+<td>稳定结点</td>
+<td>轨线从两侧沿特征方向趋向原点</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\lambda_1,\lambda_2\in\mathbb{R}\)</span>，同号且均为正</td>
+<td>不稳定结点</td>
+<td>轨线背离原点向外运动</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\lambda_1,\lambda_2\)</span> 为异号实根（<span class="arithmatex">\(\delta&lt;0\)</span>）</td>
+<td>鞍点</td>
+<td>沿稳定方向的轨线趋向原点，沿不稳定方向背离原点；整体不稳定</td>
+</tr>
+<tr>
+<td>重根 <span class="arithmatex">\(\lambda\neq 0\)</span>，且 <span class="arithmatex">\(b=c=0\)</span>（矩阵可对角化）</td>
+<td>奇结点（星形结点）</td>
+<td>轨线沿过原点的直线分别趋向或背离原点</td>
+</tr>
+<tr>
+<td>重根 <span class="arithmatex">\(\lambda\neq 0\)</span>，且 <span class="arithmatex">\(b,c\)</span> 不同时为零（矩阵不可对角化）</td>
+<td>退化结点</td>
+<td>全部轨线沿同一个特征方向汇聚或发散</td>
+</tr>
+<tr>
+<td>复根 <span class="arithmatex">\(\lambda=\alpha\pm i\beta\)</span>，<span class="arithmatex">\(\alpha\neq 0\)</span>，<span class="arithmatex">\(\beta\neq 0\)</span></td>
+<td>焦点</td>
+<td>轨线螺旋形趋近或离开原点；<span class="arithmatex">\(\alpha&lt;0\)</span> 为稳定焦点，<span class="arithmatex">\(\alpha&gt;0\)</span> 为不稳定焦点</td>
+</tr>
+<tr>
+<td>纯虚根 <span class="arithmatex">\(\lambda=\pm i\beta\)</span>，<span class="arithmatex">\(\beta\neq 0\)</span></td>
+<td>中心</td>
+<td>轨线为环绕原点的闭曲线；原点稳定但非渐近稳定</td>
+</tr>
+</tbody>
+</table>
+<p>用 <span class="arithmatex">\(\tau,\delta\)</span> 判别：<span class="arithmatex">\(\delta&lt;0\)</span> 为鞍点；<span class="arithmatex">\(\delta&gt;0,\ \tau^2&gt;4\delta\)</span> 为结点；
+<span class="arithmatex">\(\delta&gt;0,\ \tau^2=4\delta\)</span> 为重根（退化或奇结点）；<span class="arithmatex">\(\delta&gt;0,\ \tau^2&lt;4\delta\)</span> 为焦点；
+<span class="arithmatex">\(\delta&gt;0,\ \tau=0\)</span> 为中心。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 把任意解化为零解</h3>
+<p>设系统为 <span class="arithmatex">\(\dot{\boldsymbol{x}}=\boldsymbol{F}(t,\boldsymbol{x})\)</span>，<span class="arithmatex">\(\boldsymbol{\psi}(t)\)</span> 是它的一个解。令</p>
+<div class="arithmatex">\[
+\boldsymbol{z}(t)=\boldsymbol{x}(t)-\boldsymbol{\psi}(t)
+\]</div>
+<p>对 <span class="arithmatex">\(t\)</span> 求导得</p>
+<div class="arithmatex">\[
+\dot{\boldsymbol{z}}(t)=\dot{\boldsymbol{x}}(t)-\dot{\boldsymbol{\psi}}(t)
+=\boldsymbol{F}(t,\boldsymbol{x}(t))-\boldsymbol{F}(t,\boldsymbol{\psi}(t))
+\]</div>
+<p>右端在 <span class="arithmatex">\(\boldsymbol{z}=\boldsymbol{0}\)</span> 时取值为零，因此 <span class="arithmatex">\(\boldsymbol{z}\equiv\boldsymbol{0}\)</span> 是新系统的零解，
+原解 <span class="arithmatex">\(\boldsymbol{\psi}(t)\)</span> 的稳定性等价于零解的稳定性。自治情形下，
+平衡点 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 只需做平移 <span class="arithmatex">\(\boldsymbol{z}=\boldsymbol{x}-\boldsymbol{x}_0\)</span>，零解与平衡点一一对应。
+此后定理 5.1、5.4 均按零解叙述。</p>
+<h3 id="42">4.2 线性化展开</h3>
+<p>在平衡点 <span class="arithmatex">\(\boldsymbol{x}_0\)</span> 处把 <span class="arithmatex">\(\boldsymbol{F}\)</span> 作一阶 Taylor 展开。设 <span class="arithmatex">\(F_i\in C^1\)</span>，则</p>
+<div class="arithmatex">\[
+\boldsymbol{F}(\boldsymbol{x})=A_0(\boldsymbol{x}-\boldsymbol{x}_0)+o(\|\boldsymbol{x}-\boldsymbol{x}_0\|),
+\qquad
+A_0=\left.\frac{\partial\boldsymbol{F}}{\partial\boldsymbol{x}}\right|_{\boldsymbol{x}_0}
+\]</div>
+<p>其中 <span class="arithmatex">\(A_0\)</span> 的第 <span class="arithmatex">\((i,j)\)</span> 个元素为 <span class="arithmatex">\(\left.\dfrac{\partial F_i}{\partial x_j}\right|_{\boldsymbol{x}_0}\)</span>。
+去掉高阶小量 <span class="arithmatex">\(o(\|\boldsymbol{x}-\boldsymbol{x}_0\|)\)</span> 后得到线性系统 
+<span class="arithmatex">\(\dot{\boldsymbol{z}}=A_0\boldsymbol{z}\)</span>，称为原系统在平衡点处的线性化系统。定理 5.1 回答的问题是：
+线性化系统的稳定性在什么条件下可以搬回原非线性系统。</p>
+<h3 id="43-52-51">4.3 线性系统稳定性的证明（定理 5.2，对应定理 5.1 的线性情形）</h3>
+<p>先单独考察线性系统 <span class="arithmatex">\(\dot{\boldsymbol{x}}=A_0\boldsymbol{x}\)</span>。由第四章定义 4.3 的矩阵指数，
+解为 <span class="arithmatex">\(\boldsymbol{x}(t)=\exp(A_0t)\boldsymbol{x}(0)\)</span>（基本解矩阵见第四章定义 4.2）。设 <span class="arithmatex">\(A_0\)</span> 经相似变换化为 Jordan 标准型 
+<span class="arithmatex">\(J_0\)</span>，即 <span class="arithmatex">\(A_0=TJ_0T^{-1}\)</span>。对应特征值 <span class="arithmatex">\(\lambda\)</span> 的一个 <span class="arithmatex">\(k\)</span> 阶 Jordan 块为 <span class="arithmatex">\(J_0=\lambda E+N\)</span>，<span class="arithmatex">\(N\)</span> 为幂零阵，则</p>
+<div class="arithmatex">\[
+\exp(J_0t)=e^{\lambda t}\exp(Nt),\qquad
+\exp(Nt)=\sum_{m=0}^{k-1}\frac{t^mN^m}{m!}
+\]</div>
+<p>因此 <span class="arithmatex">\(\exp(J_0t)\)</span> 的每个元素都是 <span class="arithmatex">\(t\)</span> 的多项式乘以 <span class="arithmatex">\(e^{\lambda t}\)</span>，多项式次数不超过 <span class="arithmatex">\(k-1\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(\mathrm{Re}\lambda&lt;0\)</span>，<span class="arithmatex">\(|t^m e^{\lambda t}|\)</span> 随 <span class="arithmatex">\(t\to\infty\)</span> 指数衰减到零，故解分量按指数趋于零，零解渐近稳定。</li>
+<li>若 <span class="arithmatex">\(\mathrm{Re}\lambda&gt;0\)</span>，取初值沿该特征值对应的特征向量方向，解分量按 <span class="arithmatex">\(e^{\mathrm{Re}\lambda t}\)</span> 增长，零解不稳定。</li>
+<li>若 <span class="arithmatex">\(\lambda=\pm i\beta\)</span> 且为一重根，Jordan 块阶数 <span class="arithmatex">\(k=1\)</span>，<span class="arithmatex">\(\exp(Jt)\)</span> 的元素为 <span class="arithmatex">\(e^{\pm i\beta t}\)</span>，模长为 <span class="arithmatex">\(1\)</span>，
+  解为 <span class="arithmatex">\(c_1\cos\beta t+c_2\sin\beta t\)</span> 形式，有界但不趋于零：零解稳定、非渐近稳定。</li>
+<li>若 <span class="arithmatex">\(\lambda=\pm i\beta\)</span> 为代数重数 <span class="arithmatex">\(\geq 2\)</span> 且存在阶数 <span class="arithmatex">\(\geq 2\)</span> 的 Jordan 块，
+  <span class="arithmatex">\(\exp(Jt)\)</span> 中出现 <span class="arithmatex">\(t^m e^{\pm i\beta t}\)</span>（<span class="arithmatex">\(m\geq 1\)</span>），解随 <span class="arithmatex">\(t\)</span> 无界增长：零解不稳定。</li>
+</ul>
+<p>回到非线性系统：当全部特征值实部为负时，由线性化展开加上第二章定理 2.3 的 Gronwall 不等式（及其推论 2.1）给出的比较估计，在平衡点某个邻域内仍有指数型收敛估计，
+故零解渐近稳定；当存在正实部特征值时，不稳定方向在线性化中保留，非线性高阶项不能把它压回平衡点，故零解不稳定。临界情形下线性化部分不提供衰减或增长项，结论由高阶项决定，
+这正是定理 5.1（iii）的由来。</p>
+<h3 id="44-routhhurwitz-53">4.4 Routh–Hurwitz 行列式的低阶展开（定理 5.3）</h3>
+<p><span class="arithmatex">\(n=2\)</span> 时，<span class="arithmatex">\(\Delta_1=a_1\)</span>，<span class="arithmatex">\(\Delta_2=\begin{vmatrix}a_1&amp;a_0\\0&amp;a_2\end{vmatrix}=a_1a_2\)</span>。
+<span class="arithmatex">\(\Delta_1&gt;0,\Delta_2&gt;0\)</span> 等价于 <span class="arithmatex">\(a_1&gt;0,\ a_2&gt;0\)</span>。</p>
+<p><span class="arithmatex">\(n=3\)</span> 时，</p>
+<div class="arithmatex">\[
+\Delta_1=a_1,\qquad
+\Delta_2=\begin{vmatrix}a_1&amp;a_0\\a_3&amp;a_2\end{vmatrix}=a_1a_2-a_0a_3,\qquad
+\Delta_3=\begin{vmatrix}a_1&amp;a_0&amp;0\\a_3&amp;a_2&amp;a_1\\0&amp;a_3&amp;a_2\end{vmatrix}=a_3(a_1a_2-a_0a_3)
+\]</div>
+<p>故 <span class="arithmatex">\(\Delta_1&gt;0,\Delta_2&gt;0,\Delta_3&gt;0\)</span> 等价于 <span class="arithmatex">\(a_1&gt;0,\ a_1a_2-a_0a_3&gt;0,\ a_3&gt;0\)</span>。判据只要求行列式全正，
+不需要解出特征值本身。</p>
+<h3 id="45-lyapunov-54">4.5 Lyapunov 直接法的关键一步（定理 5.4）</h3>
+<p>沿轨线对 <span class="arithmatex">\(V\)</span> 求导的公式已在定义 5.4 给出：<span class="arithmatex">\(\dot{V}=\nabla V\cdot\boldsymbol{F}\)</span>。其几何含义是：
+<span class="arithmatex">\(V(\boldsymbol{x})=c\)</span> 是一族闭等值面（正定函数在原点附近的等值面围绕原点）；<span class="arithmatex">\(\dot{V}&lt;0\)</span> 表示轨线穿过等值面时 <span class="arithmatex">\(V\)</span> 值不断减小，即一层一层向原点收缩。</p>
+<p>定理 5.4（i）：<span class="arithmatex">\(V\)</span> 正定保证等值面围绕原点，<span class="arithmatex">\(\dot{V}\)</span> 负定保证 <span class="arithmatex">\(V(\boldsymbol{x}(t))\)</span> 严格单调下降且不会停在某个 <span class="arithmatex">\(c&gt;0\)</span> 的等值面上，
+故轨线趋于原点。定理 5.4（ii）：<span class="arithmatex">\(\dot{V}\)</span> 只常负时，<span class="arithmatex">\(V\)</span> 可能在某条 <span class="arithmatex">\(\dot{V}=0\)</span> 的轨线上保持不变；要求该集合不含整条正半轨线，
+正是排除这种"卡在闭轨或平衡线上"的可能，使轨线最终仍趋于原点。定理 5.4（iii）：<span class="arithmatex">\(\dot{V}\)</span> 正定表示沿轨线 <span class="arithmatex">\(V\)</span> 单调增大，轨线不断穿出 <span class="arithmatex">\(V\)</span> 的等值面向外运动，
+故零解不稳定。</p>
+<h3 id="46-56">4.6 平面分类与迹、行列式的关系（定理 5.6）</h3>
+<p>平面线性系统的特征方程为</p>
+<div class="arithmatex">\[
+\det(A_0-\lambda E)=\lambda^2-\tau\lambda+\delta=0,\qquad
+\tau=a+d,\quad\delta=ad-bc
+\]</div>
+<p>两根之和为 <span class="arithmatex">\(\tau\)</span>，两根之积为 <span class="arithmatex">\(\delta\)</span>，判别式为 <span class="arithmatex">\(\tau^2-4\delta\)</span>。</p>
+<ul>
+<li><span class="arithmatex">\(\delta&lt;0\)</span>：两根之积为负，两根异号，对应鞍点。</li>
+<li><span class="arithmatex">\(\delta&gt;0,\ \tau^2&gt;4\delta\)</span>：两根为相异实根；<span class="arithmatex">\(\tau&lt;0\)</span> 时同负（稳定结点），<span class="arithmatex">\(\tau&gt;0\)</span> 时同正（不稳定结点）。</li>
+<li><span class="arithmatex">\(\delta&gt;0,\ \tau^2=4\delta\)</span>：重根；矩阵可对角化时为奇结点，不可对角化时为退化结点。</li>
+<li><span class="arithmatex">\(\delta&gt;0,\ \tau^2&lt;4\delta\)</span>：共轭复根 <span class="arithmatex">\(\alpha\pm i\beta\)</span>，<span class="arithmatex">\(\alpha=\tau/2\)</span>；<span class="arithmatex">\(\alpha&lt;0\)</span> 为稳定焦点，
+  <span class="arithmatex">\(\alpha&gt;0\)</span> 为不稳定焦点。</li>
+<li><span class="arithmatex">\(\delta&gt;0,\ \tau=0\)</span>：纯虚根 <span class="arithmatex">\(\pm i\beta\)</span>，中心。</li>
+</ul>
+<h3 id="47-lyapunov-55">4.7 Lyapunov 方程的证明（定理 5.5）</h3>
+<p>本小节新用符号：<span class="arithmatex">\(C,B\)</span> 见定理 5.5；<span class="arithmatex">\(D=B_1-B_2\)</span>；<span class="arithmatex">\(G(t)=e^{A_0^Tt}De^{A_0t}\)</span>；<span class="arithmatex">\(K,\mu\)</span> 为指数衰减估计常数。</p>
+<p><strong>第 1 步：指数衰减估计。</strong> 由第四章 4.5 节的 Jordan 标准型写法 <span class="arithmatex">\(A_0=TJT^{-1}\)</span>，有
+<span class="arithmatex">\(e^{A_0t}=Te^{Jt}T^{-1}\)</span>；每个 Jordan 块满足</p>
+<div class="arithmatex">\[
+e^{J_kt}=e^{\lambda_kt}\left(E+N_kt+\cdots+\frac{N_k^{m_k-1}t^{m_k-1}}{(m_k-1)!}\right)
+\]</div>
+<p>其中 <span class="arithmatex">\(N_k\)</span> 幂零。取常数 <span class="arithmatex">\(\mu\)</span> 满足</p>
+<div class="arithmatex">\[
+0&lt;\mu&lt;\frac12\min_i|\mathrm{Re}\lambda_i|
+\]</div>
+<p>则对每个 <span class="arithmatex">\(j\)</span> 存在常数 <span class="arithmatex">\(C_j&gt;0\)</span> 使 <span class="arithmatex">\(t^j\le C_je^{\mu t}\)</span>（<span class="arithmatex">\(t\ge 0\)</span>）；又
+<span class="arithmatex">\(\mathrm{Re}\lambda_k\le-\min_i|\mathrm{Re}\lambda_i|&lt;-2\mu\)</span>，故存在 <span class="arithmatex">\(C_k&gt;0\)</span> 使</p>
+<div class="arithmatex">\[
+\bigl\lVert e^{J_kt}\bigr\rVert\le C_ke^{(\mathrm{Re}\lambda_k+\mu)t}\le C_ke^{-\mu t}
+\]</div>
+<p>对各块求和并计入 <span class="arithmatex">\(\lVert T\rVert\lVert T^{-1}\rVert\)</span>，得到常数 <span class="arithmatex">\(K&gt;0\)</span> 使</p>
+<div class="arithmatex">\[
+\lVert e^{A_0t}\rVert\le Ke^{-\mu t}\qquad(t\ge 0).
+\]</div>
+<p><strong>第 2 步：构造 <span class="arithmatex">\(B\)</span>。</strong> 令</p>
+<div class="arithmatex">\[
+B=\int_0^\infty e^{A_0^Tt}Ce^{A_0t}\,dt
+\]</div>
+<p>被积函数范数不超过 <span class="arithmatex">\(K^2\lVert C\rVert e^{-2\mu t}\)</span>，故积分收敛；被积矩阵对称，故 <span class="arithmatex">\(B\)</span> 对称。</p>
+<p><strong>第 3 步：验证方程。</strong> 因 <span class="arithmatex">\(A_0^T\)</span> 与 <span class="arithmatex">\(e^{A_0^Tt}\)</span> 可交换、<span class="arithmatex">\(A_0\)</span> 与 <span class="arithmatex">\(e^{A_0t}\)</span> 可交换，</p>
+<div class="arithmatex">\[
+\begin{aligned}
+A_0^TB+BA_0
+&amp;=\int_0^\infty\Bigl(A_0^Te^{A_0^Tt}Ce^{A_0t}+e^{A_0^Tt}Ce^{A_0t}A_0\Bigr)\,dt\\
+&amp;=\int_0^\infty\frac{d}{dt}\bigl(e^{A_0^Tt}Ce^{A_0t}\bigr)\,dt\\
+&amp;=\Bigl[e^{A_0^Tt}Ce^{A_0t}\Bigr]_{0}^{\infty}\\
+&amp;=-C
+\end{aligned}
+\]</div>
+<p>其中 <span class="arithmatex">\(t\to\infty\)</span> 时被积矩阵趋于零（由第 1 步），<span class="arithmatex">\(t=0\)</span> 时取值为 <span class="arithmatex">\(C\)</span>。</p>
+<p><strong>第 4 步：<span class="arithmatex">\(B\)</span> 正定。</strong> 对任意 <span class="arithmatex">\(\boldsymbol{x}\neq\boldsymbol{0}\)</span>，</p>
+<div class="arithmatex">\[
+\boldsymbol{x}^TB\boldsymbol{x}
+=\int_0^\infty\bigl(e^{A_0t}\boldsymbol{x}\bigr)^TC\bigl(e^{A_0t}\boldsymbol{x}\bigr)\,dt&gt;0
+\]</div>
+<p>因为 <span class="arithmatex">\(C\)</span> 正定且 <span class="arithmatex">\(e^{A_0t}\boldsymbol{x}\neq\boldsymbol{0}\)</span>，被积函数在 <span class="arithmatex">\([0,\infty)\)</span> 上恒正，故 <span class="arithmatex">\(B\)</span> 正定。</p>
+<p><strong>第 5 步：唯一性。</strong> 设 <span class="arithmatex">\(B_1,B_2\)</span> 都满足方程，令 <span class="arithmatex">\(D=B_1-B_2\)</span>，则 <span class="arithmatex">\(A_0^TD+DA_0=0\)</span>。于是</p>
+<div class="arithmatex">\[
+G'(t)=e^{A_0^Tt}\bigl(A_0^TD+DA_0\bigr)e^{A_0t}=0
+\]</div>
+<p>故 <span class="arithmatex">\(G(t)\equiv G(0)=D\)</span>。但由第 1 步，<span class="arithmatex">\(\lVert G(t)\rVert\le K^2\lVert D\rVert e^{-2\mu t}\to 0\)</span>，
+所以 <span class="arithmatex">\(D=0\)</span>，即 <span class="arithmatex">\(B_1=B_2\)</span>。</p>
+<p><strong>第 6 步：沿轨线的导数。</strong> 对 <span class="arithmatex">\(V(\boldsymbol{x})=\boldsymbol{x}^TB\boldsymbol{x}\)</span>，</p>
+<div class="arithmatex">\[
+\dot{V}=\dot{\boldsymbol{x}}^TB\boldsymbol{x}+\boldsymbol{x}^TB\dot{\boldsymbol{x}}
+=\boldsymbol{x}^T\bigl(A_0^TB+BA_0\bigr)\boldsymbol{x}
+=-\boldsymbol{x}^TC\boldsymbol{x}
+\]</div>
+<p>由 <span class="arithmatex">\(C\)</span> 正定，<span class="arithmatex">\(\boldsymbol{x}\neq\boldsymbol{0}\)</span> 时 <span class="arithmatex">\(\dot{V}&lt;0\)</span>，故 <span class="arithmatex">\(V\)</span> 是该线性系统的一个 Lyapunov 函数。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 5.1 · 两个平衡点的线性化判定与 Routh–Hurwitz 检验</p>
+<p><strong>题目</strong>：判断平面系统</p>
+<div class="arithmatex">\[
+\dot{x}=-x+y-x^2,\qquad \dot{y}=-2x-3y
+\]</div>
+<p>各平衡点的稳定性与奇点类型。</p>
+<p><strong>思路</strong>：先解代数方程组 <span class="arithmatex">\(\dot{x}=0,\ \dot{y}=0\)</span> 求出全部平衡点；再在每个平衡点处计算 Jacobian 矩阵 <span class="arithmatex">\(A_0\)</span>，写出特征多项式；
+用定理 5.1 与定理 5.3 判定稳定性，最后按定理 5.6 定类型。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：求平衡点。</strong> 由 <span class="arithmatex">\(\dot{y}=0\)</span> 得 <span class="arithmatex">\(-2x-3y=0\)</span>，即 <span class="arithmatex">\(y=-\dfrac{2}{3}x\)</span>。代入 <span class="arithmatex">\(\dot{x}=0\)</span>：</p>
+<div class="arithmatex">\[
+-x-\frac{2}{3}x-x^2=0
+\quad\Longrightarrow\quad
+-\frac{5}{3}x-x^2=0
+\quad\Longrightarrow\quad
+x=0\ \text{或}\ x=-\frac{5}{3}
+\]</div>
+<p>对应两个平衡点：<span class="arithmatex">\(O=(0,0)\)</span>，<span class="arithmatex">\(P=\left(-\dfrac{5}{3},\dfrac{10}{9}\right)\)</span>。</p>
+<p><strong>第 2 步：写出 Jacobian。</strong> 记 <span class="arithmatex">\(F_1=-x+y-x^2\)</span>，<span class="arithmatex">\(F_2=-2x-3y\)</span>，则</p>
+<div class="arithmatex">\[
+A_0(x,y)=
+\begin{pmatrix}
+\dfrac{\partial F_1}{\partial x}&amp;\dfrac{\partial F_1}{\partial y}\\
+\dfrac{\partial F_2}{\partial x}&amp;\dfrac{\partial F_2}{\partial y}
+\end{pmatrix}
+=
+\begin{pmatrix}
+-1-2x&amp;1\\-2&amp;-3
+\end{pmatrix}
+\]</div>
+<p><strong>第 3 步：在 <span class="arithmatex">\(O=(0,0)\)</span> 处判定。</strong> 代入 <span class="arithmatex">\(x=0\)</span>：</p>
+<div class="arithmatex">\[
+A_0=\begin{pmatrix}-1&amp;1\\-2&amp;-3\end{pmatrix}
+\]</div>
+<p>特征多项式为</p>
+<div class="arithmatex">\[
+\det(A_0-\lambda E)=(-1-\lambda)(-3-\lambda)-1\cdot(-2)
+=(\lambda+1)(\lambda+3)+2=\lambda^2+4\lambda+5
+\]</div>
+<p>这里 <span class="arithmatex">\(a_0=1,\ a_1=4,\ a_2=5\)</span>。<span class="arithmatex">\(n=2\)</span> 的 Routh–Hurwitz 条件为 <span class="arithmatex">\(a_1&gt;0,\ a_2&gt;0\)</span>，二者均成立，故全部根实部为负。解出根：</p>
+<div class="arithmatex">\[
+\lambda=\frac{-4\pm\sqrt{16-20}}{2}=-2\pm i
+\]</div>
+<p>实部为 <span class="arithmatex">\(-2&lt;0\)</span>，由定理 5.1（i），<span class="arithmatex">\(O\)</span> 渐近稳定；特征值为非零实部复根，由定理 5.6，<span class="arithmatex">\(O\)</span> 是稳定焦点。</p>
+<p><strong>第 4 步：在 <span class="arithmatex">\(P=\left(-\dfrac{5}{3},\dfrac{10}{9}\right)\)</span> 处判定。</strong> 代入 <span class="arithmatex">\(x=-5/3\)</span>：</p>
+<div class="arithmatex">\[
+-1-2x=-1+\frac{10}{3}=\frac{7}{3},\qquad
+A_0=\begin{pmatrix}\dfrac{7}{3}&amp;1\\-2&amp;-3\end{pmatrix}
+\]</div>
+<p>行列式为</p>
+<div class="arithmatex">\[
+\delta=\det A_0=\frac{7}{3}\cdot(-3)-1\cdot(-2)=-7+2=-5&lt;0
+\]</div>
+<p>行列式为负，两根之积为负，特征值异号。由定理 5.6，<span class="arithmatex">\(P\)</span> 是鞍点；由定理 5.1（ii），<span class="arithmatex">\(P\)</span> 不稳定。</p>
+<p><strong>结果</strong>：原点 <span class="arithmatex">\(O=(0,0)\)</span> 为稳定焦点，渐近稳定；平衡点 <span class="arithmatex">\(P=\left(-\dfrac{5}{3},\dfrac{10}{9}\right)\)</span> 为鞍点，不稳定。</p>
+<p><strong>验证</strong>：在 <span class="arithmatex">\(P\)</span> 处迹 <span class="arithmatex">\(\tau=\dfrac{7}{3}-3=-\dfrac{2}{3}\)</span>，<span class="arithmatex">\(\tau^2-4\delta=\dfrac{4}{9}+20&gt;0\)</span>，特征值确为实根；
+又 <span class="arithmatex">\(\delta&lt;0\)</span>，两根异号，与鞍点判定一致。在 <span class="arithmatex">\(O\)</span> 处特征根 <span class="arithmatex">\(-2\pm i\)</span> 的实部为负，
+与 Routh–Hurwitz 条件 <span class="arithmatex">\(\Delta_1=4&gt;0,\ \Delta_2=20&gt;0\)</span> 一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.2 · 用 Lyapunov 函数判定渐近稳定，并对照中心情形</p>
+<p><strong>题目</strong>：判断系统</p>
+<div class="arithmatex">\[
+\dot{x}=-x^3,\qquad \dot{y}=-y
+\]</div>
+<p>零解的稳定性；并对照无阻尼振荡系统 <span class="arithmatex">\(\dot{x}=y,\ \dot{y}=-x\)</span> 的零解。</p>
+<p><strong>思路</strong>：非线性项为奇次幂，线性化在原点处退化，定理 5.1 不适用。构造正定的二次函数 <span class="arithmatex">\(V=\frac12(x^2+y^2)\)</span>，按定义 5.4 计算 <span class="arithmatex">\(\dot{V}\)</span>，
+由定理 5.4 判定。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：构造 <span class="arithmatex">\(V\)</span> 并验证正定。</strong> 取</p>
+<div class="arithmatex">\[
+V(x,y)=\frac{1}{2}(x^2+y^2)
+\]</div>
+<p><span class="arithmatex">\(V(0,0)=0\)</span>，且 <span class="arithmatex">\((x,y)\neq(0,0)\)</span> 时 <span class="arithmatex">\(V(x,y)&gt;0\)</span>，故 <span class="arithmatex">\(V\)</span> 正定。</p>
+<p><strong>第 2 步：计算 <span class="arithmatex">\(\dot{V}\)</span>。</strong> 由定义 5.4，</p>
+<div class="arithmatex">\[
+\dot{V}=x\dot{x}+y\dot{y}=x(-x^3)+y(-y)=-x^4-y^2
+\]</div>
+<p>当 <span class="arithmatex">\((x,y)\neq(0,0)\)</span> 时，<span class="arithmatex">\(-x^4-y^2&lt;0\)</span>，故 <span class="arithmatex">\(\dot{V}\)</span> 负定。</p>
+<p><strong>第 3 步：套用定理 5.4（i）。</strong> <span class="arithmatex">\(V\)</span> 正定、<span class="arithmatex">\(\dot{V}\)</span> 负定，零解渐近稳定。</p>
+<p><strong>第 4 步：对照中心情形。</strong> 对系统 <span class="arithmatex">\(\dot{x}=y,\ \dot{y}=-x\)</span>，取同一个 <span class="arithmatex">\(V=\frac12(x^2+y^2)\)</span>，则</p>
+<div class="arithmatex">\[
+\dot{V}=x\dot{x}+y\dot{y}=xy-yx=0
+\]</div>
+<p><span class="arithmatex">\(\dot{V}\)</span> 常负（半负定），且 <span class="arithmatex">\(\dot{V}\equiv 0\)</span> 在整条轨线上成立，不满足定理 5.4（ii）中"不含整条正半轨线"的条件。该系统零解稳定但非渐近稳定，
+对应定理 5.6 中的中心。</p>
+<p><strong>结果</strong>：系统 <span class="arithmatex">\(\dot{x}=-x^3,\ \dot{y}=-y\)</span> 的零解渐近稳定；系统 <span class="arithmatex">\(\dot{x}=y,\ \dot{y}=-x\)</span> 的零解稳定但非渐近稳定（中心）。</p>
+<p><strong>验证</strong>：第一个系统的轨线满足 <span class="arithmatex">\(\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{y}{x^3}\)</span>，
+分离变量积分得 <span class="arithmatex">\(-\ln|y|=\dfrac{1}{2x^2}+C\)</span>；结合 <span class="arithmatex">\(\dot{y}=-y\)</span> 知 <span class="arithmatex">\(y(t)\)</span> 指数衰减，
+<span class="arithmatex">\(x(t)\)</span> 由 <span class="arithmatex">\(x'=-x^3\)</span> 解为 <span class="arithmatex">\(x(t)=x_0/\sqrt{1+2x_0^2t}\)</span>，随 <span class="arithmatex">\(t\to\infty\)</span> 趋于零，与渐近稳定结论一致。
+第二个系统的解为 <span class="arithmatex">\(x(t)=x_0\cos t+y_0\sin t\)</span>，<span class="arithmatex">\(y(t)=y_0\cos t-x_0\sin t\)</span>，轨线 <span class="arithmatex">\(x^2+y^2=x_0^2+y_0^2\)</span> 为闭圆，
+与中心结论一致。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：临界情形误用线性化结论</summary>
+<p><strong>错在哪</strong>：特征值出现纯虚根或零根时，直接按"实部不为正"判定为稳定，或直接判定为不稳定。</p>
+<p><strong>为什么错</strong>：定理 5.1（iii）指出，临界情形下线性化部分不提供衰减或增长项，稳定性由高阶非线性项决定；线性化矩阵本身给不出结论。</p>
+<p><strong>正确做法</strong>：先检查是否存在实部为零的特征值；若有，改用定理 5.4 构造 Lyapunov 函数，或补充高阶项的分析，不能只凭线性化下结论。</p>
+</details>
+<details class="note">
+<summary>卡点二：混淆 Lyapunov 稳定与渐近稳定</summary>
+<p><strong>错在哪</strong>：把"解有界、不跑远"直接说成渐近稳定，或要求渐近稳定的解必须指数收敛。</p>
+<p><strong>为什么错</strong>：定义 5.2 要求稳定之外还满足 <span class="arithmatex">\(\boldsymbol{x}(t)\to\boldsymbol{x}_0\)</span>；中心的闭轨、
+纯虚根一重根的振荡解都只是 Lyapunov 稳定，并不收敛。渐近稳定也不要求必须指数衰减，只要求趋于平衡点。</p>
+<p><strong>正确做法</strong>：对照定义 5.1、5.2 逐条核对：先看是否始终有界，再看是否趋于原点；中心与纯虚根一重根的情形归入"稳定、非渐近稳定"。</p>
+</details>
+<details class="note">
+<summary>卡点三：Routh–Hurwitz 行列式下标与系数错位</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(\Delta_2\)</span> 写成 <span class="arithmatex">\(\begin{vmatrix}a_1&amp;a_0\\a_2&amp;a_1\end{vmatrix}\)</span>，或忘记 <span class="arithmatex">\(a_0&gt;0\)</span> 这一前提，
+或把超出 <span class="arithmatex">\(n\)</span> 的系数当成不存在。</p>
+<p><strong>为什么错</strong>：Hurwitz 行列式按"奇数列取奇数下标、偶数列取偶数下标"排布，<span class="arithmatex">\(\Delta_k\)</span> 中出现的最大下标为 <span class="arithmatex">\(2k-1\)</span>；<span class="arithmatex">\(a_0&gt;0\)</span> 是判据成立的前提，
+若 <span class="arithmatex">\(a_0&lt;0\)</span> 需先整体系数变号。</p>
+<p><strong>正确做法</strong>：低阶情形直接用 4.4 的展开式：<span class="arithmatex">\(n=2\)</span> 查 <span class="arithmatex">\(a_1&gt;0,\ a_2&gt;0\)</span>；<span class="arithmatex">\(n=3\)</span> 查 <span class="arithmatex">\(a_1&gt;0,\ a_1a_2-a_0a_3&gt;0,\ a_3&gt;0\)</span>；
+下标超出 <span class="arithmatex">\(n\)</span> 的系数一律取 <span class="arithmatex">\(0\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点四：以为构造出 <span class="arithmatex">\(V\)</span> 就一定有效，或漏掉 <span class="arithmatex">\(\dot{V}=0\)</span> 含整条轨线的条件</summary>
+<p><strong>错在哪</strong>：找到一个正定函数就宣称渐近稳定，不检查 <span class="arithmatex">\(\dot{V}\)</span> 的定号性；或 <span class="arithmatex">\(\dot{V}\)</span> 常负时直接套用渐近稳定结论。</p>
+<p><strong>为什么错</strong>：定理 5.4（ii）要求集合 <span class="arithmatex">\(\{\dot{V}=0\}\)</span> 不含除零解外的整条正半轨线；若轨线本身就在 <span class="arithmatex">\(\dot{V}=0\)</span> 上（如中心的闭轨），<span class="arithmatex">\(V\)</span> 沿轨线不变，
+谈不上收敛。</p>
+<p><strong>正确做法</strong>：先验 <span class="arithmatex">\(V\)</span> 正定，再算 <span class="arithmatex">\(\dot{V}\)</span> 并判断定号；<span class="arithmatex">\(\dot{V}\)</span> 常负时，额外检查是否有非零轨线整条落在 <span class="arithmatex">\(\dot{V}=0\)</span> 上；
+若 <span class="arithmatex">\(\dot{V}\)</span> 正定，按定理 5.4（iii）判不稳定。</p>
+</details>
+<details class="note">
+<summary>卡点五：结点、焦点、退化结点与奇结点分辨不清</summary>
+<p><strong>错在哪</strong>：看到实根就写结点、看到复根就写焦点，重根情形不分对角化与否。</p>
+<p><strong>为什么错</strong>：定理 5.6 中重根要再分两种：<span class="arithmatex">\(b=c=0\)</span> 矩阵可对角化时为奇结点，否则为退化结点；焦点只对应非零实部的共轭复根。</p>
+<p><strong>正确做法</strong>：先用 <span class="arithmatex">\(\tau,\delta\)</span> 定大类（4.6），再核对特征值是实根还是复根；重根情形检查矩阵是否可对角化，再决定是奇结点还是退化结点。</p>
+</details>
+<details class="note">
+<summary>卡点六：平移到新坐标后忘记重算线性化</summary>
+<p><strong>错在哪</strong>：把平衡点平移到原点后，直接在原坐标处的 Jacobian 上做分类，或在平移后的系统里沿用原平衡点的偏导数值。</p>
+<p><strong>为什么错</strong>：线性化矩阵是在当前平衡点处取值的；平移只改变坐标，偏导要在新坐标下的新平衡点处重新计算（见例 5.1 第 4 步）。</p>
+<p><strong>正确做法</strong>：每到一个平衡点，先代入该点坐标求 <span class="arithmatex">\(A_0\)</span> 的全部元素，再写特征多项式与迹、行列式；不要沿用上一个平衡点的数值。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">稳定性判定的一条主线</p>
+<p>本章的判别工具按"先线性、后直接法"的顺序使用：先在平衡点处作线性化（4.2），用特征根实部判定（定理 5.1）；特征根不好求时用 Routh–Hurwitz 判据（定理 5.3）；
+遇到临界情形或线性化失效，再用正定函数 <span class="arithmatex">\(V(\boldsymbol{x})\)</span> 作 Lyapunov 直接法（定理 5.4、5.5）。
+平面线性系统则按迹 <span class="arithmatex">\(\tau\)</span> 与行列式 <span class="arithmatex">\(\delta\)</span> 落入定理 5.6 的六类奇点。</p>
+<p>做题的固定步骤：<strong>求平衡点</strong> → <strong>算线性化矩阵 <span class="arithmatex">\(A_0\)</span></strong> → <strong>查特征根实部或 Hurwitz 行列式</strong> → <strong>临界情形转 Lyapunov 函数</strong> → 
+<strong>最后按分类表定奇点类型</strong>。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-ode-ch4-linear-systems.html"><span class="pager-label">← 上一章</span><span class="pager-title">第四章 线性微分方程组</span></a><a class="pager-item next" href="2027-01-01-ode-appendix-laplace.html"><span class="pager-label">下一章 →</span><span class="pager-title">附录 拉普拉斯变换</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 拿到问题怎么认</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a><ul>
+<li><a href="#31">3.1 线性化判定</a></li>
+<li><a href="#32-routhhurwitz">3.2 Routh–Hurwitz 判据</a></li>
+<li><a href="#33-lyapunov">3.3 Lyapunov 直接法</a></li>
+<li><a href="#34">3.4 平面线性系统的奇点分类</a></li>
+</ul>
+</li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 把任意解化为零解</a></li>
+<li><a href="#42">4.2 线性化展开</a></li>
+<li><a href="#43-52-51">4.3 线性系统稳定性的证明（定理 5.2，对应定理 5.1 的线性情形）</a></li>
+<li><a href="#44-routhhurwitz-53">4.4 Routh–Hurwitz 行列式的低阶展开（定理 5.3）</a></li>
+<li><a href="#45-lyapunov-54">4.5 Lyapunov 直接法的关键一步（定理 5.4）</a></li>
+<li><a href="#46-56">4.6 平面分类与迹、行列式的关系（定理 5.6）</a></li>
+<li><a href="#47-lyapunov-55">4.7 Lyapunov 方程的证明（定理 5.5）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学分析 · 课程库 · 与风同频</title>
+<meta name="description" content="极限、连续、微分与积分的严格基础，含实数系、函数列与函数项级数、含参量积分与重积分。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="active" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page course-page">
+
+  <nav class="breadcrumb">
+    <a href="../index.html">首页</a>
+    <span>/</span>
+    <a href="../courses.html">课程库</a>
+    <span>/</span>
+    <span>数学分析</span>
+  </nav>
+
+  <header class="course-head">
+    <div class="course-head-top">
+      <h1>数学分析</h1>
+      <span class="course-status">规划中</span>
+    </div>
+    <p class="course-en">Mathematical Analysis</p>
+    <p class="course-desc">极限、连续、微分与积分的严格基础，含实数系、函数列与函数项级数、含参量积分与重积分。</p>
+    <p class="course-notice">这门课还在规划中，暂无笔记。课程主页已就绪，笔记发布后会自动出现在这里。</p>
+    <dl class="kb-stats">
+      <div><dt>章节</dt><dd>0</dd></div>
+      <div><dt>文章</dt><dd>0</dd></div>
+      <div><dt>总字数</dt><dd>0</dd></div>
+      <div><dt>最近更新</dt><dd class="stat-date">—</dd></div>
+    </dl>
+  </header>
+
+  <section class="kb-section hidden">
+    <div class="kb-section-head"><h2>章节目录</h2></div>
+    <p class="empty">这门课还没有已发布的章节。</p>
+  </section>
+
+  <section class="kb-section hidden">
+    <div class="kb-section-head"><h2>各章节文章</h2></div>
+    <div class="note-list"></div>
+  </section>
+
+  <section class="kb-section hidden">
+    <div class="kb-section-head"><h2>最近更新记录</h2></div>
+    <ul class="recent-list"></ul>
+  </section>
+
+  <section class="kb-section">
+    <div class="kb-section-head"><h2>相关知识点</h2></div>
+    <div class="tag-row"><p class="empty">暂无知识点标签。</p></div>
+  </section>
+
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

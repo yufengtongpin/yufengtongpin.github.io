@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 线性微分方程组 · 与风同频</title>
+<meta name="description" content="从高阶方程化为一阶方程组出发，给出线性方程组解的存在唯一性、基本解矩阵与矩阵指数，系统推导常系数齐次方程组的特征值解法（含重根、广义特征向量与复特征值）。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/changweifenfangcheng.html">常微分方程</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a></li><li><a href="2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a></li><li><a href="2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a></li><li class="current"><a href="2027-01-01-ode-ch4-linear-systems.html" aria-current="page">第四章 线性微分方程组</a></li><li><a href="2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a></li><li><a href="2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a></li><li class="rail-full"><a href="2027-01-01-ode-full.html">常微分方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/changweifenfangcheng.html">常微分方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">常微分方程</span>
+      <h1 class="note-title">第四章 线性微分方程组</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 6990 字</span>
+        <span class="dot">·</span>
+        <span>预计 20 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=线性微分方程组">线性微分方程组</a><a class="tag tag-click" href="../search.html?tag=矩阵指数">矩阵指数</a><a class="tag tag-click" href="../search.html?tag=特征值法">特征值法</a><a class="tag tag-click" href="../search.html?tag=Jordan标准型">Jordan标准型</a><a class="tag tag-click" href="../search.html?tag=朗斯基行列式">朗斯基行列式</a><a class="tag tag-click" href="../search.html?tag=广义特征向量">广义特征向量</a><a class="tag tag-click" href="../search.html?tag=Picard逼近">Picard逼近</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-ode-full.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>前面处理的方程只有一个未知函数。实际问题中常常同时有若干个未知量相互耦合：
+力学中多个质点的位移、电路中各支路的电流、控制论中多个状态变量，它们各自的导数
+都依赖其余变量。把 <span class="arithmatex">\(n\)</span> 个未知量拼成一个 <span class="arithmatex">\(n\)</span> 维列向量，这些耦合方程就写成同一个
+一阶线性方程组</p>
+<div class="arithmatex">\[
+\boldsymbol{x}'(t)=A(t)\boldsymbol{x}(t)+\boldsymbol{f}(t)
+\]</div>
+<p>其中 <span class="arithmatex">\(A(t)\)</span> 是系数矩阵函数，<span class="arithmatex">\(\boldsymbol{f}(t)\)</span> 是非齐次向量。本章要回答的问题有三个：</p>
+<ul>
+<li>这样的初值问题在什么条件下存在唯一解？（定理 4.1 与 Picard 逼近）</li>
+<li>齐次方程组的解族有什么结构？基解矩阵与朗斯基行列式满足什么关系？</li>
+<li>常系数情形 <span class="arithmatex">\(A\)</span> 是常矩阵时，如何用线性代数（特征值、特征向量、Jordan 标准型、
+  矩阵指数）把通解写出来？</li>
+</ul>
+<p>本章的记号与第三章不同：第三章以 <span class="arithmatex">\(x\)</span> 为自变量、未知量为 <span class="arithmatex">\(y=y(x)\)</span>；本章以 <span class="arithmatex">\(t\)</span> 为
+自变量、未知量为向量 <span class="arithmatex">\(\boldsymbol{x}(t)\)</span>。跨章引用时务必先注意自变量。</p>
+<h3 id="12">1.2 拿到方程怎么认</h3>
+<table>
+<thead>
+<tr>
+<th>方程形状</th>
+<th>类型</th>
+<th>解法或工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}+\boldsymbol{f}(t)\)</span>，<span class="arithmatex">\(A(t)\)</span> 随 <span class="arithmatex">\(t\)</span> 变化</td>
+<td>变系数线性组</td>
+<td>常数变易公式；存在唯一性由 Picard 逼近保证</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{x}'=A\boldsymbol{x}\)</span>，<span class="arithmatex">\(A\)</span> 为常矩阵</td>
+<td>常系数齐次线性组</td>
+<td>矩阵指数 <span class="arithmatex">\(\exp(At)\)</span>；特征值法</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{x}'=A\boldsymbol{x}+\boldsymbol{f}(t)\)</span>，<span class="arithmatex">\(A\)</span> 常系数</td>
+<td>常系数非齐次线性组</td>
+<td>齐次通解加一个特解，可用消元法或常数变易法求特解</td>
+</tr>
+<tr>
+<td>高阶方程 <span class="arithmatex">\(x^{(n)}+a_{n-1}(t)x^{(n-1)}+\cdots=0\)</span></td>
+<td>高阶方程与方程组的化归</td>
+<td>令 <span class="arithmatex">\(x=x_1,\ x'=x_2,\dots\)</span> 化为一阶线性组</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">这张表怎么用</p>
+<p>先看系数矩阵是不是常矩阵：是常矩阵走 4.5、4.6 的特征值法与矩阵指数法；
+是变系数则只能用常数变易公式与 Picard 逼近，不能套用 <span class="arithmatex">\(\exp(At)\)</span>。</p>
+</div>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><strong>一阶线性方程组</strong>（first-order linear system of equations）：把 <span class="arithmatex">\(n\)</span> 个未知量
+  排成向量 <span class="arithmatex">\(\boldsymbol{x}(t)=(x_1(t),\dots,x_n(t))^T\)</span>，写成矩阵形式的一阶方程组。</li>
+<li><strong>齐次与非齐次</strong>（homogeneous / nonhomogeneous）：右端不含非齐次向量 <span class="arithmatex">\(\boldsymbol{f}(t)\)</span>
+  时为齐次，否则为非齐次。</li>
+<li><strong>基本解矩阵</strong>（fundamental matrix，基解矩阵）：齐次方程组 <span class="arithmatex">\(n\)</span> 个线性无关解排成
+  的矩阵，记为 <span class="arithmatex">\(\Phi(t)\)</span>。</li>
+<li><strong>矩阵指数</strong>（matrix exponential）：由矩阵幂级数定义的矩阵函数，记为 <span class="arithmatex">\(\exp(At)\)</span>
+  或 <span class="arithmatex">\(e^{At}\)</span>。</li>
+<li><strong>特征值、特征向量与广义特征向量</strong>（eigenvalue, eigenvector, generalized eigenvector）：
+  重根情形下普通特征向量不足时，按 <span class="arithmatex">\((A-\lambda E)\boldsymbol{\eta}_{j+1}=\boldsymbol{\eta}_j\)</span>
+  构造的链向量。</li>
+<li><strong>朗斯基行列式</strong>（Wronskian）：<span class="arithmatex">\(n\)</span> 个解按列排成的行列式，记为 <span class="arithmatex">\(W(t)\)</span>。</li>
+</ul>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.1（一阶线性方程组）</p>
+<p>设 <span class="arithmatex">\(A(t)=(a_{ij}(t))\)</span> 是 <span class="arithmatex">\(n\times n\)</span> 矩阵函数，<span class="arithmatex">\(\boldsymbol{f}(t)\)</span> 是 <span class="arithmatex">\(n\)</span> 维列向量函数。
+方程组</p>
+<div class="arithmatex">\[
+\boldsymbol{x}'(t)=A(t)\boldsymbol{x}(t)+\boldsymbol{f}(t)
+\]</div>
+<p>称为 <span class="arithmatex">\(n\)</span> 维一阶线性方程组。当 <span class="arithmatex">\(\boldsymbol{f}(t)\equiv\boldsymbol{0}\)</span> 时称为齐次
+线性方程组，否则称为非齐次线性方程组。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.2（基本解矩阵）</p>
+<p>设 <span class="arithmatex">\(\boldsymbol{\varphi}_1(t),\dots,\boldsymbol{\varphi}_n(t)\)</span> 是齐次方程组
+<span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}\)</span> 的 <span class="arithmatex">\(n\)</span> 个线性无关解，排成矩阵</p>
+<div class="arithmatex">\[
+\Phi(t)=\bigl[\boldsymbol{\varphi}_1(t),\dots,\boldsymbol{\varphi}_n(t)\bigr]
+\]</div>
+<p>则 <span class="arithmatex">\(\Phi'(t)=A(t)\Phi(t)\)</span>，且在所考虑区间上 <span class="arithmatex">\(\det\Phi(t)\neq 0\)</span>，称 <span class="arithmatex">\(\Phi(t)\)</span> 为
+该齐次方程组的基本解矩阵（基解矩阵）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.3（矩阵指数）</p>
+<p>对 <span class="arithmatex">\(n\)</span> 阶常矩阵 <span class="arithmatex">\(A\)</span>，定义</p>
+<div class="arithmatex">\[
+\exp(At)=\sum_{k=0}^{\infty}\frac{(At)^k}{k!}
+=E+At+\frac{A^2t^2}{2!}+\cdots+\frac{A^kt^k}{k!}+\cdots
+\]</div>
+<p>该级数在任意有界 <span class="arithmatex">\(t\)</span> 区间上一致收敛。<code>[待核]</code> 级数一致收敛的区间与收敛类型表述
+为通行标准写法，需进一步核实。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.4（特征值、特征向量与广义特征向量）</p>
+<p>数 <span class="arithmatex">\(\lambda\)</span> 满足 <span class="arithmatex">\(\det(A-\lambda E)=0\)</span> 时称为 <span class="arithmatex">\(A\)</span> 的特征值；非零向量
+<span class="arithmatex">\(\boldsymbol{\eta}_1\)</span> 满足 <span class="arithmatex">\((A-\lambda E)\boldsymbol{\eta}_1=\boldsymbol{0}\)</span> 时称为
+对应于 <span class="arithmatex">\(\lambda\)</span> 的特征向量。若 <span class="arithmatex">\(\lambda\)</span> 是重根而几何重数为 <span class="arithmatex">\(1\)</span>，按</p>
+<div class="arithmatex">\[
+(A-\lambda E)\boldsymbol{\eta}_2=\boldsymbol{\eta}_1,\quad
+(A-\lambda E)\boldsymbol{\eta}_3=\boldsymbol{\eta}_2,\quad\ldots
+\]</div>
+<p>构造出的 <span class="arithmatex">\(\boldsymbol{\eta}_2,\boldsymbol{\eta}_3,\dots\)</span> 称为广义特征向量。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.5（朗斯基行列式）</p>
+<p>对齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}\)</span> 的 <span class="arithmatex">\(n\)</span> 个解
+<span class="arithmatex">\(\boldsymbol{x}_1(t),\dots,\boldsymbol{x}_n(t)\)</span>，朗斯基行列式为</p>
+<div class="arithmatex">\[
+W(t)=\det\bigl[\boldsymbol{x}_1(t),\dots,\boldsymbol{x}_n(t)\bigr]
+\]</div>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自变量</td>
+<td><span class="arithmatex">\(t\)</span></td>
+<td>本章与第五章同用 <span class="arithmatex">\(t\)</span>；第二、四章用 <span class="arithmatex">\(x\)</span>，不得混用</td>
+</tr>
+<tr>
+<td>未知量向量</td>
+<td><span class="arithmatex">\(\boldsymbol{x}(t)=(x_1(t),\dots,x_n(t))^T\)</span></td>
+<td>平面情形可直接写分量 <span class="arithmatex">\(x,y\)</span></td>
+</tr>
+<tr>
+<td>系数矩阵</td>
+<td><span class="arithmatex">\(A(t)\)</span>；常系数时写 <span class="arithmatex">\(A\)</span></td>
+<td>避开第五章线性化矩阵 <span class="arithmatex">\(A_0\)</span></td>
+</tr>
+<tr>
+<td>非齐次向量</td>
+<td><span class="arithmatex">\(\boldsymbol{f}(t)\)</span></td>
+<td>齐次时 <span class="arithmatex">\(\boldsymbol{f}(t)\equiv\boldsymbol{0}\)</span></td>
+</tr>
+<tr>
+<td>基本解矩阵</td>
+<td><span class="arithmatex">\(\Phi(t)\)</span>，可取 <span class="arithmatex">\(\Phi(t_0)=E\)</span></td>
+<td>基解矩阵不唯一，相差右乘常可逆矩阵</td>
+</tr>
+<tr>
+<td>解与初值</td>
+<td>解 <span class="arithmatex">\(\boldsymbol{\varphi}(t)\)</span>，初值 <span class="arithmatex">\(\boldsymbol{\eta}\)</span></td>
+<td>初值问题 <span class="arithmatex">\(\boldsymbol{x}(t_0)=\boldsymbol{\eta}\)</span></td>
+</tr>
+<tr>
+<td>矩阵指数</td>
+<td><span class="arithmatex">\(\exp(At)\)</span>（也写作 <span class="arithmatex">\(e^{At}\)</span>）</td>
+<td>仅对常矩阵 <span class="arithmatex">\(A\)</span> 使用</td>
+</tr>
+<tr>
+<td>Jordan 分解</td>
+<td><span class="arithmatex">\(A=TJT^{-1}\)</span>，<span class="arithmatex">\(J\)</span> 为 Jordan 标准型</td>
+<td>与 <span class="arithmatex">\(T^{-1}AT=J\)</span> 的写法等价</td>
+</tr>
+<tr>
+<td>广义特征向量</td>
+<td><span class="arithmatex">\(\boldsymbol{\eta}_1,\dots,\boldsymbol{\eta}_k\)</span></td>
+<td>链中 <span class="arithmatex">\(\boldsymbol{\eta}_1\)</span> 为普通特征向量</td>
+</tr>
+<tr>
+<td>朗斯基行列式</td>
+<td><span class="arithmatex">\(W(t)\)</span></td>
+<td>第三章高阶方程记 <span class="arithmatex">\(W(x)\)</span>，随自变量区分</td>
+</tr>
+<tr>
+<td>特征值与重数</td>
+<td><span class="arithmatex">\(\lambda\)</span>，重数 <span class="arithmatex">\(k\)</span>；复根写 <span class="arithmatex">\(\alpha\pm i\beta\)</span></td>
+<td>与第三章常系数齐次方程记号一致</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.1（线性组初值问题的存在唯一性）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(A(t)=(a_{ij}(t))\)</span> 与 <span class="arithmatex">\(\boldsymbol{f}(t)\)</span> 都在区间 <span class="arithmatex">\([a,b]\)</span> 上连续，
+<span class="arithmatex">\(t_0\in[a,b]\)</span>，<span class="arithmatex">\(\boldsymbol{\eta}\in\mathbb{R}^n\)</span>。</p>
+<p><strong>结论</strong>：初值问题</p>
+<div class="arithmatex">\[
+\boldsymbol{x}'=A(t)\boldsymbol{x}+\boldsymbol{f}(t),\qquad
+\boldsymbol{x}(t_0)=\boldsymbol{\eta}
+\]</div>
+<p>在 <span class="arithmatex">\([a,b]\)</span> 上存在唯一解 <span class="arithmatex">\(\boldsymbol{\varphi}(t)\)</span>。</p>
+<p><code>[待核]</code> 本条仅记录"<span class="arithmatex">\(A(t),\boldsymbol{f}(t)\)</span> 连续"这一条件。向量形式的存在唯一性由
+第二章定理 2.1 的逐步逼近格式给出（把右端换成 <span class="arithmatex">\(A(t)\boldsymbol{x}+\boldsymbol{f}(t)\)</span>，
+关于 <span class="arithmatex">\(\boldsymbol{x}\)</span> 的 Lipschitz 常数可取 <span class="arithmatex">\(L=\max_{[a,b]}\lVert A(t)\rVert\)</span>）；线性组的解
+在整个 <span class="arithmatex">\([a,b]\)</span> 上存在而不只是初值点附近，则要用线性增长条件与第二章定理 2.3 的 Gronwall
+不等式，本章只引用结论。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.2（齐次方程组解的结构）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(A(t)\)</span> 在区间 <span class="arithmatex">\(I\)</span> 上连续，考虑齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<p>（i）叠加原理：若 <span class="arithmatex">\(\boldsymbol{\varphi}_1,\boldsymbol{\varphi}_2\)</span> 是解，则对任意常数
+<span class="arithmatex">\(c_1,c_2\)</span>，<span class="arithmatex">\(c_1\boldsymbol{\varphi}_1+c_2\boldsymbol{\varphi}_2\)</span> 仍是解；</p>
+<p>（ii）齐次方程组存在 <span class="arithmatex">\(n\)</span> 个线性无关解，排成基本解矩阵 <span class="arithmatex">\(\Phi(t)\)</span>；</p>
+<p>（iii）非齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}+\boldsymbol{f}(t)\)</span> 的通解为
+"齐次通解加一个特解"：</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\Phi(t)\boldsymbol{c}+\boldsymbol{\varphi}^*(t)
+\]</div>
+<p>其中 <span class="arithmatex">\(\boldsymbol{c}\)</span> 是任意 <span class="arithmatex">\(n\)</span> 维常列向量，<span class="arithmatex">\(\boldsymbol{\varphi}^*(t)\)</span> 是任一特解。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.3（朗斯基行列式的刘维尔公式）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\boldsymbol{x}_1(t),\dots,\boldsymbol{x}_n(t)\)</span> 是齐次方程组
+<span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}\)</span> 的 <span class="arithmatex">\(n\)</span> 个解，<span class="arithmatex">\(W(t)\)</span> 为定义 4.5 的朗斯基行列式。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+W(t)=W(t_0)\exp\!\left(\int_{t_0}^{t}\sum_{i=1}^{n}a_{ii}(s)\,ds\right)
+\]</div>
+<p>因而在整个求解区间上，<span class="arithmatex">\(W(t)\)</span> 要么恒为零，要么恒不为零；<span class="arithmatex">\(W(t_0)=0\)</span> 等价于这组解
+线性相关。该公式可用于已知 <span class="arithmatex">\(n-1\)</span> 个解时补出通解。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.4（无重特征值时的通解）</p>
+<p><strong>条件</strong>：常矩阵 <span class="arithmatex">\(A\)</span> 有 <span class="arithmatex">\(n\)</span> 个互异特征值 <span class="arithmatex">\(\lambda_1,\dots,\lambda_n\)</span>，对应的特征向量
+为 <span class="arithmatex">\(\boldsymbol{\eta}_1,\dots,\boldsymbol{\eta}_n\)</span>（互异特征值对应的特征向量自动
+线性无关）。</p>
+<p><strong>结论</strong>：齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A\boldsymbol{x}\)</span> 的通解为</p>
+<div class="arithmatex">\[
+\boldsymbol{x}(t)=\sum_{i=1}^{n}c_i e^{\lambda_i t}\boldsymbol{\eta}_i
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.5（重根与广义特征向量链对应的解）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\lambda_i\)</span> 是 <span class="arithmatex">\(A\)</span> 的 <span class="arithmatex">\(k\)</span> 重特征值且几何重数为 <span class="arithmatex">\(1\)</span>，取普通特征向量
+<span class="arithmatex">\(\boldsymbol{\eta}_1\)</span> 与广义特征向量 <span class="arithmatex">\(\boldsymbol{\eta}_2,\dots,\boldsymbol{\eta}_k\)</span>，
+满足</p>
+<div class="arithmatex">\[
+(A-\lambda_i E)\boldsymbol{\eta}_1=\boldsymbol{0},\qquad
+(A-\lambda_i E)\boldsymbol{\eta}_{j+1}=\boldsymbol{\eta}_j\quad(j=1,\dots,k-1)
+\]</div>
+<p><strong>结论</strong>：对应于该特征值的解族含有形如</p>
+<div class="arithmatex">\[
+e^{\lambda_i t}\left(
+\frac{t^{k-1}}{(k-1)!}\boldsymbol{\eta}_1+\cdots+
+t\,\boldsymbol{\eta}_{k-1}+\boldsymbol{\eta}_k
+\right)
+\]</div>
+<p>的项。</p>
+<p><code>[待核]</code> 广义特征向量链的方向约定存在两种写法（本条按
+<span class="arithmatex">\((A-\lambda E)\boldsymbol{\eta}_{j+1}=\boldsymbol{\eta}_j\)</span> 记录）；若采用反向链，
+向量在解式中的次序需相应调换。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 高阶方程化为一阶方程组</h3>
+<p>以四阶方程为例：</p>
+<div class="arithmatex">\[
+x^{(4)}+x=t e^t,\quad x(0)=1,\ x'(0)=-1,\ x''(0)=2,\ x'''(0)=0
+\]</div>
+<p><strong>第 1 步</strong>：把最高阶项单独放在左边，<span class="arithmatex">\(x^{(4)}=t e^t-x\)</span>。</p>
+<p><strong>第 2 步</strong>：令 <span class="arithmatex">\(x=x_1,\ x'=x_2,\ x''=x_3,\ x'''=x_4\)</span>，则各阶导数依次转移为
+下一个分量：<span class="arithmatex">\(x_1'=x_2,\ x_2'=x_3,\ x_3'=x_4,\ x_4'=x^{(4)}=t e^t-x_1\)</span>。写成矩阵形式</p>
+<div class="arithmatex">\[
+\begin{pmatrix}
+x_1'\\x_2'\\x_3'\\x_4'
+\end{pmatrix}
+=
+\begin{pmatrix}
+0&amp;1&amp;0&amp;0\\
+0&amp;0&amp;1&amp;0\\
+0&amp;0&amp;0&amp;1\\
+-1&amp;0&amp;0&amp;0
+\end{pmatrix}
+\begin{pmatrix}
+x_1\\x_2\\x_3\\x_4
+\end{pmatrix}
++
+\begin{pmatrix}
+0\\0\\0\\t e^t
+\end{pmatrix}
+\]</div>
+<p>初值向量为 <span class="arithmatex">\(\boldsymbol{\eta}=(1,-1,2,0)^T\)</span>。一般地，<span class="arithmatex">\(n\)</span> 阶方程</p>
+<div class="arithmatex">\[
+x^{(n)}+a_{n-1}(t)x^{(n-1)}+\cdots+a_0(t)x=f(t)
+\]</div>
+<p>按同样方式令 <span class="arithmatex">\(x=x_1,\ x'=x_2,\dots,\ x^{(n-1)}=x_n\)</span>，即可化为 <span class="arithmatex">\(n\)</span> 维一阶线性
+方程组；初值 <span class="arithmatex">\(x(0),x'(0),\dots,x^{(n-1)}(0)\)</span> 依次对应 <span class="arithmatex">\(\boldsymbol{\eta}\)</span> 的各分量。</p>
+<h3 id="42">4.2 矩阵指数的定义与基本性质</h3>
+<p>矩阵指数由定义 4.3 的幂级数给出。对 <span class="arithmatex">\(t\)</span> 逐项求导：</p>
+<div class="arithmatex">\[
+\frac{d}{dt}\exp(At)=\sum_{k=1}^{\infty}\frac{kA^kt^{k-1}}{k!}
+=A\sum_{k=1}^{\infty}\frac{A^{k-1}t^{k-1}}{(k-1)!}
+=A\exp(At)
+\]</div>
+<p>由于 <span class="arithmatex">\(A\)</span> 与自身幂可交换，同时也有 <span class="arithmatex">\(\frac{d}{dt}\exp(At)=\exp(At)A\)</span>；又有
+<span class="arithmatex">\(\exp(At)\big|_{t=0}=E\)</span>。故 <span class="arithmatex">\(\exp(At)\)</span> 是齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A\boldsymbol{x}\)</span>
+的一个基解矩阵（对照定义 4.2）。</p>
+<p>常用性质如下：</p>
+<ul>
+<li>若 <span class="arithmatex">\(AB=BA\)</span>，则 <span class="arithmatex">\(\exp(A+B)=\exp A\,\exp B\)</span>；条件 <span class="arithmatex">\(AB=BA\)</span> 不能省略。</li>
+<li><span class="arithmatex">\((\exp A)^{-1}=\exp(-A)\)</span>。</li>
+<li>相似关系：<span class="arithmatex">\(\exp(T^{-1}AT)=T^{-1}(\exp A)T\)</span>；写成 <span class="arithmatex">\(A=TJT^{-1}\)</span> 的等价形式，即
+  <span class="arithmatex">\(\exp(At)=T\exp(Jt)T^{-1}\)</span>。</li>
+<li>
+<p>若 <span class="arithmatex">\(A=\operatorname{diag}(a_1,\dots,a_n)\)</span> 是对角矩阵，则</p>
+<div class="arithmatex">\[
+\exp(At)=\operatorname{diag}(e^{a_1t},\dots,e^{a_nt})
+\]</div>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(A=\lambda E+N\)</span> 且 <span class="arithmatex">\(N\)</span> 幂零，则 <span class="arithmatex">\(\exp(At)=e^{\lambda t}\exp(Nt)\)</span>。</p>
+</li>
+</ul>
+<h3 id="43">4.3 常数变易公式</h3>
+<p>设 <span class="arithmatex">\(\Phi(t)\)</span> 是齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}\)</span> 的基本解矩阵。对非齐次
+方程组，把齐次通解中的常列向量换成 <span class="arithmatex">\(t\)</span> 的函数，设</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\Phi(t)\boldsymbol{c}(t)
+\]</div>
+<p>对 <span class="arithmatex">\(t\)</span> 求导得</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}'(t)=\Phi'(t)\boldsymbol{c}(t)+\Phi(t)\boldsymbol{c}'(t)
+\]</div>
+<p>由 <span class="arithmatex">\(\Phi'(t)=A(t)\Phi(t)\)</span>，代入非齐次方程
+<span class="arithmatex">\(\boldsymbol{\varphi}'=A(t)\boldsymbol{\varphi}+\boldsymbol{f}(t)\)</span>，含
+<span class="arithmatex">\(\Phi'\boldsymbol{c}\)</span> 的项与 <span class="arithmatex">\(A(t)\Phi\boldsymbol{c}\)</span> 相消，剩下</p>
+<div class="arithmatex">\[
+\Phi(t)\boldsymbol{c}'(t)=\boldsymbol{f}(t)
+\]</div>
+<p>两边左乘 <span class="arithmatex">\(\Phi^{-1}(t)\)</span>，得 <span class="arithmatex">\(\boldsymbol{c}'(t)=\Phi^{-1}(t)\boldsymbol{f}(t)\)</span>，
+从 <span class="arithmatex">\(t_0\)</span> 到 <span class="arithmatex">\(t\)</span> 积分：</p>
+<div class="arithmatex">\[
+\boldsymbol{c}(t)=\boldsymbol{c}(t_0)+\int_{t_0}^{t}\Phi^{-1}(s)\boldsymbol{f}(s)\,ds
+\]</div>
+<p>于是非齐次通解为</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\Phi(t)\boldsymbol{c}(t_0)
++\Phi(t)\int_{t_0}^{t}\Phi^{-1}(s)\boldsymbol{f}(s)\,ds
+\]</div>
+<p>若初值为 <span class="arithmatex">\(\boldsymbol{\varphi}(t_0)=\boldsymbol{\eta}\)</span>，则
+<span class="arithmatex">\(\boldsymbol{c}(t_0)=\Phi^{-1}(t_0)\boldsymbol{\eta}\)</span>，故</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\Phi(t)\Phi^{-1}(t_0)\boldsymbol{\eta}
++\Phi(t)\int_{t_0}^{t}\Phi^{-1}(s)\boldsymbol{f}(s)\,ds
+\]</div>
+<p>常系数情形取 <span class="arithmatex">\(\Phi(t)=\exp(At)\)</span>，利用
+<span class="arithmatex">\(\exp(At)\exp(-As)=\exp[A(t-s)]\)</span>，上式写成</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\exp[A(t-t_0)]\boldsymbol{\eta}
++\int_{t_0}^{t}\exp[A(t-s)]\boldsymbol{f}(s)\,ds
+\]</div>
+<p>这一结构与第一章 4.3 节一阶线性方程 <span class="arithmatex">\(y'+P(x)y=Q(x)\)</span> 的通解公式平行：那里以
+<span class="arithmatex">\(x\)</span> 为自变量、未知量为 <span class="arithmatex">\(y\)</span>，这里以 <span class="arithmatex">\(t\)</span> 为自变量、未知量为向量。</p>
+<h3 id="44-43">4.4 朗斯基行列式刘维尔公式的证明（定理 4.3）</h3>
+<p>记 <span class="arithmatex">\(\Phi(t)=[\boldsymbol{x}_1,\dots,\boldsymbol{x}_n]\)</span>，则
+<span class="arithmatex">\(\Phi'=A(t)\Phi\)</span>，<span class="arithmatex">\(W(t)=\det\Phi(t)\)</span>。行列式求导时，导数等于各列分别求导后
+所得行列式之和：</p>
+<div class="arithmatex">\[
+W'(t)=\sum_{j=1}^{n}
+\det[\boldsymbol{x}_1,\dots,\boldsymbol{x}_j',\dots,\boldsymbol{x}_n]
+\]</div>
+<p>由齐次方程组 <span class="arithmatex">\(\boldsymbol{x}_j'=A\boldsymbol{x}_j\)</span>，把 <span class="arithmatex">\(A\)</span> 的元素按列展开：</p>
+<div class="arithmatex">\[
+\boldsymbol{x}_j'=A\boldsymbol{x}_j=\sum_{i=1}^{n}a_{ij}\boldsymbol{x}_i
+\]</div>
+<p>代入第 <span class="arithmatex">\(j\)</span> 个行列式。由行列式对列的线性性，第 <span class="arithmatex">\(i\neq j\)</span> 对应的列与原有列成比例，
+行列式为零；只有 <span class="arithmatex">\(i=j\)</span> 的项保留，系数为 <span class="arithmatex">\(a_{jj}\)</span>。因此</p>
+<div class="arithmatex">\[
+W'(t)=\left(\sum_{i=1}^{n}a_{ii}(t)\right)W(t)
+\]</div>
+<p>这是关于 <span class="arithmatex">\(W\)</span> 的一阶齐次线性方程，在 <span class="arithmatex">\(t_0\)</span> 到 <span class="arithmatex">\(t\)</span> 上积分即得</p>
+<div class="arithmatex">\[
+W(t)=W(t_0)\exp\!\left(\int_{t_0}^{t}\sum_{i=1}^{n}a_{ii}(s)\,ds\right)
+\]</div>
+<p>指数因子恒不为零，故 <span class="arithmatex">\(W(t)\)</span> 是否为零完全由 <span class="arithmatex">\(W(t_0)\)</span> 决定：在整个区间上恒为零或
+恒不为零。</p>
+<h3 id="45">4.5 常系数齐次方程组的特征值解法</h3>
+<p><strong>情形一：无重特征值。</strong> 直接套用定理 4.4，通解
+<span class="arithmatex">\(\boldsymbol{x}=\sum_i c_i e^{\lambda_i t}\boldsymbol{\eta}_i\)</span>。</p>
+<p><strong>情形二：<span class="arithmatex">\(\lambda_i\)</span> 为 <span class="arithmatex">\(k\)</span> 重根且只有一个普通特征向量。</strong> 按定理 4.5 构造广义特征
+向量链，对应解含 <span class="arithmatex">\(e^{\lambda_i t}\)</span> 乘以 <span class="arithmatex">\(t\)</span> 的不超过 <span class="arithmatex">\(k-1\)</span> 次多项式的形式，演算过程
+见例 4.1。</p>
+<p><strong>情形三：共轭复根 <span class="arithmatex">\(\alpha\pm i\beta\)</span>。</strong> 先按复特征值求出复解
+<span class="arithmatex">\(e^{(\alpha+i\beta)t}\boldsymbol{v}\)</span>，分别取它的实部与虚部，各得到一个实解；实系数
+方程组的通解中，把两个复常数换成实常数的线性组合。实部、虚部的具体取法见例 4.3。</p>
+<p><strong>情形四：既有单根又有重根。</strong> 各特征子空间分别按上述情形构造解，再把全部解叠加；
+若初值 <span class="arithmatex">\(\boldsymbol{\varphi}(0)=\boldsymbol{\eta}\)</span>，可分别令 <span class="arithmatex">\(\boldsymbol{\eta}\)</span> 取
+各坐标单位向量求出基解矩阵的各列，再排成 <span class="arithmatex">\(\exp(At)\)</span>。若初值条件为
+<span class="arithmatex">\(\boldsymbol{\varphi}(t_0)=\boldsymbol{\eta}\)</span>，则解为
+<span class="arithmatex">\(\boldsymbol{\varphi}(t)=\exp[A(t-t_0)]\boldsymbol{\eta}\)</span>。</p>
+<h3 id="46-expat">4.6 求 <span class="arithmatex">\(\exp(At)\)</span> 的其他方法</h3>
+<p><strong>方法一：Jordan 标准型法。</strong> 设 <span class="arithmatex">\(A=TJT^{-1}\)</span>，其中
+<span class="arithmatex">\(J=\operatorname{diag}(J_1,\dots,J_n)\)</span>，每个 <span class="arithmatex">\(J_r\)</span> 是一个 Jordan 块：</p>
+<div class="arithmatex">\[
+J_r=
+\begin{pmatrix}
+\lambda_r&amp;1&amp;&amp;\\
+&amp;\ddots&amp;\ddots&amp;\\
+&amp;&amp;\lambda_r&amp;1\\
+&amp;&amp;&amp;\lambda_r
+\end{pmatrix}
+\]</div>
+<p>由 4.2 的相似关系，</p>
+<div class="arithmatex">\[
+\exp(At)=T\,\operatorname{diag}\bigl(\exp(J_1t),\dots,\exp(J_nt)\bigr)\,T^{-1}
+\]</div>
+<p>若 <span class="arithmatex">\(J_r\)</span> 的阶数为 <span class="arithmatex">\(n_r\)</span>，则</p>
+<div class="arithmatex">\[
+\exp(J_rt)=e^{\lambda_rt}
+\begin{pmatrix}
+1&amp;t&amp;\dfrac{t^2}{2!}&amp;\cdots&amp;\dfrac{t^{n_r-1}}{(n_r-1)!}\\
+&amp;1&amp;t&amp;\cdots&amp;\dfrac{t^{n_r-2}}{(n_r-2)!}\\
+&amp;&amp;\ddots&amp;\ddots&amp;\vdots\\
+&amp;&amp;&amp;1&amp;t\\
+&amp;&amp;&amp;&amp;1
+\end{pmatrix}
+\]</div>
+<p>由此得到的 <span class="arithmatex">\(T e^{Jt}\)</span> 是齐次方程组的一个基解矩阵。</p>
+<p><strong>方法二：谱投影插值法。</strong> 记</p>
+<div class="arithmatex">\[
+\exp(At)=\sum_{j=0}^{n-1}r_{j+1}(t)P_j,\qquad
+P_0=E,\qquad P_j=\prod_{k=1}^{j}(A-\lambda_k E)
+\]</div>
+<p>其中 <span class="arithmatex">\(r_1,\dots,r_n\)</span> 是初值问题</p>
+<div class="arithmatex">\[
+r_1'=\lambda_1 r_1,\qquad
+r_j'=r_{j-1}+\lambda_j r_j\quad(j=2,\dots,n),
+\]</div>
+<div class="arithmatex">\[
+r_1(0)=1,\qquad r_j(0)=0\quad(j=2,\dots,n)
+\]</div>
+<p>的解，<span class="arithmatex">\(\lambda_1,\dots,\lambda_n\)</span> 为 <span class="arithmatex">\(A\)</span> 的特征值（不必互异）。</p>
+<p><code>[待核]</code> <span class="arithmatex">\(P_j\)</span> 的乘积次序与 <span class="arithmatex">\(r_j\)</span> 递推的下标对应关系需进一步核实；上述为通行
+Sylvester 投影法表述。</p>
+<h3 id="47-picard">4.7 非齐次线性组的 Picard 逼近</h3>
+<p>对齐次加非齐次的线性组，Picard 迭代序列取为</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}_0(t)=\boldsymbol{\eta},\qquad
+\boldsymbol{\varphi}_k(t)=\boldsymbol{\eta}+
+\int_{t_0}^{t}\bigl[A(s)\boldsymbol{\varphi}_{k-1}(s)+\boldsymbol{f}(s)\bigr]\,ds
+\]</div>
+<p>第 <span class="arithmatex">\(k\)</span> 次近似解由第 <span class="arithmatex">\(k-1\)</span> 次近似解代入积分得到。该序列在区间 <span class="arithmatex">\([a,b]\)</span> 上一致收敛到
+定理 4.1 中的唯一解 <span class="arithmatex">\(\boldsymbol{\varphi}(t)\)</span>。迭代序列的收敛性证明属于第二章定理 2.1 的 Picard
+存在唯一性理论（第二章以自变量 <span class="arithmatex">\(x\)</span>、未知量 <span class="arithmatex">\(y\)</span> 的记号叙述，误差估计见定理 2.2），本章只记录
+线性组的迭代格式。</p>
+<h3 id="48-42">4.8 齐次方程组解的结构（定理 4.2）</h3>
+<p>本小节新用符号：<span class="arithmatex">\(\boldsymbol{e}_1,\dots,\boldsymbol{e}_n\)</span> 为 <span class="arithmatex">\(\mathbb{R}^n\)</span> 的标准基；<span class="arithmatex">\(E\)</span> 为单位矩阵；<span class="arithmatex">\(\Phi(t)\)</span> 为基本解矩阵。</p>
+<p><strong>第 1 步：叠加原理。</strong> 若 <span class="arithmatex">\(\boldsymbol{\varphi}_1,\boldsymbol{\varphi}_2\)</span> 都是齐次方程组
+<span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}\)</span> 的解，则</p>
+<div class="arithmatex">\[
+\bigl(c_1\boldsymbol{\varphi}_1+c_2\boldsymbol{\varphi}_2\bigr)'
+=c_1\boldsymbol{\varphi}_1'+c_2\boldsymbol{\varphi}_2'
+=A(t)\bigl(c_1\boldsymbol{\varphi}_1+c_2\boldsymbol{\varphi}_2\bigr)
+\]</div>
+<p>故线性组合仍是解，齐次方程组的解集是线性空间。</p>
+<p><strong>第 2 步：存在 <span class="arithmatex">\(n\)</span> 个线性无关解。</strong> 固定 <span class="arithmatex">\(t_0\in I\)</span>。由定理 4.1，对每个 <span class="arithmatex">\(k=1,\dots,n\)</span>
+存在唯一解 <span class="arithmatex">\(\boldsymbol{\varphi}_k\)</span> 满足 <span class="arithmatex">\(\boldsymbol{\varphi}_k(t_0)=\boldsymbol{e}_k\)</span>。把它们排成
+<span class="arithmatex">\(\Phi(t)=\bigl(\boldsymbol{\varphi}_1(t),\dots,\boldsymbol{\varphi}_n(t)\bigr)\)</span>，则
+<span class="arithmatex">\(\Phi(t_0)=E\)</span>，故 <span class="arithmatex">\(W(t_0)=\det\Phi(t_0)=1\neq 0\)</span>；由定理 4.3 的刘维尔公式，<span class="arithmatex">\(W(t)\)</span> 在 <span class="arithmatex">\(I\)</span> 上恒不为零。</p>
+<p><strong>第 3 步：这 <span class="arithmatex">\(n\)</span> 个解线性无关。</strong> 若 <span class="arithmatex">\(\sum_{k=1}^n c_k\boldsymbol{\varphi}_k(t)\equiv\boldsymbol{0}\)</span>，
+代入 <span class="arithmatex">\(t=t_0\)</span> 得 <span class="arithmatex">\(\sum_{k=1}^n c_k\boldsymbol{e}_k=\boldsymbol{0}\)</span>，由标准基线性无关得
+<span class="arithmatex">\(c_1=\cdots=c_n=0\)</span>。故 <span class="arithmatex">\(\Phi(t)\)</span> 是基本解矩阵。</p>
+<p><strong>第 4 步：解空间恰为 <span class="arithmatex">\(n\)</span> 维。</strong> 考虑对应 <span class="arithmatex">\(\boldsymbol{\varphi}\mapsto\boldsymbol{\varphi}(t_0)\)</span>：
+它把解空间线性地映到 <span class="arithmatex">\(\mathbb{R}^n\)</span>。由定理 4.1 的唯一性它是单射；由第 2 步，对任意
+<span class="arithmatex">\(\boldsymbol{c}\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(\Phi(t)\boldsymbol{c}\)</span> 是解且在 <span class="arithmatex">\(t_0\)</span> 取值
+<span class="arithmatex">\(\Phi(t_0)\boldsymbol{c}=\boldsymbol{c}\)</span>，故它是满射。于是这是线性同构，解空间维数为 <span class="arithmatex">\(n\)</span>，
+<span class="arithmatex">\(\boldsymbol{\varphi}_1,\dots,\boldsymbol{\varphi}_n\)</span> 构成一组基，齐次方程组的通解为</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\Phi(t)\boldsymbol{c},\qquad \boldsymbol{c}\in\mathbb{R}^n .
+\]</div>
+<p><strong>第 5 步：非齐次方程组的通解。</strong> 设 <span class="arithmatex">\(\boldsymbol{\varphi}^*\)</span> 是
+<span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}+\boldsymbol{f}(t)\)</span> 的一个特解，<span class="arithmatex">\(\boldsymbol{\varphi}\)</span> 是任一解，
+令 <span class="arithmatex">\(\boldsymbol{\psi}=\boldsymbol{\varphi}-\boldsymbol{\varphi}^*\)</span>，则</p>
+<div class="arithmatex">\[
+\boldsymbol{\psi}'
+=\boldsymbol{\varphi}'-\boldsymbol{\varphi}^{*'}
+=A(t)\boldsymbol{\varphi}+\boldsymbol{f}(t)-A(t)\boldsymbol{\varphi}^{*}-\boldsymbol{f}(t)
+=A(t)\boldsymbol{\psi}
+\]</div>
+<p>即 <span class="arithmatex">\(\boldsymbol{\psi}\)</span> 是齐次方程组的解，由第 4 步存在 <span class="arithmatex">\(\boldsymbol{c}\in\mathbb{R}^n\)</span> 使
+<span class="arithmatex">\(\boldsymbol{\psi}=\Phi\boldsymbol{c}\)</span>，故</p>
+<div class="arithmatex">\[
+\boldsymbol{\varphi}(t)=\Phi(t)\boldsymbol{c}+\boldsymbol{\varphi}^*(t) .
+\]</div>
+<p>反之，对任意 <span class="arithmatex">\(\boldsymbol{c}\)</span>，<span class="arithmatex">\(\Phi(t)\boldsymbol{c}+\boldsymbol{\varphi}^*(t)\)</span> 满足非齐次方程组
+（齐次部分与特解分别代入即可），故这就是全部解。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.1 · 重特征值与广义特征向量链</p>
+<p><strong>题目</strong>：解齐次方程组 <span class="arithmatex">\(\boldsymbol{x}'=A\boldsymbol{x}\)</span>，其中</p>
+<div class="arithmatex">\[
+A=\begin{pmatrix}-1&amp;-2&amp;0\\0&amp;-4&amp;3\\0&amp;-6&amp;5\end{pmatrix}
+\]</div>
+<p><strong>思路</strong>：先求特征多项式；单重根直接取特征向量，二重根只对应一个普通特征向量时，
+按定理 4.5 解广义特征向量链，再写出含 <span class="arithmatex">\(t e^{-t}\)</span> 的解项。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：求特征值。</strong></p>
+<div class="arithmatex">\[
+\det(A-\lambda E)=(-1-\lambda)(\lambda-2)(\lambda+1)
+\]</div>
+<p>故 <span class="arithmatex">\(\lambda_1=2\)</span>，<span class="arithmatex">\(\lambda_2=\lambda_3=-1\)</span>（二重）。</p>
+<p><strong>第 2 步：<span class="arithmatex">\(\lambda_1=2\)</span> 的特征向量。</strong> 解 <span class="arithmatex">\((A-2E)\boldsymbol{\eta}=0\)</span>，得
+<span class="arithmatex">\(\boldsymbol{\eta}_1=(-2,3,6)^T\)</span>。</p>
+<p><strong>第 3 步：<span class="arithmatex">\(\lambda=-1\)</span> 的普通特征向量。</strong> 解 <span class="arithmatex">\((A+E)\boldsymbol{\eta}=0\)</span>，其中</p>
+<div class="arithmatex">\[
+A+E=\begin{pmatrix}0&amp;-2&amp;0\\0&amp;-3&amp;3\\0&amp;-6&amp;6\end{pmatrix}
+\]</div>
+<p>得 <span class="arithmatex">\(\boldsymbol{\eta}_2=(1,0,0)^T\)</span>。</p>
+<p><strong>第 4 步：广义特征向量。</strong> 解 <span class="arithmatex">\((A+E)\boldsymbol{\eta}_3=\boldsymbol{\eta}_2\)</span>。
+由第一行 <span class="arithmatex">\(-2\eta_{3,2}=1\)</span> 得 <span class="arithmatex">\(\eta_{3,2}=-1/2\)</span>；第二、三行给出 <span class="arithmatex">\(\eta_{3,3}=\eta_{3,2}\)</span>，
+第一分量自由，取 <span class="arithmatex">\(\eta_{3,1}=0\)</span>，得</p>
+<div class="arithmatex">\[
+\boldsymbol{\eta}_3=(0,-1/2,-1/2)^T
+\]</div>
+<p><strong>结果</strong>：通解为</p>
+<div class="arithmatex">\[
+\boldsymbol{x}(t)=c_1e^{2t}\begin{pmatrix}-2\\3\\6\end{pmatrix}
++c_2e^{-t}\begin{pmatrix}1\\0\\0\end{pmatrix}
++c_3e^{-t}\left[t\begin{pmatrix}1\\0\\0\end{pmatrix}
++\begin{pmatrix}0\\-1/2\\-1/2\end{pmatrix}\right]
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(A\boldsymbol{\eta}_1=2\boldsymbol{\eta}_1\)</span>；<span class="arithmatex">\(A\boldsymbol{\eta}_2=-\boldsymbol{\eta}_2\)</span>；
+对广义链 <span class="arithmatex">\((A+E)\boldsymbol{\eta}_3=\boldsymbol{\eta}_2\)</span> 等价于
+<span class="arithmatex">\(A\boldsymbol{\eta}_3=\boldsymbol{\eta}_2-\boldsymbol{\eta}_3\)</span>。代入
+<span class="arithmatex">\(\boldsymbol{x}_3=e^{-t}(t\boldsymbol{\eta}_2+\boldsymbol{\eta}_3)\)</span> 可直接验证
+<span class="arithmatex">\(\boldsymbol{x}_3'=A\boldsymbol{x}_3\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.2 · 非齐次常系数线性组（消元加特征值法）</p>
+<p><strong>题目</strong>：解方程组</p>
+<div class="arithmatex">\[
+\boldsymbol{x}'=
+\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}\boldsymbol{x}
++\begin{pmatrix}e^{2t}\\0\end{pmatrix}
+\]</div>
+<p>即 <span class="arithmatex">\(x_1'=2x_1+x_2+e^{2t}\)</span>，<span class="arithmatex">\(x_2'=x_1+2x_2\)</span>。</p>
+<p><strong>思路</strong>：先由第二个方程把 <span class="arithmatex">\(x_1\)</span> 用 <span class="arithmatex">\(x_2\)</span> 表示，消去 <span class="arithmatex">\(x_1\)</span> 得到关于 <span class="arithmatex">\(x_2\)</span> 的二阶
+方程；再求齐次特征根与非齐次特解，最后回代求 <span class="arithmatex">\(x_1\)</span>。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：消元。</strong> 由 <span class="arithmatex">\(x_2'=x_1+2x_2\)</span> 得 <span class="arithmatex">\(x_1=x_2'-2x_2\)</span>，求导得
+<span class="arithmatex">\(x_1'=x_2''-2x_2'\)</span>。代入第一个方程：</p>
+<div class="arithmatex">\[
+x_2''-2x_2'=2(x_2'-2x_2)+x_2+e^{2t}
+\]</div>
+<p>右边展开为 <span class="arithmatex">\(2x_2'-3x_2+e^{2t}\)</span>，整理得</p>
+<div class="arithmatex">\[
+x_2''-4x_2'+3x_2=e^{2t}
+\]</div>
+<p><strong>第 2 步：求齐次通解与特解。</strong> 齐次特征方程 <span class="arithmatex">\(r^2-4r+3=0\)</span>，根为 <span class="arithmatex">\(r=1,\ 3\)</span>。
+设特解为 <span class="arithmatex">\(A e^{2t}\)</span>，代入左边：</p>
+<div class="arithmatex">\[
+(4A-8A+3A)e^{2t}=-A e^{2t}=e^{2t}
+\]</div>
+<p>故 <span class="arithmatex">\(A=-1\)</span>。于是</p>
+<div class="arithmatex">\[
+x_2=c_1e^t+c_2e^{3t}-e^{2t}
+\]</div>
+<p><strong>第 3 步：回代求 <span class="arithmatex">\(x_1\)</span>。</strong> <span class="arithmatex">\(x_2'=c_1e^t+3c_2e^{3t}-2e^{2t}\)</span>，由
+<span class="arithmatex">\(x_1=x_2'-2x_2\)</span>：</p>
+<div class="arithmatex">\[
+x_1=(c_1e^t+3c_2e^{3t}-2e^{2t})
+-2(c_1e^t+c_2e^{3t}-e^{2t})
+=-c_1e^t+c_2e^{3t}
+\]</div>
+<p><strong>结果</strong>：通解为</p>
+<div class="arithmatex">\[
+\boldsymbol{x}(t)=c_1e^t\begin{pmatrix}1\\-1\end{pmatrix}
++c_2e^{3t}\begin{pmatrix}1\\1\end{pmatrix}
++\begin{pmatrix}0\\-e^{2t}\end{pmatrix}
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\((1,-1)^T\)</span> 是 <span class="arithmatex">\(A\)</span> 对应 <span class="arithmatex">\(\lambda=1\)</span> 的特征向量，<span class="arithmatex">\((1,1)^T\)</span> 是对应
+<span class="arithmatex">\(\lambda=3\)</span> 的特征向量。特解 <span class="arithmatex">\(\boldsymbol{x}_p=(0,-e^{2t})^T\)</span> 代入第一式：
+左边 <span class="arithmatex">\(x_1'=0\)</span>，右边 <span class="arithmatex">\(2\cdot 0-e^{2t}+e^{2t}=0\)</span>；代入第二式：左边
+<span class="arithmatex">\(x_2'=-2e^{2t}\)</span>，右边 <span class="arithmatex">\(0+2(-e^{2t})=-2e^{2t}\)</span>，两式均成立。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.3 · 复特征值情形（取实部虚部写实通解）</p>
+<p><strong>题目</strong>：解方程组</p>
+<div class="arithmatex">\[
+\frac{d}{dt}\begin{pmatrix}x\\y\\z\end{pmatrix}
+=
+\begin{pmatrix}2&amp;1&amp;-2\\-1&amp;0&amp;0\\1&amp;1&amp;-1\end{pmatrix}
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+\]</div>
+<p><strong>思路</strong>：先求特征值与复特征向量，写出复形式通解，再把共轭复解组合成实部、
+虚部两个实解。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：求特征值。</strong> 特征多项式为</p>
+<div class="arithmatex">\[
+\det(A-\lambda E)=
+\begin{vmatrix}
+2-\lambda&amp;1&amp;-2\\
+-1&amp;-\lambda&amp;0\\
+1&amp;1&amp;-1-\lambda
+\end{vmatrix}
+=-(\lambda-1)(\lambda^2+1)
+\]</div>
+<p>故 <span class="arithmatex">\(\lambda_1=1\)</span>，<span class="arithmatex">\(\lambda_{2,3}=\pm i\)</span>。</p>
+<p><strong>第 2 步：求特征向量。</strong> 对 <span class="arithmatex">\(\lambda_1=1\)</span>，解 <span class="arithmatex">\((A-E)\boldsymbol{v}=0\)</span>，得
+<span class="arithmatex">\(\boldsymbol{v}_1=(1,-1,0)^T\)</span>。对 <span class="arithmatex">\(\lambda=i\)</span>，解 <span class="arithmatex">\((A-iE)\boldsymbol{v}=0\)</span>，
+得 <span class="arithmatex">\(\boldsymbol{v}_2=(1,i,1)^T\)</span>；<span class="arithmatex">\(\lambda=-i\)</span> 对应共轭向量
+<span class="arithmatex">\(\boldsymbol{v}_3=(1,-i,1)^T\)</span>。</p>
+<p><strong>第 3 步：写出复形式通解。</strong></p>
+<div class="arithmatex">\[
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=c_1e^t\begin{pmatrix}1\\-1\\0\end{pmatrix}
++c_2e^{it}\begin{pmatrix}1\\i\\1\end{pmatrix}
++c_3e^{-it}\begin{pmatrix}1\\-i\\1\end{pmatrix}
+\]</div>
+<p><strong>第 4 步：取实部与虚部。</strong> 计算 <span class="arithmatex">\(e^{it}\boldsymbol{v}_2\)</span>：</p>
+<div class="arithmatex">\[
+(\cos t+i\sin t)\begin{pmatrix}1\\i\\1\end{pmatrix}
+=
+\begin{pmatrix}
+\cos t+i\sin t\\
+i\cos t-\sin t\\
+\cos t+i\sin t
+\end{pmatrix}
+\]</div>
+<p>其实部为 <span class="arithmatex">\((\cos t,-\sin t,\cos t)^T\)</span>，虚部为 <span class="arithmatex">\((\sin t,\cos t,\sin t)^T\)</span>。</p>
+<p><strong>结果</strong>：实系数通解为</p>
+<div class="arithmatex">\[
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=c_1e^t\begin{pmatrix}1\\-1\\0\end{pmatrix}
++c_2'\begin{pmatrix}\cos t\\-\sin t\\\cos t\end{pmatrix}
++c_3'\begin{pmatrix}\sin t\\\cos t\\\sin t\end{pmatrix}
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(A\boldsymbol{v}_1=\boldsymbol{v}_1\)</span>，即 <span class="arithmatex">\(1\)</span> 是特征值；对
+<span class="arithmatex">\(\boldsymbol{v}_2\)</span>，<span class="arithmatex">\(A\boldsymbol{v}_2\)</span> 的三个分量依次为
+<span class="arithmatex">\(2+i-2=i\)</span>、<span class="arithmatex">\(-1=i\cdot i\)</span>、<span class="arithmatex">\(1+i-1=i\)</span>，恰等于 <span class="arithmatex">\(i\boldsymbol{v}_2\)</span>。实解分别是
+复解的实部与虚部，实系数系统中共轭解成对出现，故上述形式确为实通解。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.4 · 右端加一项 <span class="arithmatex">\((e^t,1,0)^T\)</span> 时的特解</p>
+<p><strong>题目</strong>：在例 4.1 的方程组右端加一项 <span class="arithmatex">\((e^t,1,0)^T\)</span>，即</p>
+<div class="arithmatex">\[
+\boldsymbol{x}'=A\boldsymbol{x}+\begin{pmatrix}e^t\\1\\0\end{pmatrix},
+\qquad
+A=\begin{pmatrix}-1&amp;-2&amp;0\\0&amp;-4&amp;3\\0&amp;-6&amp;5\end{pmatrix}
+\]</div>
+<p>求一个特解。</p>
+<p><strong>思路</strong>：右端第一分量是 <span class="arithmatex">\(e^t\)</span>、第二分量是常数 <span class="arithmatex">\(1\)</span>，要拆成两部分分别设。
+<span class="arithmatex">\(1\)</span> 不是 <span class="arithmatex">\(A\)</span> 的特征值（例 4.1 已算出特征值为 <span class="arithmatex">\(2\)</span> 与 <span class="arithmatex">\(-1\)</span>），两部分都不共振，故设</p>
+<div class="arithmatex">\[
+\boldsymbol{x}_p=e^t(a,b,c)^T+(d,e,f)^T
+\]</div>
+<p>代入后分别比较 <span class="arithmatex">\(e^t\)</span> 的系数与常数项，得到两个线性方程组。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：比较 <span class="arithmatex">\(e^t\)</span> 的系数。</strong> 由 <span class="arithmatex">\(\boldsymbol{x}_p'=e^t(a,b,c)^T\)</span> 与
+<span class="arithmatex">\(A\boldsymbol{x}_p=e^tA(a,b,c)^T+A(d,e,f)^T\)</span>，得</p>
+<div class="arithmatex">\[
+(E-A)\begin{pmatrix}a\\b\\c\end{pmatrix}
+=\begin{pmatrix}1\\0\\0\end{pmatrix},
+\qquad
+E-A=\begin{pmatrix}2&amp;2&amp;0\\0&amp;5&amp;-3\\0&amp;6&amp;-4\end{pmatrix}
+\]</div>
+<p>展开为</p>
+<div class="arithmatex">\[
+2a+2b=1,\qquad 5b-3c=0,\qquad 6b-4c=0
+\]</div>
+<p>后两式分别给出 <span class="arithmatex">\(c=\frac53b\)</span> 与 <span class="arithmatex">\(c=\frac32b\)</span>，两者相减得 <span class="arithmatex">\(b=0\)</span>，进而 <span class="arithmatex">\(c=0\)</span>；
+再由第一式得 <span class="arithmatex">\(a=\frac12\)</span>。</p>
+<p><strong>第 2 步：比较常数项。</strong> 常向量部分满足</p>
+<div class="arithmatex">\[
+-A\begin{pmatrix}d\\e\\f\end{pmatrix}
+=\begin{pmatrix}0\\1\\0\end{pmatrix},
+\qquad
+A\begin{pmatrix}d\\e\\f\end{pmatrix}
+=\begin{pmatrix}0\\-1\\0\end{pmatrix}
+\]</div>
+<p>展开为</p>
+<div class="arithmatex">\[
+-d-2e=0,\qquad -4e+3f=-1,\qquad -6e+5f=0
+\]</div>
+<p>由第三式得 <span class="arithmatex">\(f=\frac65e\)</span>，代入第二式得 <span class="arithmatex">\(-4e+\frac{18}{5}e=-1\)</span>，即
+<span class="arithmatex">\(-\frac25e=-1\)</span>，故 <span class="arithmatex">\(e=\frac52\)</span>；于是 <span class="arithmatex">\(f=3\)</span>，再由第一式得 <span class="arithmatex">\(d=-5\)</span>。</p>
+<p><strong>结果</strong>：特解为</p>
+<div class="arithmatex">\[
+\boldsymbol{x}_p=\frac12e^t\begin{pmatrix}1\\0\\0\end{pmatrix}
++\begin{pmatrix}-5\\\frac52\\3\end{pmatrix}
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(\boldsymbol{x}_p'=(\frac12e^t,0,0)^T\)</span>；而
+<span class="arithmatex">\(A(\frac12,0,0)^T=(-\frac12,0,0)^T\)</span>、<span class="arithmatex">\(A(-5,\frac52,3)^T=(0,-1,0)^T\)</span>，故</p>
+<div class="arithmatex">\[
+A\boldsymbol{x}_p=\begin{pmatrix}-\frac12e^t\\-1\\0\end{pmatrix},
+\qquad
+\boldsymbol{x}_p'-A\boldsymbol{x}_p=\begin{pmatrix}e^t\\1\\0\end{pmatrix}
+\]</div>
+<p>与右端一致。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：对变系数方程组套用 <span class="arithmatex">\(\exp(At)\)</span></summary>
+<p><strong>错在哪</strong>：看到 <span class="arithmatex">\(\boldsymbol{x}'=A(t)\boldsymbol{x}+\boldsymbol{f}(t)\)</span> 就写
+解为 <span class="arithmatex">\(\exp(A(t)t)\boldsymbol{\eta}\)</span>。</p>
+<p><strong>为什么错</strong>：矩阵指数 <span class="arithmatex">\(\exp(At)\)</span> 只对常矩阵 <span class="arithmatex">\(A\)</span> 定义；<span class="arithmatex">\(A(t)\)</span> 随 <span class="arithmatex">\(t\)</span> 变化时，
+<span class="arithmatex">\(\exp\!\left(\int A(s)\,ds\right)\)</span> 一般不等于基解矩阵，因为不同时刻的 <span class="arithmatex">\(A(t)\)</span> 不可
+交换。</p>
+<p><strong>正确做法</strong>：变系数情形只能用 4.3 的常数变易公式，通过基解矩阵 <span class="arithmatex">\(\Phi(t)\)</span> 与
+<span class="arithmatex">\(\Phi^{-1}(t)\)</span> 求解；<span class="arithmatex">\(\exp(At)\)</span> 只出现在常系数方程组。</p>
+</details>
+<details class="note">
+<summary>卡点二：重根时只找普通特征向量，漏掉广义特征向量</summary>
+<p><strong>错在哪</strong>：<span class="arithmatex">\(\lambda_i\)</span> 是 <span class="arithmatex">\(k\)</span> 重根却只解出一个线性无关特征向量，就停止计算。</p>
+<p><strong>为什么错</strong>：几何重数小于代数重数时，普通特征向量不足 <span class="arithmatex">\(k\)</span> 个，必须按定理 4.5
+继续构造广义特征向量链；缺链向量会导致解族缺少 <span class="arithmatex">\(t e^{\lambda_i t}\)</span>、
+<span class="arithmatex">\(t^2 e^{\lambda_i t}\)</span> 等必要项。</p>
+<p><strong>正确做法</strong>：先核对每个特征值的几何重数；不足 <span class="arithmatex">\(k\)</span> 时依次解
+<span class="arithmatex">\((A-\lambda E)\boldsymbol{\eta}_{j+1}=\boldsymbol{\eta}_j\)</span>，把整条链取齐再写解。</p>
+</details>
+<details class="note">
+<summary>卡点三：复特征值直接保留复数形式，未取实部虚部</summary>
+<p><strong>错在哪</strong>：通解里保留 <span class="arithmatex">\(c_2e^{it}\boldsymbol{v}+c_3e^{-it}\bar{\boldsymbol{v}}\)</span>，
+不转换成实函数形式。</p>
+<p><strong>为什么错</strong>：实系数方程组的实解应当由实值函数 <span class="arithmatex">\(\cos t,\sin t\)</span> 表示；直接保留
+复指数，既不便核对实初值，也容易把复常数与实常数混淆。</p>
+<p><strong>正确做法</strong>：按例 4.3 第 4 步，把 <span class="arithmatex">\(e^{i\beta t}\boldsymbol{v}\)</span> 展开后分别取实部、
+虚部，得到两个实解，再用实常数 <span class="arithmatex">\(c_2',c_3'\)</span> 组合。</p>
+</details>
+<details class="note">
+<summary>卡点四：用某一点的 <span class="arithmatex">\(W(t_0)=0\)</span> 判断线性无关</summary>
+<p><strong>错在哪</strong>：看到 <span class="arithmatex">\(W(t_0)=0\)</span> 就说这组解线性无关，或反之只凭某一点行列式非零
+就下结论。</p>
+<p><strong>为什么错</strong>：定理 4.3 表明 <span class="arithmatex">\(W(t)\)</span> 由 <span class="arithmatex">\(W(t_0)\)</span> 乘以一个恒非零的指数因子，所以
+整组解在区间上要么恒线性无关、要么恒线性相关；<span class="arithmatex">\(W(t_0)=0\)</span> 等价于线性相关。</p>
+<p><strong>正确做法</strong>：在求解区间内任取一点算 <span class="arithmatex">\(W(t_0)\)</span>，按定理 4.3 判定整组解的线性
+相关性，不要逐点比较。</p>
+</details>
+<details class="note">
+<summary>卡点五：矩阵指数的可加性漏掉 <span class="arithmatex">\(AB=BA\)</span> 条件</summary>
+<p><strong>错在哪</strong>：直接写 <span class="arithmatex">\(\exp(A+B)=\exp A\,\exp B\)</span>，不检查 <span class="arithmatex">\(A,B\)</span> 是否可交换。</p>
+<p><strong>为什么错</strong>：当 <span class="arithmatex">\(AB\neq BA\)</span> 时，级数相乘后交叉项不能合并，该等式一般不成立。</p>
+<p><strong>正确做法</strong>：使用可加性前先确认 <span class="arithmatex">\(AB=BA\)</span>；不满足时不能拆分矩阵指数。</p>
+</details>
+<details class="note">
+<summary>卡点六：高阶方程化一阶组时初值向量分量错位</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(x(0),x'(0),x''(0),\dots\)</span> 排成初值向量时顺序颠倒，或漏掉
+<span class="arithmatex">\(x^{(n-1)}(0)\)</span> 这一项。</p>
+<p><strong>为什么错</strong>：4.1 的化归中 <span class="arithmatex">\(x,x',x'',\dots,x^{(n-1)}\)</span> 依次对应向量各分量，
+顺序错位会使初值 <span class="arithmatex">\(\boldsymbol{\eta}\)</span> 与方程组不匹配。</p>
+<p><strong>正确做法</strong>：先写清分量对应关系 <span class="arithmatex">\(x_1=x,\ x_2=x',\ x_3=x'',\dots\)</span>，再按同一
+顺序抄入初值；写完后逐分量核对。</p>
+</details>
+<details class="note">
+<summary>卡点七：非齐次特解直接套齐次形式，未核对右端</summary>
+<p><strong>错在哪</strong>：非齐次方程组的特解也按 <span class="arithmatex">\(e^{\lambda t}\boldsymbol{\eta}\)</span> 猜，不代入
+原方程检验。</p>
+<p><strong>为什么错</strong>：特解的形式由右端 <span class="arithmatex">\(\boldsymbol{f}(t)\)</span> 决定；齐次解只满足
+<span class="arithmatex">\(\boldsymbol{x}'=A\boldsymbol{x}\)</span>，一般不能消去右端非齐次项。</p>
+<p><strong>正确做法</strong>：可用消元法把非齐次组化为高阶方程再按待定系数法求特解；求出特解后
+像例 4.2 验证那样代回原方程组，逐分量核对等式。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">线性方程组的一条主线</p>
+<p>本章的主线是"化归为向量方程，再用线性代数求解"：高阶方程先化为一阶线性组
+（4.1）；变系数组靠常数变易公式（4.3），存在唯一性由 Picard 逼近保证（4.7）；
+齐次组解的结构由叠加原理与基解矩阵刻画（定理 4.2），朗斯基行列式满足刘维尔公式
+（定理 4.3）；常系数组则归结为矩阵指数与特征值问题（4.2、4.5、4.6）。</p>
+<p>做题的固定步骤：<strong>先辨常系数还是变系数</strong> → <strong>常系数先求特征值与特征向量</strong>
+（重根补广义链、复根取实虚部）→ <strong>非齐次再加特解并回代验证</strong>。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-ode-ch3-higher-order.html"><span class="pager-label">← 上一章</span><span class="pager-title">第三章 高阶微分方程</span></a><a class="pager-item next" href="2027-01-01-ode-ch5-stability.html"><span class="pager-label">下一章 →</span><span class="pager-title">第五章 定性与稳定性理论</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 拿到方程怎么认</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 高阶方程化为一阶方程组</a></li>
+<li><a href="#42">4.2 矩阵指数的定义与基本性质</a></li>
+<li><a href="#43">4.3 常数变易公式</a></li>
+<li><a href="#44-43">4.4 朗斯基行列式刘维尔公式的证明（定理 4.3）</a></li>
+<li><a href="#45">4.5 常系数齐次方程组的特征值解法</a></li>
+<li><a href="#46-expat">4.6 求 \(\exp(At)\) 的其他方法</a></li>
+<li><a href="#47-picard">4.7 非齐次线性组的 Picard 逼近</a></li>
+<li><a href="#48-42">4.8 齐次方程组解的结构（定理 4.2）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

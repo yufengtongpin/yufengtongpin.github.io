@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章 波动方程（二） · 与风同频</title>
+<meta name="description" content="构造三维波动基本解并由球面平均得到 Kirchhoff 公式，经降维法得到二维 Poisson 公式；用能量方法证明有界域、阻尼、变系数、Robin 边界与特征锥上的唯一性、稳定性与局部能量估计。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shulifangcheng.html">数理方程</a><span class="rail-meta">9 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a></li><li><a href="2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a></li><li><a href="2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a></li><li><a href="2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a></li><li><a href="2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a></li><li><a href="2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a></li><li><a href="2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a></li><li><a href="2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a></li><li class="current"><a href="2027-01-01-pde-ch7-wave-2.html" aria-current="page">第 7 章 波动方程（二）</a></li><li class="rail-full"><a href="2027-01-01-pde-full-book.html">数理方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shulifangcheng.html">数理方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数理方程</span>
+      <h1 class="note-title">第 7 章 波动方程（二）</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 8319 字</span>
+        <span class="dot">·</span>
+        <span>预计 24 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=高维波动方程">高维波动方程</a><a class="tag tag-click" href="../search.html?tag=Kirchhoff公式">Kirchhoff公式</a><a class="tag tag-click" href="../search.html?tag=球面平均">球面平均</a><a class="tag tag-click" href="../search.html?tag=降维法">降维法</a><a class="tag tag-click" href="../search.html?tag=能量方法">能量方法</a><a class="tag tag-click" href="../search.html?tag=唯一性">唯一性</a><a class="tag tag-click" href="../search.html?tag=特征锥">特征锥</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-pde-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>第一篇解决了一维波动方程的全部定解问题。本篇把视线升到高维：波在三维空间沿球面向
+外传播，在二维平面沿圆盘扩散，不同维数的积分几何决定了波过后能否重新静止。与此
+配套，本篇给出波动方程统一的能量方法——不再依赖显式解公式，而是通过对"动能加
+势能"的时间导数做分部积分，直接证明解的唯一性、稳定性以及扰动在特征锥内的传播
+范围。</p>
+<p>能量方法是双曲型方程适定性理论的基本工具：它把解的控制归结为一个非负量的演化，
+边界条件决定能量导数中通量项是否消失；阻尼、变系数、Robin 边界只是在能量表达式
+或导数中增加对应项。本篇与第 4 章的基本解概念、第 2 章的卷积微分公式、第 1 章的
+分布导数直接衔接；一维对应的 d'Alembert 公式与分离变量解见第 7 章（一）。</p>
+<h3 id="12">1.2 本篇要解决什么</h3>
+<p>本篇依次回答四组问题：</p>
+<ol>
+<li>三维波动方程的点源基本解是什么？怎样由基本解与初值、外力的卷积得到 Kirchhoff
+   显式公式？二维、一维公式怎样由三维公式降维得到？</li>
+<li>不同维数的波传播现象有何本质区别？什么叫依赖区域、影响区域、特征锥？</li>
+<li>有界区域上 Dirichlet 边值问题的能量为什么守恒？怎样从零初能量回收差为零？有源
+   项时怎样得到稳定性估计？</li>
+<li>阻尼弦、变系数方程、Robin 边界以及全空间局部特征锥上，能量恒等式怎样修改？</li>
+</ol>
+<p>下表是做题时的识别口径：先看维数与区域，再判断用显式公式还是能量方法。</p>
+<table>
+<thead>
+<tr>
+<th>方程与定解条件形状</th>
+<th>归属</th>
+<th>第一步做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(u_{tt}-a^2\Delta u=f\)</span>，<span class="arithmatex">\(\mathbb R^3\)</span>，两条初值</td>
+<td>三维 Cauchy 问题</td>
+<td>球面平均法，用 Kirchhoff 公式</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(u_{tt}-a^2(u_{x_1x_1}+u_{x_2x_2})=0\)</span>，<span class="arithmatex">\(\mathbb R^2\)</span>，两条初值</td>
+<td>二维 Cauchy 问题</td>
+<td>由三维公式降维，圆盘积分</td>
+</tr>
+<tr>
+<td>有界域 <span class="arithmatex">\(\Omega\)</span>，<span class="arithmatex">\(u\vert_{\partial\Omega}=0\)</span>，给两条初值</td>
+<td>有界域初边值问题</td>
+<td>两解作差，能量守恒证唯一，能量估计证稳定</td>
+</tr>
+<tr>
+<td>方程含阻尼项 <span class="arithmatex">\(cu_t\)</span></td>
+<td>阻尼波动方程</td>
+<td>能量导数多出 <span class="arithmatex">\(-c\int u_t^2\)</span>，能量不增</td>
+</tr>
+<tr>
+<td>方程系数 <span class="arithmatex">\(p,k,q\)</span> 依赖 <span class="arithmatex">\(x\)</span></td>
+<td>变系数波动方程</td>
+<td>能量含 <span class="arithmatex">\(pu_t^2+ku_x^2+qu^2\)</span>，散度形式分部积分</td>
+</tr>
+<tr>
+<td>边界 <span class="arithmatex">\(T\partial_nu+\sigma u=0\)</span></td>
+<td>Robin 边值</td>
+<td>边界通量化为弹簧能负导数，总能量须计入边界平方项</td>
+</tr>
+<tr>
+<td>只考察向后特征锥内的局部能量</td>
+<td>局部唯一性稳定性</td>
+<td>收缩圆盘上写能量导数，计入移动边界项并配方</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.5（球面平均）</p>
+<p>固定观察点 <span class="arithmatex">\(x\)</span> 与半径 <span class="arithmatex">\(at\)</span>，函数 <span class="arithmatex">\(h\)</span> 在球面 <span class="arithmatex">\(\{y:|x-y|=at\}\)</span> 上的平均值，
+记 <span class="arithmatex">\(M\{h\}(x,t)\)</span>，显式公式见 4.3。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.6（后向特征锥）</p>
+<p>以时空点 <span class="arithmatex">\((x_0,y_0,t_0)\)</span> 为顶点、波速 <span class="arithmatex">\(a\)</span> 张成的锥称为后向特征锥；截面
+<span class="arithmatex">\(\Omega_t\)</span> 是以 <span class="arithmatex">\((x_0,y_0)\)</span> 为心、半径 <span class="arithmatex">\(a(t_0-t)\)</span> 的圆盘。锥内任一时刻的扰动
+只能来自底盘上的初值。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.7（波动能量）</p>
+<p>波动能量为动能与弹性势能之和。固定有界域上取
+<span class="arithmatex">\(E(t)=\int_\Omega[u_t^2+a^2|\nabla u|^2]\,dxdy\)</span>；变系数、阻尼、Robin 情形按
+对应公式修改被积项与边界项。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.8（依赖区域与影响区域）</p>
+<p>依赖区域是决定时空点 <span class="arithmatex">\((x,t)\)</span> 解值的初值集合：一维为区间 <span class="arithmatex">\([x-at,x+at]\)</span>，三维
+为球面 <span class="arithmatex">\(|x-y|=at\)</span>，二维为圆盘 <span class="arithmatex">\(|x-y|\le at\)</span>。影响区域是一个初值点 <span class="arithmatex">\(y\)</span> 的
+初值能够影响到的时空点集合：一维为前向光锥内部 <span class="arithmatex">\(|x-y|\le at\)</span>（其中初位移只沿两条特征线 <span class="arithmatex">\(x\pm at=y\)</span> 传播，初速度影响整个锥内），三维为前向光锥面，
+二维为前向光锥内部。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本篇统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空间维数</td>
+<td><span class="arithmatex">\(n=1,2,3\)</span></td>
+<td>三维写 <span class="arithmatex">\(x\in\mathbb R^3\)</span>，二维写 <span class="arithmatex">\(x=(x_1,x_2)\)</span></td>
+</tr>
+<tr>
+<td>初位移、初速度</td>
+<td><span class="arithmatex">\(g_0(x)\)</span>、<span class="arithmatex">\(g_1(x)\)</span></td>
+<td>与第 7 章（一）的 <span class="arithmatex">\(\varphi,g\)</span> 对应；本篇沿用高维记号</td>
+</tr>
+<tr>
+<td>球面平均</td>
+<td><span class="arithmatex">\(M\{h\}(x,t)\)</span></td>
+<td>球心 <span class="arithmatex">\(x\)</span>、半径 <span class="arithmatex">\(at\)</span>，定义见 4.3</td>
+</tr>
+<tr>
+<td>三维单位球面</td>
+<td><span class="arithmatex">\(\{\vert\omega\vert=1\}\)</span></td>
+<td>面积 <span class="arithmatex">\(S_2=4\pi\)</span>，球面面积记号按全册约定</td>
+</tr>
+<tr>
+<td>后向锥截面</td>
+<td><span class="arithmatex">\(\Omega_t\)</span></td>
+<td>半径 <span class="arithmatex">\(R(t)=a(t_0-t)\)</span>，见 4.13</td>
+</tr>
+<tr>
+<td>局部能量</td>
+<td><span class="arithmatex">\(E_1(\Omega_t)\)</span></td>
+<td>含 <span class="arithmatex">\(u_t^2\)</span> 与梯度平方；位移平方积分记 <span class="arithmatex">\(E_0(\Omega_t)\)</span></td>
+</tr>
+<tr>
+<td>外法向导数</td>
+<td><span class="arithmatex">\(\partial_n u\)</span></td>
+<td>边界 <span class="arithmatex">\(\partial\Omega\)</span> 的单位外法向 <span class="arithmatex">\(\vec n\)</span> 方向导数</td>
+</tr>
+<tr>
+<td>基本解</td>
+<td><span class="arithmatex">\(E_+(x,t)\)</span>、<span class="arithmatex">\(E_-(x,t)\)</span></td>
+<td>因果与反因果两支，时空基本解记号与第 4 章一致</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.6（三维波动方程 Cauchy 问题的 Kirchhoff 公式）</p>
+<p><strong>一句话</strong>：初位移项是球面平均的时间导数，初速度项是球面平均乘 <span class="arithmatex">\(t\)</span>，外力项在
+球内按传播时间取值。</p>
+<p>设 <span class="arithmatex">\(f\in C^2\)</span>，<span class="arithmatex">\(g_0\in C^3\)</span>，<span class="arithmatex">\(g_1\in C^2\)</span>，在 <span class="arithmatex">\(\mathbb R^3\)</span> 上考虑</p>
+<div class="arithmatex">\[
+u_{tt}-a^2\Delta u=f(x,t),\quad t&gt;0,
+\]</div>
+<div class="arithmatex">\[
+u(x,0)=g_0(x),\qquad u_t(x,0)=g_1(x).
+\]</div>
+<p>其经典解为</p>
+<div class="arithmatex">\[
+u(x,t)=\partial_t\bigl[tM\{g_0\}(x,t)\bigr]+tM\{g_1\}(x,t)
++\frac{1}{4\pi a^2}\int_{|x-y|\le at}
+\frac{f(y,\,t-|x-y|/a)}{|x-y|}\,dy,
+\]</div>
+<p>其中</p>
+<div class="arithmatex">\[
+M\{h\}(x,t)=\frac{1}{4\pi a^2t^2}\int_{|x-y|=at}h(y)\,dS_y
+=\frac{1}{4\pi}\int_{|\omega|=1}h(x+at\omega)\,dS_\omega .
+\]</div>
+<p>正则性条件对应求二阶连续导数：初位移 <span class="arithmatex">\(g_0\)</span> 多一阶导数用于时间导数项。外力项中
+<span class="arithmatex">\(t-|x-y|/a\)</span> 是波从 <span class="arithmatex">\(y\)</span> 传到 <span class="arithmatex">\(x\)</span> 所需的时间差。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.7（二维波动方程 Cauchy 问题的 Poisson 公式）</p>
+<p><strong>一句话</strong>：把三维球面平均投影到底面圆盘，上下半球贡献叠加，得到圆盘积分。</p>
+<p>设 <span class="arithmatex">\(g_0\in C^3\)</span>，<span class="arithmatex">\(g_1\in C^2\)</span>，<span class="arithmatex">\(f\equiv0\)</span>，在 <span class="arithmatex">\(\mathbb R^2\)</span> 上考虑</p>
+<div class="arithmatex">\[
+u_{tt}-a^2(u_{x_1x_1}+u_{x_2x_2})=0,
+\]</div>
+<div class="arithmatex">\[
+u(x,0)=g_0(x),\qquad u_t(x,0)=g_1(x).
+\]</div>
+<p>其解为</p>
+<div class="arithmatex">\[
+u(x,t)=\frac{1}{2\pi a}\left[
+\partial_t\int_{|x-y|\le at}
+\frac{g_0(y)}{\sqrt{a^2t^2-|x-y|^2}}\,dy
++\int_{|x-y|\le at}
+\frac{g_1(y)}{\sqrt{a^2t^2-|x-y|^2}}\,dy
+\right].
+\]</div>
+<p>圆盘边缘处核奇异，但 <span class="arithmatex">\(\int_0^{at}\rho/\sqrt{a^2t^2-\rho^2}\,d\rho=at\)</span> 可积。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.8（降维回一维：与 d'Alembert 公式一致）</p>
+<p><strong>一句话</strong>：三维球面平均投影到一条轴时，纬圈周长与轴向微分相消，球面平均退化为
+一维区间平均，公式回到第 7 章（一）的 d'Alembert 公式。</p>
+<p>若初值只依赖一个空间坐标，三维 Kirchhoff 公式化为</p>
+<div class="arithmatex">\[
+u(x,t)=\frac{g_0(x-at)+g_0(x+at)}{2}
++\frac{1}{2a}\int_{x-at}^{x+at}g_1(y)\,dy,
+\]</div>
+<p>与定理 7.1 一致。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.9（有界域 Dirichlet 问题的能量守恒与唯一性）</p>
+<p><strong>一句话</strong>：两解作差后满足齐次方程与零边界，能量守恒且初能量为零，非负能量密度
+迫使差恒为零。</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb R^2\)</span> 为有界光滑区域，<span class="arithmatex">\(u_1,u_2\)</span> 满足同一方程</p>
+<div class="arithmatex">\[
+u_{tt}-a^2(u_{xx}+u_{yy})=f(x,y,t),
+\]</div>
+<p>同一初位移 <span class="arithmatex">\(g_0\)</span>、初速度 <span class="arithmatex">\(g_1\)</span>，且 <span class="arithmatex">\(u|_{\partial\Omega}=0\)</span>。令 <span class="arithmatex">\(w=u_1-u_2\)</span>，
+则</p>
+<div class="arithmatex">\[
+w_{tt}-a^2\Delta w=0,\quad w|_{\partial\Omega}=0,\quad
+w(\cdot,0)=0,\quad w_t(\cdot,0)=0.
+\]</div>
+<p>对 <span class="arithmatex">\(0\le t\le T\)</span> 有 <span class="arithmatex">\(w\equiv0\)</span>，即 <span class="arithmatex">\(u_1\equiv u_2\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.10（有源项的能量估计与稳定性）</p>
+<p><strong>一句话</strong>：差方程右端为外力差时，用 Young 不等式把 <span class="arithmatex">\(2w_tF\)</span> 夹进两个平方，
+乘积分因子后得到能量的统一上界；位移本身再用时间积分恢复。</p>
+<p>记号同定理 7.9，设两组初值与外力之差满足
+<span class="arithmatex">\(\|g_0^{(1)}-g_0^{(2)}\|_{L^2(\Omega)}\)</span>、
+<span class="arithmatex">\(\|\nabla(g_0^{(1)}-g_0^{(2)})\|_{L^2(\Omega)}\)</span>、
+<span class="arithmatex">\(\|g_1^{(1)}-g_1^{(2)}\|_{L^2(\Omega)}\)</span> 以及
+<span class="arithmatex">\(\|f_1-f_2\|_{L^2((0,T)\times\Omega)}\)</span> 均不超过 <span class="arithmatex">\(\eta\)</span>。则存在只依赖
+<span class="arithmatex">\(\Omega,a,T\)</span> 的常数 <span class="arithmatex">\(C\)</span>，使</p>
+<div class="arithmatex">\[
+\|u_1-u_2\|_{L^2((0,T)\times\Omega)}^2
+\le C\eta^2,
+\]</div>
+<p>且 <span class="arithmatex">\(\|u_{1,t}-u_{2,t}\|_{L^2}\)</span>、<span class="arithmatex">\(\|\nabla(u_1-u_2)\|_{L^2}\)</span> 同样随
+<span class="arithmatex">\(\eta\to0\)</span> 一致趋于零。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.11（阻尼弦的能量不增与唯一性）</p>
+<p><strong>一句话</strong>：阻尼项 <span class="arithmatex">\(cu_t\)</span> 乘 <span class="arithmatex">\(u_t\)</span> 后给出负定的耗散项，能量单调不增；零初能量
+仍回收差为零。</p>
+<p>设 <span class="arithmatex">\(0&lt;x&lt;l\)</span>，<span class="arithmatex">\(c&gt;0\)</span> 为常数，两端固定 <span class="arithmatex">\(u(0,t)=u(l,t)=0\)</span>。齐次阻尼方程</p>
+<div class="arithmatex">\[
+u_{tt}-a^2u_{xx}+cu_t=0
+\]</div>
+<p>的能量</p>
+<div class="arithmatex">\[
+E(t)=\int_0^l\bigl(u_t^2+a^2u_x^2\bigr)\,dx
+\]</div>
+<p>满足 <span class="arithmatex">\(E'(t)\le0\)</span>，即 <span class="arithmatex">\(E(t)\le E(0)\)</span>。带外力 <span class="arithmatex">\(f\)</span> 时，同一初边值的两个解唯一。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.12（变系数波动方程的能量守恒与零解唯一）</p>
+<p><strong>一句话</strong>：保留散度形式的空间导数分部积分，能量计入位势项 <span class="arithmatex">\(qu^2\)</span>，系数正下界
+保证非负性。</p>
+<p>设 <span class="arithmatex">\(0&lt;x&lt;L\)</span>，系数 <span class="arithmatex">\(k(x)\ge k_0&gt;0\)</span>、<span class="arithmatex">\(p(x)\ge p_0&gt;0\)</span>、<span class="arithmatex">\(q(x)\ge q_0&gt;0\)</span>，
+<span class="arithmatex">\(k\in C^1\)</span>，<span class="arithmatex">\(p,q\)</span> 连续。齐次方程</p>
+<div class="arithmatex">\[
+p(x)u_{tt}-\frac{\partial}{\partial x}\bigl(k(x)u_x\bigr)+q(x)u=0,
+\]</div>
+<p>两端 <span class="arithmatex">\(u(0,t)=u(L,t)=0\)</span>，零初值 <span class="arithmatex">\(u(x,0)=u_t(x,0)=0\)</span> 的解 <span class="arithmatex">\(u\equiv0\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.13（Robin 边界的能量守恒与位移估计）</p>
+<p><strong>一句话</strong>：Robin 条件把边界通量变成边界弹簧能的负导数；总能量必须把边界平方项
+计入，才能与域内能量合并为守恒量。</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb R^2\)</span> 有界光滑，<span class="arithmatex">\(\xi,T,\sigma&gt;0\)</span>，<span class="arithmatex">\(a^2=T/\xi\)</span>，
+光滑解满足</p>
+<div class="arithmatex">\[
+\xi u_{tt}=T\Delta u,\qquad T\partial_nu+\sigma u=0\quad\text{于 }\partial\Omega .
+\]</div>
+<p>完整能量</p>
+<div class="arithmatex">\[
+\mathcal E(t)=\frac12\int_\Omega\bigl[\xi u_t^2+T|\nabla u|^2\bigr]\,dxdy
++\frac{\sigma}{2}\int_{\partial\Omega}u^2\,dS
+\]</div>
+<p>满足 <span class="arithmatex">\(\mathcal E(t)=\mathcal E(0)\)</span>。记 <span class="arithmatex">\(E_0(t)=\int_\Omega u^2\,dxdy\)</span>，则</p>
+<div class="arithmatex">\[
+E_0(t)\le e^t E_0(0)+\frac{2}{\xi}(e^t-1)\mathcal E(0).
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.14（特征锥局部能量递减与局部唯一稳定）</p>
+<p><strong>一句话</strong>：在向顶点收缩的圆盘上，能量导数除散度通量外还有移动边界的薄层项，
+二者配方后非负，局部能量不增。</p>
+<p>设二维全空间上 <span class="arithmatex">\(u_{tt}-a^2\Delta u=0\)</span> 为经典解。固定顶点 <span class="arithmatex">\((x_0,y_0,t_0)\)</span>，</p>
+<div class="arithmatex">\[
+\Omega_t=\{(x,y):(x-x_0)^2+(y-y_0)^2\le a^2(t_0-t)^2\},
+\]</div>
+<div class="arithmatex">\[
+E_1(\Omega_t)=\int_{\Omega_t}\bigl[u_t^2+a^2(u_x^2+u_y^2)\bigr]\,dxdy .
+\]</div>
+<p>则 <span class="arithmatex">\(E_1(\Omega_t)\le E_1(\Omega_0)\)</span>。若两解在底盘 <span class="arithmatex">\(\Omega_0\)</span> 上的初值相同，
+则锥内两解恒等；不同初值时位移平方积分满足</p>
+<div class="arithmatex">\[
+E_0(\Omega_t)\le e^tE_0(\Omega_0)+(e^t-1)E_1(\Omega_0).
+\]</div>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 三维波动基本解</h3>
+<p>求因果基本解 <span class="arithmatex">\(E_+(x,t)\)</span> 满足 <span class="arithmatex">\((\partial_t^2-a^2\Delta_x)E_+=\delta(x,t)\)</span>。先对
+<span class="arithmatex">\(x\)</span> 作空间 Fourier 变换（第 3 章的 Fourier 变换约定），记 <span class="arithmatex">\(\widehat E(\xi,t)\)</span>，
+利用 <span class="arithmatex">\(F_x[\Delta E]=-|\xi|^2\widehat E\)</span>、<span class="arithmatex">\(F_x\delta(x,t)=\delta(t)\)</span>，得</p>
+<div class="arithmatex">\[
+\partial_t^2\widehat E+a^2|\xi|^2\widehat E=\delta(t).
+\]</div>
+<p>令 <span class="arithmatex">\(\omega=a|\xi|\)</span>。取负时间为零的解 <span class="arithmatex">\(\widehat E_+=H(t)h(t)\)</span>，其中 <span class="arithmatex">\(t&gt;0\)</span> 时
+<span class="arithmatex">\(h''+\omega^2h=0\)</span>。由 <span class="arithmatex">\(H'=\delta\)</span> 与乘积求导，</p>
+<div class="arithmatex">\[
+(Hh)''+\omega^2Hh=H(h''+\omega^2h)+h'(0)\delta+h(0)\delta' .
+\]</div>
+<p>右端只有 <span class="arithmatex">\(\delta\)</span>、没有 <span class="arithmatex">\(\delta'\)</span>，故必须 <span class="arithmatex">\(h(0)=0\)</span>、<span class="arithmatex">\(h'(0)=1\)</span>。<span class="arithmatex">\(\omega&gt;0\)</span> 时
+<span class="arithmatex">\(h=A\cos\omega t+B\sin\omega t\)</span>，由两初值得 <span class="arithmatex">\(A=0\)</span>、<span class="arithmatex">\(\omega B=1\)</span>，于是</p>
+<div class="arithmatex">\[
+\widehat E_+(\xi,t)=H(t)\frac{\sin(a|\xi|t)}{a|\xi|}.
+\]</div>
+<p>反因果支 <span class="arithmatex">\(E_-(x,t)=E_+(x,-t)\)</span>，</p>
+<div class="arithmatex">\[
+\widehat E_-(\xi,t)=-H(-t)\frac{\sin(a|\xi|t)}{a|\xi|}.
+\]</div>
+<p>当 <span class="arithmatex">\(\omega=a|\xi|=0\)</span> 时方程退化为 <span class="arithmatex">\(h''=0\)</span>，由 <span class="arithmatex">\(h(0)=0\)</span>、<span class="arithmatex">\(h'(0)=1\)</span> 得 <span class="arithmatex">\(h=t\)</span>，
+它正是 <span class="arithmatex">\(\lim_{\omega\to0}\sin(\omega t)/\omega\)</span>，与上式连续衔接。</p>
+<p>再把 <span class="arithmatex">\(\widehat E_+\)</span> 变回空间。固定 <span class="arithmatex">\(r&gt;0\)</span>，考察球面分布 <span class="arithmatex">\(\delta(r-|x|)\)</span> 的 Fourier
+变换。取 <span class="arithmatex">\(\xi\)</span> 方向为极轴，<span class="arithmatex">\(x\cdot\xi=r|\xi|\cos\theta\)</span>，球面元
+<span class="arithmatex">\(dS_x=r^2\sin\theta\,d\theta\,d\phi\)</span>，</p>
+<div class="arithmatex">\[
+F_x[\delta(r-|x|)](\xi)
+=\int_0^{2\pi}\int_0^\pi e^{-ir|\xi|\cos\theta}r^2\sin\theta\,d\theta d\phi .
+\]</div>
+<p>令 <span class="arithmatex">\(s=\cos\theta\)</span>，<span class="arithmatex">\(ds=-\sin\theta\,d\theta\)</span>，</p>
+<div class="arithmatex">\[
+=2\pi r^2\int_{-1}^1e^{-ir|\xi|s}\,ds
+=4\pi r\,\frac{\sin(r|\xi|)}{|\xi|}.
+\]</div>
+<p>令 <span class="arithmatex">\(r=at\)</span>，球面变换为 <span class="arithmatex">\(4\pi at\sin(at|\xi|)/|\xi|\)</span>；乘以系数 <span class="arithmatex">\(1/(4\pi a^2t)\)</span>
+后恰为 <span class="arithmatex">\(\sin(at|\xi|)/(a|\xi|)\)</span>。故</p>
+<div class="arithmatex">\[
+E_+(x,t)=\frac{H(t)}{4\pi a^2t}\delta(at-|x|),
+\qquad
+E_-(x,t)=-\frac{H(-t)}{4\pi a^2t}\delta(at+|x|).
+\]</div>
+<p>两支的奇性支集分别为前向光锥面 <span class="arithmatex">\(|x|=at\)</span> 与后向光锥面 <span class="arithmatex">\(|x|=-at\)</span>：扰动只在锥面上
+有贡献，离开锥面恒为零。</p>
+<h3 id="42">4.2 时空延拓：把初值写成点源</h3>
+<p>设 <span class="arithmatex">\(u(x,t)\)</span> 是 <span class="arithmatex">\(t&gt;0\)</span> 上的解，令 <span class="arithmatex">\(\tilde u=H(t)u\)</span>。对时间求导，分部积分给出</p>
+<div class="arithmatex">\[
+\partial_t\tilde u=H(t)u_t+g_0(x)\delta(t).
+\]</div>
+<p>再求一次，把 <span class="arithmatex">\(u_t(x,0)=g_1(x)\)</span> 用在第一项，<span class="arithmatex">\(g_0\)</span> 与时间无关，</p>
+<div class="arithmatex">\[
+\partial_t^2\tilde u=H(t)u_{tt}+g_1(x)\delta(t)+g_0(x)\delta'(t).
+\]</div>
+<p>空间导数不作用于 <span class="arithmatex">\(H(t)\)</span>，故</p>
+<div class="arithmatex">\[
+(\partial_t^2-a^2\Delta)\tilde u
+=H(t)f(x,t)+g_0(x)\delta'(t)+g_1(x)\delta(t).
+\]</div>
+<p>初位移对应 <span class="arithmatex">\(\delta'\)</span>、初速度对应 <span class="arithmatex">\(\delta\)</span>：<span class="arithmatex">\(g_0\delta\)</span> 在第一次时间微分中出现，再
+微分成为 <span class="arithmatex">\(g_0\delta'\)</span>；初速度直到第二次求导才出现。</p>
+<h3 id="43-kirchhoff-76">4.3 三个卷积化简为 Kirchhoff 公式（定理 7.6）</h3>
+<p>记 <span class="arithmatex">\(P=\partial_t^2-a^2\Delta\)</span>。由第 4 章的基本解卷积关系，
+<span class="arithmatex">\(\tilde u=E_+*F\)</span>，其中</p>
+<div class="arithmatex">\[
+F=H(t)f+g_0\delta'+g_1\delta .
+\]</div>
+<p>拆成三项：</p>
+<div class="arithmatex">\[
+I_1=E_+*(Hf),\qquad I_2=E_+*(g_0\delta'),\qquad I_3=E_+*(g_1\delta).
+\]</div>
+<p><strong>初速度项 <span class="arithmatex">\(I_3\)</span></strong>：<span class="arithmatex">\(\delta(\tau)\)</span> 把时间固定在 <span class="arithmatex">\(\tau=0\)</span>，球面取值</p>
+<div class="arithmatex">\[
+I_3=\int_{\mathbb R^3}E_+(x-y,t)g_1(y)\,dy
+=\frac{1}{4\pi a^2t}\int_{|x-y|=at}g_1(y)\,dS_y
+=tM\{g_1\}(x,t).
+\]</div>
+<p><strong>初位移项 <span class="arithmatex">\(I_2\)</span></strong>：由第 2 章的卷积微分公式 <span class="arithmatex">\(\partial_t(A*B)=A*(\partial_tB)\)</span>，
+<span class="arithmatex">\(g_0\delta'=\partial_t(g_0\delta)\)</span>，故</p>
+<div class="arithmatex">\[
+I_2=\partial_t\bigl[E_+*(g_0\delta)\bigr]
+=\partial_t\bigl[tM\{g_0\}(x,t)\bigr].
+\]</div>
+<p><strong>外力项 <span class="arithmatex">\(I_1\)</span></strong>：<span class="arithmatex">\(H(\tau)H(t-\tau)\)</span> 把时间限制在 <span class="arithmatex">\(0&lt;\tau&lt;t\)</span>。令
+<span class="arithmatex">\(r=a(t-\tau)\)</span>，<span class="arithmatex">\(d\tau=-dr/a\)</span>，球壳体积元 <span class="arithmatex">\(dy=dS_y\,dr\)</span>，</p>
+<div class="arithmatex">\[
+\begin{aligned}
+I_1&amp;=\int_0^t\frac{1}{4\pi a^2(t-\tau)}
+\int_{|x-y|=a(t-\tau)}f(y,\tau)\,dS_y\,d\tau\\
+&amp;=\int_0^{at}\frac{1}{4\pi a^2r}
+\int_{|x-y|=r}f(y,t-r/a)\,dS_y\,dr\\
+&amp;=\frac{1}{4\pi a^2}\int_{|x-y|\le at}
+\frac{f(y,t-|x-y|/a)}{|x-y|}\,dy .
+\end{aligned}
+\]</div>
+<p>球心处 <span class="arithmatex">\(1/|x-y|\)</span> 奇性可积：<span class="arithmatex">\(dy=r^2dr\,d\omega\)</span>，被积分子为 <span class="arithmatex">\(r\)</span>，径向积分有限。</p>
+<p>三项相加即定理 7.6 的 Kirchhoff 公式。</p>
+<h3 id="44-76">4.4 三维公式的初值验证（定理 7.6 的初值验证）</h3>
+<p>把球面缩放到单位球：写 <span class="arithmatex">\(y=x+at\omega\)</span>，<span class="arithmatex">\(|\omega|=1\)</span>，<span class="arithmatex">\(dS_y=a^2t^2dS_\omega\)</span>，</p>
+<div class="arithmatex">\[
+M\{h\}(x,t)=\frac{1}{4\pi}\int_{|\omega|=1}h(x+at\omega)\,dS_\omega .
+\]</div>
+<p><span class="arithmatex">\(h\)</span> 的所需导数在闭球上有界，球面有限，积分内可逐次求导。由球面对称性
+<span class="arithmatex">\(\int_{|\omega|=1}\omega\,dS_\omega=0\)</span>，</p>
+<div class="arithmatex">\[
+\partial_tM\{h\}=\frac{a}{4\pi}\int_{|\omega|=1}\nabla h(x+at\omega)\cdot\omega\,dS_\omega .
+\]</div>
+<p>在 <span class="arithmatex">\(t\to0^+\)</span> 时：</p>
+<div class="arithmatex">\[
+tM\{h\}\to0,\qquad
+\partial_t(tM\{h\})=M\{h\}+t\partial_tM\{h\}\to h(x),
+\]</div>
+<div class="arithmatex">\[
+\partial_t^2(tM\{h\})=2\partial_tM\{h\}+t\partial_t^2M\{h\}\to0 .
+\]</div>
+<p>外力项 <span class="arithmatex">\(I_1\)</span> 在小邻域内 <span class="arithmatex">\(|f|,|\nabla f|\le C\)</span>，<span class="arithmatex">\(|I_1|\le Ct^2/2\)</span>，其时间一阶导数
+也随 <span class="arithmatex">\(t\to0\)</span> 趋于零。因此
+<span class="arithmatex">\(u(x,0)=g_0(x)\)</span>，<span class="arithmatex">\(u_t(x,0)=g_1(x)\)</span>。方程一侧由
+<span class="arithmatex">\(P\tilde u=Hf+g_0\delta'+g_1\delta\)</span> 限制在 <span class="arithmatex">\(t&gt;0\)</span> 得到 <span class="arithmatex">\(Pu=f\)</span>，数据正则性保证
+<span class="arithmatex">\(u\)</span> 在此有连续二阶导数。</p>
+<h3 id="45-77">4.5 降维法求二维公式（定理 7.7）</h3>
+<p>设二维初值 <span class="arithmatex">\(g_0,g_1\)</span> 与第三个坐标无关，把问题嵌入三维空间：三维解沿 <span class="arithmatex">\(x_3\)</span> 方向
+平移不变，<span class="arithmatex">\(u_{x_3x_3}=0\)</span>，自动满足二维方程。</p>
+<p>固定 <span class="arithmatex">\(x=(x_1,x_2)\)</span>，三维球心为 <span class="arithmatex">\((x_1,x_2,0)\)</span>，半径 <span class="arithmatex">\(at\)</span>。上下半球
+<span class="arithmatex">\(y_3=\pm\sqrt{a^2t^2-r^2}\)</span>，<span class="arithmatex">\(r=|x-y|\)</span>。球面法向与竖直方向夹角 <span class="arithmatex">\(\theta\)</span> 满足
+<span class="arithmatex">\(|\cos\theta|=|y_3|/(at)\)</span>，正投影面积满足 <span class="arithmatex">\(dy_1dy_2=|\cos\theta|\,dS\)</span>，故</p>
+<div class="arithmatex">\[
+dS=\frac{at}{\sqrt{a^2t^2-r^2}}\,dy_1dy_2 .
+\]</div>
+<p>上下半球给出相同贡献，赤道在球面上面积为零。于是</p>
+<div class="arithmatex">\[
+tM\{h\}=\frac{2at}{4\pi a^2t}\int_{r&lt;at}
+\frac{h(y)}{\sqrt{a^2t^2-r^2}}\,dy
+=\frac{1}{2\pi a}\int_{|x-y|\le at}
+\frac{h(y)}{\sqrt{a^2t^2-|x-y|^2}}\,dy .
+\]</div>
+<p>代入 <span class="arithmatex">\(u=\partial_t(tM\{g_0\})+tM\{g_1\}\)</span>，即得定理 7.7 的二维 Poisson 公式。</p>
+<h3 id="46-78">4.6 降维法回一维（定理 7.8）</h3>
+<p>设三维初值只依赖第一坐标。固定 <span class="arithmatex">\(x=x_1\)</span>，以第一坐标方向为极轴，<span class="arithmatex">\(y=x+at\cos\theta\)</span>，
+球面元 <span class="arithmatex">\(dS=(at)^2\sin\theta\,d\theta\,d\phi\)</span>。令 <span class="arithmatex">\(dy_1=-at\sin\theta\,d\theta\)</span>，
+角度积分与轴向微分中的 <span class="arithmatex">\(\sin\theta\)</span> 相消，</p>
+<div class="arithmatex">\[
+\int_{|p-(x,0,0)|=at}h(p_1)\,dS_p
+=2\pi at\int_{x-at}^{x+at}h(y)\,dy .
+\]</div>
+<p>球面平均乘 <span class="arithmatex">\(t\)</span> 后</p>
+<div class="arithmatex">\[
+tM\{h\}=\frac{t}{4\pi(at)^2}\cdot 2\pi at\int_{x-at}^{x+at}h(y)\,dy
+=\frac{1}{2a}\int_{x-at}^{x+at}h(y)\,dy .
+\]</div>
+<p>对初位移项用 Leibniz 公式，</p>
+<div class="arithmatex">\[
+\partial_t(tM\{g_0\})
+=\frac12[g_0(x+at)+g_0(x-at)],
+\]</div>
+<p>加回初速度项 <span class="arithmatex">\(tM\{g_1\}\)</span>，即得定理 7.8 的 d'Alembert 公式。</p>
+<h3 id="47">4.7 波的传播：无后效、尾波与依赖区域</h3>
+<p>设零外力、零初位移，初速度 <span class="arithmatex">\(g_1\)</span> 连续且具有非空紧支集。固定观察点 <span class="arithmatex">\(x\notin\operatorname{supp}g_1\)</span>，记</p>
+<div class="arithmatex">\[
+r=\min_{y\in\operatorname{supp}g_1}|x-y|,\qquad
+R=\max_{y\in\operatorname{supp}g_1}|x-y|,
+\]</div>
+<p>支集紧故 <span class="arithmatex">\(r,R\)</span> 均可取得。</p>
+<ul>
+<li>
+<p><strong>三维</strong>：<span class="arithmatex">\(u(x,t)=\frac{1}{4\pi a^2t}\int_{|x-y|=at}g_1(y)\,dS_y\)</span>。<span class="arithmatex">\(at&lt;r\)</span> 时
+  球面尚未接触支集；<span class="arithmatex">\(at&gt;R\)</span> 时支集全部落在球内部，球面又与支集分离。故
+  <span class="arithmatex">\(u(x,t)=0\)</span> 当 <span class="arithmatex">\(t&lt;r/a\)</span> 或 <span class="arithmatex">\(t&gt;R/a\)</span>：波前到达之前静止，波尾越过之后重新静止，
+  球面波无后效。</p>
+</li>
+<li>
+<p><strong>二维</strong>：<span class="arithmatex">\(u(x,t)=\frac{1}{2\pi a}\int_{|x-y|&lt;at}
+  g_1(y)/\sqrt{a^2t^2-|x-y|^2}\,dy\)</span>。<span class="arithmatex">\(at&gt;R\)</span> 时整个支集仍在圆盘内，若
+  <span class="arithmatex">\(g_1\ge0\)</span> 不恒零，连续性给出正面积小圆盘上的正下界，此后 <span class="arithmatex">\(u(x,t)&gt;0\)</span>；估计</p>
+</li>
+</ul>
+<div class="arithmatex">\[
+|u(x,t)|\le\frac{\int_{\mathbb R^2}|g_1(y)|dy}
+{2\pi a\sqrt{a^2t^2-R^2}}\to0 .
+\]</div>
+<p>波过后不会立即静止，存在持续一段时间的尾波（柱面波有后效）。</p>
+<ul>
+<li><strong>一维</strong>：<span class="arithmatex">\(u(x,t)=\frac1{2a}\int_{x-at}^{x+at}g_1(y)\,dy\)</span>。<span class="arithmatex">\(at&gt;R\)</span> 后区间已
+  覆盖支集，解趋于常数 <span class="arithmatex">\((2a)^{-1}\int_{\mathbb R}g_1(y)\,dy\)</span>，可能因正负相消为零，
+  也可能保持非零。</li>
+</ul>
+<p>依赖区域与影响区域由积分几何决定：一维解只依赖区间 <span class="arithmatex">\([x-at,x+at]\)</span>，三维只依赖球面，
+二维依赖圆盘；反过来，一个初值点在三维影响前向光锥面、在二维影响前向光锥内部。</p>
+<h3 id="48-79">4.8 固定有界域上的能量恒等式（定理 7.9）</h3>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb R^2\)</span> 有界光滑，能量</p>
+<div class="arithmatex">\[
+E(t)=\int_\Omega\bigl[u_t^2+a^2(u_x^2+u_y^2)\bigr]\,dxdy .
+\]</div>
+<p>积分区间固定，连续导数在有限闭柱上有界，导数可移入积分号：</p>
+<div class="arithmatex">\[
+E'(t)=2\int_\Omega u_tu_{tt}\,dxdy
++2a^2\int_\Omega(u_xu_{xt}+u_yu_{yt})\,dxdy .
+\]</div>
+<p>对空间项分部积分（第 5 章 Green 第一公式的形式），</p>
+<div class="arithmatex">\[
+\int_\Omega\nabla u_t\cdot\nabla u\,dxdy
+=\int_{\partial\Omega}u_t\partial_nu\,dS
+-\int_\Omega u_t\Delta u\,dxdy .
+\]</div>
+<p>代入得</p>
+<div class="arithmatex">\[
+E'(t)=2\int_\Omega u_t(u_{tt}-a^2\Delta u)\,dxdy
++2a^2\int_{\partial\Omega}u_t\partial_nu\,dS .
+\]</div>
+<p><strong>唯一性（定理 7.9）</strong>：令 <span class="arithmatex">\(w=u_1-u_2\)</span>，差方程齐次 <span class="arithmatex">\(w_{tt}-a^2\Delta w=0\)</span>，
+且 <span class="arithmatex">\(w|_{\partial\Omega}=0\)</span>。边界上 <span class="arithmatex">\(w\)</span> 对所有 <span class="arithmatex">\(t\)</span> 恒为零，对时间求导得
+<span class="arithmatex">\(w_t|_{\partial\Omega}=0\)</span>，故边界通量项为零；方程项也为零，<span class="arithmatex">\(E'(t)=0\)</span>，
+<span class="arithmatex">\(E(t)=E(0)\)</span>。初位移 <span class="arithmatex">\(w(\cdot,0)=0\)</span> 给出 <span class="arithmatex">\(\nabla w(\cdot,0)=0\)</span>，初速度
+<span class="arithmatex">\(w_t(\cdot,0)=0\)</span>，故 <span class="arithmatex">\(E(0)=0\)</span>。被积函数 <span class="arithmatex">\(w_t^2+a^2|\nabla w|^2\)</span> 非负，
+积分等于零迫使 <span class="arithmatex">\(w_t=w_x=w_y=0\)</span>；于是 <span class="arithmatex">\(w\)</span> 与 <span class="arithmatex">\(t\)</span> 无关，由初位移为零得
+<span class="arithmatex">\(w\equiv0\)</span>。</p>
+<h3 id="49-710">4.9 有源项的能量估计与稳定性（定理 7.10）</h3>
+<p>差方程右端 <span class="arithmatex">\(F=f_1-f_2\)</span> 时，能量恒等式仍为</p>
+<div class="arithmatex">\[
+E'(t)=2\int_\Omega w_tF\,dxdy+2a^2\int_{\partial\Omega}w_t\partial_nw\,dS .
+\]</div>
+<p>齐次 Dirichlet 边界使通量项为零。由 <span class="arithmatex">\(2w_tF\le w_t^2+F^2\le E(t)+\|F\|_2^2\)</span>，</p>
+<div class="arithmatex">\[
+E'(t)\le E(t)+\|F(t)\|_{L^2(\Omega)}^2 .
+\]</div>
+<p>两边乘 <span class="arithmatex">\(e^{-t}\)</span>，</p>
+<div class="arithmatex">\[
+(e^{-t}E(t))'=e^{-t}(E'-E)\le e^{-t}\|F(t)\|_2^2 .
+\]</div>
+<p>从 <span class="arithmatex">\(0\)</span> 到 <span class="arithmatex">\(t\)</span> 积分，</p>
+<div class="arithmatex">\[
+E(t)\le e^t\left[E(0)+\int_0^t e^{-\tau}\|F(\tau)\|_2^2\,d\tau\right]
+\le e^T\left[E(0)+\int_0^T\|F\|_2^2\,d\tau\right],
+\quad 0\le t\le T .
+\]</div>
+<p>位移本身不含在能量内，另记 <span class="arithmatex">\(E_0(t)=\int_\Omega w^2\,dxdy\)</span>。由
+<span class="arithmatex">\(2ww_t\le w^2+w_t^2\)</span>，</p>
+<div class="arithmatex">\[
+E_0'(t)=2\int_\Omega ww_t\,dxdy\le E_0(t)+\int_\Omega w_t^2\,dxdy
+\le E_0(t)+E(t).
+\]</div>
+<p>结合 <span class="arithmatex">\(E(t)\)</span> 的上界与积分因子，得 <span class="arithmatex">\(E_0(t)\le C_1[E_0(0)+E(0)+\int_0^T F^2]\)</span>。
+<span class="arithmatex">\(E(0)\)</span> 由初速度与初位移梯度的 <span class="arithmatex">\(L^2\)</span> 范数组成，<span class="arithmatex">\(E_0(0)\)</span> 由初位移 <span class="arithmatex">\(L^2\)</span> 范数组成；
+各初值范数与外力时空范数均不超过 <span class="arithmatex">\(\eta\)</span> 时，<span class="arithmatex">\(E,E_0\)</span> 从而 <span class="arithmatex">\(w,w_t,\nabla w\)</span> 的
+<span class="arithmatex">\(L^2\)</span> 范数随 <span class="arithmatex">\(\eta\to0\)</span> 趋于零，稳定性得证。</p>
+<h3 id="410-711">4.10 阻尼弦的能量不增与唯一性（定理 7.11）</h3>
+<p>齐次阻尼方程 <span class="arithmatex">\(u_{tt}-a^2u_{xx}+cu_t=0\)</span>，两端固定。能量
+<span class="arithmatex">\(E(t)=\int_0^l(u_t^2+a^2u_x^2)\,dx\)</span>，</p>
+<div class="arithmatex">\[
+E'(t)=2\int_0^l u_tu_{tt}\,dx+2a^2\int_0^l u_xu_{xt}\,dx .
+\]</div>
+<p>空间项分部积分，<span class="arithmatex">\(u(0,t)=u(l,t)=0\)</span> 给出 <span class="arithmatex">\(u_t(0,t)=u_t(l,t)=0\)</span>，端点项消失，</p>
+<div class="arithmatex">\[
+\int_0^l u_xu_{xt}\,dx=-\int_0^l u_{xx}u_t\,dx .
+\]</div>
+<p>合并后代入 <span class="arithmatex">\(u_{tt}-a^2u_{xx}=-cu_t\)</span>，</p>
+<div class="arithmatex">\[
+E'(t)=2\int_0^l u_t(u_{tt}-a^2u_{xx})\,dx
+=-2c\int_0^l u_t^2\,dx\le0 .
+\]</div>
+<p>等号成立当且仅当 <span class="arithmatex">\(u_t\equiv0\)</span>；能量单调不增。带外力时两解之差满足齐次阻尼方程与
+零初边值，<span class="arithmatex">\(0\le E(t)\le E(0)=0\)</span>，回收 <span class="arithmatex">\(u_t=u_x=0\)</span>，再由初位移为零得差恒为零。</p>
+<h3 id="411-712">4.11 变系数方程的能量守恒与零解唯一（定理 7.12）</h3>
+<p>方程 <span class="arithmatex">\(p(x)u_{tt}-(k(x)u_x)_x+q(x)u=0\)</span>，两端固定。能量</p>
+<div class="arithmatex">\[
+E(t)=\frac12\int_0^L\bigl[p(x)u_t^2+k(x)u_x^2+q(x)u^2\bigr]\,dx .
+\]</div>
+<p>系数与 <span class="arithmatex">\(t\)</span> 无关，</p>
+<div class="arithmatex">\[
+E'(t)=\int_0^L\bigl(pu_tu_{tt}+ku_xu_{xt}+quu_t\bigr)\,dx .
+\]</div>
+<p>由 <span class="arithmatex">\((ku_xu_t)_x=(ku_x)_xu_t+ku_xu_{xt}\)</span>，</p>
+<div class="arithmatex">\[
+\int_0^L ku_xu_{xt}\,dx
+=\left.ku_xu_t\right|_0^L-\int_0^L(ku_x)_xu_t\,dx .
+\]</div>
+<p>端点项由 <span class="arithmatex">\(u_t(0,t)=u_t(L,t)=0\)</span> 消失。代回，</p>
+<div class="arithmatex">\[
+E'(t)=\int_0^L u_t\bigl[pu_{tt}-(ku_x)_x+qu\bigr]\,dx=0 .
+\]</div>
+<p>故 <span class="arithmatex">\(E(t)=E(0)\)</span>。零初值给出 <span class="arithmatex">\(u_x(x,0)=0\)</span>、<span class="arithmatex">\(u_t(x,0)=0\)</span>，<span class="arithmatex">\(E(0)=0\)</span>；
+<span class="arithmatex">\(q\ge q_0&gt;0\)</span> 保证</p>
+<div class="arithmatex">\[
+0\le\frac{q_0}{2}\int_0^L u^2\,dx\le E(t)=0,
+\]</div>
+<p>连续性把几乎处处为零提升为处处为零。</p>
+<h3 id="412-robin-713">4.12 Robin 边界：计入边界弹簧能（定理 7.13）</h3>
+<p>方程 <span class="arithmatex">\(\xi u_{tt}=T\Delta u\)</span>，边界 <span class="arithmatex">\(T\partial_nu+\sigma u=0\)</span>。域内能量</p>
+<div class="arithmatex">\[
+E(t)=\frac12\int_\Omega\bigl[\xi u_t^2+T|\nabla u|^2\bigr]\,dxdy .
+\]</div>
+<p>求导并用 Green 第一公式，</p>
+<div class="arithmatex">\[
+E'(t)=\int_\Omega u_t(\xi u_{tt}-T\Delta u)\,dxdy
++T\int_{\partial\Omega}u_t\partial_nu\,dS .
+\]</div>
+<p>域内方程使第一项为零。代入 Robin 条件 <span class="arithmatex">\(T\partial_nu=-\sigma u\)</span>，</p>
+<div class="arithmatex">\[
+T\int_{\partial\Omega}u_t\partial_nu\,dS
+=-\sigma\int_{\partial\Omega}uu_t\,dS
+=-\frac{d}{dt}\left(\frac{\sigma}{2}\int_{\partial\Omega}u^2\,dS\right).
+\]</div>
+<p>因此必须把边界弹簧能 <span class="arithmatex">\(\frac{\sigma}{2}\int_{\partial\Omega}u^2\,dS\)</span> 并入总能量</p>
+<div class="arithmatex">\[
+\mathcal E(t)=E(t)+\frac{\sigma}{2}\int_{\partial\Omega}u^2\,dS,
+\]</div>
+<p>才有 <span class="arithmatex">\(\mathcal E'(t)=0\)</span>、<span class="arithmatex">\(\mathcal E(t)=\mathcal E(0)\)</span>；只保留域内能量会留下
+未平衡的边界通量项。</p>
+<p>位移估计：由 <span class="arithmatex">\(2uu_t\le u^2+u_t^2\)</span>，</p>
+<div class="arithmatex">\[
+E_0'(t)=2\int_\Omega uu_t\,dxdy\le E_0(t)+\int_\Omega u_t^2\,dxdy
+\le E_0(t)+\frac{2}{\xi}\mathcal E(0).
+\]</div>
+<p>乘 <span class="arithmatex">\(e^{-t}\)</span> 积分，整理得</p>
+<div class="arithmatex">\[
+E_0(t)\le e^tE_0(0)+\frac{2}{\xi}(e^t-1)\mathcal E(0).
+\]</div>
+<h3 id="413-714">4.13 特征锥上的局部能量递减（定理 7.14）</h3>
+<p>固定顶点 <span class="arithmatex">\((x_0,y_0,t_0)\)</span>，<span class="arithmatex">\(R(t)=a(t_0-t)\)</span>，
+<span class="arithmatex">\(\Omega_t=\{(x,y):(x-x_0)^2+(y-y_0)^2&lt;R(t)^2\}\)</span>。记能量密度
+<span class="arithmatex">\(e=u_t^2+a^2(u_x^2+u_y^2)\)</span>，<span class="arithmatex">\(E_1(\Omega_t)=\int_{\Omega_t}e\,dxdy\)</span>。</p>
+<p>用极坐标 <span class="arithmatex">\(x=x_0+r\cos\theta\)</span>、<span class="arithmatex">\(y=y_0+r\sin\theta\)</span>，<span class="arithmatex">\(dxdy=r\,dr\,d\theta\)</span>。
+变上限积分求导除域内导数外还有移动边界的薄层项：</p>
+<div class="arithmatex">\[
+\frac d{dt}E_1(\Omega_t)
+=\int_{\Omega_t}e_t\,dxdy+R'(t)\int_{\partial\Omega_t}e\,dS .
+\]</div>
+<p><span class="arithmatex">\(R'(t)=-a\)</span>，边界项为 <span class="arithmatex">\(-a\int_{\partial\Omega_t}e\,dS\)</span>。齐次方程
+<span class="arithmatex">\(u_{tt}=a^2\Delta u\)</span> 给出</p>
+<div class="arithmatex">\[
+e_t=2u_tu_{tt}+2a^2\nabla u_t\cdot\nabla u
+=2a^2\operatorname{div}(u_t\nabla u).
+\]</div>
+<p>散度定理后，</p>
+<div class="arithmatex">\[
+\frac d{dt}E_1(\Omega_t)
+=2a^2\int_{\partial\Omega_t}u_t\partial_nu\,dS
+-a\int_{\partial\Omega_t}e\,dS .
+\]</div>
+<p>取外法向 <span class="arithmatex">\(\vec n=(n_1,n_2)\)</span>，<span class="arithmatex">\(\partial_nu=n_1u_x+n_2u_y\)</span>，由 <span class="arithmatex">\(n_1^2+n_2^2=1\)</span>
+配方：</p>
+<div class="arithmatex">\[
+e-2au_t\partial_nu
+=(n_1u_t-au_x)^2+(n_2u_t-au_y)^2\ge0 .
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+\frac d{dt}E_1(\Omega_t)
+=-a\int_{\partial\Omega_t}\bigl(e-2au_t\partial_nu\bigr)\,dS\le0,
+\]</div>
+<p>局部能量不增。</p>
+<p><strong>局部唯一性</strong>：两解之差 <span class="arithmatex">\(w\)</span> 满足齐次方程。底盘上初值相同则 <span class="arithmatex">\(w_t(\cdot,0)=0\)</span>、
+<span class="arithmatex">\(\nabla w(\cdot,0)=0\)</span>，<span class="arithmatex">\(E_1(\Omega_0)=0\)</span>，于是 <span class="arithmatex">\(E_1(\Omega_t)=0\)</span>，截面上
+<span class="arithmatex">\(w_t=0\)</span>。锥内任一点在 <span class="arithmatex">\(0\le s\le t\)</span> 始终属于 <span class="arithmatex">\(\Omega_s\)</span>，</p>
+<div class="arithmatex">\[
+w(x,y,t)=w(x,y,0)+\int_0^t w_t(x,y,s)\,ds=0,
+\]</div>
+<p>令 <span class="arithmatex">\(t\uparrow t_0\)</span> 由连续性得顶点值为零。</p>
+<p><strong>局部稳定性</strong>：记 <span class="arithmatex">\(E_0(\Omega_t)=\int_{\Omega_t}w^2\,dxdy\)</span>，</p>
+<div class="arithmatex">\[
+\frac d{dt}E_0(\Omega_t)
+=2\int_{\Omega_t}ww_t\,dxdy-a\int_{\partial\Omega_t}w^2\,dS
+\le E_0(\Omega_t)+E_1(\Omega_0).
+\]</div>
+<p>乘 <span class="arithmatex">\(e^{-t}\)</span> 积分得</p>
+<div class="arithmatex">\[
+E_0(\Omega_t)\le e^tE_0(\Omega_0)+(e^t-1)E_1(\Omega_0).
+\]</div>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 7.5 · 三维常初速度与常外力的 Cauchy 问题</p>
+<p><strong>题目</strong>：在 <span class="arithmatex">\(\mathbb R^3\)</span> 上求解</p>
+<div class="arithmatex">\[
+u_{tt}-a^2\Delta u=b,\quad u(x,0)=0,\quad u_t(x,0)=c,
+\]</div>
+<p>其中 <span class="arithmatex">\(b,c\)</span> 为常数。</p>
+<p><strong>思路</strong>：直接套用 Kirchhoff 公式。初位移为零，初速度项为 <span class="arithmatex">\(tM\{c\}\)</span>；外力项在
+球内按 <span class="arithmatex">\(1/|x-y|\)</span> 积分，用球坐标化简。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：初速度项。常数的球面平均等于自身，</p>
+<div class="arithmatex">\[
+tM\{g_1\}=t\cdot c=ct .
+\]</div>
+<p><strong>第 2 步</strong>：外力项。<span class="arithmatex">\(f(y,\tau)=b\)</span> 与位置、时间无关，</p>
+<div class="arithmatex">\[
+I_1=\frac{1}{4\pi a^2}\int_{|x-y|\le at}\frac{b}{|x-y|}\,dy .
+\]</div>
+<p>以 <span class="arithmatex">\(x\)</span> 为球心取球坐标 <span class="arithmatex">\(y=x+r\omega\)</span>，<span class="arithmatex">\(dy=r^2\,dr\,dS_\omega\)</span>，</p>
+<div class="arithmatex">\[
+\int_{|x-y|\le at}\frac{1}{|x-y|}\,dy
+=\int_{|\omega|=1}\int_0^{at}\frac{1}{r}\,r^2\,dr\,dS_\omega
+=4\pi\int_0^{at}r\,dr=2\pi a^2t^2 .
+\]</div>
+<p>故 <span class="arithmatex">\(I_1=\frac{b}{4\pi a^2}\cdot2\pi a^2t^2=\frac b2t^2\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(u(x,t)=ct+\frac b2t^2\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(u_{tt}=b\)</span>，<span class="arithmatex">\(\Delta u=0\)</span>，满足方程；<span class="arithmatex">\(u(x,0)=0\)</span>；<span class="arithmatex">\(u_t(x,0)=c\)</span>。
+两项分别对应初速度与恒定外力，与一维常力情形 <span class="arithmatex">\(bt^2/2\)</span> 的外力贡献形式一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 7.6 · 二维常初速度的 Cauchy 问题</p>
+<p><strong>题目</strong>：在 <span class="arithmatex">\(\mathbb R^2\)</span> 上求解</p>
+<div class="arithmatex">\[
+u_{tt}-a^2(u_{xx}+u_{yy})=0,\quad u(x,0)=0,\quad u_t(x,0)=1 .
+\]</div>
+<p><strong>思路</strong>：套用二维 Poisson 公式，初位移项为零，圆盘核积分用极坐标计算。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：代入公式，<span class="arithmatex">\(g_0=0\)</span>、<span class="arithmatex">\(g_1\equiv1\)</span>，</p>
+<div class="arithmatex">\[
+u(x,t)=\frac{1}{2\pi a}\int_{|x-y|\le at}
+\frac{1}{\sqrt{a^2t^2-|x-y|^2}}\,dy .
+\]</div>
+<p><strong>第 2 步</strong>：以 <span class="arithmatex">\(x\)</span> 为极点取极坐标 <span class="arithmatex">\(y=x+\rho(\cos\theta,\sin\theta)\)</span>，
+<span class="arithmatex">\(dy=\rho\,d\rho\,d\theta\)</span>，</p>
+<div class="arithmatex">\[
+\int_{|x-y|\le at}\frac{dy}{\sqrt{a^2t^2-\rho^2}}
+=\int_0^{2\pi}d\theta\int_0^{at}\frac{\rho\,d\rho}{\sqrt{a^2t^2-\rho^2}}
+=2\pi\left[-\sqrt{a^2t^2-\rho^2}\right]_0^{at}
+=2\pi at .
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(u(x,t)=\frac{1}{2\pi a}\cdot2\pi at=t\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(u_{tt}=0\)</span>，<span class="arithmatex">\(\Delta u=0\)</span>，满足二维齐次方程；<span class="arithmatex">\(u(x,0)=0\)</span>；
+<span class="arithmatex">\(u_t(x,0)=1\)</span>。二维常初速度同样给出匀速运动，与三维、一维的特例一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 7.7 · 能量法证明有界域波问题的唯一性</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(\Omega\subset\mathbb R^2\)</span> 有界光滑，<span class="arithmatex">\(u_1,u_2\)</span> 满足</p>
+<div class="arithmatex">\[
+u_{tt}-a^2(u_{xx}+u_{yy})=f(x,y,t),\quad u|_{\partial\Omega}=0,
+\]</div>
+<p>且两条初值分别相同。证明 <span class="arithmatex">\(u_1\equiv u_2\)</span>。</p>
+<p><strong>思路</strong>：两解作差消去外力与初值，对差定义能量；分部积分后边界通量由零边界
+消失，能量守恒；零初能量加非负性回收差为零。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：令 <span class="arithmatex">\(w=u_1-u_2\)</span>，则</p>
+<div class="arithmatex">\[
+w_{tt}-a^2\Delta w=0,\quad w|_{\partial\Omega}=0,\quad
+w(\cdot,0)=0,\quad w_t(\cdot,0)=0 .
+\]</div>
+<p><strong>第 2 步</strong>：定义能量</p>
+<div class="arithmatex">\[
+E(t)=\int_\Omega\bigl[w_t^2+a^2(w_x^2+w_y^2)\bigr]\,dxdy .
+\]</div>
+<p>求导并分部积分，</p>
+<div class="arithmatex">\[
+E'(t)=2\int_\Omega w_t(w_{tt}-a^2\Delta w)\,dxdy
++2a^2\int_{\partial\Omega}w_t\partial_nw\,dS .
+\]</div>
+<p><strong>第 3 步</strong>：差方程齐次使第一项为零。边界上 <span class="arithmatex">\(w=0\)</span> 对所有 <span class="arithmatex">\(t\)</span> 成立，对时间求导
+得 <span class="arithmatex">\(w_t|_{\partial\Omega}=0\)</span>，故通量项为零，<span class="arithmatex">\(E'(t)=0\)</span>。</p>
+<p><strong>第 4 步</strong>：初位移 <span class="arithmatex">\(w(\cdot,0)=0\)</span> 给出 <span class="arithmatex">\(\nabla w(\cdot,0)=0\)</span>，初速度
+<span class="arithmatex">\(w_t(\cdot,0)=0\)</span>，故 <span class="arithmatex">\(E(0)=0\)</span>。于是 <span class="arithmatex">\(E(t)=0\)</span>。被积函数非负，</p>
+<div class="arithmatex">\[
+w_t=w_x=w_y=0 .
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(w\)</span> 与 <span class="arithmatex">\(t\)</span> 无关，由 <span class="arithmatex">\(w(x,0)=0\)</span> 得 <span class="arithmatex">\(w\equiv0\)</span>，即 <span class="arithmatex">\(u_1\equiv u_2\)</span>。</p>
+<p><strong>验证</strong>：证明中消去外力依靠的是两解相减；若只对单个带外力的解谈能量，能量导数
+一般不等于零，不能直接称其守恒。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 7.8 · 阻尼弦的能量减少与唯一性</p>
+<p><strong>题目</strong>：<span class="arithmatex">\(0&lt;x&lt;l\)</span>，<span class="arithmatex">\(c&gt;0\)</span>，两端固定。证明齐次阻尼方程</p>
+<div class="arithmatex">\[
+u_{tt}-a^2u_{xx}+cu_t=0
+\]</div>
+<p>的能量随时间不增；并证明带外力 <span class="arithmatex">\(f\)</span> 时同一初边值的解唯一。</p>
+<p><strong>思路</strong>：阻尼项乘 <span class="arithmatex">\(u_t\)</span> 后给出负定的 <span class="arithmatex">\(cu_t^2\)</span>；先证无源耗散，再对两解之差
+用同一结论。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：能量 <span class="arithmatex">\(E(t)=\int_0^l(u_t^2+a^2u_x^2)\,dx\)</span>，</p>
+<div class="arithmatex">\[
+E'(t)=2\int_0^l u_tu_{tt}\,dx+2a^2\int_0^l u_xu_{xt}\,dx .
+\]</div>
+<p>空间项分部积分，端点由 <span class="arithmatex">\(u_t(0,t)=u_t(l,t)=0\)</span> 消失，</p>
+<div class="arithmatex">\[
+\int_0^l u_xu_{xt}\,dx=-\int_0^l u_{xx}u_t\,dx .
+\]</div>
+<p><strong>第 2 步</strong>：合并代入齐次方程 <span class="arithmatex">\(u_{tt}-a^2u_{xx}=-cu_t\)</span>，</p>
+<div class="arithmatex">\[
+E'(t)=2\int_0^l u_t(u_{tt}-a^2u_{xx})\,dx
+=-2c\int_0^l u_t^2\,dx\le0 .
+\]</div>
+<p><strong>第 3 步</strong>：带外力时任取两解 <span class="arithmatex">\(u_1,u_2\)</span>，差 <span class="arithmatex">\(w=u_1-u_2\)</span> 满足齐次阻尼方程与
+零初边值。对差定义 <span class="arithmatex">\(E_w(t)\)</span>，由能量不增，</p>
+<div class="arithmatex">\[
+0\le E_w(t)\le E_w(0)=0 .
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(w_t=w_x=0\)</span>，再由 <span class="arithmatex">\(w(x,0)=0\)</span> 得 <span class="arithmatex">\(w\equiv0\)</span>，解唯一。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(E'(t)\le0\)</span> 是单调不增而非严格递减；某一时刻全弦速度为零时 <span class="arithmatex">\(E'\)</span> 可以
+等于零。等号成立当且仅当 <span class="arithmatex">\(u_t\equiv0\)</span>。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：三维公式中初位移与初速度项的位置互换</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(\partial_t[tM\{g_0\}]\)</span> 与 <span class="arithmatex">\(tM\{g_1\}\)</span> 写反，或给初速度项也
+加时间导数。</p>
+<p><strong>为什么错</strong>：球面平均在 <span class="arithmatex">\(t=0\)</span> 的零阶极限为零、一阶极限为 <span class="arithmatex">\(h(x)\)</span>；初位移需要
+时间导数才能在初值中出现，初速度项本身已经是速度量纲，不再求导。</p>
+<p><strong>正确做法</strong>：记住"位移项求导、速度项乘 <span class="arithmatex">\(t\)</span>"；单位球面缩放后核对
+<span class="arithmatex">\(tM\{h\}\to0\)</span>、<span class="arithmatex">\(\partial_t(tM\{h\})\to h(x)\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：外力项忘记按传播时间取值</summary>
+<p><strong>错在哪</strong>：外力项写成 <span class="arithmatex">\(\frac{1}{4\pi a^2}\int_{|x-y|\le at}f(y,t)/|x-y|\,dy\)</span>，
+源函数只取当前时刻 <span class="arithmatex">\(t\)</span>。</p>
+<p><strong>为什么错</strong>：距 <span class="arithmatex">\(x\)</span> 为 <span class="arithmatex">\(|x-y|\)</span> 的扰动传到 <span class="arithmatex">\(x\)</span> 需要 <span class="arithmatex">\(|x-y|/a\)</span> 时间，只能取
+更早的外力值 <span class="arithmatex">\(f(y,t-|x-y|/a)\)</span>。</p>
+<p><strong>正确做法</strong>：球内积分的源函数自变量写成 <span class="arithmatex">\(t-|x-y|/a\)</span>；常外力时该项退化为
+球内 <span class="arithmatex">\(1/|x-y|\)</span> 的积分，可用于自检。</p>
+</details>
+<details class="note">
+<summary>卡点三：二维降维时漏掉上下半球的因子 2</summary>
+<p><strong>错在哪</strong>：圆盘积分前的系数取成 <span class="arithmatex">\(1/(4\pi a)\)</span>，漏算上下半球各贡献一次。</p>
+<p><strong>为什么错</strong>：三维球面有上下两个半球投影到同一圆盘，正投影中 <span class="arithmatex">\(dS=at/\sqrt{\cdot}\,dy\)</span>，
+两次叠加后系数才是 <span class="arithmatex">\(1/(2\pi a)\)</span>。</p>
+<p><strong>正确做法</strong>：先写 <span class="arithmatex">\(2at/(4\pi a^2t)\)</span> 再化简；圆盘边缘核的可积性单独用径向积分
+核对。</p>
+</details>
+<details class="note">
+<summary>卡点四：能量证明中把单个带外力解的能量说成守恒</summary>
+<p><strong>错在哪</strong>：直接对 <span class="arithmatex">\(u_{tt}-a^2\Delta u=f\)</span> 的解写 <span class="arithmatex">\(E'(t)=0\)</span>，省略外力项。</p>
+<p><strong>为什么错</strong>：能量恒等式右端是 <span class="arithmatex">\(2\int u_t f\)</span> 加边界通量；只有齐次方程差解才使
+体积项消失。外力存在时能量一般不守恒，只能给出估计。</p>
+<p><strong>正确做法</strong>：唯一性先作差；稳定性估计中 <span class="arithmatex">\(2u_tf\le u_t^2+f^2\)</span>，再乘积分因子。</p>
+</details>
+<details class="note">
+<summary>卡点五：零边界只用到 <span class="arithmatex">\(u=0\)</span>，忘记 <span class="arithmatex">\(u_t=0\)</span></summary>
+<p><strong>错在哪</strong>：分部积分留下的通量项中，只说边界 <span class="arithmatex">\(u=0\)</span>，不说明 <span class="arithmatex">\(u_t|_{\partial\Omega}=0\)</span>。</p>
+<p><strong>为什么错</strong>：通量项乘的是 <span class="arithmatex">\(u_t\)</span>（不是 <span class="arithmatex">\(u\)</span>）；<span class="arithmatex">\(u\)</span> 在边界恒为零对时间求导才得到
+<span class="arithmatex">\(u_t=0\)</span>。边界值恒零本身不能直接推出法向导数为零。</p>
+<p><strong>正确做法</strong>：写清"边界条件对所有 <span class="arithmatex">\(t\)</span> 成立，对 <span class="arithmatex">\(t\)</span> 求导得 <span class="arithmatex">\(u_t|_{\partial\Omega}=0\)</span>"，
+再消去通量。</p>
+</details>
+<details class="note">
+<summary>卡点六：Robin 边界漏算边界弹簧能</summary>
+<p><strong>错在哪</strong>：总能量只写域内的 <span class="arithmatex">\(\frac12\int_\Omega[\xi u_t^2+T|\nabla u|^2]\)</span>，
+分部积分后留下 <span class="arithmatex">\(T\int_{\partial\Omega}u_t\partial_nu\)</span> 未平衡。</p>
+<p><strong>为什么错</strong>：Robin 条件 <span class="arithmatex">\(T\partial_nu+\sigma u=0\)</span> 把通量变成
+<span class="arithmatex">\(-\sigma\int_{\partial\Omega}uu_t\)</span>，恰是边界平方项 <span class="arithmatex">\(\frac{\sigma}{2}\int u^2\)</span>
+的负时间导数；不把它并入能量，导数就不闭合。</p>
+<p><strong>正确做法</strong>：完整能量含域内动能势能与边界弹簧能两项；位移估计中的
+<span class="arithmatex">\(\mathcal E(0)\)</span> 也按这个完整能量计算。</p>
+</details>
+<details class="note">
+<summary>卡点七：特征锥能量导数漏掉移动边界项</summary>
+<p><strong>错在哪</strong>：在收缩圆盘上只写域内 <span class="arithmatex">\(e_t\)</span> 的积分，漏掉半径 <span class="arithmatex">\(R'(t)=-a\)</span> 带来的薄层
+边界项。</p>
+<p><strong>为什么错</strong>：积分区域随时间收缩，变上限求导除被积函数导数外，还有边界移出的
+贡献；固定区域能量证明没有这一项，锥上必须单独保留。</p>
+<p><strong>正确做法</strong>：先写 <span class="arithmatex">\(E_1'=\int_{\Omega_t}e_t-a\int_{\partial\Omega_t}e\,dS\)</span>，
+散度定理后再与 <span class="arithmatex">\(-a\)</span> 的边界项合并配方为两个平方。</p>
+</details>
+<details class="note">
+<summary>卡点八：无界域上无条件外推唯一性</summary>
+<p><strong>错在哪</strong>：把有界域能量唯一性结论直接搬到全空间，不声明解的函数类。</p>
+<p><strong>为什么错</strong>：全空间总能量可能无穷，能量积分本身可能发散；无界域上的唯一性、
+稳定性结论必须在有界类或指定增长阶的函数类中陈述。</p>
+<p><strong>正确做法</strong>：涉及全空间初值时注明经典解或指定增长类；本篇局部唯一性用特征锥
+能量证明，只依赖锥内有限区域，不要求全空间能量有限。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">高维波动与能量方法的一条主线</p>
+<p>本篇两条主线彼此独立又相互配合：显式公式路线从基本解出发，经时空卷积与球面平均
+得到三维 Kirchhoff 公式，再由几何投影降维到二维、一维；能量方法路线不作显式
+求解，而是对动能势能求导、分部积分、消去通量，用非负性回收唯一性与稳定性。</p>
+<p>做题按三步走：<strong>先判断维数与区域</strong>（全空间显式公式 / 有界域能量估计 / 锥内局部
+能量）→ <strong>再核对能量项与边界条件</strong>（Dirichlet 通量消失、Robin 通量变弹簧能、
+阻尼给负耗散、变系数保散度形式）→ <strong>最后闭合估计</strong>（零初能量回收差为零，有源
+项用 Young 不等式与积分因子，锥上计入移动边界薄层项）。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-pde-ch7-wave.html"><span class="pager-label">← 上一章</span><span class="pager-title">第 7 章 波动方程（一）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本篇要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 三维波动基本解</a></li>
+<li><a href="#42">4.2 时空延拓：把初值写成点源</a></li>
+<li><a href="#43-kirchhoff-76">4.3 三个卷积化简为 Kirchhoff 公式（定理 7.6）</a></li>
+<li><a href="#44-76">4.4 三维公式的初值验证（定理 7.6 的初值验证）</a></li>
+<li><a href="#45-77">4.5 降维法求二维公式（定理 7.7）</a></li>
+<li><a href="#46-78">4.6 降维法回一维（定理 7.8）</a></li>
+<li><a href="#47">4.7 波的传播：无后效、尾波与依赖区域</a></li>
+<li><a href="#48-79">4.8 固定有界域上的能量恒等式（定理 7.9）</a></li>
+<li><a href="#49-710">4.9 有源项的能量估计与稳定性（定理 7.10）</a></li>
+<li><a href="#410-711">4.10 阻尼弦的能量不增与唯一性（定理 7.11）</a></li>
+<li><a href="#411-712">4.11 变系数方程的能量守恒与零解唯一（定理 7.12）</a></li>
+<li><a href="#412-robin-713">4.12 Robin 边界：计入边界弹簧能（定理 7.13）</a></li>
+<li><a href="#413-714">4.13 特征锥上的局部能量递减（定理 7.14）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

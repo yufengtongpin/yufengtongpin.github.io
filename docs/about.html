@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于 · 与风同频</title>
+<meta name="description" content="一位南开数学与应用数学专业本科生的个人数学知识库：按课程组织的长篇笔记，定理与推导尽量写全每一步，公式用 KaTeX 在本地渲染。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">与风同频</a>
+
+    <form class="topsearch" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="index.html">首页</a>
+      <a class="" href="courses.html">课程库</a>
+      <a class="" href="topics.html">专题库</a>
+      <a class="" href="search.html">搜索</a>
+      <a class="active" href="about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page about-page">
+  <article class="note">
+    <h1 class="note-title">关于</h1>
+
+    <div class="note-body">
+      <p>一位南开数学与应用数学专业本科生的个人数学知识库：按课程组织的长篇笔记，定理与推导尽量写全每一步，公式用 KaTeX 在本地渲染。</p>
+
+      <h2>这个网站是什么</h2>
+      <ul>
+        <li>个人数学知识库：按<strong>课程</strong>组织长篇笔记，每门课有独立主页与完整章节目录。</li>
+        <li>目前已发布 <strong>2</strong> 门课程、<strong>17</strong> 篇笔记，约 <strong>261900</strong> 字；另有 <strong>8</strong> 门课程在规划中。</li>
+        <li>每篇笔记都尽量写全推导步骤，不留“显然”“易证”这类跳步。</li>
+        <li>所有公式用 LaTeX 书写，由 KaTeX 在浏览器本地渲染，不依赖外网。</li>
+      </ul>
+
+      <h2>怎么找内容</h2>
+      <ul>
+        <li><a href="courses.html">课程库</a>：按课程 → 章节 → 文章逐层进入。</li>
+        <li><a href="topics.html">专题库</a>：按跨课程的知识主题聚合，例如 Fourier 分析、基本解与 Green 函数。</li>
+        <li><a href="search.html">搜索</a>：全文检索标题、摘要、正文、课程与知识点标签，支持模糊匹配。</li>
+      </ul>
+
+      <h2>怎么写新笔记</h2>
+      <p>在 <code>notes/</code> 目录下新建一个 <code>.md</code> 文件，开头写元信息，正文直接用 Markdown：</p>
+      <pre><code>---
+title: 笔记标题
+date: 2027-01-05
+category: 数理方程
+series: 数理方程
+order: 10
+tags: 知识点一, 知识点二
+summary: 一句话说清这篇讲什么
+---
+
+正文……</code></pre>
+      <p>然后在项目根目录运行 <code>python build.py</code>，刷新页面就能看到。课程与专题信息分别由
+        <code>data/courses.json</code> 与 <code>data/topics.json</code> 管理，新增笔记不需要改页面代码。</p>
+
+      <h2>订阅与评论</h2>
+      <ul>
+        <li><a href="feed.xml">RSS 订阅</a>：把订阅源地址交给任意 RSS 阅读器，更新后自动推送，不需要注册账号。</li>
+        <li>评论区：每篇笔记底部可以直接留言，由 GitHub Discussions 提供，需要登录 GitHub 账号。</li>
+      </ul>
+
+      <h2>联系方式</h2>
+      <ul>
+        <li>GitHub：<a href="https://github.com/yufengtongpin" target="_blank" rel="noopener">https://github.com/yufengtongpin</a></li>
+      </ul>
+    </div>
+  </article>
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

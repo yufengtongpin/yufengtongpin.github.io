@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章 抛物型方程 · 与风同频</title>
+<meta name="description" content="从热传导方程的模型与定解提法出发，构造 Gauss 型热基本解，给出全空间 Cauchy 问题的卷积表示与有界类唯一性、稳定性，并用极值原理与分离变量法求解有限区间边初值问题。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shulifangcheng.html">数理方程</a><span class="rail-meta">9 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a></li><li><a href="2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a></li><li><a href="2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a></li><li><a href="2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a></li><li><a href="2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a></li><li><a href="2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a></li><li class="current"><a href="2027-01-01-pde-ch6-parabolic.html" aria-current="page">第 6 章 抛物型方程</a></li><li><a href="2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a></li><li><a href="2027-01-01-pde-ch7-wave-2.html">第 7 章 波动方程（二）</a></li><li class="rail-full"><a href="2027-01-01-pde-full-book.html">数理方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shulifangcheng.html">数理方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数理方程</span>
+      <h1 class="note-title">第 6 章 抛物型方程</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 15331 字</span>
+        <span class="dot">·</span>
+        <span>预计 44 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=热传导方程">热传导方程</a><a class="tag tag-click" href="../search.html?tag=热基本解">热基本解</a><a class="tag tag-click" href="../search.html?tag=抛物型方程">抛物型方程</a><a class="tag tag-click" href="../search.html?tag=Cauchy问题">Cauchy问题</a><a class="tag tag-click" href="../search.html?tag=极值原理">极值原理</a><a class="tag tag-click" href="../search.html?tag=分离变量">分离变量</a><a class="tag tag-click" href="../search.html?tag=Duhamel原理">Duhamel原理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-pde-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>抛物型方程（parabolic equation）描述的是扩散、热传导这类"时间单向、逐渐平滑"的过程。
+本章的研究对象是线性热传导方程</p>
+<div class="arithmatex">\[
+\partial_t u - a^2\Delta_x u = f(x,t),\qquad a&gt;0
+\]</div>
+<p>其中未知函数 <span class="arithmatex">\(u=u(x,t)\)</span> 同时依赖空间变量 <span class="arithmatex">\(x\in\mathbb R^n\)</span> 与时间变量 <span class="arithmatex">\(t\)</span>，
+<span class="arithmatex">\(\Delta_x=\sum_{j=1}^n\partial_{x_j}^2\)</span> 是关于空间变量的 Laplace 算子。
+与第 5 章的椭圆型方程（只含空间变量、描述平衡状态）和第 7 章的波动方程（二阶时间导数、描述可逆振动）
+不同，热方程只含一阶时间导数，时间方向不可逆：热量只能从高温流向低温，且分布随时间趋于平缓。</p>
+<p>热方程是三大线性二阶 PDE 中唯一带"演化"方向的方程。本章要回答的问题依次是：</p>
+<ul>
+<li>方程在什么物理模型下得到，需要搭配哪些定解条件才能唯一确定一个温度分布；</li>
+<li>点热源在全空间按怎样的规律扩散（热基本解，即 Gauss 核）；</li>
+<li>给定初始温度分布和持续热源，全空间的温度怎样由基本解叠加表示；</li>
+<li>在什么函数类下解唯一、解对初始数据和边界数据稳定；</li>
+<li>在有限区间上怎样用分离变量（Fourier 级数）把解求出来。</li>
+</ul>
+<h3 id="12">1.2 本章要解决什么</h3>
+<p>本章涉及三类定解问题，先按"空间是全空间还是有界区域、给不给边界条件"区分：</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>空间范围</th>
+<th>方程与定解条件</th>
+<th>主要工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cauchy 问题（初值问题）</td>
+<td><span class="arithmatex">\(x\in\mathbb R^n\)</span>，<span class="arithmatex">\(t&gt;0\)</span></td>
+<td><span class="arithmatex">\(\partial_t u-a^2\Delta_x u=f\)</span>，<span class="arithmatex">\(u\vert_{t=0}=\varphi(x)\)</span></td>
+<td>热基本解、卷积、Fourier 变换、Duhamel 原理</td>
+</tr>
+<tr>
+<td>边初值问题（混合问题）</td>
+<td><span class="arithmatex">\(x\in\Omega\)</span>（有界区域），<span class="arithmatex">\(t&gt;0\)</span></td>
+<td><span class="arithmatex">\(\partial_t u-a^2\Delta_x u=f\)</span>，<span class="arithmatex">\(u\vert_{\partial\Omega\times(0,T)}=s(x,t)\)</span>，<span class="arithmatex">\(u\vert_{t=0}=\varphi(x)\)</span></td>
+<td>边界齐次化、分离变量、Sturm-Liouville 特征系</td>
+</tr>
+<tr>
+<td>一维有限区间问题</td>
+<td><span class="arithmatex">\(0&lt;x&lt;l\)</span>，<span class="arithmatex">\(t&gt;0\)</span></td>
+<td><span class="arithmatex">\(\partial_t u-a^2u_{xx}=f\)</span>，两端给温度或导数条件，<span class="arithmatex">\(u\vert_{t=0}=\varphi(x)\)</span></td>
+<td>正弦（或半整数频率）特征系、模态 ODE</td>
+</tr>
+</tbody>
+</table>
+<p>一维情形下，区间 <span class="arithmatex">\([\alpha,\beta]\)</span> 两端的 Dirichlet 条件写作
+<span class="arithmatex">\(u(\alpha,t)=\mu_1(t)\)</span>、<span class="arithmatex">\(u(\beta,t)=\mu_2(t)\)</span>；
+若右端给的是法向导数条件，则换成 <span class="arithmatex">\(u_x(\beta,t)\)</span> 形式。</p>
+<p>本章的主线可以概括为一条链：<strong>点热源（基本解）→ 全空间任意初值与热源的叠加表示 →
+有界类下的唯一性与稳定性 → 有限区间上把解展开为衰减模态的级数</strong>。</p>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li>
+<p><strong>热传导方程</strong>（heat equation）：形如 <span class="arithmatex">\(\partial_t u-a^2\Delta_x u=f(x,t)\)</span> 的线性抛物型方程。
+  <span class="arithmatex">\(f(x,t)\)</span> 表示单位时间、单位体积内的内热源（吸热为正）；<span class="arithmatex">\(f\equiv0\)</span> 时称为齐次热方程。</p>
+</li>
+<li>
+<p><strong>Cauchy 问题</strong>（初值问题，initial value problem）：在全空间 <span class="arithmatex">\(\mathbb R^n\)</span> 上只给初始时刻
+  <span class="arithmatex">\(t=0\)</span> 的温度分布 <span class="arithmatex">\(\varphi(x)\)</span>，要求 <span class="arithmatex">\(t&gt;0\)</span> 的温度演化：</p>
+</li>
+</ul>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t u-a^2\Delta_x u=f(x,t),&amp; x\in\mathbb R^n,\ t&gt;0\\
+u|_{t=0}=\varphi(x).
+\end{cases}
+\]</div>
+<ul>
+<li><strong>边初值问题</strong>（混合问题，mixed initial-boundary value problem）：在有界区域 <span class="arithmatex">\(\Omega\)</span> 上同时给
+  边界条件与初始条件。一维柱域 <span class="arithmatex">\(R_T=[\alpha,\beta]\times[0,T]\)</span> 上写作</li>
+</ul>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t u-a^2u_{xx}=f(x,t),&amp; \alpha&lt;x&lt;\beta,\ 0&lt;t\le T\\
+u(\alpha,t)=\mu_1(t),\quad u(\beta,t)=\mu_2(t),&amp; 0\le t\le T\\
+u(x,0)=\varphi(x),&amp; \alpha\le x\le\beta.
+\end{cases}
+\]</div>
+<ul>
+<li><strong>抛物边界</strong>（parabolic boundary）：柱域上不需要给条件的是顶边 <span class="arithmatex">\(t=T\)</span>（热过程向前演化，
+  末时刻的值由前面决定）。需要给条件的边界称为抛物边界，记作</li>
+</ul>
+<div class="arithmatex">\[
+\Gamma_T=\bigl(\overline\Omega\times\{0\}\bigr)\cup\bigl(\partial\Omega\times[0,T]\bigr).
+\]</div>
+<p>一维情形即底边 <span class="arithmatex">\(t=0\)</span> 与左右两侧 <span class="arithmatex">\(x=\alpha\)</span>、<span class="arithmatex">\(x=\beta\)</span>；柱域侧面在 <span class="arithmatex">\(n\ge2\)</span> 时称为抛物侧面。</p>
+<ul>
+<li><strong>热基本解</strong>（heat fundamental solution，Gauss 核）：热算子 <span class="arithmatex">\(P=\partial_t-a^2\Delta_x\)</span> 的
+  因果基本解 <span class="arithmatex">\(E(x,t)\)</span>，满足</li>
+</ul>
+<div class="arithmatex">\[
+(\partial_t-a^2\Delta_x)E=\delta(x,t),\qquad E(x,t)=0\quad(t&lt;0),
+\]</div>
+<p>其中 <span class="arithmatex">\(\delta(x,t)\)</span> 是时空原点的 Dirac 分布。</p>
+<ul>
+<li>
+<p><strong>Duhamel 原理</strong>（齐次化原理，Duhamel's principle）：把持续热源在时刻 <span class="arithmatex">\(\tau\)</span> 输入的热量，
+  看作一个以 <span class="arithmatex">\(f(x,\tau)\)</span> 为初始数据的齐次热问题，再对输入时刻 <span class="arithmatex">\(\tau\)</span> 从 <span class="arithmatex">\(0\)</span> 到 <span class="arithmatex">\(t\)</span> 积分。</p>
+</li>
+<li>
+<p><strong>特征值问题</strong>（Sturm-Liouville 问题）：分离变量后空间因子 <span class="arithmatex">\(X(x)\)</span> 满足的边值问题
+  <span class="arithmatex">\(X''+\mu X=0\)</span> 搭配两端边界条件；使它有非零解的参数 <span class="arithmatex">\(\mu\)</span> 称为特征值，对应的非零解称为特征函数。</p>
+</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本篇统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空间变量、时间变量</td>
+<td><span class="arithmatex">\(x\in\mathbb R^n\)</span>，<span class="arithmatex">\(t\ge0\)</span></td>
+<td>时间为演化方向；<span class="arithmatex">\(\tau\)</span> 表示热源输入时刻</td>
+</tr>
+<tr>
+<td>扩散常数</td>
+<td><span class="arithmatex">\(a&gt;0\)</span>，<span class="arithmatex">\(a^2\)</span> 出现在方程 <span class="arithmatex">\(a^2\Delta_x\)</span> 前</td>
+<td>方程也常写作 <span class="arithmatex">\(\partial_t u-c\Delta_x u=f\)</span>，本篇统一用 <span class="arithmatex">\(a^2\)</span></td>
+</tr>
+<tr>
+<td>初始数据、源项</td>
+<td><span class="arithmatex">\(\varphi(x)\)</span>，<span class="arithmatex">\(f(x,t)\)</span></td>
+<td>边值问题两端数据记 <span class="arithmatex">\(\mu_1(t),\mu_2(t)\)</span></td>
+</tr>
+<tr>
+<td>热基本解</td>
+<td><span class="arithmatex">\(E(x,t)\)</span></td>
+<td>与第 4 章一般基本解、第 5 章 Laplace 基本解按上下文区分；<span class="arithmatex">\(t&lt;0\)</span> 时取零</td>
+</tr>
+<tr>
+<td>单位阶跃函数</td>
+<td><span class="arithmatex">\(H(t)\)</span></td>
+<td><span class="arithmatex">\(t&lt;0\)</span> 时为 <span class="arithmatex">\(0\)</span>，<span class="arithmatex">\(t&gt;0\)</span> 时为 <span class="arithmatex">\(1\)</span>，<span class="arithmatex">\(t=0\)</span> 处的跳跃由分布导数 <span class="arithmatex">\(H'(t)=\delta(t)\)</span> 体现</td>
+</tr>
+<tr>
+<td>有限时间区间</td>
+<td><span class="arithmatex">\([0,T]\)</span>，柱域 <span class="arithmatex">\(R_T\)</span>，抛物边界 <span class="arithmatex">\(\Gamma_T\)</span></td>
+<td>一维 <span class="arithmatex">\(R_T=[\alpha,\beta]\times[0,T]\)</span></td>
+</tr>
+<tr>
+<td>有限区间长度</td>
+<td><span class="arithmatex">\(l\)</span></td>
+<td>区间取 <span class="arithmatex">\((0,l)\)</span>；若用 <span class="arithmatex">\([\alpha,\beta]\)</span>，长度为 <span class="arithmatex">\(L=\beta-\alpha\)</span></td>
+</tr>
+<tr>
+<td>特征值、特征函数</td>
+<td><span class="arithmatex">\(\mu_k\)</span>，<span class="arithmatex">\(X_k(x)\)</span></td>
+<td>时间因子记 <span class="arithmatex">\(T_k(t)\)</span>；模态系数记 <span class="arithmatex">\(A_k\)</span> 或 <span class="arithmatex">\(u_k(t)\)</span></td>
+</tr>
+<tr>
+<td>试验函数、分布</td>
+<td><span class="arithmatex">\(\psi\in D(\mathbb R^{n+1})\)</span>，<span class="arithmatex">\(\langle\cdot,\cdot\rangle\)</span></td>
+<td>沿用第 1 章广义函数记号</td>
+</tr>
+<tr>
+<td>正弦展开系数</td>
+<td><span class="arithmatex">\(c_j\)</span></td>
+<td>定理 6.7 中使用，与 4.10 节分离变量系数 <span class="arithmatex">\(A_k\)</span> 区分</td>
+</tr>
+<tr>
+<td>奇周期延拓</td>
+<td><span class="arithmatex">\(G\)</span></td>
+<td>由 <span class="arithmatex">\(g\in L^2(0,l)\)</span> 经奇延拓与 <span class="arithmatex">\(2l\)</span> 周期延拓得到，见 4.15 节</td>
+</tr>
+<tr>
+<td>Fourier 部分和与核</td>
+<td><span class="arithmatex">\(S_m G\)</span>、<span class="arithmatex">\(\sigma_N G\)</span>、<span class="arithmatex">\(D_m\)</span>、<span class="arithmatex">\(K_N\)</span></td>
+<td>Dirichlet 核、Fejér 核与 Cesàro 平均，见 4.15 节；积分变量记 <span class="arithmatex">\(s,y\)</span></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：部分讲义中把正时间热核记作 <span class="arithmatex">\(K(x,t)\)</span>。本篇按全册记号约定统一记为 <span class="arithmatex">\(E(x,t)\)</span>；
+二者指同一 Gauss 型核，<span class="arithmatex">\(K(x,t)=E(x,t)\)</span>（<span class="arithmatex">\(t&gt;0\)</span>）。</p>
+</blockquote>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.1（热算子的因果基本解）</p>
+<p><strong>一句话</strong>：热算子 <span class="arithmatex">\(P=\partial_t-a^2\Delta_x\)</span> 的因果基本解是 Gauss 型核，正时间为
+<span class="arithmatex">\((4\pi a^2t)^{-n/2}\exp(-|x|^2/(4a^2t))\)</span>，负时间为零。</p>
+<p>设 <span class="arithmatex">\(a&gt;0\)</span>，<span class="arithmatex">\(\delta(x,t)\)</span> 为时空原点的 Dirac 分布。存在函数 <span class="arithmatex">\(E(x,t)\)</span> 满足</p>
+<div class="arithmatex">\[
+(\partial_t-a^2\Delta_x)E(x,t)=\delta(x,t),\qquad E(x,t)=0\quad(t&lt;0),
+\]</div>
+<p>其表达式为</p>
+<div class="arithmatex">\[
+E(x,t)=H(t)(4\pi a^2t)^{-n/2}\exp\!\left(-\frac{|x|^2}{4a^2t}\right).
+\]</div>
+<p>条件用在哪一步：因果性（<span class="arithmatex">\(t&lt;0\)</span> 时 <span class="arithmatex">\(E=0\)</span>）用于把 Fourier 变换后一阶 ODE 积分常数定成零；
+分布等式 <span class="arithmatex">\(PE=\delta\)</span> 需在试验函数配对意义下验证，正时间内 <span class="arithmatex">\(E\)</span> 满足齐次方程并不足以替代该验证。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.2（有界柱域上的弱极值原理）</p>
+<p><strong>一句话</strong>：齐次热方程在闭柱域上连续、内部可微的解，其最大值与最小值都只能在抛物边界上取得。</p>
+<p>设一维柱域 <span class="arithmatex">\(R_T=[\alpha,\beta]\times[0,T]\)</span>，<span class="arithmatex">\(u\in C(\overline{R_T})\)</span>，且在内部
+<span class="arithmatex">\(\alpha&lt;x&lt;\beta,\ 0&lt;t\le T\)</span> 内 <span class="arithmatex">\(u_t\)</span>、<span class="arithmatex">\(u_{xx}\)</span> 连续，满足齐次热方程</p>
+<div class="arithmatex">\[
+u_t-a^2u_{xx}=0.
+\]</div>
+<p>则</p>
+<div class="arithmatex">\[
+\max_{R_T}u=\max_{\Gamma_T}u,\qquad \min_{R_T}u=\min_{\Gamma_T}u,
+\]</div>
+<p>其中 <span class="arithmatex">\(\Gamma_T=([\alpha,\beta]\times\{0\})\cup(\{\alpha,\beta\}\times[0,T])\)</span>。</p>
+<p>条件用在哪一步：连续性保证闭柱域上最大点存在；内部可微使最大点处二阶空间导数、时间差商
+存在；末时刻 <span class="arithmatex">\(t=T\)</span> 上的时间导数只能按左差商（与过去时刻比较）解释，不能取右导数。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.3（有界区间边初值问题的唯一性与稳定性）</p>
+<p><strong>一句话</strong>：同一热源下，两个解之差在整个柱域上的模，不超过它们在抛物边界上数据差的最大模。</p>
+<p>设 <span class="arithmatex">\(u_1,u_2\)</span> 在 <span class="arithmatex">\(R_T\)</span> 上分别满足</p>
+<div class="arithmatex">\[
+\partial_t u_i-a^2u_{xx}=f(x,t),\qquad i=1,2,
+\]</div>
+<p>各自带初始数据 <span class="arithmatex">\(\varphi_i\)</span> 与两端数据 <span class="arithmatex">\(\mu_{1,i}(t)\)</span>、<span class="arithmatex">\(\mu_{2,i}(t)\)</span>。记差数据在抛物边界上的
+最大模为</p>
+<div class="arithmatex">\[
+\eta=\max\!\left\{
+\max_{\alpha\le x\le\beta}|\varphi_1(x)-\varphi_2(x)|,\ 
+\max_{0\le t\le T}|\mu_{1,1}(t)-\mu_{1,2}(t)|,\ 
+\max_{0\le t\le T}|\mu_{2,1}(t)-\mu_{2,2}(t)|
+\right\}.
+\]</div>
+<p>则在 <span class="arithmatex">\(R_T\)</span> 上一致成立</p>
+<div class="arithmatex">\[
+|u_1(x,t)-u_2(x,t)|\le\eta.
+\]</div>
+<p>若两组初值、边值分别相同（<span class="arithmatex">\(\eta=0\)</span>），则 <span class="arithmatex">\(u_1\equiv u_2\)</span>，即解唯一。</p>
+<p>条件用在哪一步：两解的源项相同，作差后源项消失，差函数满足齐次方程，方可对其应用定理 6.2；
+若源项不同，差方程右端为 <span class="arithmatex">\(f_1-f_2\)</span>，不能直接套用齐次结论。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.4（全空间有界类 Cauchy 问题的唯一性与稳定性）</p>
+<p><strong>一句话</strong>：全空间上必须先声明解属于有界函数类；在该类内，两解之差不超过初始数据差的上确界。</p>
+<p>设 <span class="arithmatex">\(u_1,u_2\)</span> 在 <span class="arithmatex">\(\mathbb R\times[0,t_0]\)</span> 上满足齐次热方程，初始数据分别为
+<span class="arithmatex">\(\varphi_1,\varphi_2\)</span>，且存在常数 <span class="arithmatex">\(B&gt;0\)</span> 使 <span class="arithmatex">\(|u_i(x,t)|\le B\)</span>（<span class="arithmatex">\(i=1,2\)</span>）于
+<span class="arithmatex">\(\mathbb R\times[0,t_0]\)</span> 上一致成立。记</p>
+<div class="arithmatex">\[
+\eta=\sup_{x\in\mathbb R}|\varphi_1(x)-\varphi_2(x)|.
+\]</div>
+<p>则对任意 <span class="arithmatex">\((x,t)\in\mathbb R\times[0,t_0]\)</span>，</p>
+<div class="arithmatex">\[
+|u_1(x,t)-u_2(x,t)|\le\eta.
+\]</div>
+<p>初始数据相同时 <span class="arithmatex">\(\eta=0\)</span>，有界类内解唯一。</p>
+<p>条件用在哪一步：有界性 <span class="arithmatex">\(|u_i|\le B\)</span> 是扩张矩形两侧屏障函数能压住差值的依据；
+全空间没有侧边，极值原理不能直接套用，必须借助有限矩形屏障再令半宽趋于无穷。
+不在有界类（或适当增长阶）内声明时，唯一性结论不能无条件外推。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.5（两端零值特征函数的正交性）</p>
+<p><strong>一句话</strong>：两端固定为零的 Sturm-Liouville 问题中，不同特征值对应的特征函数在 <span class="arithmatex">\([0,l]\)</span> 上正交。</p>
+<p>设 <span class="arithmatex">\(X_k(x)\)</span>、<span class="arithmatex">\(X_m(x)\)</span> 分别满足</p>
+<div class="arithmatex">\[
+X_k''+\mu_k X_k=0,\quad X_k(0)=X_k(l)=0,
+\]</div>
+<div class="arithmatex">\[
+X_m''+\mu_m X_m=0,\quad X_m(0)=X_m(l)=0.
+\]</div>
+<p>若 <span class="arithmatex">\(\mu_k\ne\mu_m\)</span>，则</p>
+<div class="arithmatex">\[
+\int_0^l X_k(x)X_m(x)\,dx=0.
+\]</div>
+<p>对同一特征值有 <span class="arithmatex">\(\int_0^l X_k^2\,dx=l/2\)</span>。正交性的证明只用到方程与两端零值条件；
+该特征系在 <span class="arithmatex">\(L^2(0,l)\)</span> 中的完备性由定理 6.7 给出（证明见 4.15 节）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.6（Duhamel 原理，受迫零初值问题）</p>
+<p><strong>一句话</strong>：持续热源按输入时刻切片，每片先解齐次问题，再对输入时刻积分。</p>
+<p>设 <span class="arithmatex">\(w(x,t;\tau)\)</span> 对每个固定的 <span class="arithmatex">\(\tau\ge0\)</span> 是齐次热问题</p>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t w-a^2\Delta_x w=0,&amp; t&gt;\tau\\
+w(x,\tau;\tau)=f(x,\tau)
+\end{cases}
+\]</div>
+<p>的解（有限区间上同时满足相应齐次边界条件）。则</p>
+<div class="arithmatex">\[
+u(x,t)=\int_0^t w(x,t;\tau)\,d\tau
+\]</div>
+<p>满足受迫问题</p>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t u-a^2\Delta_x u=f(x,t),&amp; t&gt;0\\
+u(x,0)=0.
+\end{cases}
+\]</div>
+<p>条件用在哪一步：<span class="arithmatex">\(w\)</span> 及其所需导数在时间三角形上连续到对角线 <span class="arithmatex">\(t=\tau\)</span>（导数取单侧极限），
+变上限积分求导才能拆成端点项 <span class="arithmatex">\(w(x,t;t)\)</span> 与积分内导数两项。</p>
+<p>证明见 4.6 节“方法一”中对一般 <span class="arithmatex">\(U\)</span> 的变上限求导推导与 4.12 节区间模态形式。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.7（两端零值正弦系的 <span class="arithmatex">\(L^2\)</span> 完备性与展开收敛）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in L^2(0,l)\)</span>，其中 <span class="arithmatex">\(l&gt;0\)</span>。记 <span class="arithmatex">\(X_j(x)=\sin\frac{j\pi x}{l}\)</span>（<span class="arithmatex">\(j\ge1\)</span>），系数 <span class="arithmatex">\(c_j=\frac{2}{l}\int_0^l f(x)X_j(x)\,dx\)</span>。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(\{X_j\}_{j\ge1}\)</span> 在 <span class="arithmatex">\(L^2(0,l)\)</span> 中完备，即正交投影展开在 <span class="arithmatex">\(L^2\)</span> 范数下收敛：</p>
+<div class="arithmatex">\[
+\lim_{N\to\infty}\left\|f-\sum_{j=1}^N c_jX_j\right\|_{L^2(0,l)}=0,
+\]</div>
+<p>并且成立 Parseval 等式</p>
+<div class="arithmatex">\[
+\int_0^l f(x)^2\,dx=\frac{l}{2}\sum_{j=1}^{\infty}c_j^2 .
+\]</div>
+<p>证明见 4.15 节（定理 6.7）。</p>
+</div>
+<div class="admonition lemma">
+<p class="admonition-title">引理 6.1（时空 <span class="arithmatex">\(\delta\)</span> 对空间变量的配对）</p>
+<p><strong>一句话</strong>：把时空原点的 Dirac 分布只在空间方向上配对后，剩下的是时刻原点的 Dirac 分布。</p>
+<p>设 <span class="arithmatex">\(f\in C^3(\mathbb R^n)\)</span>。则在 <span class="arithmatex">\(D'(\mathbb R_t)\)</span> 意义下</p>
+<div class="arithmatex">\[
+\langle\delta(x,t),f(x)\rangle_x=f(0)\delta(t).
+\]</div>
+<p>即对任意试验函数 <span class="arithmatex">\(\psi\in D(\mathbb R)\)</span>，</p>
+<div class="arithmatex">\[
+\langle\langle\delta(x,t),f(x)\rangle_x,\psi(t)\rangle_t=f(0)\psi(0).
+\]</div>
+<p>证明通过第 1 章的乘积磨光核逼近完成：先对空间方向积分，再用时间试验函数检验极限。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 热传导方程的模型导出与定解条件</h3>
+<p>先在一维杆上建立方程。设杆的横截面面积为 <span class="arithmatex">\(A\)</span>，材料密度为 <span class="arithmatex">\(\rho\)</span>，比热容为 <span class="arithmatex">\(c\)</span>，
+温度为 <span class="arithmatex">\(u(x,t)\)</span>。由 Fourier 热流定律，沿 <span class="arithmatex">\(x\)</span> 方向的热流密度（单位时间、单位面积流过的热量）为</p>
+<div class="arithmatex">\[
+q(x,t)=-k\,\partial_x u(x,t),
+\]</div>
+<p>其中 <span class="arithmatex">\(k&gt;0\)</span> 为导热系数，负号表示热量沿温度降低的方向流动。</p>
+<p>考察杆上微元 <span class="arithmatex">\([x,x+dx]\)</span>。该微元在时刻 <span class="arithmatex">\(t\)</span> 所含热量为
+<span class="arithmatex">\(c\rho A\,dx\,u(x,t)\)</span>，故单位时间内热量的变化率为 <span class="arithmatex">\(c\rho A\,dx\,\partial_t u\)</span>。
+单位时间内从左端流入、从右端流出的净热量为</p>
+<div class="arithmatex">\[
+A\bigl(q(x,t)-q(x+dx,t)\bigr)
+=-A\,\partial_x q\,dx
+=A k\,\partial_{xx}u\,dx.
+\]</div>
+<p>若还有单位体积、单位时间产生（或吸收）热量 <span class="arithmatex">\(F(x,t)\)</span> 的内热源，微元内热源贡献为
+<span class="arithmatex">\(F(x,t)A\,dx\)</span>。由热量守恒，微元热量变化率等于净流入热量与热源贡献之和：</p>
+<div class="arithmatex">\[
+c\rho A\,dx\,\partial_t u
+=A k\,\partial_{xx}u\,dx+F(x,t)A\,dx.
+\]</div>
+<p>两边消去 <span class="arithmatex">\(A\,dx\)</span>，记</p>
+<div class="arithmatex">\[
+a^2=\frac{k}{c\rho},\qquad f(x,t)=\frac{F(x,t)}{c\rho},
+\]</div>
+<p>即得一维热方程</p>
+<div class="arithmatex">\[
+\partial_t u-a^2u_{xx}=f(x,t).
+\]</div>
+<p><span class="arithmatex">\(n\)</span> 维区域内的推导完全相同：微元净流入热量由散度定理写成 <span class="arithmatex">\(k\Delta_x u\)</span>，
+得到</p>
+<div class="arithmatex">\[
+\partial_t u-a^2\Delta_x u=f(x,t).
+\]</div>
+<p>定解条件的提法由方程的时间阶数与空间阶数决定：方程只含一阶时间导数，故每个点只需要一个
+初始条件 <span class="arithmatex">\(u|_{t=0}=\varphi(x)\)</span>；空间方向在有界区域上需要边界条件（Dirichlet 温度条件
+<span class="arithmatex">\(u|_{\partial\Omega}=s(x,t)\)</span>，或 Neumann 导数条件 <span class="arithmatex">\(\partial_n u|_{\partial\Omega}=g(x,t)\)</span>）；
+全空间上不给边界条件，但必须对解的增长或有界性作出声明。三类提法已列在 1.2 的对照表中。</p>
+<h3 id="42-fourier-61">4.2 热基本解的 Fourier 构造（定理 6.1）</h3>
+<p>求 <span class="arithmatex">\(P=\partial_t-a^2\Delta_x\)</span> 的因果基本解 <span class="arithmatex">\(E(x,t)\)</span>，即</p>
+<div class="arithmatex">\[
+(\partial_t-a^2\Delta_x)E=\delta(x,t),\qquad E(x,t)=0\ (t&lt;0).
+\]</div>
+<p>以下只对空间变量 <span class="arithmatex">\(x\)</span> 作 Fourier 变换（频率记 <span class="arithmatex">\(\xi\in\mathbb R^n\)</span>），时间变量 <span class="arithmatex">\(t\)</span> 留在方程内。
+按第 3 章的变换约定，<span class="arithmatex">\(\widehat f(\xi)=\int e^{-ix\cdot\xi}f(x)\,dx\)</span>，且</p>
+<div class="arithmatex">\[
+\widehat{\Delta_x E}(\xi,t)=-|\xi|^2\widehat E(\xi,t),\qquad |\xi|^2=\sum_{j=1}^n\xi_j^2.
+\]</div>
+<p>第一步：对分布等式两边作空间 Fourier 变换。因为变换核与 <span class="arithmatex">\(t\)</span> 无关，时间导数可以移到变换号外：</p>
+<div class="arithmatex">\[
+\mathcal F_x[\partial_t E]=\partial_t\widehat E(\xi,t).
+\]</div>
+<p>右端 <span class="arithmatex">\(\delta(x,t)=\delta(x)\delta(t)\)</span>，而 <span class="arithmatex">\(\mathcal F_x[\delta(x)]=1\)</span>，故</p>
+<div class="arithmatex">\[
+\mathcal F_x[\delta(x,t)]=\delta(t).
+\]</div>
+<p>于是 <span class="arithmatex">\(\widehat E\)</span> 满足关于 <span class="arithmatex">\(t\)</span> 的一阶非齐次常微分方程（固定 <span class="arithmatex">\(\xi\)</span>）：</p>
+<div class="arithmatex">\[
+\partial_t\widehat E(\xi,t)+a^2|\xi|^2\widehat E(\xi,t)=\delta(t).
+\]</div>
+<p>第二步：记 <span class="arithmatex">\(b=a^2|\xi|^2\)</span>（对 <span class="arithmatex">\(t\)</span> 为常数）。两边乘积分因子 <span class="arithmatex">\(e^{bt}\)</span>，得</p>
+<div class="arithmatex">\[
+\partial_t\bigl(e^{bt}\widehat E(\xi,t)\bigr)
+=e^{bt}\delta(t).
+\]</div>
+<p>由于 <span class="arithmatex">\(e^{bt}\)</span> 在 <span class="arithmatex">\(t=0\)</span> 取值 <span class="arithmatex">\(1\)</span>，<span class="arithmatex">\(e^{bt}\delta(t)=\delta(t)\)</span>，积分得</p>
+<div class="arithmatex">\[
+e^{bt}\widehat E(\xi,t)=H(t)+C(\xi).
+\]</div>
+<p>因果性要求 <span class="arithmatex">\(t&lt;0\)</span> 时 <span class="arithmatex">\(E=0\)</span>，从而 <span class="arithmatex">\(t&lt;0\)</span> 时 <span class="arithmatex">\(\widehat E=0\)</span>，而 <span class="arithmatex">\(t&lt;0\)</span> 时 <span class="arithmatex">\(H(t)=0\)</span>，
+故 <span class="arithmatex">\(C(\xi)=0\)</span>。因此</p>
+<div class="arithmatex">\[
+\widehat E(\xi,t)=H(t)e^{-a^2|\xi|^2t}.
+\]</div>
+<p>第三步：对固定的 <span class="arithmatex">\(t&gt;0\)</span> 作 Fourier 逆变换。按逆变换带 <span class="arithmatex">\((2\pi)^{-n}\)</span> 的约定，</p>
+<div class="arithmatex">\[
+E(x,t)=(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\xi}e^{-a^2t|\xi|^2}\,d\xi.
+\]</div>
+<p>利用 Gauss 积分公式</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}e^{-A|\xi|^2+ix\cdot\xi}\,d\xi
+=\left(\frac{\pi}{A}\right)^{n/2}e^{-|x|^2/(4A)},\qquad A&gt;0,
+\]</div>
+<p>取 <span class="arithmatex">\(A=a^2t\)</span>，得</p>
+<div class="arithmatex">\[
+E(x,t)=(2\pi)^{-n}\left(\frac{\pi}{a^2t}\right)^{n/2}
+\exp\!\left(-\frac{|x|^2}{4a^2t}\right)
+=(4\pi a^2t)^{-n/2}\exp\!\left(-\frac{|x|^2}{4a^2t}\right).
+\]</div>
+<p>合入负时间约定 <span class="arithmatex">\(H(t)\)</span>，即得定理 6.1 的表达式</p>
+<div class="arithmatex">\[
+E(x,t)=H(t)(4\pi a^2t)^{-n/2}\exp\!\left(-\frac{|x|^2}{4a^2t}\right).
+\]</div>
+<h3 id="43-dirac">4.3 热核的缩放、质量为一与趋于 Dirac 分布</h3>
+<p><strong>缩放性质</strong>。对 <span class="arithmatex">\(t&gt;0\)</span>，作变量代换 <span class="arithmatex">\(x=\sqrt t\,z\)</span>，可直接验证</p>
+<div class="arithmatex">\[
+E(x,t)=t^{-n/2}E(x/\sqrt t,1),
+\]</div>
+<p>其中 <span class="arithmatex">\(E(z,1)=(4\pi a^2)^{-n/2}e^{-|z|^2/(4a^2)}\)</span>。该式只在 <span class="arithmatex">\(t&gt;0\)</span> 成立；<span class="arithmatex">\(t=0\)</span> 时热核无定义，
+不能把 <span class="arithmatex">\(t=0\)</span> 代入缩放式。</p>
+<p><strong>质量为一</strong>。对任意 <span class="arithmatex">\(t&gt;0\)</span>，</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}E(x,t)\,dx=1.
+\]</div>
+<p>证明：令 <span class="arithmatex">\(x=2a\sqrt t\,z\)</span>，则 <span class="arithmatex">\(dx=(2a\sqrt t)^n dz\)</span>，于是</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}E(x,t)\,dx
+=\frac{(2a\sqrt t)^n}{(4\pi a^2t)^{n/2}}
+\int_{\mathbb R^n}e^{-|z|^2}\,dz
+=\pi^{-n/2}\cdot(\sqrt\pi)^n=1,
+\]</div>
+<p>其中用了一维 Gauss 积分 <span class="arithmatex">\(\int_{\mathbb R}e^{-s^2}ds=\sqrt\pi\)</span>，再按乘积分解到 <span class="arithmatex">\(n\)</span> 维。</p>
+<p><strong>趋于 <span class="arithmatex">\(\delta\)</span></strong>。证明 <span class="arithmatex">\(E(\cdot,\varepsilon^2)\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R^n)\)</span>（<span class="arithmatex">\(\varepsilon\downarrow0\)</span>）。
+任取 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，由缩放性质，</p>
+<div class="arithmatex">\[
+\langle E(\cdot,\varepsilon^2),\varphi\rangle
+=\int_{\mathbb R^n}\varepsilon^{-n}E(z,1)\varphi(\varepsilon z)\,dz
+=\int_{\mathbb R^n}E(z,1)\varphi(\varepsilon z)\,dz.
+\]</div>
+<p>对固定的 <span class="arithmatex">\(z\)</span>，<span class="arithmatex">\(\varphi(\varepsilon z)\to\varphi(0)\)</span>。设 <span class="arithmatex">\(M=\sup|\varphi|\)</span>，则被积函数满足</p>
+<div class="arithmatex">\[
+|E(z,1)\varphi(\varepsilon z)|\le M E(z,1),
+\]</div>
+<p>而 <span class="arithmatex">\(ME(z,1)\)</span> 是与 <span class="arithmatex">\(\varepsilon\)</span> 无关的可积函数（上一步已证 <span class="arithmatex">\(\int E(z,1)dz=1\)</span>）。
+由控制收敛定理，</p>
+<div class="arithmatex">\[
+\lim_{\varepsilon\downarrow0}\langle E(\cdot,\varepsilon^2),\varphi\rangle
+=\int_{\mathbb R^n}E(z,1)\varphi(0)\,dz
+=\varphi(0)=\langle\delta,\varphi\rangle.
+\]</div>
+<p>因为每个 <span class="arithmatex">\(t&gt;0\)</span> 都可写成 <span class="arithmatex">\(t=(\sqrt t)^2\)</span>，这同时给出 <span class="arithmatex">\(t\downarrow0\)</span> 时的分布极限。</p>
+<h3 id="44-61">4.4 时空点源的分布验证（定理 6.1 的配对验证）</h3>
+<p>4.2 节只确认了 <span class="arithmatex">\(t&gt;0\)</span> 时 <span class="arithmatex">\(E\)</span> 满足齐次方程；要验证 <span class="arithmatex">\(PE=\delta(x,t)\)</span>，还必须在试验函数配对下
+检查 <span class="arithmatex">\(t=0\)</span> 处的点质量。固定 <span class="arithmatex">\(\psi\in D(\mathbb R^{n+1})\)</span>，取 <span class="arithmatex">\(T\)</span> 使 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\(t=T\)</span> 附近为零。</p>
+<p>先在正时间内直接计算核的导数。由
+<span class="arithmatex">\(\partial_{x_j}E=-\dfrac{x_j}{2a^2t}E\)</span>，再求一次导得</p>
+<div class="arithmatex">\[
+\partial_{x_j}^2E
+=\left(-\frac{1}{2a^2t}+\frac{x_j^2}{4a^4t^2}\right)E,
+\]</div>
+<p>对 <span class="arithmatex">\(j\)</span> 求和后</p>
+<div class="arithmatex">\[
+a^2\Delta_x E
+=\left(-\frac{n}{2t}+\frac{|x|^2}{4a^2t^2}\right)E,
+\]</div>
+<p>而时间导数为</p>
+<div class="arithmatex">\[
+\partial_t E
+=\left(-\frac{n}{2t}+\frac{|x|^2}{4a^2t^2}\right)E
+=a^2\Delta_x E.
+\]</div>
+<p>故 <span class="arithmatex">\(t&gt;0\)</span> 时 <span class="arithmatex">\((\partial_t-a^2\Delta_x)E=0\)</span>。</p>
+<p>分布导数的配对中截去 <span class="arithmatex">\(0&lt;t&lt;\varepsilon\)</span> 的小段：</p>
+<div class="arithmatex">\[
+\langle PE,\psi\rangle
+=\lim_{\varepsilon\downarrow0}
+\int_\varepsilon^T\int_{\mathbb R^n}
+E(-\partial_t\psi-a^2\Delta_x\psi)\,dx\,dt.
+\]</div>
+<p>被截去部分的绝对值不超过 <span class="arithmatex">\(\varepsilon\cdot\sup|\partial_t\psi+a^2\Delta_x\psi|\)</span>，随 <span class="arithmatex">\(\varepsilon\downarrow0\)</span>
+趋于零。在剩余区域上，时间方向分部积分一次、空间方向分部积分两次；空间边界项因 <span class="arithmatex">\(\psi\)</span> 紧支而消失，
+时间边界在 <span class="arithmatex">\(t=T\)</span> 处因 <span class="arithmatex">\(\psi=0\)</span> 而消失，仅剩 <span class="arithmatex">\(t=\varepsilon\)</span> 的下端项：</p>
+<div class="arithmatex">\[
+\int_\varepsilon^T\!\int_{\mathbb R^n}
+E(-\psi_t-a^2\Delta_x\psi)\,dx\,dt
+=\int_{\mathbb R^n}E(x,\varepsilon)\psi(x,\varepsilon)\,dx.
+\]</div>
+<p>令 <span class="arithmatex">\(x=\sqrt\varepsilon\,z\)</span>，则 <span class="arithmatex">\(dx=\varepsilon^{n/2}dz\)</span>，
+<span class="arithmatex">\(E(x,\varepsilon)=\varepsilon^{-n/2}E(z,1)\)</span>，下端项化为</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}E(z,1)\psi(\sqrt\varepsilon\,z,\varepsilon)\,dz.
+\]</div>
+<p>点态极限为 <span class="arithmatex">\(E(z,1)\psi(0,0)\)</span>，控制函数为 <span class="arithmatex">\(\sup|\psi|\,E(z,1)\)</span>，其积分为 <span class="arithmatex">\(\sup|\psi|\)</span>，
+可积。由控制收敛定理，</p>
+<div class="arithmatex">\[
+\langle PE,\psi\rangle=\psi(0,0)=\langle\delta(x,t),\psi\rangle.
+\]</div>
+<p>这就验证了 <span class="arithmatex">\((\partial_t-a^2\Delta_x)E=\delta(x,t)\)</span>。下端项取正号的原因：时间导数移给 <span class="arithmatex">\(\psi\)</span>
+带一个负号，取积分下限又带一个负号，两负相消。</p>
+<h3 id="45-61">4.5 引理 6.1 的证明</h3>
+<p>设 <span class="arithmatex">\(f\in C^3(\mathbb R^n)\)</span>。取第 1 章的磨光核 <span class="arithmatex">\(J_\varepsilon^{(n)}\)</span>、<span class="arithmatex">\(J_\varepsilon^{(1)}\)</span>
+（非负、积分一、支集缩在单位球内），构造乘积逼近</p>
+<div class="arithmatex">\[
+\delta_\varepsilon(x,t)=J_\varepsilon^{(n)}(x)J_\varepsilon^{(1)}(t).
+\]</div>
+<p>两个因子积分都是 <span class="arithmatex">\(1\)</span>，故乘积在 <span class="arithmatex">\(\mathbb R^{n+1}\)</span> 上积分也是 <span class="arithmatex">\(1\)</span>；由支集收缩与连续性，
+<span class="arithmatex">\(\delta_\varepsilon\to\delta(x,t)\)</span> 于 <span class="arithmatex">\(D'(\mathbb R^{n+1})\)</span>。</p>
+<p>固定 <span class="arithmatex">\(t\)</span>，先在空间方向积分：</p>
+<div class="arithmatex">\[
+g_\varepsilon(t)
+=\int_{\mathbb R^n}\delta_\varepsilon(x,t)f(x)\,dx
+=J_\varepsilon^{(1)}(t)\int_{\mathbb R^n}J_\varepsilon^{(n)}(x)f(x)\,dx.
+\]</div>
+<p>任取 <span class="arithmatex">\(\psi\in D(\mathbb R)\)</span> 检验 <span class="arithmatex">\(g_\varepsilon\)</span>。空间积分与 <span class="arithmatex">\(t\)</span> 无关，两个积分分别只涉及紧集上的
+连续函数，故</p>
+<div class="arithmatex">\[
+\int_{\mathbb R}g_\varepsilon(t)\psi(t)\,dt
+=\left(\int_{\mathbb R^n}J_\varepsilon^{(n)}(x)f(x)\,dx\right)
+\left(\int_{\mathbb R}J_\varepsilon^{(1)}(t)\psi(t)\,dt\right).
+\]</div>
+<p>分别取极限：由核非负、积分一且支集收缩，</p>
+<div class="arithmatex">\[
+\left|\int J_\varepsilon^{(n)}(x)f(x)\,dx-f(0)\right|
+\le\sup_{|x|\le\varepsilon}|f(x)-f(0)|\to0,
+\]</div>
+<div class="arithmatex">\[
+\left|\int J_\varepsilon^{(1)}(t)\psi(t)\,dt-\psi(0)\right|
+\le\sup_{|t|\le\varepsilon}|\psi(t)-\psi(0)|\to0.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\lim_{\varepsilon\downarrow0}\int g_\varepsilon(t)\psi(t)\,dt
+=f(0)\psi(0)
+=\langle f(0)\delta(t),\psi(t)\rangle.
+\]</div>
+<p>极限与磨光核选取无关，故在 <span class="arithmatex">\(D'(\mathbb R_t)\)</span> 意义下
+<span class="arithmatex">\(\langle\delta(x,t),f(x)\rangle_x=f(0)\delta(t)\)</span>。特别地，取 <span class="arithmatex">\(f(x)=e^{-ix\cdot\xi}\)</span>，
+则 <span class="arithmatex">\(f(0)=1\)</span>，即得 <span class="arithmatex">\(\mathcal F_x[\delta(x,t)]=\delta(t)\)</span>，与 4.2 节所用一致。</p>
+<h3 id="46-cauchy-66">4.6 全空间 Cauchy 问题的卷积表示（含定理 6.6 的一般验证）</h3>
+<p>考虑非齐次 Cauchy 问题</p>
+<div class="arithmatex">\[
+(P)\quad
+\begin{cases}
+\partial_t u-a^2\Delta_x u=f(x,t),&amp; x\in\mathbb R^n,\ t&gt;0\\
+u|_{t=0}=\varphi(x).
+\end{cases}
+\]</div>
+<p>方程是线性的，按叠加原理拆成两个子问题：</p>
+<div class="arithmatex">\[
+(P_1)\quad
+\begin{cases}
+\partial_t u_1-a^2\Delta_x u_1=0,&amp; t&gt;0\\
+u_1|_{t=0}=\varphi(x),
+\end{cases}
+\]</div>
+<div class="arithmatex">\[
+(P_2)\quad
+\begin{cases}
+\partial_t u_2-a^2\Delta_x u_2=f(x,t),&amp; t&gt;0\\
+u_2|_{t=0}=0.
+\end{cases}
+\]</div>
+<p>若 <span class="arithmatex">\(u_1\)</span> 解 <span class="arithmatex">\(P_1\)</span>、<span class="arithmatex">\(u_2\)</span> 解 <span class="arithmatex">\(P_2\)</span>，则 <span class="arithmatex">\(u=u_1+u_2\)</span> 解 <span class="arithmatex">\(P\)</span>。</p>
+<p><strong>求解 <span class="arithmatex">\(P_1\)</span></strong>。对空间作 Fourier 变换，由 <span class="arithmatex">\(\mathcal F_x(\Delta_x u)=-|\xi|^2\widehat u\)</span> 得</p>
+<div class="arithmatex">\[
+\partial_t\widehat u_1+a^2|\xi|^2\widehat u_1=0,\qquad
+\widehat u_1(\xi,0)=\widehat\varphi(\xi).
+\]</div>
+<p>乘积分因子 <span class="arithmatex">\(e^{a^2|\xi|^2t}\)</span> 后时间导数为零，故</p>
+<div class="arithmatex">\[
+\widehat u_1(\xi,t)=e^{-a^2|\xi|^2t}\widehat\varphi(\xi)
+=\widehat E(\xi,t)\widehat\varphi(\xi).
+\]</div>
+<p>由第 3 章定理 3.4 的卷积公式 <span class="arithmatex">\(\widehat{f*g}=\widehat f\,\widehat g\)</span>，反演得</p>
+<div class="arithmatex">\[
+u_1(x,t)=\int_{\mathbb R^n}E(x-y,t)\varphi(y)\,dy.
+\]</div>
+<p><strong>验证 <span class="arithmatex">\(u_1\)</span> 满足方程</strong>。设 <span class="arithmatex">\(|\varphi|\le M\)</span>。由核非负且积分为一，<span class="arithmatex">\(|u_1|\le M\)</span>。
+在 <span class="arithmatex">\(|x|\le L\)</span>、<span class="arithmatex">\(0&lt;d\le t\le T\)</span> 上，核的两类导数乘上 <span class="arithmatex">\(|\varphi(y)|\)</span> 都由可积的
+<span class="arithmatex">\(CM(1+|y|^2)e^{-|y|^2/(8a^2T)}\)</span> 控制，该控制函数与 <span class="arithmatex">\(x,t\)</span> 无关。由含参积分求导定理，
+可在积分号下求导，且 <span class="arithmatex">\((E_t-a^2\Delta_xE)=0\)</span>，故</p>
+<div class="arithmatex">\[
+(\partial_t-a^2\Delta_x)u_1
+=\int_{\mathbb R^n}(E_t-a^2\Delta_xE)\varphi(y)\,dy=0.
+\]</div>
+<p><strong>验证初值</strong>。令 <span class="arithmatex">\(y=x-\sqrt t\,z\)</span>，<span class="arithmatex">\(dy=t^{n/2}dz\)</span>，则</p>
+<div class="arithmatex">\[
+u_1(x,t)=\int_{\mathbb R^n}E(z,1)\varphi(x-\sqrt t\,z)\,dz.
+\]</div>
+<p>当 <span class="arithmatex">\((x,t)\to(x_0,0^+)\)</span> 时，对固定 <span class="arithmatex">\(z\)</span> 有 <span class="arithmatex">\(\varphi(x-\sqrt t\,z)\to\varphi(x_0)\)</span>；
+控制函数为 <span class="arithmatex">\(ME(z,1)\)</span>，可积。由控制收敛定理，</p>
+<div class="arithmatex">\[
+\lim_{(x,t)\to(x_0,0^+)}u_1(x,t)
+=\int_{\mathbb R^n}E(z,1)\varphi(x_0)\,dz=\varphi(x_0).
+\]</div>
+<p><strong>求解 <span class="arithmatex">\(P_2\)</span>（Duhamel 原理）</strong>。对每个固定的 <span class="arithmatex">\(\tau\ge0\)</span>，设 <span class="arithmatex">\(U(x,t,\tau)\)</span> 是齐次问题</p>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t U-a^2\Delta_x U=0,&amp; t&gt;\tau\\
+U(x,\tau,\tau)=f(x,\tau)
+\end{cases}
+\]</div>
+<p>的解。由 <span class="arithmatex">\(P_1\)</span> 的表示，</p>
+<div class="arithmatex">\[
+U(x,t,\tau)=\int_{\mathbb R^n}E(x-y,t-\tau)f(y,\tau)\,dy.
+\]</div>
+<p>令 <span class="arithmatex">\(u_2(x,t)=\int_0^t U(x,t,\tau)\,d\tau\)</span>。假定 <span class="arithmatex">\(U\)</span> 及所需导数在时间三角形
+<span class="arithmatex">\(0\le\tau\le t\)</span> 上连续到对角线 <span class="arithmatex">\(t=\tau\)</span>（导数取单侧极限），由变上限积分求导公式，</p>
+<div class="arithmatex">\[
+\partial_t u_2(x,t)
+=U(x,t,t)+\int_0^t\partial_t U(x,t,\tau)\,d\tau.
+\]</div>
+<p>第一项 <span class="arithmatex">\(U(x,t,t)\)</span> 由初值条件等于 <span class="arithmatex">\(f(x,t)\)</span>；积分内 <span class="arithmatex">\(t&gt;\tau\)</span> 时 <span class="arithmatex">\(\partial_tU=a^2\Delta_xU\)</span>，
+故</p>
+<div class="arithmatex">\[
+\partial_t u_2
+=f(x,t)+a^2\int_0^t\Delta_x U(x,t,\tau)\,d\tau
+=f(x,t)+a^2\Delta_x u_2.
+\]</div>
+<p>初值 <span class="arithmatex">\(u_2(x,0)=\int_0^0U\,d\tau=0\)</span>。代入 <span class="arithmatex">\(U\)</span> 的表示，</p>
+<div class="arithmatex">\[
+u_2(x,t)=\int_0^t\int_{\mathbb R^n}
+E(x-y,t-\tau)f(y,\tau)\,dy\,d\tau.
+\]</div>
+<p><strong>非齐次 Cauchy 问题的完整表示</strong>：</p>
+<div class="arithmatex">\[
+u(x,t)=\int_{\mathbb R^n}E(x-y,t)\varphi(y)\,dy
++\int_0^t\int_{\mathbb R^n}E(x-y,t-\tau)f(y,\tau)\,dy\,d\tau.
+\]</div>
+<p>靠近上限 <span class="arithmatex">\(\tau\uparrow t\)</span> 时，令 <span class="arithmatex">\(y=x-\sqrt s\,z\)</span>（<span class="arithmatex">\(s=t-\tau\)</span>），有
+<span class="arithmatex">\(U=\int E(z,1)f(x-\sqrt s\,z,\tau)\,dz\)</span>；点态趋于 <span class="arithmatex">\(f(x,t)\)</span>，控制函数为 <span class="arithmatex">\(\sup|f|\,E(z,1)\)</span>，
+故 <span class="arithmatex">\(U(x,t,t)=f(x,t)\)</span>，与上一步的端点项一致。</p>
+<p><strong>方法二：把初值编码为时刻零的点源</strong>。将解在负时间延拓为零，令
+<span class="arithmatex">\(\widetilde u(x,t)=H(t)u(x,t)\)</span>。对 <span class="arithmatex">\(\psi\in D(\mathbb R^{n+1})\)</span> 作时间分部积分，
+利用 <span class="arithmatex">\(u(x,0)=\varphi(x)\)</span>、<span class="arithmatex">\(\psi\)</span> 在大时间为零：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle\partial_t\widetilde u,\psi\rangle
+&amp;=-\int_{\mathbb R^n}\int_0^\infty u(x,t)\partial_t\psi(x,t)\,dt\,dx\\
+&amp;=\int_{\mathbb R^n}\varphi(x)\psi(x,0)\,dx+\langle H(t)u_t,\psi\rangle.
+\end{aligned}
+\]</div>
+<p><span class="arithmatex">\(H(t)\)</span> 与 <span class="arithmatex">\(x\)</span> 无关，故 <span class="arithmatex">\(\Delta_x\widetilde u=H(t)\Delta_xu\)</span>。于是</p>
+<div class="arithmatex">\[
+(\partial_t-a^2\Delta_x)\widetilde u
+=\delta(t)\varphi(x)+H(t)(\partial_t-a^2\Delta_x)u
+=\delta(t)\varphi(x)+H(t)f(x,t).
+\]</div>
+<p>用基本解 <span class="arithmatex">\(E\)</span> 与右端作时空卷积：第一项在 <span class="arithmatex">\(\tau=0\)</span> 取值，第二项要求 <span class="arithmatex">\(\tau&gt;0\)</span> 且 <span class="arithmatex">\(t-\tau&gt;0\)</span>，
+正好得到与方法一相同的两项积分。</p>
+<h3 id="47-62">4.7 弱极值原理的证明（定理 6.2）</h3>
+<p>设 <span class="arithmatex">\(R_T=[\alpha,\beta]\times[0,T]\)</span>，<span class="arithmatex">\(u\in C(\overline{R_T})\)</span>，内部满足 <span class="arithmatex">\(u_t-a^2u_{xx}=0\)</span>。
+先证最大值结论，最小值对 <span class="arithmatex">\(-u\)</span> 同样使用。</p>
+<p><strong>屏障取时间线性项（主证）</strong>。任取 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，令</p>
+<div class="arithmatex">\[
+v(x,t)=u(x,t)-\varepsilon t.
+\]</div>
+<p>则 <span class="arithmatex">\(v_t=u_t-\varepsilon\)</span>、<span class="arithmatex">\(v_{xx}=u_{xx}\)</span>，故</p>
+<div class="arithmatex">\[
+v_t-a^2v_{xx}=(u_t-a^2u_{xx})-\varepsilon=-\varepsilon&lt;0.
+\]</div>
+<p><span class="arithmatex">\(v\)</span> 在闭柱域上连续，必在某点 <span class="arithmatex">\((x_1,t_1)\)</span> 取得最大值。反设该点不在抛物边界 <span class="arithmatex">\(\Gamma_T\)</span> 上，
+即 <span class="arithmatex">\(\alpha&lt;x_1&lt;\beta\)</span> 且 <span class="arithmatex">\(0&lt;t_1\le T\)</span>。</p>
+<ul>
+<li>固定 <span class="arithmatex">\(t_1\)</span>，<span class="arithmatex">\(x_1\)</span> 是空间内点的最大点，故二阶空间导数非正：<span class="arithmatex">\(v_{xx}(x_1,t_1)\le0\)</span>。</li>
+<li>固定 <span class="arithmatex">\(x_1\)</span>，<span class="arithmatex">\(t_1\)</span> 是时间方向的最大点。对 <span class="arithmatex">\(0&lt;h&lt;t_1\)</span>，
+  <span class="arithmatex">\(v(x_1,t_1)\ge v(x_1,t_1-h)\)</span>，故时间导数按左差商</li>
+</ul>
+<div class="arithmatex">\[
+v_t(x_1,t_1)=\lim_{h\downarrow0}\frac{v(x_1,t_1)-v(x_1,t_1-h)}{h}\ge0.
+\]</div>
+<p>即使 <span class="arithmatex">\(t_1=T\)</span>，也只能与过去时刻 <span class="arithmatex">\(T-h\)</span> 比较，这就是末时刻导数按左差商解释的含义；
+  不存在 <span class="arithmatex">\(T+h\)</span> 的函数值，不能把右导数取成零。</p>
+<p>于是在该点</p>
+<div class="arithmatex">\[
+v_t-a^2v_{xx}\ge0,
+\]</div>
+<p>与 <span class="arithmatex">\(v_t-a^2v_{xx}=-\varepsilon&lt;0\)</span> 矛盾。故 <span class="arithmatex">\(v\)</span> 的最大点在 <span class="arithmatex">\(\Gamma_T\)</span> 上。</p>
+<p>在抛物边界上 <span class="arithmatex">\(v\le u\)</span>，因此</p>
+<div class="arithmatex">\[
+u(x,t)=v(x,t)+\varepsilon t
+\le\max_{\Gamma_T}u+\varepsilon T.
+\]</div>
+<p>固定 <span class="arithmatex">\((x,t)\in R_T\)</span>，令 <span class="arithmatex">\(\varepsilon\downarrow0\)</span>，得
+<span class="arithmatex">\(\max_{R_T}u\le\max_{\Gamma_T}u\)</span>；反向由 <span class="arithmatex">\(\Gamma_T\subset R_T\)</span> 成立，故等号成立。</p>
+<p><strong>屏障取空间二次项（另一证法）</strong>。记 <span class="arithmatex">\(M=\max_{R_T}u\)</span>，<span class="arithmatex">\(m=\max_{\Gamma_T}u\)</span>，<span class="arithmatex">\(L=\beta-\alpha\)</span>。
+反设 <span class="arithmatex">\(M&gt;m\)</span>，取最大点 <span class="arithmatex">\((x^*,t^*)\)</span>，令</p>
+<div class="arithmatex">\[
+v(x,t)=u(x,t)+\frac{M-m}{4L^2}(x-x^*)^2.
+\]</div>
+<p>在 <span class="arithmatex">\(\Gamma_T\)</span> 上 <span class="arithmatex">\(|x-x^*|\le L\)</span>，故</p>
+<div class="arithmatex">\[
+v(x,t)\le m+\frac{M-m}{4L^2}L^2=m+\frac{M-m}{4}&lt;M,
+\]</div>
+<p>而 <span class="arithmatex">\(v(x^*,t^*)=M\)</span>，故 <span class="arithmatex">\(v\)</span> 的最大点 <span class="arithmatex">\((x_1,t_1)\)</span> 仍在 <span class="arithmatex">\(\Gamma_T\)</span> 以外。在该点同样有
+<span class="arithmatex">\(v_{xx}\le0\)</span>、<span class="arithmatex">\(v_t\ge0\)</span>，从而 <span class="arithmatex">\(v_t-a^2v_{xx}\ge0\)</span>；但直接求导得</p>
+<div class="arithmatex">\[
+v_t-a^2v_{xx}
+=(u_t-a^2u_{xx})-a^2\frac{2(M-m)}{4L^2}
+=-\frac{a^2(M-m)}{2L^2}&lt;0,
+\]</div>
+<p>矛盾。故 <span class="arithmatex">\(M\le m\)</span>，结合 <span class="arithmatex">\(\Gamma_T\subset R_T\)</span> 得 <span class="arithmatex">\(M=m\)</span>。</p>
+<h3 id="48-63">4.8 有界区间边初值问题的唯一性与稳定性（定理 6.3）</h3>
+<p>设 <span class="arithmatex">\(u_1,u_2\)</span> 满足同一方程、同一源项 <span class="arithmatex">\(f\)</span>，记 <span class="arithmatex">\(w=u_1-u_2\)</span>。对 <span class="arithmatex">\(x,t\)</span> 分别求导，</p>
+<div class="arithmatex">\[
+w_t-a^2w_{xx}
+=(u_{1,t}-a^2u_{1,xx})-(u_{2,t}-a^2u_{2,xx})
+=f-f=0.
+\]</div>
+<p><span class="arithmatex">\(w\)</span> 在抛物边界上的值是三组数据之差：底边上 <span class="arithmatex">\(w(x,0)=\varphi_1(x)-\varphi_2(x)\)</span>，
+两侧分别等于 <span class="arithmatex">\(\mu_{1,1}-\mu_{1,2}\)</span>、<span class="arithmatex">\(\mu_{2,1}-\mu_{2,2}\)</span>。令 <span class="arithmatex">\(\eta\)</span> 为这三组差的最大模
+（定理 6.3 中的表达式）。</p>
+<p>对 <span class="arithmatex">\(w\)</span> 与 <span class="arithmatex">\(-w\)</span> 各用一次极值原理：两者都满足齐次方程并连续到边界，故</p>
+<div class="arithmatex">\[
+w(x,t)\le\max_{\Gamma_T}w\le\eta,\qquad
+-w(x,t)\le\max_{\Gamma_T}(-w)\le\eta.
+\]</div>
+<p>合并得 <span class="arithmatex">\(|w(x,t)|\le\eta\)</span>。两组数据相同时 <span class="arithmatex">\(\eta=0\)</span>，故 <span class="arithmatex">\(w\equiv0\)</span>，解唯一。</p>
+<h3 id="49-cauchy-64">4.9 全空间有界类 Cauchy 问题的唯一性与稳定性（定理 6.4）</h3>
+<p>设 <span class="arithmatex">\(u_1,u_2\)</span> 齐次热方程解，<span class="arithmatex">\(|u_i|\le B\)</span> 于 <span class="arithmatex">\(\mathbb R\times[0,t_0]\)</span>，记
+<span class="arithmatex">\(w=u_1-u_2\)</span>，则 <span class="arithmatex">\(|w|\le2B\)</span>，初值 <span class="arithmatex">\(|w(x,0)|\le\eta\)</span>。</p>
+<p>固定任意一点 <span class="arithmatex">\((x_0,t_0)\)</span>，<span class="arithmatex">\(t_0&gt;0\)</span>，在矩形</p>
+<div class="arithmatex">\[
+R_0=\{(x,t)\mid |x-x_0|\le L,\ 0\le t\le t_0\}
+\]</div>
+<p>上构造屏障函数</p>
+<div class="arithmatex">\[
+v(x,t)=\eta+\frac{4B}{L^2}\left(\frac{(x-x_0)^2}{2}+a^2t\right).
+\]</div>
+<p>计算其导数：<span class="arithmatex">\(v_t=4Ba^2/L^2\)</span>，<span class="arithmatex">\(v_x=4B(x-x_0)/L^2\)</span>，<span class="arithmatex">\(v_{xx}=4B/L^2\)</span>，故</p>
+<div class="arithmatex">\[
+v_t-a^2v_{xx}=\frac{4Ba^2}{L^2}-a^2\frac{4B}{L^2}=0.
+\]</div>
+<p>检查抛物边界：</p>
+<ul>
+<li>底边 <span class="arithmatex">\(t=0\)</span>：<span class="arithmatex">\(v(x,0)=\eta+\dfrac{2B}{L^2}(x-x_0)^2\ge\eta\ge|w(x,0)|\)</span>；</li>
+<li>侧边 <span class="arithmatex">\(x=x_0\pm L\)</span>：</li>
+</ul>
+<div class="arithmatex">\[
+v(x_0\pm L,t)=\eta+2B+\frac{4Ba^2t}{L^2}\ge2B\ge|w(x_0\pm L,t)|,
+\]</div>
+<p>这里用了 <span class="arithmatex">\(|w|\le2B\)</span>。</p>
+<p><span class="arithmatex">\(v-w\)</span> 与 <span class="arithmatex">\(v+w\)</span> 都满足齐次热方程，且在抛物边界上非负。由定理 6.2 的最小值结论，
+它们在 <span class="arithmatex">\(R_0\)</span> 内非负，故 <span class="arithmatex">\(-v\le w\le v\)</span>，即 <span class="arithmatex">\(|w|\le v\)</span>。在固定点 <span class="arithmatex">\((x_0,t_0)\)</span>，</p>
+<div class="arithmatex">\[
+|w(x_0,t_0)|\le\eta+\frac{4Ba^2t_0}{L^2}.
+\]</div>
+<p>左端与 <span class="arithmatex">\(L\)</span> 无关，令 <span class="arithmatex">\(L\to\infty\)</span>，第二项趋于零，得 <span class="arithmatex">\(|u_1(x_0,t_0)-u_2(x_0,t_0)|\le\eta\)</span>。
+由 <span class="arithmatex">\((x_0,t_0)\)</span> 任意性得到全域估计；<span class="arithmatex">\(\eta=0\)</span> 时有界类内解唯一。</p>
+<p>注意：屏障中常数 <span class="arithmatex">\(B\)</span> 只要求压住 <span class="arithmatex">\(|w|\)</span> 即可；若取成 <span class="arithmatex">\(B^2\)</span>，需先增大 <span class="arithmatex">\(B\ge1\)</span>，否则侧边压不住 <span class="arithmatex">\(2B\)</span>。</p>
+<h3 id="410-65">4.10 分离变量法：特征值分类与正交性（定理 6.5）</h3>
+<p>考虑两端零值的齐次问题</p>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t u-a^2u_{xx}=0,&amp; 0&lt;x&lt;l,\ t&gt;0\\
+u(0,t)=u(l,t)=0,\\
+u(x,0)=\varphi(x).
+\end{cases}
+\]</div>
+<p><strong>乘积解分离</strong>。设 <span class="arithmatex">\(u(x,t)=X(x)T(t)\)</span>，代入方程得 <span class="arithmatex">\(X T'=a^2X''T\)</span>。在 <span class="arithmatex">\(XT\ne0\)</span> 处两端除以
+<span class="arithmatex">\(a^2XT\)</span>，分离为</p>
+<div class="arithmatex">\[
+\frac{X''(x)}{X(x)}=\frac{T'(t)}{a^2T(t)}=-\mu.
+\]</div>
+<p>固定一个 <span class="arithmatex">\(X(x_0)\ne0\)</span> 的点，得到所有时刻的 <span class="arithmatex">\(T'+a^2\mu T=0\)</span>；再取 <span class="arithmatex">\(T(t_0)\ne0\)</span>，
+回代得到所有空间点的 <span class="arithmatex">\(X''+\mu X=0\)</span>。边界条件给出 <span class="arithmatex">\(X(0)=X(l)=0\)</span>。</p>
+<p><strong>分情形讨论特征值</strong>。</p>
+<ul>
+<li>
+<p><span class="arithmatex">\(\mu&lt;0\)</span>：令 <span class="arithmatex">\(\mu=-b^2\)</span>（<span class="arithmatex">\(b&gt;0\)</span>），方程通解为
+  <span class="arithmatex">\(X=C_1e^{bx}+C_2e^{-bx}\)</span>。代入 <span class="arithmatex">\(X(0)=0\)</span> 得 <span class="arithmatex">\(C_1+C_2=0\)</span>，再代入 <span class="arithmatex">\(X(l)=0\)</span> 得
+  <span class="arithmatex">\(C_1(e^{bl}-e^{-bl})=0\)</span>；因 <span class="arithmatex">\(b&gt;0\)</span> 时 <span class="arithmatex">\(e^{bl}-e^{-bl}&gt;0\)</span>，故 <span class="arithmatex">\(C_1=C_2=0\)</span>，只有零解。</p>
+</li>
+<li>
+<p><span class="arithmatex">\(\mu=0\)</span>：通解 <span class="arithmatex">\(X=C_1x+C_2\)</span>。<span class="arithmatex">\(X(0)=0\)</span> 给 <span class="arithmatex">\(C_2=0\)</span>，<span class="arithmatex">\(X(l)=0\)</span> 给 <span class="arithmatex">\(C_1=0\)</span>，仍只有零解。</p>
+</li>
+<li>
+<p><span class="arithmatex">\(\mu&gt;0\)</span>：通解</p>
+</li>
+</ul>
+<div class="arithmatex">\[
+X(x)=C_1\cos(\sqrt\mu\,x)+C_2\sin(\sqrt\mu\,x).
+\]</div>
+<p><span class="arithmatex">\(X(0)=0\)</span> 给 <span class="arithmatex">\(C_1=0\)</span>；<span class="arithmatex">\(X(l)=0\)</span> 给 <span class="arithmatex">\(C_2\sin(\sqrt\mu\,l)=0\)</span>。非零解要求 <span class="arithmatex">\(C_2\ne0\)</span>，
+  故 <span class="arithmatex">\(\sin(\sqrt\mu\,l)=0\)</span>，即</p>
+<div class="arithmatex">\[
+\mu_k=\left(\frac{k\pi}{l}\right)^2,\qquad
+X_k(x)=\sin\frac{k\pi x}{l},\qquad k=1,2,\ldots
+\]</div>
+<p><span class="arithmatex">\(k=0\)</span> 给出 <span class="arithmatex">\(X\equiv0\)</span>，不提供非零解，故从 <span class="arithmatex">\(k=1\)</span> 开始。</p>
+<p><strong>时间因子</strong>。对每个 <span class="arithmatex">\(k\)</span>，<span class="arithmatex">\(T_k'+a^2\mu_kT_k=0\)</span>，由 <span class="arithmatex">\((e^{a^2\mu_k t}T_k)'=0\)</span> 得</p>
+<div class="arithmatex">\[
+T_k(t)=B_k e^{-a^2\mu_k t},
+\]</div>
+<p>空间因子的常数已并入 <span class="arithmatex">\(B_k\)</span>。</p>
+<p><strong>正交性证明（定理 6.5）</strong>。设 <span class="arithmatex">\(X_k,X_m\)</span> 分别对应 <span class="arithmatex">\(\mu_k,\mu_m\)</span>。由方程</p>
+<div class="arithmatex">\[
+X_k''=-\mu_kX_k,\qquad X_m''=-\mu_mX_m.
+\]</div>
+<p>第一个方程乘 <span class="arithmatex">\(X_m\)</span>、第二个乘 <span class="arithmatex">\(X_k\)</span>，相减得</p>
+<div class="arithmatex">\[
+X_k''X_m-X_m''X_k=(\mu_m-\mu_k)X_kX_m.
+\]</div>
+<p>左端是导数的形式：</p>
+<div class="arithmatex">\[
+(X_k'X_m-X_m'X_k)'
+=X_k''X_m+X_k'X_m'-X_m''X_k-X_m'X_k'
+=X_k''X_m-X_m''X_k.
+\]</div>
+<p>在 <span class="arithmatex">\([0,l]\)</span> 上积分：</p>
+<div class="arithmatex">\[
+(\mu_m-\mu_k)\int_0^l X_kX_m\,dx
+=\bigl[X_k'X_m-X_m'X_k\bigr]_0^l.
+\]</div>
+<p>两端零值条件 <span class="arithmatex">\(X_k(0)=X_m(0)=X_k(l)=X_m(l)=0\)</span> 使右端边界项为零。当 <span class="arithmatex">\(\mu_m\ne\mu_k\)</span> 时，</p>
+<div class="arithmatex">\[
+\int_0^l X_k(x)X_m(x)\,dx=0.
+\]</div>
+<p>对角情形用 <span class="arithmatex">\(\sin^2z=(1-\cos2z)/2\)</span>：</p>
+<div class="arithmatex">\[
+\int_0^l X_k^2\,dx
+=\frac l2-\frac{l}{4k\pi}\sin\frac{2k\pi x}{l}\bigg|_0^l=\frac l2.
+\]</div>
+<p><strong>系数公式</strong>。形式解写为</p>
+<div class="arithmatex">\[
+u(x,t)=\sum_{k=1}^\infty A_k e^{-a^2(k\pi/l)^2t}\sin\frac{k\pi x}{l}.
+\]</div>
+<p>代入初值 <span class="arithmatex">\(u(x,0)=\varphi(x)\)</span>：</p>
+<div class="arithmatex">\[
+\varphi(x)=\sum_{k=1}^\infty A_k\sin\frac{k\pi x}{l}.
+\]</div>
+<p>两边乘 <span class="arithmatex">\(X_m\)</span> 在 <span class="arithmatex">\([0,l]\)</span> 积分，由正交性非对角项消失，对角项积分为 <span class="arithmatex">\(l/2\)</span>，故</p>
+<div class="arithmatex">\[
+A_m=\frac{2}{l}\int_0^l\varphi(y)\sin\frac{m\pi y}{l}\,dy.
+\]</div>
+<h3 id="411">4.11 非齐次边界的齐次化</h3>
+<p>原问题为</p>
+<div class="arithmatex">\[
+\begin{cases}
+\partial_t u-a^2u_{xx}=f(x,t),&amp; 0&lt;x&lt;l\\
+u(0,t)=\mu_1(t),\quad u(l,t)=\mu_2(t),\\
+u(x,0)=\varphi(x).
+\end{cases}
+\]</div>
+<p>先构造一个满足两端数据的函数。取连接 <span class="arithmatex">\((0,\mu_1(t))\)</span> 与 <span class="arithmatex">\((l,\mu_2(t))\)</span> 的直线</p>
+<div class="arithmatex">\[
+v(x,t)=\mu_1(t)+\frac{x}{l}\bigl(\mu_2(t)-\mu_1(t)\bigr),
+\]</div>
+<p>令 <span class="arithmatex">\(\widetilde u=u-v\)</span>。</p>
+<p><strong>新边界</strong>：代入 <span class="arithmatex">\(x=0\)</span> 得 <span class="arithmatex">\(v(0,t)=\mu_1(t)\)</span>，代入 <span class="arithmatex">\(x=l\)</span> 得
+<span class="arithmatex">\(v(l,t)=\mu_1(t)+\mu_2(t)-\mu_1(t)=\mu_2(t)\)</span>，故 <span class="arithmatex">\(\widetilde u(0,t)=\widetilde u(l,t)=0\)</span>。</p>
+<p><strong>新方程</strong>：<span class="arithmatex">\(v_x=(\mu_2-\mu_1)/l\)</span>，<span class="arithmatex">\(v_{xx}=0\)</span>，所以</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\widetilde u_t-a^2\widetilde u_{xx}
+&amp;=(u_t-a^2u_{xx})-(v_t-a^2v_{xx})\\
+&amp;=f(x,t)-\mu_1'(t)-\frac{x}{l}\bigl(\mu_2'(t)-\mu_1'(t)\bigr)
+=:\widetilde f(x,t).
+\end{aligned}
+\]</div>
+<p><strong>新初值</strong>：把 <span class="arithmatex">\(t=0\)</span> 代入 <span class="arithmatex">\(\widetilde u=u-v\)</span>，</p>
+<div class="arithmatex">\[
+\widetilde\varphi(x)=\varphi(x)-\mu_1(0)-\frac{x}{l}\bigl(\mu_2(0)-\mu_1(0)\bigr).
+\]</div>
+<p>若要求解在两个底角连续，应有 <span class="arithmatex">\(\varphi(0)=\mu_1(0)\)</span>、<span class="arithmatex">\(\varphi(l)=\mu_2(0)\)</span>，此时
+<span class="arithmatex">\(\widetilde\varphi(0)=\widetilde\varphi(l)=0\)</span>。解出 <span class="arithmatex">\(\widetilde u\)</span> 后还原 <span class="arithmatex">\(u=\widetilde u+v\)</span>。</p>
+<p>注意：若两端数据都是常数，则 <span class="arithmatex">\(v_t=v_{xx}=0\)</span>，源项保持为 <span class="arithmatex">\(f\)</span>，但初值仍要减去 <span class="arithmatex">\(v(x,0)\)</span>。</p>
+<h3 id="412-duhamel-66">4.12 受迫模态：常数变易法与区间 Duhamel（定理 6.6 的区间形式）</h3>
+<p>齐次化后设 <span class="arithmatex">\(\widetilde u\)</span> 两端为零，方程为 <span class="arithmatex">\(\widetilde u_t-a^2\widetilde u_{xx}=\widetilde f\)</span>，
+初值为 <span class="arithmatex">\(\widetilde\varphi\)</span>。沿用特征系 <span class="arithmatex">\(X_k(x)=\sin(k\pi x/l)\)</span>、<span class="arithmatex">\(\mu_k=(k\pi/l)^2\)</span>，
+把数据投影到各模态：</p>
+<div class="arithmatex">\[
+\varphi_k=\frac2l\int_0^l\widetilde\varphi(y)X_k(y)\,dy,\qquad
+f_k(t)=\frac2l\int_0^l\widetilde f(y,t)X_k(y)\,dy.
+\]</div>
+<p><strong>常数变易法</strong>。把模态系数改为时间的未知函数，设</p>
+<div class="arithmatex">\[
+\widetilde u(x,t)=\sum_{k=1}^\infty u_k(t)X_k(x).
+\]</div>
+<p>固定 <span class="arithmatex">\(t&gt;0\)</span>，空间分部积分两次，边界上 <span class="arithmatex">\(X_k=\widetilde u=0\)</span>，故</p>
+<div class="arithmatex">\[
+\int_0^l\widetilde u_{yy}X_k\,dy
+=-\mu_k\int_0^l\widetilde u\,X_k\,dy.
+\]</div>
+<p>方程两边乘 <span class="arithmatex">\((2/l)X_k\)</span> 积分，连续有界的 <span class="arithmatex">\(\widetilde u_t\)</span> 允许移入时间导数，得到模态 ODE</p>
+<div class="arithmatex">\[
+u_k'(t)+a^2\mu_k u_k(t)=f_k(t),\qquad u_k(0)=\varphi_k.
+\]</div>
+<p>乘积分因子 <span class="arithmatex">\(e^{a^2\mu_k t}\)</span>，左端为 <span class="arithmatex">\((e^{a^2\mu_k t}u_k)'\)</span>，从 <span class="arithmatex">\(0\)</span> 到 <span class="arithmatex">\(t\)</span> 积分：</p>
+<div class="arithmatex">\[
+e^{a^2\mu_k t}u_k(t)-\varphi_k
+=\int_0^t e^{a^2\mu_k s}f_k(s)\,ds,
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+u_k(t)=\varphi_k e^{-a^2\mu_k t}
++\int_0^t e^{-a^2\mu_k(t-s)}f_k(s)\,ds.
+\]</div>
+<p>重构解时再加回边界提升函数：</p>
+<div class="arithmatex">\[
+u(x,t)=v(x,t)+\sum_{k=1}^\infty u_k(t)X_k(x).
+\]</div>
+<p>指数中是 <span class="arithmatex">\(t-s\)</span>：乘回 <span class="arithmatex">\(e^{-a^2\mu_k t}\)</span> 后，<span class="arithmatex">\(e^{-a^2\mu_k t}e^{a^2\mu_k s}
+=e^{-a^2\mu_k(t-s)}\)</span>，表示时刻 <span class="arithmatex">\(s\)</span> 输入的热量只扩散了 <span class="arithmatex">\(t-s\)</span> 时间。</p>
+<p><strong>区间 Duhamel 形式</strong>。固定 <span class="arithmatex">\(\tau\)</span>，齐次问题以 <span class="arithmatex">\(\widetilde f(x,\tau)\)</span> 起步的解为</p>
+<div class="arithmatex">\[
+w(x,t;\tau)=\sum_{k=1}^\infty f_k(\tau)e^{-a^2\mu_k(t-\tau)}X_k(x).
+\]</div>
+<p>受迫部分 <span class="arithmatex">\(\int_0^t w(x,t;\tau)\,d\tau\)</span> 的第 <span class="arithmatex">\(k\)</span> 个系数正是</p>
+<div class="arithmatex">\[
+b_k(t)=\int_0^t e^{-a^2\mu_k(t-\tau)}f_k(\tau)\,d\tau,
+\]</div>
+<p>与常数变易法给出的积分项一致。</p>
+<h3 id="413">4.13 级数解的收敛性验证</h3>
+<p>形式级数在 <span class="arithmatex">\(t=0\)</span> 处带有指数因子 <span class="arithmatex">\(1\)</span>，是否允许逐项求导、能否恢复初值，需要分别核对。</p>
+<p><strong>正时间内逐项求导</strong>。固定 <span class="arithmatex">\(\delta_0&gt;0\)</span>，在 <span class="arithmatex">\(t\ge\delta_0\)</span> 上估计。由 <span class="arithmatex">\(|A_k|\)</span> 一致有界，
+对任意阶数 <span class="arithmatex">\(p,q\)</span>，模态项的 <span class="arithmatex">\((p,x)\)</span> 阶导数与 <span class="arithmatex">\((q,t)\)</span> 阶导数满足</p>
+<div class="arithmatex">\[
+\bigl|\partial_x^p\partial_t^q\bigl(A_ke^{-a^2\mu_kt}X_k(x)\bigr)\bigr|
+\le C\left(\frac{k\pi}{l}\right)^p(a^2\mu_k)^q
+e^{-a^2\mu_k\delta_0}.
+\]</div>
+<p>右端为常数乘 <span class="arithmatex">\(k^{p+2q}e^{-ck^2}\)</span>（<span class="arithmatex">\(c=a^2\pi^2\delta_0/l^2&gt;0\)</span>）；相邻项之比
+<span class="arithmatex">\((1+1/k)^{p+2q}e^{-c(2k+1)}\to0\)</span>，级数可求和，故各阶导数级数在 <span class="arithmatex">\(t\ge\delta_0\)</span> 上一致收敛。
+逐项代回时用 <span class="arithmatex">\(X_k''=-\mu_kX_k\)</span>，</p>
+<div class="arithmatex">\[
+u_t-a^2u_{xx}
+=\sum_{k\ge1}A_ke^{-a^2\mu_kt}\bigl(-a^2\mu_kX_k-a^2X_k''\bigr)=0.
+\]</div>
+<p>每项在 <span class="arithmatex">\(x=0,l\)</span> 均为零，故两端条件满足；<span class="arithmatex">\(\delta_0\)</span> 任意，覆盖所有 <span class="arithmatex">\(t&gt;0\)</span>。</p>
+<p><strong>初值恢复</strong>。若 <span class="arithmatex">\(\varphi\in C^2[0,l]\)</span> 且 <span class="arithmatex">\(\varphi(0)=\varphi(l)=0\)</span>，对系数两次分部积分：
+第一次边界项因 <span class="arithmatex">\(\varphi(0)=\varphi(l)=0\)</span> 消失，第二次因 <span class="arithmatex">\(\sin(b_kl)=\sin(k\pi)=0\)</span> 消失，得</p>
+<div class="arithmatex">\[
+A_k=-\frac{2}{lb^2}\int_0^l\varphi''(y)\sin(by)\,dy,\qquad b=\frac{k\pi}{l},
+\]</div>
+<p>故 <span class="arithmatex">\(|A_k|=O(k^{-2})\)</span>，<span class="arithmatex">\(\sum|A_k|&lt;\infty\)</span>，级数在 <span class="arithmatex">\(t=0\)</span> 一致收敛。由定理 6.7 给出的正弦系在 <span class="arithmatex">\(L^2(0,l)\)</span> 中的完备性，级数和连续且与 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\(L^2\)</span> 意义下相等，故由连续性得 <span class="arithmatex">\(u(x,0)=\varphi(x)\)</span> 对一切 <span class="arithmatex">\(x\in[0,l]\)</span> 成立（端点 <span class="arithmatex">\(\varphi(0)=\varphi(l)=0\)</span> 已给）。若只给 <span class="arithmatex">\(\varphi\in L^2(0,l)\)</span>，初值按 <span class="arithmatex">\(L^2\)</span> 意义恢复：
+由定理 6.7 的 Parseval 等式，误差平方由可求和的 <span class="arithmatex">\((l/2)|A_k|^2\)</span> 控制，逐项趋于零。</p>
+<h3 id="414">4.14 混合边界（左端零值、右端导数为零）的半整数谱</h3>
+<p>当右端给的是 Neumann 型条件 <span class="arithmatex">\(X'(l)=0\)</span> 时，特征问题改为</p>
+<div class="arithmatex">\[
+X''+\mu X=0,\qquad X(0)=0,\quad X'(l)=0.
+\]</div>
+<p>排除 <span class="arithmatex">\(\mu\le0\)</span> 的论证与 4.10 相同（乘 <span class="arithmatex">\(X\)</span> 积分得
+<span class="arithmatex">\(\mu\int X^2=\int(X')^2\)</span>，边界项为零）。<span class="arithmatex">\(\mu&gt;0\)</span> 时左端条件消去余弦项，<span class="arithmatex">\(X=C\sin(\sqrt\mu\,x)\)</span>；
+右端条件</p>
+<div class="arithmatex">\[
+X'(l)=C\sqrt\mu\cos(\sqrt\mu\,l)=0
+\]</div>
+<p>要求 <span class="arithmatex">\(\cos(\sqrt\mu\,l)=0\)</span>，故</p>
+<div class="arithmatex">\[
+\sqrt{\mu_k}=\frac{(2k+1)\pi}{2l},\qquad
+\mu_k=\left(\frac{(2k+1)\pi}{2l}\right)^2,\qquad
+X_k(x)=\sin\frac{(2k+1)\pi}{2l}\,x,\quad k=0,1,2,\ldots
+\]</div>
+<p>正交性证明与 4.10 相同：边界项左端由 <span class="arithmatex">\(X_k(0)=X_m(0)=0\)</span> 消失，右端由
+<span class="arithmatex">\(X_k'(l)=X_m'(l)=0\)</span> 消失。对角积分仍为 <span class="arithmatex">\(l/2\)</span>。此谱从 <span class="arithmatex">\(k=0\)</span> 开始，
+第一个频率是 <span class="arithmatex">\(\pi/(2l)\)</span>，与两端零值的整数频率 <span class="arithmatex">\(\sin(k\pi x/l)\)</span> 不能混用。</p>
+<h3 id="415-l2-67">4.15 正弦系的 <span class="arithmatex">\(L^2\)</span> 完备性证明（定理 6.7）</h3>
+<p>按实值函数空间 <span class="arithmatex">\(L^2(0,l)\)</span> 展开（复值情形分别对实部、虚部应用同一结论，再按共轭线性合并即可）。本节积分变量统一用 <span class="arithmatex">\(s,y\)</span>，求和指标用 <span class="arithmatex">\(j,m,r\)</span>，Cesàro 阶数用 <span class="arithmatex">\(N\)</span>，并记 <span class="arithmatex">\(X_j(x)=\sin\frac{j\pi x}{l}\)</span>（<span class="arithmatex">\(j\ge1\)</span>）。</p>
+<p><strong>第 1 步（奇周期延拓与完备性判据）</strong>。设 <span class="arithmatex">\(g\in L^2(0,l)\)</span>。构造 <span class="arithmatex">\(G\)</span>：在 <span class="arithmatex">\((0,l)\)</span> 上取 <span class="arithmatex">\(G(x)=g(x)\)</span>，在 <span class="arithmatex">\((-l,0)\)</span> 上取 <span class="arithmatex">\(G(x)=-g(-x)\)</span>，在 <span class="arithmatex">\(x=0,\pm l\)</span> 处取 <span class="arithmatex">\(0\)</span>（有限个点不影响 <span class="arithmatex">\(L^2\)</span> 积分），再按 <span class="arithmatex">\(G(x+2l)=G(x)\)</span> 以 <span class="arithmatex">\(2l\)</span> 为周期延拓到 <span class="arithmatex">\(\mathbb R\)</span>。则 <span class="arithmatex">\(G\)</span> 是 <span class="arithmatex">\(2l\)</span> 周期的奇函数，在每个周期内平方可积，且</p>
+<div class="arithmatex">\[
+\|G\|_{L^2(-l,l)}^2
+=\int_{-l}^0 g(-s)^2\,ds+\int_0^l g(s)^2\,ds
+=2\int_0^l g(s)^2\,ds
+=2\|g\|_{L^2(0,l)}^2 .
+\]</div>
+<p>本步的目标是先证明如下零正交性判据：若 <span class="arithmatex">\(g\in L^2(0,l)\)</span> 满足</p>
+<div class="arithmatex">\[
+\int_0^l g(y)X_j(y)\,dy=0\qquad(\forall\,j\ge1),
+\]</div>
+<p>则 <span class="arithmatex">\(\|g\|_{L^2(0,l)}=0\)</span>。第 4 步再由该判据推出展开在 <span class="arithmatex">\(L^2\)</span> 范数下的收敛性与 Parseval 等式。</p>
+<p><strong>第 2 步（Fejér 核公式及其三条性质）</strong>。对 <span class="arithmatex">\(G\in L^2(-l,l)\)</span>（由 Cauchy-Schwarz 不等式有 <span class="arithmatex">\(G\in L^1(-l,l)\)</span>），定义其 Fourier 系数与部分和（<span class="arithmatex">\(m=0,1,2,\dots\)</span>）：</p>
+<div class="arithmatex">\[
+a_r=\frac{1}{l}\int_{-l}^l G(y)\cos\frac{r\pi y}{l}\,dy\quad(r\ge0),\qquad
+b_r=\frac{1}{l}\int_{-l}^l G(y)\sin\frac{r\pi y}{l}\,dy\quad(r\ge1),
+\]</div>
+<div class="arithmatex">\[
+S_m G(x)=\frac{a_0}{2}+\sum_{r=1}^m\left(a_r\cos\frac{r\pi x}{l}+b_r\sin\frac{r\pi x}{l}\right).
+\]</div>
+<p>用 Euler 公式把余弦、正弦合并为复指数 <span class="arithmatex">\(\hat G_r=\frac{1}{2l}\int_{-l}^l G(y)e^{-ir\pi y/l}\,dy\)</span>（<span class="arithmatex">\(r\in\mathbb Z\)</span>），则有 <span class="arithmatex">\(\hat G_0=a_0/2\)</span>，且对 <span class="arithmatex">\(r\ge1\)</span> 有 <span class="arithmatex">\(\hat G_r=(a_r-ib_r)/2\)</span>、<span class="arithmatex">\(\hat G_{-r}=(a_r+ib_r)/2\)</span>，从而</p>
+<div class="arithmatex">\[
+S_m G(x)
+=\sum_{r=-m}^m \hat G_r e^{ir\pi x/l}
+=\frac{1}{2l}\int_{-l}^l G(y)\left(\sum_{r=-m}^m e^{ir\pi(x-y)/l}\right)dy .
+\]</div>
+<p>作换元 <span class="arithmatex">\(s=x-y\)</span>，利用 <span class="arithmatex">\(G\)</span> 与被积核的 <span class="arithmatex">\(2l\)</span> 周期性（任一长度为 <span class="arithmatex">\(2l\)</span> 的区间积分相同），得到</p>
+<div class="arithmatex">\[
+S_m G(x)=\frac{1}{2l}\int_{-l}^l G(x-s)D_m(s)\,ds,\qquad
+D_m(s)=\sum_{r=-m}^m e^{ir\pi s/l}.
+\]</div>
+<p>记 <span class="arithmatex">\(\theta=\pi s/l\)</span>。当 <span class="arithmatex">\(s\in(-l,l)\setminus\{0\}\)</span> 时，<span class="arithmatex">\(\theta\in(-\pi,\pi)\setminus\{0\}\)</span>，故 <span class="arithmatex">\(\sin(\theta/2)\neq0\)</span>。将 <span class="arithmatex">\(D_m(s)\)</span> 两边乘以 <span class="arithmatex">\(e^{i\theta/2}-e^{-i\theta/2}=2i\sin(\theta/2)\)</span>，得到逐项相消的和：</p>
+<div class="arithmatex">\[
+2i\sin\frac{\theta}{2}\,D_m(s)
+=\sum_{r=-m}^m\left(e^{i(r+1/2)\theta}-e^{i(r-1/2)\theta}\right)
+=e^{i(m+1/2)\theta}-e^{-i(m+1/2)\theta}
+=2i\sin\!\left(\Bigl(m+\frac12\Bigr)\theta\right),
+\]</div>
+<p>故对 <span class="arithmatex">\(s\neq0\)</span> 有 Dirichlet 核公式 <span class="arithmatex">\(D_m(s)=\dfrac{\sin((m+1/2)\theta)}{\sin(\theta/2)}\)</span>（<span class="arithmatex">\(s=0\)</span> 处直接求和为 <span class="arithmatex">\(D_m(0)=2m+1\)</span>）。</p>
+<p>对正整数 <span class="arithmatex">\(N\ge1\)</span>，定义 <span class="arithmatex">\(S_m G\)</span> 的 Cesàro 平均与 Fejér 核：</p>
+<div class="arithmatex">\[
+\sigma_N G(x)=\frac{1}{N}\sum_{m=0}^{N-1}S_m G(x)
+=\frac{1}{2l}\int_{-l}^l G(x-s)K_N(s)\,ds,\qquad
+K_N(s)=\frac{1}{N}\sum_{m=0}^{N-1}D_m(s).
+\]</div>
+<p>对 <span class="arithmatex">\(s\in(-l,l)\setminus\{0\}\)</span>，将 <span class="arithmatex">\(K_N(s)\)</span> 乘以 <span class="arithmatex">\(2N\sin^2(\theta/2)\)</span>，利用积化和差恒等式 <span class="arithmatex">\(2\sin((m+1/2)\theta)\sin(\theta/2)=\cos(m\theta)-\cos((m+1)\theta)\)</span> 逐项相消：</p>
+<div class="arithmatex">\[
+2N\sin^2\frac{\theta}{2}\,K_N(s)
+=\sum_{m=0}^{N-1}\bigl(\cos(m\theta)-\cos((m+1)\theta)\bigr)
+=1-\cos(N\theta)
+=2\sin^2\frac{N\theta}{2},
+\]</div>
+<p>从而得到（代回 <span class="arithmatex">\(\theta=\pi s/l\)</span>）</p>
+<div class="arithmatex">\[
+K_N(s)=\frac{1}{N}\left(\frac{\sin\frac{N\pi s}{2l}}{\sin\frac{\pi s}{2l}}\right)^2\quad(0&lt;|s|\le l),\qquad
+K_N(0)=\frac{1}{N}\sum_{m=0}^{N-1}(2m+1)=N .
+\]</div>
+<p>由此直接核对 Fejér 核的三条性质：</p>
+<ol>
+<li><strong>非负性</strong>：平方形式给出 <span class="arithmatex">\(K_N(s)\ge0\)</span> 对一切 <span class="arithmatex">\(s\in[-l,l]\)</span> 成立（<span class="arithmatex">\(K_N(0)=N&gt;0\)</span>）。</li>
+<li><strong>总质量为一</strong>：在 <span class="arithmatex">\(D_m(s)=\sum_{r=-m}^m e^{ir\pi s/l}\)</span> 中，除 <span class="arithmatex">\(r=0\)</span> 项积分为 <span class="arithmatex">\(2l\)</span> 外，其余 <span class="arithmatex">\(r\neq0\)</span> 项满足 <span class="arithmatex">\(\int_{-l}^l e^{ir\pi s/l}\,ds=0\)</span>，故 <span class="arithmatex">\(\frac{1}{2l}\int_{-l}^l D_m(s)\,ds=1\)</span> 对每个 <span class="arithmatex">\(m\)</span> 成立；取平均即得</li>
+</ol>
+<div class="arithmatex">\[
+\frac{1}{2l}\int_{-l}^l K_N(s)\,ds=1.
+\]</div>
+<ol>
+<li><strong>尾部集中</strong>：任取 <span class="arithmatex">\(\delta\in(0,l)\)</span>。当 <span class="arithmatex">\(\delta\le|s|\le l\)</span> 时，有 <span class="arithmatex">\(\frac{\pi\delta}{2l}\le\frac{\pi|s|}{2l}\le\frac{\pi}{2}\)</span>，正弦函数在 <span class="arithmatex">\([0,\pi/2]\)</span> 上单调递增，故 <span class="arithmatex">\(\left|\sin\frac{\pi s}{2l}\right|\ge\sin\frac{\pi\delta}{2l}&gt;0\)</span>；结合分子平方不超过 <span class="arithmatex">\(1\)</span>，得</li>
+</ol>
+<div class="arithmatex">\[
+\frac{1}{2l}\int_{\delta\le|s|\le l}K_N(s)\,ds
+\le\frac{1}{2l}\cdot\frac{2(l-\delta)}{N\sin^2\frac{\pi\delta}{2l}}
+\le\frac{1}{N\sin^2\frac{\pi\delta}{2l}}
+\xrightarrow[N\to\infty]{}0 .
+\]</div>
+<p><strong>第 3 步（Cesàro 平均的 <span class="arithmatex">\(L^2\)</span> 收敛与零正交性推零）</strong>。利用总质量为一写出</p>
+<div class="arithmatex">\[
+\sigma_N G(x)-G(x)
+=\frac{1}{2l}\int_{-l}^l \bigl[G(x-s)-G(x)\bigr]K_N(s)\,ds .
+\]</div>
+<p>因 <span class="arithmatex">\(\frac{1}{2l}K_N(s)\ge0\)</span>，把被积函数拆成 <span class="arithmatex">\(\bigl(|G(x-s)-G(x)|\sqrt{K_N(s)}\bigr)\cdot\sqrt{K_N(s)}\)</span> 并应用 Cauchy-Schwarz 不等式，结合 <span class="arithmatex">\(\frac{1}{2l}\int_{-l}^l K_N(s)\,ds=1\)</span> 得</p>
+<div class="arithmatex">\[
+|\sigma_N G(x)-G(x)|^2
+\le\frac{1}{2l}\int_{-l}^l |G(x-s)-G(x)|^2 K_N(s)\,ds .
+\]</div>
+<p>两边关于 <span class="arithmatex">\(x\in(-l,l)\)</span> 积分，对非负可测函数使用 Tonelli 定理交换积分次序，得</p>
+<div class="arithmatex">\[
+\|\sigma_N G-G\|_{L^2(-l,l)}^2
+\le\frac{1}{2l}\int_{-l}^l \|G(\cdot-s)-G(\cdot)\|_{L^2(-l,l)}^2 K_N(s)\,ds .
+\]</div>
+<p>下面证明 <span class="arithmatex">\(L^2\)</span> 平移连续性：<span class="arithmatex">\(\lim_{s\to0}\|G(\cdot-s)-G(\cdot)\|_{L^2(-l,l)}=0\)</span>。任给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，由在端点处取零的连续函数在 <span class="arithmatex">\(L^2(-l,l)\)</span> 中稠密（可用阶梯函数先作 <span class="arithmatex">\(L^2\)</span> 逼近，再把每个阶跃点处用足够窄的斜线段连成连续函数并在端点平滑归零），存在连续函数 <span class="arithmatex">\(\eta\in C[-l,l]\)</span> 满足 <span class="arithmatex">\(\eta(-l)=\eta(l)=0\)</span> 且 <span class="arithmatex">\(\|G-\eta\|_{L^2(-l,l)}&lt;\varepsilon/3\)</span>。将 <span class="arithmatex">\(\eta\)</span> 按 <span class="arithmatex">\(2l\)</span> 周期延拓至 <span class="arithmatex">\(\mathbb R\)</span>，则 <span class="arithmatex">\(\eta\)</span> 在 <span class="arithmatex">\(\mathbb R\)</span> 上连续且周期，故在 <span class="arithmatex">\(\mathbb R\)</span> 上一致连续。于是存在 <span class="arithmatex">\(\delta_1&gt;0\)</span>，当 <span class="arithmatex">\(|s|&lt;\delta_1\)</span> 时对一切 <span class="arithmatex">\(x\in\mathbb R\)</span> 有 <span class="arithmatex">\(|\eta(x-s)-\eta(x)|&lt;\frac{\varepsilon}{3\sqrt{2l}}\)</span>，从而</p>
+<div class="arithmatex">\[
+\|\eta(\cdot-s)-\eta(\cdot)\|_{L^2(-l,l)}
+\le\sqrt{2l}\sup_{x\in[-l,l]}|\eta(x-s)-\eta(x)|
+&lt;\frac{\varepsilon}{3}.
+\]</div>
+<p>再由三角不等式与 <span class="arithmatex">\(2l\)</span> 周期函数的平移不变性 <span class="arithmatex">\(\|G(\cdot-s)-\eta(\cdot-s)\|_{L^2(-l,l)}=\|G-\eta\|_{L^2(-l,l)}\)</span>，当 <span class="arithmatex">\(|s|&lt;\delta_1\)</span> 时</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\|G(\cdot-s)-G(\cdot)\|_{L^2(-l,l)}
+&amp;\le \|G(\cdot-s)-\eta(\cdot-s)\|_{L^2(-l,l)}
+   +\|\eta(\cdot-s)-\eta(\cdot)\|_{L^2(-l,l)}
+   +\|\eta-G\|_{L^2(-l,l)}\\
+&amp;&lt;\frac{\varepsilon}{3}+\frac{\varepsilon}{3}+\frac{\varepsilon}{3}=\varepsilon .
+\end{aligned}
+\]</div>
+<p>平移连续性得证。</p>
+<p>回到 <span class="arithmatex">\(\|\sigma_N G-G\|_{L^2(-l,l)}^2\)</span> 的估计。任给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，先取 <span class="arithmatex">\(\delta\in(0,l)\)</span> 使 <span class="arithmatex">\(|s|&lt;\delta\)</span> 时 <span class="arithmatex">\(\|G(\cdot-s)-G(\cdot)\|_{L^2(-l,l)}^2&lt;\varepsilon/2\)</span>。将 <span class="arithmatex">\([-l,l]\)</span> 拆分为 <span class="arithmatex">\(|s|&lt;\delta\)</span> 与 <span class="arithmatex">\(\delta\le|s|\le l\)</span> 两段：</p>
+<ul>
+<li>在 <span class="arithmatex">\(|s|&lt;\delta\)</span> 上，由总质量为一与非负性，积分不超过 <span class="arithmatex">\(\frac{\varepsilon}{2}\cdot\frac{1}{2l}\int_{-l}^l K_N(s)\,ds=\frac{\varepsilon}{2}\)</span>；</li>
+<li>在 <span class="arithmatex">\(\delta\le|s|\le l\)</span> 上，由三角不等式与平移不变性有 <span class="arithmatex">\(\|G(\cdot-s)-G(\cdot)\|_{L^2(-l,l)}\le 2\|G\|_{L^2(-l,l)}\)</span>，结合第 2 步的尾部估计，积分不超过 <span class="arithmatex">\(4\|G\|_{L^2(-l,l)}^2\cdot\frac{1}{N\sin^2(\pi\delta/(2l))}\)</span>。</li>
+</ul>
+<p>选取足够大的 <span class="arithmatex">\(N_0\)</span> 使 <span class="arithmatex">\(N\ge N_0\)</span> 时后一项也小于 <span class="arithmatex">\(\varepsilon/2\)</span>，则对一切 <span class="arithmatex">\(N\ge N_0\)</span> 有 <span class="arithmatex">\(\|\sigma_N G-G\|_{L^2(-l,l)}^2&lt;\varepsilon\)</span>。故</p>
+<div class="arithmatex">\[
+\lim_{N\to\infty}\|\sigma_N G-G\|_{L^2(-l,l)}=0 .
+\]</div>
+<p>现在利用 <span class="arithmatex">\(G\)</span> 的奇性。因 <span class="arithmatex">\(G(y)\cos\frac{r\pi y}{l}\)</span> 为奇函数，在对称区间 <span class="arithmatex">\((-l,l)\)</span> 上积分为零，故 <span class="arithmatex">\(a_r=0\)</span> 对一切 <span class="arithmatex">\(r\ge0\)</span> 成立；因 <span class="arithmatex">\(G(y)\sin\frac{r\pi y}{l}\)</span> 为偶函数，</p>
+<div class="arithmatex">\[
+b_r=\frac{1}{l}\int_{-l}^l G(y)\sin\frac{r\pi y}{l}\,dy
+=\frac{2}{l}\int_0^l g(y)X_r(y)\,dy\qquad(r\ge1).
+\]</div>
+<p>按 Cesàro 平均定义交换有限求和次序，数出 <span class="arithmatex">\(r\in\{1,\dots,N-1\}\)</span> 在 <span class="arithmatex">\(m=r,r+1,\dots,N-1\)</span> 中共出现 <span class="arithmatex">\(N-r\)</span> 次，故</p>
+<div class="arithmatex">\[
+\sigma_N G(x)
+=\frac{1}{N}\sum_{m=0}^{N-1}\sum_{r=1}^m b_r X_r(x)
+=\sum_{j=1}^{N-1}\left(1-\frac{j}{N}\right)b_j X_j(x).
+\]</div>
+<p>若 <span class="arithmatex">\(g\)</span> 与所有 <span class="arithmatex">\(X_j\)</span>（<span class="arithmatex">\(j\ge1\)</span>）正交，则每个 <span class="arithmatex">\(b_j=0\)</span>，从而 <span class="arithmatex">\(\sigma_N G\equiv0\)</span> 对一切 <span class="arithmatex">\(N\ge1\)</span> 成立。代入 <span class="arithmatex">\(\lim_{N\to\infty}\|\sigma_N G-G\|_{L^2(-l,l)}=0\)</span> 得 <span class="arithmatex">\(\|G\|_{L^2(-l,l)}=0\)</span>，结合第 1 步 <span class="arithmatex">\(\|G\|_{L^2(-l,l)}^2=2\|g\|_{L^2(0,l)}^2\)</span>，得 <span class="arithmatex">\(\|g\|_{L^2(0,l)}=0\)</span>。零正交性判据证明完毕。</p>
+<p><strong>第 4 步（正交投影展开收敛与 Parseval 等式）</strong>。对任意 <span class="arithmatex">\(f\in L^2(0,l)\)</span>，记 <span class="arithmatex">\(c_j=\frac{2}{l}\int_0^l f(y)X_j(y)\,dy\)</span> 及部分和 <span class="arithmatex">\(F_N(x)=\sum_{j=1}^N c_j X_j(x)\)</span>。由定理 6.5 的正交性 <span class="arithmatex">\(\int_0^l X_j X_m\,dx=\frac{l}{2}\delta_{jm}\)</span>，直接展开完全平方：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\|f-F_N\|_{L^2(0,l)}^2
+&amp;=\int_0^l\left(f-\sum_{j=1}^N c_j X_j\right)^2 dx\\
+&amp;=\|f\|_{L^2(0,l)}^2-2\sum_{j=1}^N c_j\int_0^l f X_j\,dx+\sum_{j=1}^N c_j^2\int_0^l X_j^2\,dx\\
+&amp;=\|f\|_{L^2(0,l)}^2-2\sum_{j=1}^N c_j\cdot\frac{l}{2}c_j+\sum_{j=1}^N c_j^2\cdot\frac{l}{2}\\
+&amp;=\|f\|_{L^2(0,l)}^2-\frac{l}{2}\sum_{j=1}^N c_j^2 .
+\end{aligned}
+\]</div>
+<p>左端非负，故对一切 <span class="arithmatex">\(N\ge1\)</span> 有 <span class="arithmatex">\(\frac{l}{2}\sum_{j=1}^N c_j^2\le\|f\|_{L^2(0,l)}^2\)</span>。令 <span class="arithmatex">\(N\to\infty\)</span> 即得 Bessel 不等式：正项级数 <span class="arithmatex">\(\sum_{j=1}^\infty c_j^2\)</span> 收敛且 <span class="arithmatex">\(\frac{l}{2}\sum_{j=1}^\infty c_j^2\le\|f\|_{L^2(0,l)}^2\)</span>。</p>
+<p>对任意 <span class="arithmatex">\(M&gt;N\ge1\)</span>，再次利用正交性计算部分和之差：</p>
+<div class="arithmatex">\[
+\|F_M-F_N\|_{L^2(0,l)}^2
+=\int_0^l\left(\sum_{j=N+1}^M c_j X_j\right)^2 dx
+=\frac{l}{2}\sum_{j=N+1}^M c_j^2 .
+\]</div>
+<p>因级数 <span class="arithmatex">\(\sum c_j^2\)</span> 收敛，当 <span class="arithmatex">\(N,M\to\infty\)</span> 时右端趋于 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(\{F_N\}\)</span> 是 <span class="arithmatex">\(L^2(0,l)\)</span> 中的 Cauchy 列。由 <span class="arithmatex">\(L^2(0,l)\)</span> 的完备性，存在 <span class="arithmatex">\(h\in L^2(0,l)\)</span> 使</p>
+<div class="arithmatex">\[
+\lim_{N\to\infty}\|F_N-h\|_{L^2(0,l)}=0 .
+\]</div>
+<p>固定任意整数 <span class="arithmatex">\(m\ge1\)</span>。当 <span class="arithmatex">\(N\ge m\)</span> 时，由正交性与 <span class="arithmatex">\(c_m\)</span> 的定义直接算得</p>
+<div class="arithmatex">\[
+\int_0^l(f-F_N)X_m\,dx
+=\int_0^l f X_m\,dx-c_m\int_0^l X_m^2\,dx
+=\frac{l}{2}c_m-\frac{l}{2}c_m=0 .
+\]</div>
+<p>因此，由 Cauchy-Schwarz 不等式，对一切 <span class="arithmatex">\(N\ge m\)</span> 有</p>
+<div class="arithmatex">\[
+\left|\int_0^l(f-h)X_m\,dx\right|
+=\left|\int_0^l(F_N-h)X_m\,dx\right|
+\le\|F_N-h\|_{L^2(0,l)}\|X_m\|_{L^2(0,l)}
+\xrightarrow[N\to\infty]{}0 .
+\]</div>
+<p>左端与 <span class="arithmatex">\(N\)</span> 无关，故 <span class="arithmatex">\(\int_0^l(f-h)X_m\,dx=0\)</span> 对一切 <span class="arithmatex">\(m\ge1\)</span> 成立。将第 3 步已证的零正交性判据用于 <span class="arithmatex">\(g=f-h\in L^2(0,l)\)</span>，得到 <span class="arithmatex">\(\|f-h\|_{L^2(0,l)}=0\)</span>。结合 <span class="arithmatex">\(\|F_N-h\|_{L^2(0,l)}\to0\)</span> 与三角不等式，即证</p>
+<div class="arithmatex">\[
+\lim_{N\to\infty}\left\|f-\sum_{j=1}^N c_j X_j\right\|_{L^2(0,l)}=0 .
+\]</div>
+<p>最后令 <span class="arithmatex">\(N\to\infty\)</span> 代回前述 Bessel 恒等式 <span class="arithmatex">\(\|f-F_N\|_{L^2(0,l)}^2=\|f\|_{L^2(0,l)}^2-\frac{l}{2}\sum_{j=1}^N c_j^2\)</span>，即得 Parseval 等式</p>
+<div class="arithmatex">\[
+\int_0^l f(x)^2\,dx=\frac{l}{2}\sum_{j=1}^{\infty}c_j^2 .
+\]</div>
+<p>定理 6.7 得证。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 6.1 · 求热传导算子的基本解</p>
+<p><strong>题目</strong>：求算子 <span class="arithmatex">\(P=\partial_t-a^2\Delta_x\)</span> 的因果基本解。</p>
+<p><strong>思路</strong>：只对空间变量作 Fourier 变换，把偏微分方程化为固定频率 <span class="arithmatex">\(\xi\)</span> 的一阶常微分方程；
+因果性定出积分常数，再用 Gauss 积分反演；最后在试验函数配对下验证时空点源。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对分布等式 <span class="arithmatex">\(PE=\delta(x,t)\)</span> 两边作空间 Fourier 变换。由
+<span class="arithmatex">\(\mathcal F_x(\Delta_xE)=-|\xi|^2\widehat E\)</span>、<span class="arithmatex">\(\mathcal F_x[\delta(x)]=1\)</span>，得</p>
+<div class="arithmatex">\[
+\partial_t\widehat E(\xi,t)+a^2|\xi|^2\widehat E(\xi,t)=\delta(t).
+\]</div>
+<p><strong>第 2 步</strong>：记 <span class="arithmatex">\(b=a^2|\xi|^2\)</span>，乘 <span class="arithmatex">\(e^{bt}\)</span> 得 <span class="arithmatex">\(\partial_t(e^{bt}\widehat E)=\delta(t)\)</span>。
+积分后 <span class="arithmatex">\(e^{bt}\widehat E=H(t)+C(\xi)\)</span>；<span class="arithmatex">\(t&lt;0\)</span> 时 <span class="arithmatex">\(E=0\)</span> 给出 <span class="arithmatex">\(C(\xi)=0\)</span>，故</p>
+<div class="arithmatex">\[
+\widehat E(\xi,t)=H(t)e^{-a^2|\xi|^2t}.
+\]</div>
+<p><strong>第 3 步</strong>：<span class="arithmatex">\(t&gt;0\)</span> 时反演，取 Gauss 公式中 <span class="arithmatex">\(A=a^2t\)</span>：</p>
+<div class="arithmatex">\[
+E(x,t)=(2\pi)^{-n}\int_{\mathbb R^n}e^{ix\cdot\xi}e^{-a^2t|\xi|^2}\,d\xi
+=(4\pi a^2t)^{-n/2}\exp\!\left(-\frac{|x|^2}{4a^2t}\right).
+\]</div>
+<p><strong>第 4 步</strong>：分布验证截去 <span class="arithmatex">\(0&lt;t&lt;\varepsilon\)</span> 的小段，时间、空间分部积分后仅剩下端项
+<span class="arithmatex">\(\int E(x,\varepsilon)\psi(x,\varepsilon)\,dx\)</span>；代换 <span class="arithmatex">\(x=\sqrt\varepsilon\,z\)</span> 后由控制收敛
+趋于 <span class="arithmatex">\(\psi(0,0)\)</span>（详见 4.4 节）。</p>
+<p><strong>结果</strong>：</p>
+<div class="arithmatex">\[
+E(x,t)=H(t)(4\pi a^2t)^{-n/2}\exp\!\left(-\frac{|x|^2}{4a^2t}\right).
+\]</div>
+<p><strong>验证</strong>：正时间内直接求导得 <span class="arithmatex">\(\partial_tE=a^2\Delta_xE\)</span>；配对下端项的极限为 <span class="arithmatex">\(\psi(0,0)\)</span>，
+即 <span class="arithmatex">\(PE=\delta(x,t)\)</span>，负时间为零，因果性成立。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 6.2 · 常初温配均匀指数热源的全空间解</p>
+<p><strong>题目</strong>：求解全空间 Cauchy 问题</p>
+<div class="arithmatex">\[
+\partial_t u-a^2\Delta_x u=e^{-t},\qquad x\in\mathbb R^n,\ t&gt;0,\qquad u(x,0)=c,
+\]</div>
+<p>其中 <span class="arithmatex">\(c\)</span> 为实常数，求有界解。</p>
+<p><strong>思路</strong>：初值项与源项分开处理。两项积分中核的空间质量都为 <span class="arithmatex">\(1\)</span>，不必算出 Gauss 核的具体积分。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：无源初值部分。由 4.6 节表示，</p>
+<div class="arithmatex">\[
+u_1(x,t)=\int_{\mathbb R^n}E(x-y,t)c\,dy
+=c\int_{\mathbb R^n}E(x-y,t)\,dy=c,
+\]</div>
+<p>这里用了 <span class="arithmatex">\(\int_{\mathbb R^n}E(z,s)\,dz=1\)</span>（<span class="arithmatex">\(s&gt;0\)</span>）。</p>
+<p><strong>第 2 步</strong>：受迫部分由 Duhamel 原理，</p>
+<div class="arithmatex">\[
+u_2(x,t)=\int_0^t e^{-\tau}
+\left(\int_{\mathbb R^n}E(x-y,t-\tau)\,dy\right)d\tau
+=\int_0^t e^{-\tau}\,d\tau=1-e^{-t}.
+\]</div>
+<p><strong>结果</strong>：</p>
+<div class="arithmatex">\[
+u(x,t)=c+1-e^{-t}.
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(\partial_tu=e^{-t}\)</span>，<span class="arithmatex">\(\Delta_xu=0\)</span>，故 <span class="arithmatex">\(\partial_tu-a^2\Delta_xu=e^{-t}\)</span>；
+<span class="arithmatex">\(u(x,0)=c\)</span>；<span class="arithmatex">\(|u|\le|c|+1\)</span> 有界。由定理 6.4，有界类内这是唯一解。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 6.3 · 初值本身就是单个特征函数</p>
+<p><strong>题目</strong>：求解</p>
+<div class="arithmatex">\[
+\partial_t u-a^2u_{xx}=0,\qquad 0&lt;x&lt;\pi,\ t&gt;0,
+\]</div>
+<div class="arithmatex">\[
+u(0,t)=u(\pi,t)=0,\qquad u(x,0)=\sin x.
+\]</div>
+<p><strong>思路</strong>：<span class="arithmatex">\(\sin x\)</span> 满足两端零值且 <span class="arithmatex">\((\sin x)''=-\sin x\)</span>，已是零端点系的第 <span class="arithmatex">\(1\)</span> 个特征函数，
+只需配一个时间衰减因子，不必展开整个级数。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：设 <span class="arithmatex">\(u(x,t)=T(t)\sin x\)</span>。则 <span class="arithmatex">\(u_{xx}=-T(t)\sin x\)</span>，代入方程得</p>
+<div class="arithmatex">\[
+\bigl(T'(t)+a^2T(t)\bigr)\sin x=0.
+\]</div>
+<p>取 <span class="arithmatex">\(x=\pi/2\)</span> 消去正弦因子，得 <span class="arithmatex">\(T'+a^2T=0\)</span>，即 <span class="arithmatex">\((e^{a^2t}T)'=0\)</span>。</p>
+<p><strong>第 2 步</strong>：初值 <span class="arithmatex">\(u(x,0)=\sin x\)</span> 给 <span class="arithmatex">\(T(0)=1\)</span>，故 <span class="arithmatex">\(T(t)=e^{-a^2t}\)</span>。</p>
+<p><strong>结果</strong>：</p>
+<div class="arithmatex">\[
+u(x,t)=e^{-a^2t}\sin x.
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(x=0,\pi\)</span> 时正弦因子为零；<span class="arithmatex">\(t=0\)</span> 时 <span class="arithmatex">\(u(x,0)=\sin x\)</span>。两个满足同一齐次方程、
+同一零端点条件的解之差在抛物边界上为零，由定理 6.2（极值原理）差函数恒为零，解唯一。
+当扩散常数取 <span class="arithmatex">\(a=1\)</span> 时，解为 <span class="arithmatex">\(u=e^{-t}\sin x\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 6.4 · 初值为二次多项式的零端点热方程</p>
+<p><strong>题目</strong>：求解</p>
+<div class="arithmatex">\[
+\partial_t u-a^2u_{xx}=0,\qquad 0&lt;x&lt;l,\ t&gt;0,
+\]</div>
+<div class="arithmatex">\[
+u(0,t)=u(l,t)=0,\qquad u(x,0)=x(l-x).
+\]</div>
+<p><strong>思路</strong>：零端点问题用正弦级数。<span class="arithmatex">\(g(x)=x(l-x)\)</span> 在两端为零，两次分部积分即可把系数降到
+<span class="arithmatex">\(k^{-3}\)</span> 量级，同时看出偶数项消失。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：记 <span class="arithmatex">\(b=k\pi/l\)</span>，系数</p>
+<div class="arithmatex">\[
+A_k=\frac2l\int_0^l g(y)\sin(by)\,dy.
+\]</div>
+<p>这里 <span class="arithmatex">\(g(y)=y(l-y)\)</span>，<span class="arithmatex">\(g'(y)=l-2y\)</span>，<span class="arithmatex">\(g''(y)=-2\)</span>，<span class="arithmatex">\(g(0)=g(l)=0\)</span>。</p>
+<p><strong>第 2 步</strong>：第一次分部积分，边界项因 <span class="arithmatex">\(g(0)=g(l)=0\)</span> 消失：</p>
+<div class="arithmatex">\[
+\int_0^l g(y)\sin(by)\,dy
+=\frac1b\int_0^l g'(y)\cos(by)\,dy.
+\]</div>
+<p>第二次分部积分，<span class="arithmatex">\(g'(l)\sin(bl)\)</span> 项中 <span class="arithmatex">\(\sin(bl)=\sin(k\pi)=0\)</span>，故</p>
+<div class="arithmatex">\[
+\int_0^l g'(y)\cos(by)\,dy
+=-\frac1b\int_0^l g''(y)\sin(by)\,dy
+=\frac2b\int_0^l\sin(by)\,dy.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\int_0^l g(y)\sin(by)\,dy
+=\frac{2}{b^2}\int_0^l\sin(by)\,dy
+=\frac{2(1-(-1)^k)}{b^3}.
+\]</div>
+<p><strong>第 3 步</strong>：乘 <span class="arithmatex">\(2/l\)</span> 并代回 <span class="arithmatex">\(b=k\pi/l\)</span>：</p>
+<div class="arithmatex">\[
+A_k=\frac{4l^2\bigl[1-(-1)^k\bigr]}{k^3\pi^3}.
+\]</div>
+<p><span class="arithmatex">\(k\)</span> 为偶数时 <span class="arithmatex">\(1-(-1)^k=0\)</span>；<span class="arithmatex">\(k\)</span> 为奇数时 <span class="arithmatex">\(A_k=8l^2/(k^3\pi^3)\)</span>。</p>
+<p><strong>结果</strong>：</p>
+<div class="arithmatex">\[
+u(x,t)=\sum_{k\ \mathrm{奇}}
+\frac{8l^2}{(k\pi)^3}
+e^{-a^2(k\pi/l)^2t}\sin\frac{k\pi x}{l}.
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(|A_k|=O(k^{-3})\)</span>，初值级数绝对一致收敛，定理 6.7 保证正弦系在 <span class="arithmatex">\(L^2(0,l)\)</span> 完备，
+故 <span class="arithmatex">\(t=0\)</span> 恢复 <span class="arithmatex">\(x(l-x)\)</span>；<span class="arithmatex">\(t\ge\delta_0&gt;0\)</span> 时指数因子 <span class="arithmatex">\(e^{-a^2(k\pi/l)^2\delta_0}\)</span> 控制
+各阶导数，级数可逐项验方程。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 6.5 · 左端零值、右端导数为一的混合边界问题</p>
+<p><strong>题目</strong>：求解</p>
+<div class="arithmatex">\[
+\partial_t u-a^2u_{xx}=x(l-x),\qquad 0&lt;x&lt;l,\ t&gt;0,
+\]</div>
+<div class="arithmatex">\[
+u(0,t)=0,\qquad u_x(l,t)=1,\qquad u(x,0)=\frac{x^2}{2l}.
+\]</div>
+<p><strong>思路</strong>：右端给的是导数条件，先用 <span class="arithmatex">\(v=x\)</span> 把边界齐次化（<span class="arithmatex">\(v_x=1\)</span>、<span class="arithmatex">\(v_{xx}=0\)</span>）；
+余下问题属于 <span class="arithmatex">\(X(0)=0\)</span>、<span class="arithmatex">\(X'(l)=0\)</span> 的混合特征系，用半整数频率展开。
+初值取 <span class="arithmatex">\(\varphi(x)=x^2/(2l)\)</span>，它在两个底角处与两条边界条件相容。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（核对角点相容条件）</strong>：初值满足</p>
+<div class="arithmatex">\[
+\varphi(0)=0,\qquad \varphi'(l)=\frac{2l}{2l}=1,
+\]</div>
+<p>与 <span class="arithmatex">\(u(0,0)=0\)</span>、<span class="arithmatex">\(u_x(l,0)=1\)</span> 一致，零阶相容条件成立，解可以在闭矩形上连续。</p>
+<p><strong>第 2 步</strong>：令 <span class="arithmatex">\(v(x)=x\)</span>，<span class="arithmatex">\(\widetilde u=u-x\)</span>。则</p>
+<div class="arithmatex">\[
+\widetilde u(0,t)=0,\qquad \widetilde u_x(l,t)=0,
+\]</div>
+<p>源项不变（<span class="arithmatex">\(v_t=0\)</span>、<span class="arithmatex">\(v_{xx}=0\)</span>）：<span class="arithmatex">\(\widetilde u_t-a^2\widetilde u_{xx}=g(x)\)</span>，<span class="arithmatex">\(g(x)=x(l-x)\)</span>；
+初值</p>
+<div class="arithmatex">\[
+\widetilde\varphi(x)=\frac{x^2}{2l}-x.
+\]</div>
+<p><strong>第 3 步</strong>：半整数频率 <span class="arithmatex">\(b_k=(2k+1)\pi/(2l)\)</span>，<span class="arithmatex">\(k=0,1,2,\ldots\)</span>，
+<span class="arithmatex">\(X_k(x)=\sin(b_kx)\)</span>。此时 <span class="arithmatex">\(\sin(b_kl)=(-1)^k\)</span>，<span class="arithmatex">\(\cos(b_kl)=0\)</span>，
+该系在 <span class="arithmatex">\([0,l]\)</span> 上正交，归一化系数为 <span class="arithmatex">\(2/l\)</span>。</p>
+<p><strong>第 4 步</strong>：投影源项。先算两个基本积分（记 <span class="arithmatex">\(b=b_k\)</span>）：</p>
+<div class="arithmatex">\[
+\int_0^l y\sin(by)\,dy=\frac{(-1)^k}{b^2},
+\]</div>
+<div class="arithmatex">\[
+\int_0^l y^2\sin(by)\,dy=\frac{2l(-1)^k}{b^2}-\frac{2}{b^3},
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\int_0^l g(y)\sin(by)\,dy
+=l\cdot\frac{(-1)^k}{b^2}
+-\left(\frac{2l(-1)^k}{b^2}-\frac{2}{b^3}\right)
+=-\frac{l(-1)^k}{b^2}+\frac{2}{b^3},
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+f_k=\frac2l\int_0^l g(y)\sin(b_ky)\,dy
+=-\frac{2(-1)^k}{b_k^2}+\frac{4}{l b_k^3}.
+\]</div>
+<p><strong>第 5 步</strong>：投影初值。由第 4 步的两个基本积分，</p>
+<div class="arithmatex">\[
+\int_0^l \widetilde\varphi(y)\sin(by)\,dy
+=\frac{1}{2l}\left(\frac{2l(-1)^k}{b^2}-\frac{2}{b^3}\right)
+-\frac{(-1)^k}{b^2}
+=-\frac{1}{lb^3},
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+\varphi_k=\frac2l\int_0^l \widetilde\varphi(y)\sin(b_ky)\,dy
+=-\frac{2}{lb_k^3}.
+\]</div>
+<p><strong>第 6 步</strong>：模态方程为 <span class="arithmatex">\(u_k'+a^2b_k^2u_k=f_k\)</span>，<span class="arithmatex">\(u_k(0)=\varphi_k\)</span>，解得</p>
+<div class="arithmatex">\[
+u_k(t)=\varphi_k e^{-a^2b_k^2t}
++\frac{f_k}{a^2b_k^2}\bigl(1-e^{-a^2b_k^2t}\bigr).
+\]</div>
+<p><strong>结果</strong>：</p>
+<div class="arithmatex">\[
+u(x,t)=x+\sum_{k=0}^\infty
+\left[
+-\frac{2}{lb_k^3}e^{-a^2b_k^2t}
++\left(-\frac{2(-1)^k}{a^2b_k^4}+\frac{4}{la^2b_k^5}\right)
+\bigl(1-e^{-a^2b_k^2t}\bigr)
+\right]\sin(b_kx),
+\]</div>
+<p>其中 <span class="arithmatex">\(b_k=(2k+1)\pi/(2l)\)</span>。</p>
+<p><strong>验证</strong>：左端 <span class="arithmatex">\(u(0,t)=0\)</span> 逐项成立；右端</p>
+<div class="arithmatex">\[
+u_x(l,t)=1+\sum_{k=0}^\infty u_k(t)b_k\cos(b_kl)=1,
+\]</div>
+<p>因为 <span class="arithmatex">\(\cos(b_kl)=0\)</span>。初值方面，<span class="arithmatex">\(\widetilde\varphi(0)=0\)</span>、<span class="arithmatex">\(\widetilde\varphi'(l)=0\)</span> 正是混合特征系的
+自然边界条件，故 <span class="arithmatex">\(\sum\varphi_k\sin(b_kx)\)</span> 在 <span class="arithmatex">\([0,l]\)</span> 上一致收敛到 <span class="arithmatex">\(\widetilde\varphi\)</span>；同时
+<span class="arithmatex">\(|\varphi_k|=O(k^{-3})\)</span>，<span class="arithmatex">\(\sum|\varphi_k|&lt;\infty\)</span>，绝对一致收敛，因此
+<span class="arithmatex">\(u(x,0)=x+\widetilde\varphi(x)=x^2/(2l)\)</span> 在闭区间上逐点成立。源项级数
+<span class="arithmatex">\(\sum f_k\sin(b_kx)=g\)</span> 逐点成立（<span class="arithmatex">\(g(0)=0\)</span>，且 <span class="arithmatex">\(g\)</span> 关于 <span class="arithmatex">\(x=l\)</span> 的偶延拓在 <span class="arithmatex">\(x=l\)</span> 连续）。
+对任意 <span class="arithmatex">\(t&gt;0\)</span>，</p>
+<div class="arithmatex">\[
+b_k^2|u_k(t)|\le\frac{|f_k|}{a^2}+b_k^2|\varphi_k|e^{-a^2b_k^2t},
+\]</div>
+<p>右端可求和（<span class="arithmatex">\(|f_k|=O(k^{-2})\)</span>，指数项衰减），故可逐项求导两次，</p>
+<div class="arithmatex">\[
+u_t-a^2u_{xx}
+=\sum_{k=0}^\infty\bigl(u_k'+a^2b_k^2u_k\bigr)\sin(b_kx)
+=\sum_{k=0}^\infty f_k\sin(b_kx)=x(l-x).
+\]</div>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：把 <span class="arithmatex">\(t=0\)</span> 代入热核缩放或核表达式</summary>
+<p><strong>错在哪</strong>：写出 <span class="arithmatex">\(E(x,0)=(4\pi a^2\cdot0)^{-n/2}e^{-\cdots}\)</span>，或用缩放式
+<span class="arithmatex">\(E(x,t)=t^{-n/2}E(x/\sqrt t,1)\)</span> 在 <span class="arithmatex">\(t=0\)</span> 处取值。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(t=0\)</span> 处热核没有普通函数意义，<span class="arithmatex">\(E(x,0)\)</span> 只在分布意义下等于 <span class="arithmatex">\(\delta(x)\)</span>；
+缩放式与质量积分都要求 <span class="arithmatex">\(t&gt;0\)</span>，直接代 <span class="arithmatex">\(t=0\)</span> 会出现零除。</p>
+<p><strong>正确做法</strong>：涉及 <span class="arithmatex">\(t\to0\)</span> 时一律写成分布极限 <span class="arithmatex">\(E(\cdot,t)\to\delta\)</span>，用试验函数配对
+（4.3 节）；要谈点态值时只在 <span class="arithmatex">\(t&gt;0\)</span> 的范围内使用核公式。</p>
+</details>
+<details class="note">
+<summary>卡点二：全空间上不加函数类声明就谈唯一性、稳定性</summary>
+<p><strong>错在哪</strong>：把有界柱域极值原理直接搬到 <span class="arithmatex">\(\mathbb R\times[0,T]\)</span>，声称全空间 Cauchy 问题
+无条件唯一；或在无界域上省略 <span class="arithmatex">\(|u|\le B\)</span> 这类有界条件。</p>
+<p><strong>为什么错</strong>：全空间没有侧边，闭区域上最大点未必存在，极值原理不能直接套用。热方程在
+无界域上确实存在有界类之外的非唯一解（增长过快的解），唯一性结论依赖函数类。</p>
+<p><strong>正确做法</strong>：先声明解属于有界类（或给定的增长阶），再用有限矩形屏障函数压住差值，
+令半宽 <span class="arithmatex">\(L\to\infty\)</span> 得到估计（4.9 节）。写定理和做题时，函数类条件必须与结论同时出现。</p>
+</details>
+<details class="note">
+<summary>卡点三：末时刻 <span class="arithmatex">\(t=T\)</span> 把时间导数按右导数取成零</summary>
+<p><strong>错在哪</strong>：在极值原理证明的最大点 <span class="arithmatex">\((x_1,T)\)</span> 写 <span class="arithmatex">\(\partial_tu(x_1,T)=0\)</span>，
+理由是"末时刻不能再向前演化"。</p>
+<p><strong>为什么错</strong>：时间只定义到 <span class="arithmatex">\(T\)</span>，不存在 <span class="arithmatex">\(T+h\)</span> 的函数值，右导数无从谈起；
+最大点处只能与过去时刻 <span class="arithmatex">\(T-h\)</span> 比较。按左差商</p>
+<div class="arithmatex">\[
+u_t(x_1,T)=\lim_{h\downarrow0}\frac{u(x_1,T)-u(x_1,T-h)}{h}\ge0,
+\]</div>
+<p>符号是非负，不是零。</p>
+<p><strong>正确做法</strong>：柱域末时刻一律使用左差商；空间内点最大点的二阶导数非正，两者配合得到
+<span class="arithmatex">\(u_t-a^2u_{xx}\ge0\)</span>，再与屏障的严格负号矛盾（4.7 节）。</p>
+</details>
+<details class="note">
+<summary>卡点四：两端零值谱与混合边界谱混用</summary>
+<p><strong>错在哪</strong>：右端条件是 <span class="arithmatex">\(u_x(l,t)=0\)</span> 时仍用整数频率 <span class="arithmatex">\(\sin(k\pi x/l)\)</span>；
+或右端是 <span class="arithmatex">\(u(l,t)=0\)</span> 时误用半整数频率 <span class="arithmatex">\(\sin((2k+1)\pi x/(2l))\)</span>。</p>
+<p><strong>为什么错</strong>：频率由边界条件决定。<span class="arithmatex">\(X(l)=0\)</span> 要求 <span class="arithmatex">\(\sin(\sqrt\mu l)=0\)</span>，给整数倍 <span class="arithmatex">\(\pi/l\)</span>；
+<span class="arithmatex">\(X'(l)=0\)</span> 要求 <span class="arithmatex">\(\cos(\sqrt\mu l)=0\)</span>，给半整数倍 <span class="arithmatex">\(\pi/(2l)\)</span>。两套正交系不能互换。</p>
+<p><strong>正确做法</strong>：先读题确认右端是函数值还是导数，再选特征系；正交性证明中的边界项
+在哪一端消失，与条件类型一一对应（4.10、4.14 节）。</p>
+</details>
+<details class="note">
+<summary>卡点五：非齐次边界直接用纯正弦级数展开</summary>
+<p><strong>错在哪</strong>：<span class="arithmatex">\(u(0,t)=\mu_1(t)\ne0\)</span>、<span class="arithmatex">\(u(l,t)=\mu_2(t)\ne0\)</span> 时，直接设
+<span class="arithmatex">\(u=\sum u_k(t)\sin(k\pi x/l)\)</span>，忽略正弦项在两端恒为零。</p>
+<p><strong>为什么错</strong>：纯正弦项无法表示非零端点温度；而且边界提升函数的时间导数会改变源项，
+初值也要同步减去提升函数，漏掉任何一项都不满足原方程。</p>
+<p><strong>正确做法</strong>：先作边界齐次化 <span class="arithmatex">\(v=\mu_1+(x/l)(\mu_2-\mu_1)\)</span>，<span class="arithmatex">\(\widetilde u=u-v\)</span>，
+同步写出新源项 <span class="arithmatex">\(\widetilde f=f-v_t+a^2v_{xx}\)</span> 与新初值
+<span class="arithmatex">\(\widetilde\varphi=\varphi-v(x,0)\)</span>，对齐次化后的问题再用特征系（4.11 节）。</p>
+</details>
+<details class="note">
+<summary>卡点六：Duhamel 积分的端点项与扩散时间写错</summary>
+<p><strong>错在哪</strong>：把受迫部分写成 <span class="arithmatex">\(\int_0^t e^{-a^2\mu_k s}f_k(t-s)\,ds\)</span> 这类变量错位形式；
+或忘记变上限求导多出的端点项 <span class="arithmatex">\(U(x,t,t)=f(x,t)\)</span>。</p>
+<p><strong>为什么错</strong>：时刻 <span class="arithmatex">\(\tau\)</span> 输入的热量只扩散 <span class="arithmatex">\(t-\tau\)</span> 时间，模态因子应为
+<span class="arithmatex">\(e^{-a^2\mu_k(t-\tau)}\)</span>；积分上限随 <span class="arithmatex">\(t\)</span> 移动，Leibniz 公式产生当前时刻的源项，
+积分内只保留扩散项。</p>
+<p><strong>正确做法</strong>：先写 <span class="arithmatex">\(u_2=\int_0^t U(x,t,\tau)\,d\tau\)</span>，求导拆成
+<span class="arithmatex">\(U(x,t,t)+\int_0^t U_t\,d\tau\)</span>，再分别用初值条件和齐次方程（4.6、4.12 节）。</p>
+</details>
+<details class="note">
+<summary>卡点七：Gauss 核积分常数与 Fourier 归一化对不上</summary>
+<p><strong>错在哪</strong>：反演热核时把 <span class="arithmatex">\((2\pi)^{-n}\)</span> 漏掉，或 Gauss 积分公式的系数记错，
+导致前因子不是 <span class="arithmatex">\((4\pi a^2t)^{-n/2}\)</span>。</p>
+<p><strong>为什么错</strong>：Fourier 变换采用 <span class="arithmatex">\(\widehat f(\xi)=\int e^{-ix\cdot\xi}f(x)\,dx\)</span>，
+逆变换带 <span class="arithmatex">\((2\pi)^{-n}\)</span>；Gauss 公式
+<span class="arithmatex">\(\int e^{-A|\xi|^2+ix\cdot\xi}d\xi=(\pi/A)^{n/2}e^{-|x|^2/(4A)}\)</span>。
+两条归一化约定必须同时满足，前因子由两者相乘得到。</p>
+<p><strong>正确做法</strong>：反演时先写 <span class="arithmatex">\((2\pi)^{-n}\)</span> 再代 Gauss 公式，展开核对
+<span class="arithmatex">\((2\pi)^{-n}(\pi/(a^2t))^{n/2}=(4\pi a^2t)^{-n/2}\)</span>；卷积定理 <span class="arithmatex">\(\widehat{f*g}=\widehat f\widehat g\)</span>、
+乘积公式 <span class="arithmatex">\(\widehat{fg}=(2\pi)^{-n}\widehat f*\widehat g\)</span> 按第 3 章约定使用。</p>
+</details>
+<details class="note">
+<summary>卡点八：角点相容性与初值恢复的范围</summary>
+<p><strong>错在哪</strong>：要求解在整个闭矩形上连续，却不检查 <span class="arithmatex">\(\varphi(0)=\mu_1(0)\)</span>、<span class="arithmatex">\(\varphi(l)=\mu_2(0)\)</span>；
+或在端点 <span class="arithmatex">\(x=0,l\)</span> 处声称正弦级数逐点恢复初值。</p>
+<p><strong>为什么错</strong>：若初值在端点与边值不相等（如底角处一侧为零、另一侧随时间趋于非零值），
+闭矩形上不存在连续解；正弦级数每项在端点为零，端点级数和恒为零，只能在区间内部连续点
+由 Fourier 收敛定理恢复初值。</p>
+<p><strong>正确做法</strong>：先核对两个底角的相容条件；不相容时只在 <span class="arithmatex">\(0&lt;x&lt;l\)</span> 内讨论初值恢复，
+内点收敛由分段光滑奇延拓的 Fourier 收敛与热衰减因子保证（4.13 节）。
+右端给导数条件时，相应相容条件是 <span class="arithmatex">\(\varphi'(l)=\mu_2(0)\)</span>，其中 <span class="arithmatex">\(\mu_2\)</span> 是右端导数的边值函数。
+求解前先把两个底角的相容条件写出来核对；若不匹配，就把连续性要求放宽到开区间，
+并在验证部分说明初值在哪一端、哪一类条件上只能按内点极限理解。</p>
+</details>
+<details class="note">
+<summary>卡点九：时空 <span class="arithmatex">\(\delta\)</span> 当普通积分直接配对</summary>
+<p><strong>错在哪</strong>：写 <span class="arithmatex">\(\int\delta(x,t)f(x)\,dx=f(0)\)</span> 后就把时间变量丢掉，或直接对 <span class="arithmatex">\(\delta(x,t)\)</span>
+作普通积分运算。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(\delta(x,t)\)</span> 是时空广义函数，先在空间方向配对后剩下的仍是时刻原点的
+Dirac 分布 <span class="arithmatex">\(f(0)\delta(t)\)</span>，不是普通常数。</p>
+<p><strong>正确做法</strong>：用乘积磨光核 <span class="arithmatex">\(J_\varepsilon^{(n)}(x)J_\varepsilon^{(1)}(t)\)</span> 逼近，先积空间、
+再用时间试验函数检验两个极限（4.5 节）。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">从点热源到衰减模态的一条链</p>
+<p>本章沿同一条主线展开：热方程只含一阶时间导数，定解需要一个初始条件；点热源的扩散规律
+由 Gauss 型基本解 <span class="arithmatex">\(E(x,t)\)</span> 给出，任意初值与热源经卷积（及 Duhamel 积分）叠加成全空间解；
+有界柱域上靠弱极值原理控制最值，全空间则必须在有界类内借助屏障函数得到唯一性与稳定性；
+有限区间上把解展开为特征函数乘衰减时间因子的级数，模态系数由正交性投影求出。</p>
+<p>做题时按固定顺序推进：<strong>先认问题类型</strong>（全空间 Cauchy / 有限区间边初值 / 混合边界）→
+<strong>核对函数类与边界类型</strong>（有界性、Dirichlet 还是 Neumann）→ <strong>选基本解卷积或特征系展开</strong> →
+<strong>补边界齐次化与模态 ODE</strong> → <strong>最后验证方程、边界与初值的收敛依据</strong>。
+跨章工具上：空间 Fourier 变换、卷积与磨光逼近分别引用第 2、3 章的结论；
+极值原理的比较方法与第 5 章椭圆型极值原理对照学习，但注意时间方向与抛物边界的差别。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-pde-ch5-elliptic-2.html"><span class="pager-label">← 上一章</span><span class="pager-title">第 5 章 椭圆型方程（二）</span></a><a class="pager-item next" href="2027-01-01-pde-ch7-wave.html"><span class="pager-label">下一章 →</span><span class="pager-title">第 7 章 波动方程（一）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本章要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 热传导方程的模型导出与定解条件</a></li>
+<li><a href="#42-fourier-61">4.2 热基本解的 Fourier 构造（定理 6.1）</a></li>
+<li><a href="#43-dirac">4.3 热核的缩放、质量为一与趋于 Dirac 分布</a></li>
+<li><a href="#44-61">4.4 时空点源的分布验证（定理 6.1 的配对验证）</a></li>
+<li><a href="#45-61">4.5 引理 6.1 的证明</a></li>
+<li><a href="#46-cauchy-66">4.6 全空间 Cauchy 问题的卷积表示（含定理 6.6 的一般验证）</a></li>
+<li><a href="#47-62">4.7 弱极值原理的证明（定理 6.2）</a></li>
+<li><a href="#48-63">4.8 有界区间边初值问题的唯一性与稳定性（定理 6.3）</a></li>
+<li><a href="#49-cauchy-64">4.9 全空间有界类 Cauchy 问题的唯一性与稳定性（定理 6.4）</a></li>
+<li><a href="#410-65">4.10 分离变量法：特征值分类与正交性（定理 6.5）</a></li>
+<li><a href="#411">4.11 非齐次边界的齐次化</a></li>
+<li><a href="#412-duhamel-66">4.12 受迫模态：常数变易法与区间 Duhamel（定理 6.6 的区间形式）</a></li>
+<li><a href="#413">4.13 级数解的收敛性验证</a></li>
+<li><a href="#414">4.14 混合边界（左端零值、右端导数为零）的半整数谱</a></li>
+<li><a href="#415-l2-67">4.15 正弦系的 \(L^2\) 完备性证明（定理 6.7）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

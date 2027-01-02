@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程库 · 与风同频</title>
+<meta name="description" content="按课程组织的笔记：每门课有独立主页，含章节目录、章节文章与相关知识点。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">与风同频</a>
+
+    <form class="topsearch" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="index.html">首页</a>
+      <a class="active" href="courses.html">课程库</a>
+      <a class="" href="topics.html">专题库</a>
+      <a class="" href="search.html">搜索</a>
+      <a class="" href="about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page">
+  <header class="page-head">
+    <h1>课程库</h1>
+    <p class="page-sub">按课程组织的长篇笔记。每门课有独立主页，里面是完整章节目录、各章文章、最近更新记录与相关知识点。</p>
+  </header>
+  <section class="kb-section"><div class="kb-section-head"><h2>已开设</h2><span class="kb-section-sub">2 门</span></div><div class="course-grid"><a class="course-card status-active" href="courses/shulifangcheng.html"><div class="course-card-top"><h3>数理方程</h3><span class="course-status">已开设</span></div><p class="course-en">Partial Differential Equations</p><p class="course-desc">以广义函数与 Fourier 变换为工具，讲偏微分方程的一般理论：基本解与方程分类，椭圆型方程的极值原理、Green 函数与 Poisson 核，抛物型方程的热核与极值原理，波动方程的行波、能量与唯一性。</p><p class="course-meta">9 章 · 1 篇通读版 · 约 189628 字 · 最近更新 2027-01-01</p></a>
+<a class="course-card status-active" href="courses/changweifenfangcheng.html"><div class="course-card-top"><h3>常微分方程</h3><span class="course-status">已开设</span></div><p class="course-en">Ordinary Differential Equations</p><p class="course-desc">一阶方程的初等解法、存在唯一性理论、高阶线性方程、线性微分方程组、定性与稳定性理论，附录为拉普拉斯变换。</p><p class="course-meta">6 章 · 1 篇通读版 · 约 72272 字 · 最近更新 2027-01-01</p></a></div></section><section class="kb-section"><div class="kb-section-head"><h2>规划中</h2><span class="kb-section-sub">8 门</span></div><div class="course-grid"><a class="course-card status-planned" href="courses/shuxuefenxi.html"><div class="course-card-top"><h3>数学分析</h3><span class="course-status">规划中</span></div><p class="course-en">Mathematical Analysis</p><p class="course-desc">极限、连续、微分与积分的严格基础，含实数系、函数列与函数项级数、含参量积分与重积分。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/gaodengdaishu.html"><div class="course-card-top"><h3>高等代数</h3><span class="course-status">规划中</span></div><p class="course-en">Advanced Linear Algebra</p><p class="course-desc">线性空间、线性变换、矩阵的标准形、二次型与内积空间。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/shibianhanshu.html"><div class="course-card-top"><h3>实变函数</h3><span class="course-status">规划中</span></div><p class="course-en">Real Analysis</p><p class="course-desc">Lebesgue 测度与积分、可测函数、收敛定理与 L^p 空间。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/gailvlun.html"><div class="course-card-top"><h3>概率论</h3><span class="course-status">规划中</span></div><p class="course-en">Probability Theory</p><p class="course-desc">概率空间、随机变量及其分布、数字特征、极限定理。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/shulitongji.html"><div class="course-card-top"><h3>数理统计</h3><span class="course-status">规划中</span></div><p class="course-en">Mathematical Statistics</p><p class="course-desc">抽样分布、参数估计、假设检验与置信区间。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/suijiguocheng.html"><div class="course-card-top"><h3>随机过程</h3><span class="course-status">规划中</span></div><p class="course-en">Stochastic Processes</p><p class="course-desc">布朗运动、鞅、Poisson 过程、Markov 链与随机积分初步。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/fanhanfenxi.html"><div class="course-card-top"><h3>泛函分析</h3><span class="course-status">规划中</span></div><p class="course-en">Functional Analysis</p><p class="course-desc">赋范空间、Hahn–Banach 定理、一致有界原理、弱收敛与算子谱理论。</p><p class="course-meta">规划中，暂无笔记</p></a>
+<a class="course-card status-planned" href="courses/youhualilun.html"><div class="course-card-top"><h3>优化理论</h3><span class="course-status">规划中</span></div><p class="course-en">Optimization Theory</p><p class="course-desc">凸集与凸函数、最优化条件、对偶理论，以及梯度法与拟牛顿法等数值方法。</p><p class="course-meta">规划中，暂无笔记</p></a></div></section>
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

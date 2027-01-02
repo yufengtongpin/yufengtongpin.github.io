@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 拉普拉斯变换 · 与风同频</title>
+<meta name="description" content="定义单边拉普拉斯变换，推导线性性质、导数像公式与卷积定理，给出用变换求解常系数线性方程初值问题的完整流程与例题。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/changweifenfangcheng.html">常微分方程</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a></li><li><a href="2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a></li><li><a href="2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a></li><li><a href="2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a></li><li><a href="2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a></li><li class="current"><a href="2027-01-01-ode-appendix-laplace.html" aria-current="page">附录 拉普拉斯变换</a></li><li class="rail-full"><a href="2027-01-01-ode-full.html">常微分方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/changweifenfangcheng.html">常微分方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">常微分方程</span>
+      <h1 class="note-title">附录 拉普拉斯变换</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 3103 字</span>
+        <span class="dot">·</span>
+        <span>预计 9 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=拉普拉斯变换">拉普拉斯变换</a><a class="tag tag-click" href="../search.html?tag=像函数">像函数</a><a class="tag tag-click" href="../search.html?tag=导数像公式">导数像公式</a><a class="tag tag-click" href="../search.html?tag=卷积定理">卷积定理</a><a class="tag tag-click" href="../search.html?tag=部分分式分解">部分分式分解</a><a class="tag tag-click" href="../search.html?tag=常系数线性方程初值问题">常系数线性方程初值问题</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-ode-full.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>对常系数线性微分方程的初值问题，直接积分或用齐次解加特解的做法，需要先处理齐次方程再求特解，初值条件最后用来定任意常数。
+拉普拉斯变换把 <span class="arithmatex">\(t\)</span> 域的微分方程变成 <span class="arithmatex">\(s\)</span> 域关于 <span class="arithmatex">\(X(s)\)</span> 的代数方程，初值条件在取变换的过程中自动进入像函数；解出 <span class="arithmatex">\(X(s)\)</span> 后再反演回 <span class="arithmatex">\(x(t)\)</span>。
+与第三章 4.2 节、4.4 节的常系数线性方程特征根解法相比，变换法不必先求齐次通解。</p>
+<p>它特别适合从 <span class="arithmatex">\(t=0\)</span> 出发、右端可以写成初等函数或分段函数的常系数线性方程初值问题。</p>
+<h3 id="12">1.2 什么问题适合用变换</h3>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>是否适合</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常系数线性齐次或非齐次方程初值问题</td>
+<td>适合</td>
+<td>导数像公式把求导变成乘 <span class="arithmatex">\(s\)</span>，初值自动进入像函数</td>
+</tr>
+<tr>
+<td>右端含分段函数、延迟函数</td>
+<td>适合</td>
+<td>配合时域平移性质与查表反演</td>
+</tr>
+<tr>
+<td>变系数方程</td>
+<td>一般不适合</td>
+<td>像函数方程仍含导数，代数化不彻底</td>
+</tr>
+<tr>
+<td>从 <span class="arithmatex">\(t=t_0\neq 0\)</span> 出发的初值问题</td>
+<td>需平移</td>
+<td>单边变换默认 <span class="arithmatex">\(t\ge 0\)</span>，起点非零先作时间平移</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><strong>拉普拉斯变换</strong>（Laplace transform，单边）：设 <span class="arithmatex">\(x\)</span> 在 <span class="arithmatex">\([0,+\infty)\)</span> 上有定义，<span class="arithmatex">\(s\)</span> 为复参数，工程与本课程常用实 <span class="arithmatex">\(s\)</span>；
+  <span class="arithmatex">\(x(t)\)</span> 称原像函数，<span class="arithmatex">\(X(s)\)</span> 称像函数，其定义为</li>
+</ul>
+<div class="arithmatex">\[
+X(s)=\mathcal{L}[x(t)]=\int_0^{+\infty} e^{-st}x(t)\,dt.
+\]</div>
+<ul>
+<li>
+<p><strong>指数阶</strong>（exponential order）：存在常数 <span class="arithmatex">\(M&gt;0\)</span>、<span class="arithmatex">\(c\in\mathbb{R}\)</span>，使 <span class="arithmatex">\(|x(t)|\le M e^{ct}\)</span> 对一切充分大的 <span class="arithmatex">\(t\)</span> 成立。</p>
+</li>
+<li>
+<p><strong>逆变换</strong>（inverse Laplace transform）：若 <span class="arithmatex">\(\mathcal{L}[x(t)]=X(s)\)</span>，记 <span class="arithmatex">\(x(t)=\mathcal{L}^{-1}[X(s)]\)</span>。</p>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">关于变换存在的条件</p>
+<p>本附录只给出变换的基本定义，存在的函数类条件取"分段连续且指数阶"这一通行表述；连续性与有界性的具体边界要求（是否允许有限个第一类间断、
+是否要求在每个有限区间上只有有限个间断点）<code>[待核]</code>。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自变量</td>
+<td><span class="arithmatex">\(t\)</span></td>
+<td><span class="arithmatex">\(t\ge 0\)</span>，与第一章至第三章的自变量 <span class="arithmatex">\(x\)</span> 不同</td>
+</tr>
+<tr>
+<td>未知函数</td>
+<td><span class="arithmatex">\(x(t)\)</span></td>
+<td>与第四章向量 <span class="arithmatex">\(\boldsymbol{x}(t)\)</span> 无关</td>
+</tr>
+<tr>
+<td>像函数</td>
+<td><span class="arithmatex">\(X(s)=\mathcal{L}[x(t)]\)</span></td>
+<td><span class="arithmatex">\(s\)</span> 为变换参数</td>
+</tr>
+<tr>
+<td>初值</td>
+<td><span class="arithmatex">\(x_0=x(0)\)</span>，<span class="arithmatex">\(x_1=x'(0)\)</span>，…，<span class="arithmatex">\(x_k=x^{(k)}(0)\)</span></td>
+<td>下标阶数与导数阶数对应；避开第一章积分因子 <span class="arithmatex">\(\mu\)</span>、第三章特征根 <span class="arithmatex">\(\lambda\)</span> 等已占用符号</td>
+</tr>
+<tr>
+<td>卷积</td>
+<td><span class="arithmatex">\((x*g)(t)\)</span></td>
+<td>两个原像函数的卷积，定义见 4.5 节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 A.1（变换的存在性与收敛半平面）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(x\)</span> 在每个有限区间 <span class="arithmatex">\([0,A]\)</span> 上分段连续，且为指数阶：存在 <span class="arithmatex">\(M&gt;0\)</span>、<span class="arithmatex">\(c\in\mathbb{R}\)</span>，使 <span class="arithmatex">\(|x(t)|\le M e^{ct}\)</span>。</p>
+<p><strong>结论</strong>：积分 <span class="arithmatex">\(X(s)=\int_0^{+\infty}e^{-st}x(t)\,dt\)</span> 在 <span class="arithmatex">\(\operatorname{Re}(s)&gt;c\)</span> 的半平面内绝对收敛，
+且在该半平面的任意有界子域上一致收敛。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 A.2（导数像公式）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(x\)</span> 连续可微，<span class="arithmatex">\(x'\)</span> 分段连续且指数阶；<span class="arithmatex">\(s\)</span> 取自定理 A.1 的收敛半平面。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+\mathcal{L}[x'(t)]=sX(s)-x(0),
+\]</div>
+<p>一般地，若 <span class="arithmatex">\(x,x',\dots,x^{(n-1)}\)</span> 连续，<span class="arithmatex">\(x^{(n)}\)</span> 分段连续且指数阶，则</p>
+<div class="arithmatex">\[
+\mathcal{L}[x^{(n)}(t)]=s^n X(s)-s^{n-1}x(0)-s^{n-2}x'(0)-\cdots-x^{(n-1)}(0).
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 A.3（卷积定理）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(x,g\)</span> 分段连续且指数阶，卷积 <span class="arithmatex">\((x*g)(t)=\int_0^t x(\tau)g(t-\tau)\,d\tau\)</span> 有定义。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+\mathcal{L}[(x*g)(t)]=X(s)G(s),
+\]</div>
+<p>即时域卷积对应像函数乘积；反之 <span class="arithmatex">\(X(s)G(s)\)</span> 的逆变换为 <span class="arithmatex">\((x*g)(t)\)</span>。</p>
+</div>
+<div class="admonition lemma">
+<p class="admonition-title">引理 A.1（线性性质与频域平移）</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(x,g\)</span> 的变换在 <span class="arithmatex">\(\operatorname{Re}(s)&gt;c\)</span> 内存在，<span class="arithmatex">\(a,b\)</span> 为常数。</p>
+<p><strong>结论</strong>：</p>
+<div class="arithmatex">\[
+\mathcal{L}[a x(t)+b g(t)]=aX(s)+bG(s),
+\]</div>
+<div class="arithmatex">\[
+\mathcal{L}[e^{at}x(t)]=X(s-a).
+\]</div>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-a1">4.1 存在性估计（定理 A.1）</h3>
+<p>由指数阶估计，当 <span class="arithmatex">\(|x(t)|\le M e^{ct}\)</span> 时，</p>
+<div class="arithmatex">\[
+\int_0^{+\infty}|e^{-st}x(t)|\,dt\le M\int_0^{+\infty}e^{-(s-c)t}\,dt=\frac{M}{s-c}\quad (s&gt;c).
+\]</div>
+<p>右端为有限数，故积分绝对收敛；在 <span class="arithmatex">\(\operatorname{Re}(s)\ge c+\delta\)</span>（<span class="arithmatex">\(\delta&gt;0\)</span>）上同一上界一致成立，故一致收敛。</p>
+<h3 id="42-a2">4.2 导数像公式（定理 A.2）</h3>
+<p>由分部积分：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\mathcal{L}[x'(t)]
+&amp;=\int_0^{+\infty}e^{-st}x'(t)\,dt\\
+&amp;=\left[e^{-st}x(t)\right]_0^{+\infty}+s\int_0^{+\infty}e^{-st}x(t)\,dt.
+\end{aligned}
+\]</div>
+<p>在 <span class="arithmatex">\(\operatorname{Re}(s)&gt;c\)</span> 上 <span class="arithmatex">\(e^{-st}x(t)\to 0\)</span>（指数阶被 <span class="arithmatex">\(e^{-st}\)</span> 压过），边界项在 <span class="arithmatex">\(+\infty\)</span> 处取值为 <span class="arithmatex">\(0\)</span>，
+在 <span class="arithmatex">\(t=0\)</span> 处取值 <span class="arithmatex">\(x(0)\)</span>，故</p>
+<div class="arithmatex">\[
+\mathcal{L}[x'(t)]=sX(s)-x(0).
+\]</div>
+<p>对 <span class="arithmatex">\(x''\)</span> 把 <span class="arithmatex">\(x'\)</span> 当作上式中的 <span class="arithmatex">\(x\)</span>：</p>
+<div class="arithmatex">\[
+\mathcal{L}[x''(t)]=s\mathcal{L}[x'(t)]-x'(0)=s^2X(s)-sx(0)-x'(0).
+\]</div>
+<p>逐阶迭代，得到 <span class="arithmatex">\(n\)</span> 阶公式右端依次为 <span class="arithmatex">\(s^{n-1}x(0),s^{n-2}x'(0),\dots,x^{(n-1)}(0)\)</span>。</p>
+<h3 id="43">4.3 常用变换表</h3>
+<table>
+<thead>
+<tr>
+<th>原像 <span class="arithmatex">\(x(t)\)</span>（<span class="arithmatex">\(t\ge 0\)</span>）</th>
+<th>像函数 <span class="arithmatex">\(X(s)\)</span></th>
+<th>收敛半平面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(1/s\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(t\)</span></td>
+<td><span class="arithmatex">\(1/s^2\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(t^n\)</span>（<span class="arithmatex">\(n\in\mathbb{N}^+\)</span>）</td>
+<td><span class="arithmatex">\(n!/s^{n+1}\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(e^{at}\)</span></td>
+<td><span class="arithmatex">\(1/(s-a)\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;\operatorname{Re}(a)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sin at\)</span></td>
+<td><span class="arithmatex">\(a/(s^2+a^2)\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\cos at\)</span></td>
+<td><span class="arithmatex">\(s/(s^2+a^2)\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sinh at\)</span></td>
+<td><span class="arithmatex">\(a/(s^2-a^2)\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;\lvert\operatorname{Re}(a)\rvert\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\cosh at\)</span></td>
+<td><span class="arithmatex">\(s/(s^2-a^2)\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;\lvert\operatorname{Re}(a)\rvert\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(t e^{at}\)</span></td>
+<td><span class="arithmatex">\(1/(s-a)^2\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Re}(s)&gt;\operatorname{Re}(a)\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-a1">4.4 线性性质与频域平移（引理 A.1）</h3>
+<p>线性由积分对被积函数的线性直接得到。频域平移：</p>
+<div class="arithmatex">\[
+\mathcal{L}[e^{at}x(t)]=\int_0^{+\infty}e^{-st}e^{at}x(t)\,dt=\int_0^{+\infty}e^{-(s-a)t}x(t)\,dt=X(s-a).
+\]</div>
+<h3 id="45-a3">4.5 卷积定理（定理 A.3）</h3>
+<p>展开卷积：</p>
+<div class="arithmatex">\[
+\mathcal{L}[(x*g)(t)]=\int_0^{+\infty}e^{-st}\left(\int_0^t x(\tau)g(t-\tau)\,d\tau\right)dt.
+\]</div>
+<p>积分域为 <span class="arithmatex">\(0\le\tau\le t&lt;+\infty\)</span>，交换积分次序（分段连续、指数阶保证可积）：</p>
+<div class="arithmatex">\[
+=\int_0^{+\infty}x(\tau)\left(\int_\tau^{+\infty}e^{-st}g(t-\tau)\,dt\right)d\tau.
+\]</div>
+<p>对内层作换元 <span class="arithmatex">\(u=t-\tau\)</span>：</p>
+<div class="arithmatex">\[
+\int_\tau^{+\infty}e^{-st}g(t-\tau)\,dt=e^{-s\tau}\int_0^{+\infty}e^{-su}g(u)\,du=e^{-s\tau}G(s).
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\mathcal{L}[(x*g)(t)]=G(s)\int_0^{+\infty}e^{-s\tau}x(\tau)\,d\tau=X(s)G(s).
+\]</div>
+<h3 id="46">4.6 反演的一般步骤</h3>
+<ol>
+<li>把 <span class="arithmatex">\(X(s)\)</span> 作部分分式分解，拆成变换表中已有的基本分式，如 <span class="arithmatex">\(1/(s-a)\)</span>、<span class="arithmatex">\(1/(s-a)^k\)</span>、<span class="arithmatex">\((s-a)/((s-a)^2+b^2)\)</span>、
+   <span class="arithmatex">\(b/((s-a)^2+b^2)\)</span> 等。</li>
+<li>逐项查表得原像；重根 <span class="arithmatex">\(1/(s-a)^k\)</span> 对应 <span class="arithmatex">\(t^{k-1}e^{at}/(k-1)!\)</span>（由频域平移与 <span class="arithmatex">\(t^{k-1}\)</span> 的像得到）。</li>
+<li>若分解后出现乘积 <span class="arithmatex">\(X(s)G(s)\)</span>，用卷积定理反演为 <span class="arithmatex">\((x*g)(t)\)</span>。</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">逆变换的唯一性</p>
+<p>通行表述中，分段连续且指数阶的两个函数若像函数相等，则二者在连续点处相等。该唯一性在何种函数类上逐点成立（例如是否只在连续点处成立、间断点处如何取值）<code>[待核]</code>。</p>
+</div>
+<h3 id="47">4.7 初值问题的求解流程</h3>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>操作</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>写出方程与初值条件 <span class="arithmatex">\(x(0),x'(0),\dots\)</span></td>
+<td>定理 A.2 需要各阶初值</td>
+</tr>
+<tr>
+<td>2</td>
+<td>方程两边取拉普拉斯变换，用定理 A.2 替换各阶导数</td>
+<td>导数像公式</td>
+</tr>
+<tr>
+<td>3</td>
+<td>代入初值，得到关于 <span class="arithmatex">\(X(s)\)</span> 的代数方程并解出 <span class="arithmatex">\(X(s)\)</span></td>
+<td>线性性质</td>
+</tr>
+<tr>
+<td>4</td>
+<td>部分分式分解，查表反演得 <span class="arithmatex">\(x(t)\)</span></td>
+<td>4.6 节</td>
+</tr>
+<tr>
+<td>5</td>
+<td>代回原方程与初值条件验证</td>
+<td>见例题验证</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 A.1 · 齐次二阶常系数方程初值问题</p>
+<p><strong>题目</strong>：求解初值问题 <span class="arithmatex">\(x''+3x'+2x=0\)</span>，<span class="arithmatex">\(x(0)=1\)</span>，<span class="arithmatex">\(x'(0)=-1\)</span>。</p>
+<p><strong>思路</strong>：方程是二阶常系数齐次线性方程，两边取变换后，<span class="arithmatex">\(x''\)</span> 与 <span class="arithmatex">\(x'\)</span> 由定理 A.2 换成含 <span class="arithmatex">\(X(s)\)</span> 与初值的表达式，得到代数方程。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对 <span class="arithmatex">\(x''+3x'+2x=0\)</span> 两边取变换。由定理 A.2：</p>
+<div class="arithmatex">\[
+\mathcal{L}[x'']=s^2X(s)-sx(0)-x'(0),\qquad
+\mathcal{L}[x']=sX(s)-x(0).
+\]</div>
+<p><strong>第 2 步</strong>：代入 <span class="arithmatex">\(x(0)=1\)</span>，<span class="arithmatex">\(x'(0)=-1\)</span>，得</p>
+<div class="arithmatex">\[
+s^2X(s)-s+1+3\bigl(sX(s)-1\bigr)+2X(s)=0.
+\]</div>
+<p><strong>第 3 步</strong>：整理关于 <span class="arithmatex">\(X(s)\)</span> 的代数方程：</p>
+<div class="arithmatex">\[
+(s^2+3s+2)X(s)=s+2,
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+X(s)=\frac{s+2}{(s+1)(s+2)}=\frac{1}{s+1}.
+\]</div>
+<p><strong>第 4 步</strong>：查表（<span class="arithmatex">\(e^{at}\leftrightarrow 1/(s-a)\)</span>，取 <span class="arithmatex">\(a=-1\)</span>）得 <span class="arithmatex">\(x(t)=e^{-t}\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(x(t)=e^{-t}\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(x'(t)=-e^{-t}\)</span>，<span class="arithmatex">\(x''(t)=e^{-t}\)</span>。代入方程左端：</p>
+<div class="arithmatex">\[
+x''+3x'+2x=e^{-t}-3e^{-t}+2e^{-t}=0,
+\]</div>
+<p>满足方程；<span class="arithmatex">\(x(0)=1\)</span>，<span class="arithmatex">\(x'(0)=-1\)</span>，与初值一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 A.2 · 非齐次二阶常系数方程初值问题</p>
+<p><strong>题目</strong>：求解初值问题 <span class="arithmatex">\(x''-2x'+x=1\)</span>，<span class="arithmatex">\(x(0)=0\)</span>，<span class="arithmatex">\(x'(0)=0\)</span>。</p>
+<p><strong>思路</strong>：右端为常数，取变换后是 <span class="arithmatex">\(1/s\)</span>；解出 <span class="arithmatex">\(X(s)\)</span> 后作部分分式分解，含二重极点 <span class="arithmatex">\((s-1)^2\)</span>，按 4.6 节分项反演。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：两边取变换，右端 <span class="arithmatex">\(\mathcal{L}[1]=1/s\)</span>：</p>
+<div class="arithmatex">\[
+s^2X(s)-sx(0)-x'(0)-2\bigl(sX(s)-x(0)\bigr)+X(s)=\frac{1}{s}.
+\]</div>
+<p><strong>第 2 步</strong>：代入 <span class="arithmatex">\(x(0)=0\)</span>，<span class="arithmatex">\(x'(0)=0\)</span>，得</p>
+<div class="arithmatex">\[
+(s^2-2s+1)X(s)=\frac{1}{s},
+\]</div>
+<p>即</p>
+<div class="arithmatex">\[
+X(s)=\frac{1}{s(s-1)^2}.
+\]</div>
+<p><strong>第 3 步</strong>：部分分式分解。设</p>
+<div class="arithmatex">\[
+\frac{1}{s(s-1)^2}=\frac{A}{s}+\frac{B}{s-1}+\frac{C}{(s-1)^2}.
+\]</div>
+<p>通分后比较分子：<span class="arithmatex">\(1=A(s-1)^2+Bs(s-1)+Cs\)</span>。令 <span class="arithmatex">\(s=0\)</span> 得 <span class="arithmatex">\(A=1\)</span>；令 <span class="arithmatex">\(s=1\)</span> 得 <span class="arithmatex">\(C=1\)</span>；比较 <span class="arithmatex">\(s^2\)</span> 系数 <span class="arithmatex">\(A+B=0\)</span> 得 <span class="arithmatex">\(B=-1\)</span>。故</p>
+<div class="arithmatex">\[
+X(s)=\frac{1}{s}-\frac{1}{s-1}+\frac{1}{(s-1)^2}.
+\]</div>
+<p><strong>第 4 步</strong>：逐项查表反演：<span class="arithmatex">\(1/s\leftrightarrow 1\)</span>，<span class="arithmatex">\(1/(s-1)\leftrightarrow e^t\)</span>，
+<span class="arithmatex">\(1/(s-1)^2\leftrightarrow t e^t\)</span>，故</p>
+<div class="arithmatex">\[
+x(t)=1-e^t+t e^t.
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(x(t)=1-e^t+t e^t\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(x(0)=1-1+0=0\)</span>；<span class="arithmatex">\(x'(t)=-e^t+e^t+t e^t=t e^t\)</span>，<span class="arithmatex">\(x'(0)=0\)</span>；<span class="arithmatex">\(x''(t)=e^t+t e^t\)</span>。代入左端：</p>
+<div class="arithmatex">\[
+x''-2x'+x=(e^t+t e^t)-2t e^t+(1-e^t+t e^t)=1,
+\]</div>
+<p>与右端一致；初值条件也满足。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：导数像公式的初值项漏项或错位</summary>
+<p><strong>错在哪</strong>：<span class="arithmatex">\(n\)</span> 阶公式右端写成 <span class="arithmatex">\(s^nX(s)-x(0)-x'(0)-\cdots\)</span>，漏掉 <span class="arithmatex">\(s\)</span> 的幂次；或把 <span class="arithmatex">\(x'(0)\)</span> 对应到 <span class="arithmatex">\(s^{n-1}\)</span> 项。</p>
+<p><strong>为什么错</strong>：每一阶分部积分都保留一个边界项，<span class="arithmatex">\(x^{(k)}(0)\)</span> 对应 <span class="arithmatex">\(s^{n-1-k}\)</span> 项；幂次随导数阶数递减，不能错位。</p>
+<p><strong>正确做法</strong>：先写一阶 <span class="arithmatex">\(\mathcal{L}[x']=sX(s)-x(0)\)</span>，再逐阶迭代；每阶核对 <span class="arithmatex">\(x^{(k)}(0)\)</span> 前面的 <span class="arithmatex">\(s\)</span> 幂次为 <span class="arithmatex">\(s^{n-1-k}\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：部分分式分解后不核对极点与系数</summary>
+<p><strong>错在哪</strong>：分解出的分式个数与极点重数不符，或重根处系数未用代入法求出就直接反演。</p>
+<p><strong>为什么错</strong>：单极点 <span class="arithmatex">\(a\)</span> 对应一项 <span class="arithmatex">\(A/(s-a)\)</span>，<span class="arithmatex">\(k\)</span> 重极点 <span class="arithmatex">\(a\)</span> 对应 <span class="arithmatex">\(A_1/(s-a)+\cdots+A_k/(s-a)^k\)</span>；少一项就无法用查表反演。</p>
+<p><strong>正确做法</strong>：先列出全部极点及其重数，按重数写满分式；通分后代入特殊 <span class="arithmatex">\(s\)</span> 值（极点处、<span class="arithmatex">\(s=0\)</span>）定系数，最后比较系数复核。</p>
+</details>
+<details class="note">
+<summary>卡点三：混淆时域平移与频域平移</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(e^{at}x(t)\)</span> 的像写成 <span class="arithmatex">\(e^{-as}X(s)\)</span>，或把延迟 <span class="arithmatex">\(x(t-\tau)\)</span> 的像写成 <span class="arithmatex">\(X(s-a)\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(e^{at}\)</span> 出现在时域是振幅指数增长，对应像函数平移 <span class="arithmatex">\(X(s-a)\)</span>；延迟 <span class="arithmatex">\(\tau\)</span> 对应因子 <span class="arithmatex">\(e^{-s\tau}X(s)\)</span>，两者来源不同。</p>
+<p><strong>正确做法</strong>：记住引理 A.1 的频域平移 <span class="arithmatex">\(\mathcal{L}[e^{at}x(t)]=X(s-a)\)</span>；
+延迟性质另记 <span class="arithmatex">\(\mathcal{L}[x(t-\tau)H(t-\tau)]=e^{-s\tau}X(s)\)</span>（<span class="arithmatex">\(H\)</span> 为单位阶跃函数），不要互换。</p>
+</details>
+<details class="note">
+<summary>卡点四：取变换前没写全初值条件</summary>
+<p><strong>错在哪</strong>：方程只给了 <span class="arithmatex">\(x(0)\)</span>，就直接对二阶方程取变换，漏掉 <span class="arithmatex">\(x'(0)\)</span> 对应的项。</p>
+<p><strong>为什么错</strong>：定理 A.2 的 <span class="arithmatex">\(n\)</span> 阶公式需要 <span class="arithmatex">\(x(0),x'(0),\dots,x^{(n-1)}(0)\)</span> 全部初值；缺一个就解不出唯一的 <span class="arithmatex">\(X(s)\)</span>。</p>
+<p><strong>正确做法</strong>：取变换前先按方程阶数列出所需全部初值；题目未给时，先用 <span class="arithmatex">\(x(0),x'(0)\)</span> 等符号代入，反演后再结合初值定解。</p>
+</details>
+<details class="note">
+<summary>卡点五：分部积分的无穷远边界项未处理</summary>
+<p><strong>错在哪</strong>：写 <span class="arithmatex">\(\int e^{-st}x'(t)dt\)</span> 时直接去掉边界项，不说明 <span class="arithmatex">\(e^{-st}x(t)\to 0\)</span> 的依据。</p>
+<p><strong>为什么错</strong>：边界项是否消失依赖收敛半平面上的指数阶估计；不在 <span class="arithmatex">\(\operatorname{Re}(s)&gt;c\)</span> 上时，<span class="arithmatex">\(e^{-st}x(t)\)</span> 可能不趋于零。</p>
+<p><strong>正确做法</strong>：先声明 <span class="arithmatex">\(s\)</span> 取在定理 A.1 的收敛半平面内，
+由指数阶估计 <span class="arithmatex">\(|x(t)|\le M e^{ct}\)</span> 与 <span class="arithmatex">\(\operatorname{Re}(s)&gt;c\)</span> 得到 <span class="arithmatex">\(e^{-st}x(t)\to 0\)</span>，再写边界项为零。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">一条主线：微分方程 → <span class="arithmatex">\(s\)</span> 域代数方程 → 反演回 <span class="arithmatex">\(t\)</span> 域</p>
+<p>拉普拉斯变换处理常系数线性方程初值问题的固定流程是：取变换（导数变乘 <span class="arithmatex">\(s\)</span>、初值自动进入）→ 解 <span class="arithmatex">\(X(s)\)</span> 的代数方程 → 部分分式分解并查表反演 → 代回验证。
+核心工具是定理 A.2 的导数像公式、4.3 节的常用变换表与定理 A.3 的卷积定理；反演时先拆分式、再查基本表，乘积形式用卷积回到时域。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-ode-ch5-stability.html"><span class="pager-label">← 上一章</span><span class="pager-title">第五章 定性与稳定性理论</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 什么问题适合用变换</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-a1">4.1 存在性估计（定理 A.1）</a></li>
+<li><a href="#42-a2">4.2 导数像公式（定理 A.2）</a></li>
+<li><a href="#43">4.3 常用变换表</a></li>
+<li><a href="#44-a1">4.4 线性性质与频域平移（引理 A.1）</a></li>
+<li><a href="#45-a3">4.5 卷积定理（定理 A.3）</a></li>
+<li><a href="#46">4.6 反演的一般步骤</a></li>
+<li><a href="#47">4.7 初值问题的求解流程</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

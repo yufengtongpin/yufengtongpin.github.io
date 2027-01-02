@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 高阶微分方程 · 与风同频</title>
+<meta name="description" content="从可降阶方程入手，系统给出常系数齐次与非齐次线性方程的特征根法和待定系数法、欧拉方程换元、朗斯基行列式判别、齐次线性方程降阶与常数变易法，并给出 Bessel 方程的两类幂级数解。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/changweifenfangcheng.html">常微分方程</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a></li><li><a href="2027-01-01-ode-ch2-general-theory.html">第二章 一阶微分方程的一般理论</a></li><li class="current"><a href="2027-01-01-ode-ch3-higher-order.html" aria-current="page">第三章 高阶微分方程</a></li><li><a href="2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a></li><li><a href="2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a></li><li><a href="2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a></li><li class="rail-full"><a href="2027-01-01-ode-full.html">常微分方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/changweifenfangcheng.html">常微分方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">常微分方程</span>
+      <h1 class="note-title">第三章 高阶微分方程</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 7795 字</span>
+        <span class="dot">·</span>
+        <span>预计 22 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=高阶微分方程">高阶微分方程</a><a class="tag tag-click" href="../search.html?tag=可降阶">可降阶</a><a class="tag tag-click" href="../search.html?tag=常系数线性方程">常系数线性方程</a><a class="tag tag-click" href="../search.html?tag=欧拉方程">欧拉方程</a><a class="tag tag-click" href="../search.html?tag=朗斯基行列式">朗斯基行列式</a><a class="tag tag-click" href="../search.html?tag=常数变易法">常数变易法</a><a class="tag tag-click" href="../search.html?tag=Bessel方程">Bessel方程</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-ode-full.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>第一章处理的是一阶方程；实际问题中出现的往往是二阶或更高阶方程，例如力学中的牛顿第二定律给出 <span class="arithmatex">\(m y''=F(x,y,y')\)</span>，振动与电路问题则给出二阶常系数线性方程。
+高阶方程的一般存在唯一性理论见第二章定理 2.1，本章只回答两个问题：</p>
+<p><strong>哪些高阶方程可以靠降阶或特定代数手续写出通解？</strong></p>
+<p>主线有两条：第一条是<strong>降阶</strong>——把高阶方程通过变量代换化成一阶方程，再用第一章的方法求解；第二条是<strong>线性方程的结构方法</strong>——常系数齐次方程用特征根法，
+非齐次方程用待定系数法或常数变易法，并用朗斯基行列式判断解组是否构成基本解组。</p>
+<h3 id="12">1.2 拿到方程怎么认</h3>
+<p>面对一个高阶方程，先看缺不缺项、系数是不是常数、右端呈什么形状，再按下表选手法：</p>
+<table>
+<thead>
+<tr>
+<th>方程的形状</th>
+<th>类型</th>
+<th>第一步做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(y''=f(x,y')\)</span></td>
+<td>缺因变量 <span class="arithmatex">\(y\)</span> 的二阶</td>
+<td>令 <span class="arithmatex">\(r=y'=r(x)\)</span>，降为一阶 <span class="arithmatex">\(r'=f(x,r)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(y''=f(y,y')\)</span></td>
+<td>缺自变量 <span class="arithmatex">\(x\)</span> 的二阶</td>
+<td>令 <span class="arithmatex">\(r=y'=r(y)\)</span>，<span class="arithmatex">\(y''=r\,\dfrac{dr}{dy}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(y''+a_1 y'+a_2 y=0\)</span></td>
+<td>二阶常系数齐次</td>
+<td>解特征方程 <span class="arithmatex">\(\lambda^2+a_1\lambda+a_2=0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f(x)=P_m(x)e^{rx}\)</span></td>
+<td>非齐次，多项式乘指数</td>
+<td>设 <span class="arithmatex">\(y^*=x^k Q_m(x)e^{rx}\)</span>，<span class="arithmatex">\(k\)</span> 为 <span class="arithmatex">\(r\)</span> 的特征根重数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f(x)=e^{\alpha x}[P_l\cos\beta x+Q_m\sin\beta x]\)</span></td>
+<td>非齐次，指数乘三角函数</td>
+<td>设 <span class="arithmatex">\(y^*=x^k e^{\alpha x}[M_n\cos\beta x+N_n\sin\beta x]\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x^n y^{(n)}+a_1x^{n-1}y^{(n-1)}+\cdots+a_n y=f(x)\)</span></td>
+<td>欧拉方程</td>
+<td>令 <span class="arithmatex">\(t=\ln\lvert x\rvert\)</span>，化为常系数线性方程</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(F(x,y^{(k)},\dots,y^{(n)})=0\)</span></td>
+<td>缺因变量的高阶</td>
+<td>令 <span class="arithmatex">\(z=y^{(k)}\)</span>，降为 <span class="arithmatex">\(n-k\)</span> 阶</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(F(y,y',\dots,y^{(n)})=0\)</span></td>
+<td>缺自变量的高阶</td>
+<td>令 <span class="arithmatex">\(r=y'=r(y)\)</span>，逐阶用 <span class="arithmatex">\(y''=r\,dr/dy\)</span> 替换</td>
+</tr>
+<tr>
+<td>齐次线性方程已知一个非零解</td>
+<td>降阶</td>
+<td>用 4.7 的降阶公式求第二解</td>
+</tr>
+<tr>
+<td>非齐次线性方程</td>
+<td>常数变易</td>
+<td>齐次通解的常数换成待定函数</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><span class="arithmatex">\(n\)</span> 阶线性微分方程（<span class="arithmatex">\(n\)</span>th-order linear equation）：形如</li>
+</ul>
+<div class="arithmatex">\[
+y^{(n)}+a_1(x)y^{(n-1)}+\cdots+a_{n-1}(x)y'+a_n(x)y=f(x)
+\]</div>
+<p>的方程。当 <span class="arithmatex">\(f(x)\equiv 0\)</span> 时称为<strong>齐次线性方程</strong>，当 <span class="arithmatex">\(f(x)\not\equiv 0\)</span> 时称为<strong>非齐次线性方程</strong>。本章自变量记为 <span class="arithmatex">\(x\)</span>，
+未知函数记为 <span class="arithmatex">\(y=y(x)\)</span>。</p>
+<ul>
+<li>
+<p><strong>线性相关与线性无关</strong>（linear dependence / independence）：设 <span class="arithmatex">\(y_1(x),\dots,y_n(x)\)</span> 是区间 <span class="arithmatex">\(I\)</span> 上的 <span class="arithmatex">\(n\)</span> 个函数。
+  若存在不全为零的常数 <span class="arithmatex">\(C_1,\dots,C_n\)</span>，使 <span class="arithmatex">\(\sum_{i=1}^n C_i y_i(x)\equiv 0\)</span> 于 <span class="arithmatex">\(I\)</span> 上成立，则称它们线性相关；否则称线性无关。</p>
+</li>
+<li>
+<p><strong>基本解组</strong>（fundamental set of solutions）：齐次线性方程的 <span class="arithmatex">\(n\)</span> 个线性无关解构成一个基本解组，其线性组合就是齐次通解。</p>
+</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性方程系数</td>
+<td><span class="arithmatex">\(a_1(x),\dots,a_n(x)\)</span>，右端 <span class="arithmatex">\(f(x)\)</span></td>
+<td>常系数时省略自变量，记作 <span class="arithmatex">\(a_1,\dots,a_n\)</span></td>
+</tr>
+<tr>
+<td>待定多项式</td>
+<td><span class="arithmatex">\(Q_m(x)\)</span>（<span class="arithmatex">\(m\)</span> 次）</td>
+<td>与第一章一阶线性方程右端的 <span class="arithmatex">\(Q(x)\)</span> 无关，二者只是同字母不同对象</td>
+</tr>
+<tr>
+<td>特征根</td>
+<td><span class="arithmatex">\(\lambda\)</span>，重数 <span class="arithmatex">\(k\)</span></td>
+<td>共轭复根写作 <span class="arithmatex">\(\alpha\pm i\beta\)</span></td>
+</tr>
+<tr>
+<td>朗斯基行列式</td>
+<td><span class="arithmatex">\(W(x)\)</span></td>
+<td>随本章自变量 <span class="arithmatex">\(x\)</span>；第四章方程组中记 <span class="arithmatex">\(W(t)\)</span></td>
+</tr>
+<tr>
+<td>降阶代换变量</td>
+<td><span class="arithmatex">\(r=y'\)</span></td>
+<td>避开第一章已占用的 <span class="arithmatex">\(p=y'\)</span>（隐式方程参数），本节不把 <span class="arithmatex">\(p\)</span> 另作他用</td>
+</tr>
+<tr>
+<td>微分算子</td>
+<td><span class="arithmatex">\(D=\dfrac{d}{dt}\)</span></td>
+<td>仅在 4.5 欧拉方程一节使用，其中 <span class="arithmatex">\(t=\ln\lvert x\rvert\)</span></td>
+</tr>
+<tr>
+<td>叠加常数</td>
+<td><span class="arithmatex">\(C_1,C_2,\dots\)</span></td>
+<td>任意常数；待定函数记作 <span class="arithmatex">\(C_1(x),C_2(x)\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.1（朗斯基行列式与线性相关性）</p>
+<p><strong>一句话</strong>：对齐次线性方程，解组线性无关当且仅当朗斯基行列式处处不为零；对一般方程，线性相关只能推出行列式恒为零，反之不成立。</p>
+<p>设 <span class="arithmatex">\(y_1(x),\dots,y_n(x)\)</span> 是区间 <span class="arithmatex">\(I\)</span> 上齐次线性方程</p>
+<div class="arithmatex">\[
+y^{(n)}+a_1(x)y^{(n-1)}+\cdots+a_n(x)y=0
+\]</div>
+<p>的 <span class="arithmatex">\(n\)</span> 个解，其中 <span class="arithmatex">\(a_i(x)\)</span> 在 <span class="arithmatex">\(I\)</span> 上连续 <code>[待核]</code>（系数连续性这一条件按通行表述补上，与第二章定理 2.1 的存在唯一性条件口径一致）。记朗斯基行列式</p>
+<div class="arithmatex">\[
+W(x)=\begin{vmatrix}
+y_1 &amp; y_2 &amp; \cdots &amp; y_n\\
+y_1' &amp; y_2' &amp; \cdots &amp; y_n'\\
+\vdots &amp; \vdots &amp; &amp; \vdots\\
+y_1^{(n-1)} &amp; y_2^{(n-1)} &amp; \cdots &amp; y_n^{(n-1)}
+\end{vmatrix}
+\]</div>
+<p>则：</p>
+<ul>
+<li><span class="arithmatex">\(y_1,\dots,y_n\)</span> 线性无关 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(W(x)\not\equiv 0\)</span> 于 <span class="arithmatex">\(I\)</span> 上；</li>
+<li>存在 <span class="arithmatex">\(x_0\in I\)</span> 使 <span class="arithmatex">\(W(x_0)=0\)</span> <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(W(x)\equiv 0\)</span> 于 <span class="arithmatex">\(I\)</span> 上；</li>
+<li>对一般的（非齐次或非线性）方程，线性相关只能推出 <span class="arithmatex">\(W(x)\equiv 0\)</span>，<span class="arithmatex">\(W\equiv 0\)</span> 不能反推线性相关。</li>
+</ul>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.2（二阶齐次线性方程由已知一解求第二解）</p>
+<p><strong>一句话</strong>：已知齐次二阶方程的一个非零解 <span class="arithmatex">\(y_1\)</span>，用一个积分公式就能写出与其线性无关的第二解。</p>
+<p>设 <span class="arithmatex">\(y_1(x)\not\equiv 0\)</span> 是方程 <span class="arithmatex">\(y''+a_1(x)y'+a_2(x)y=0\)</span> 在区间 <span class="arithmatex">\(I\)</span> 上的解，<span class="arithmatex">\(a_1(x)\)</span> 连续，则</p>
+<div class="arithmatex">\[
+y_2(x)=y_1(x)\int \frac{1}{y_1^2(x)}e^{-\int a_1(x)\,dx}\,dx
+\]</div>
+<p>与 <span class="arithmatex">\(y_1\)</span> 线性无关，是方程的第二解。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.3（Sturm 分离定理）</p>
+<p><strong>一句话</strong>：二阶齐次线性方程的两个线性无关非零解，零点互相交错：一个解的任意两个相邻零点之间，必有另一个解的一个零点。</p>
+<p>设 <span class="arithmatex">\(\varphi(x),\psi(x)\)</span> 是方程 <span class="arithmatex">\(y''+a_1(x)y'+a_2(x)y=0\)</span> 的两个线性无关解，<span class="arithmatex">\(a_1(x),a_2(x)\)</span> 连续。
+若 <span class="arithmatex">\(x_1,x_2\)</span> 是 <span class="arithmatex">\(\varphi\)</span> 的两个相邻零点（<span class="arithmatex">\(x_1&lt;x_2\)</span>，且 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((x_1,x_2)\)</span> 内无零点），
+则 <span class="arithmatex">\(\psi\)</span> 在开区间 <span class="arithmatex">\((x_1,x_2)\)</span> 内至少有一个零点。此外，<span class="arithmatex">\(\varphi\)</span> 与 <span class="arithmatex">\(\psi\)</span> 不可能在同一点同时为零。</p>
+<p><strong>证明</strong>：见例 3.6（该例即本定理的完整证明）。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 两类可降阶方程</h3>
+<p><strong>第一类：<span class="arithmatex">\(y''=f(x,y')\)</span>，缺因变量 <span class="arithmatex">\(y\)</span>。</strong></p>
+<p>令 <span class="arithmatex">\(r=y'=r(x)\)</span>，则 <span class="arithmatex">\(y''=r'\)</span>，方程化为一阶方程</p>
+<div class="arithmatex">\[
+r'=f(x,r)
+\]</div>
+<p>按第一章 1.2 节的类型识别表选定一阶解法，解出 <span class="arithmatex">\(r=\varphi(x,C_1)\)</span>，再由 <span class="arithmatex">\(y'=r\)</span> 积分得</p>
+<div class="arithmatex">\[
+y=\int \varphi(x,C_1)\,dx+C_2
+\]</div>
+<p><strong>第二类：<span class="arithmatex">\(y''=f(y,y')\)</span>，缺自变量 <span class="arithmatex">\(x\)</span>。</strong></p>
+<p>令 <span class="arithmatex">\(r=y'=r(y)\)</span>，把 <span class="arithmatex">\(r\)</span> 看作 <span class="arithmatex">\(y\)</span> 的函数。由复合函数求导法则，</p>
+<div class="arithmatex">\[
+y''=\frac{dr}{dx}=\frac{dr}{dy}\cdot\frac{dy}{dx}=r\,\frac{dr}{dy}
+\]</div>
+<p>代入后方程化为一阶方程</p>
+<div class="arithmatex">\[
+r\,\frac{dr}{dy}=f(y,r)
+\]</div>
+<p>解出 <span class="arithmatex">\(r=\psi(y,C_1)\)</span> 后，由 <span class="arithmatex">\(dy/dx=r\)</span> 分离变量得</p>
+<div class="arithmatex">\[
+\frac{dy}{\psi(y,C_1)}=dx
+\]</div>
+<p>两边积分即可得到通解。注意第二类中 <span class="arithmatex">\(r\)</span> 是 <span class="arithmatex">\(y\)</span> 的函数，不能再写成 <span class="arithmatex">\(r(x)\)</span>，否则 <span class="arithmatex">\(y''\)</span> 的表达式会出错。</p>
+<h3 id="42">4.2 二阶常系数齐次线性方程</h3>
+<p>设方程为</p>
+<div class="arithmatex">\[
+y''+a_1 y'+a_2 y=0
+\]</div>
+<p>尝试指数解 <span class="arithmatex">\(y=e^{\lambda x}\)</span>，代入得 <span class="arithmatex">\((\lambda^2+a_1\lambda+a_2)e^{\lambda x}=0\)</span>，故 <span class="arithmatex">\(\lambda\)</span> 满足特征方程</p>
+<div class="arithmatex">\[
+\lambda^2+a_1\lambda+a_2=0
+\]</div>
+<p>按特征根的三种情形写出通解：</p>
+<ul>
+<li>
+<p><strong>两不同实根</strong> <span class="arithmatex">\(\lambda_1\neq\lambda_2\)</span>：两个解 <span class="arithmatex">\(e^{\lambda_1x},e^{\lambda_2x}\)</span> 线性无关，</p>
+<div class="arithmatex">\[
+y=C_1e^{\lambda_1x}+C_2e^{\lambda_2x}
+\]</div>
+</li>
+<li>
+<p><strong>重根</strong> <span class="arithmatex">\(\lambda_1=\lambda_2=\lambda\)</span>：<span class="arithmatex">\(e^{\lambda x}\)</span> 只有一个，第二解由定理 3.2 公式得到（<span class="arithmatex">\(a_1=-2\lambda\)</span>），</p>
+<div class="arithmatex">\[
+y=(C_1+C_2x)e^{\lambda x}
+\]</div>
+</li>
+<li>
+<p><strong>共轭复根</strong> <span class="arithmatex">\(\lambda_{1,2}=\alpha\pm i\beta\)</span>：复值解 <span class="arithmatex">\(e^{(\alpha+i\beta)x}\)</span> 与 <span class="arithmatex">\(e^{(\alpha-i\beta)x}\)</span> 线
+  性无关，取实部、虚部得到实值解</p>
+<div class="arithmatex">\[
+y=e^{\alpha x}\bigl(C_1\cos\beta x+C_2\sin\beta x\bigr)
+\]</div>
+</li>
+</ul>
+<h3 id="43">4.3 待定系数法的两种右端类型</h3>
+<p>非齐次方程的通解等于齐次通解加一个非齐次特解 <span class="arithmatex">\(y^*\)</span>。当右端是多项式、指数、三角函数的乘积时，可按右端形状直接设出 <span class="arithmatex">\(y^*\)</span> 的形式，再比较系数定出待定多项式。</p>
+<p><strong>类型 I：<span class="arithmatex">\(f(x)=P_m(x)e^{rx}\)</span>，其中 <span class="arithmatex">\(P_m(x)\)</span> 是 <span class="arithmatex">\(m\)</span> 次多项式。</strong></p>
+<p>设特解形式为</p>
+<div class="arithmatex">\[
+y^*=x^k Q_m(x)e^{rx}
+\]</div>
+<p>其中 <span class="arithmatex">\(Q_m(x)\)</span> 是系数待定的 <span class="arithmatex">\(m\)</span> 次多项式，<span class="arithmatex">\(k\)</span> 是 <span class="arithmatex">\(r\)</span> 作为特征根的重数：</p>
+<ul>
+<li><span class="arithmatex">\(r\)</span> 不是特征根：<span class="arithmatex">\(k=0\)</span>；</li>
+<li><span class="arithmatex">\(r\)</span> 是单特征根：<span class="arithmatex">\(k=1\)</span>；</li>
+<li><span class="arithmatex">\(r\)</span> 是二重特征根：<span class="arithmatex">\(k=2\)</span>。</li>
+</ul>
+<p><strong>类型 II：<span class="arithmatex">\(f(x)=e^{\alpha x}[P_l(x)\cos\beta x+Q_m(x)\sin\beta x]\)</span>。</strong></p>
+<p>设特解形式为</p>
+<div class="arithmatex">\[
+y^*=x^k e^{\alpha x}\bigl[M_n(x)\cos\beta x+N_n(x)\sin\beta x\bigr]
+\]</div>
+<p>其中 <span class="arithmatex">\(n=\max\{l,m\}\)</span>，<span class="arithmatex">\(M_n,N_n\)</span> 都是系数待定的 <span class="arithmatex">\(n\)</span> 次多项式；<span class="arithmatex">\(k\)</span> 按 <span class="arithmatex">\(\alpha\pm i\beta\)</span> 是否为特征根取值：是特征根时 <span class="arithmatex">\(k=1\)</span>，
+不是特征根时 <span class="arithmatex">\(k=0\)</span>。</p>
+<div class="admonition note">
+<p class="admonition-title">为什么类型 II 要同时设余弦和正弦</p>
+<p>把 <span class="arithmatex">\(e^{\alpha x}\cos\beta x\)</span> 代入方程后，求导与合并同类项会同时产生余弦项和正弦项，只设余弦项无法让正弦项系数为零。因此即使右端只含余弦，
+特解中也必须同时包含 <span class="arithmatex">\(\cos\beta x\)</span> 与 <span class="arithmatex">\(\sin\beta x\)</span> 两个待定多项式。</p>
+</div>
+<h3 id="44-n">4.4 <span class="arithmatex">\(n\)</span> 阶常系数齐次线性方程</h3>
+<p>设方程为</p>
+<div class="arithmatex">\[
+y^{(n)}+a_1y^{(n-1)}+\cdots+a_{n-1}y'+a_n y=0
+\]</div>
+<p>特征方程为</p>
+<div class="arithmatex">\[
+\lambda^n+a_1\lambda^{n-1}+\cdots+a_{n-1}\lambda+a_n=0
+\]</div>
+<p>按特征根的类型写出通解中的对应项：</p>
+<ul>
+<li><strong>单实根</strong> <span class="arithmatex">\(\lambda\)</span>：对应项 <span class="arithmatex">\(C e^{\lambda x}\)</span>；</li>
+<li>
+<p><strong><span class="arithmatex">\(k\)</span> 重实根</strong> <span class="arithmatex">\(\lambda_0\)</span>：对应项</p>
+<div class="arithmatex">\[
+(C_1+C_2x+\cdots+C_k x^{k-1})e^{\lambda_0x}
+\]</div>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(k\)</span> 重共轭复根</strong> <span class="arithmatex">\(\alpha\pm i\beta\)</span>：对应项</p>
+<div class="arithmatex">\[
+e^{\alpha x}\Bigl[(C_1+C_2x+\cdots+C_kx^{k-1})\cos\beta x
++(D_1+D_2x+\cdots+D_kx^{k-1})\sin\beta x\Bigr]
+\]</div>
+</li>
+</ul>
+<p>把全部特征根对应的项相加，即得 <span class="arithmatex">\(n\)</span> 阶方程的齐次通解。</p>
+<h3 id="45">4.5 欧拉方程</h3>
+<p>欧拉方程（Euler equation）形如</p>
+<div class="arithmatex">\[
+x^n y^{(n)}+a_1x^{n-1}y^{(n-1)}+\cdots+a_{n-1}xy'+a_n y=f(x)
+\]</div>
+<p><strong>换元手续</strong>：在 <span class="arithmatex">\(x&gt;0\)</span> 上令 <span class="arithmatex">\(x=e^t\)</span>，即 <span class="arithmatex">\(t=\ln x\)</span>；在 <span class="arithmatex">\(x&lt;0\)</span> 上令 <span class="arithmatex">\(x=-e^t\)</span>，即 <span class="arithmatex">\(t=\ln\lvert x\rvert\)</span>。
+两种情形下都有 <span class="arithmatex">\(\dfrac{dx}{dt}=x\)</span>，从而</p>
+<div class="arithmatex">\[
+x\frac{d}{dx}=\frac{d}{dt} ,
+\]</div>
+<p>因此换元后得到的常系数方程与指标方程在 <span class="arithmatex">\(x&gt;0\)</span> 与 <span class="arithmatex">\(x&lt;0\)</span> 上完全相同。<span class="arithmatex">\(x=0\)</span> 是方程的奇点，不在 <span class="arithmatex">\(x=0\)</span> 上求解。</p>
+<p><strong>算子记法</strong>：换元后记 <span class="arithmatex">\(D=\dfrac{d}{dt}\)</span>（它就是换元前的 <span class="arithmatex">\(x\dfrac{d}{dx}\)</span>），则</p>
+<div class="arithmatex">\[
+xy'=Dy,\qquad x^2y''=D(D-1)y,\qquad x^3y'''=D(D-1)(D-2)y
+\]</div>
+<p>更高阶依此类推。代入后方程化为关于 <span class="arithmatex">\(y(t)\)</span> 的常系数线性方程，按 4.2、4.3 的方法求解，最后用 <span class="arithmatex">\(t=\ln|x|\)</span> 回代。</p>
+<p><strong>指标方程</strong>：设 <span class="arithmatex">\(y=x^k\)</span>，代入齐次欧拉方程，<span class="arithmatex">\(x^k\)</span> 可以约去，得到关于 <span class="arithmatex">\(k\)</span> 的指标方程</p>
+<div class="arithmatex">\[
+k(k-1)\cdots(k-n+1)+a_1k(k-1)\cdots(k-n+2)+\cdots+a_n=0
+\]</div>
+<p>按指标根的类型写出解的形式：</p>
+<ul>
+<li><strong>单根</strong> <span class="arithmatex">\(k_i\)</span>：对应项 <span class="arithmatex">\(C_i x^{k_i}\)</span>；</li>
+<li>
+<p><strong><span class="arithmatex">\(k_0\)</span> 为 <span class="arithmatex">\(m\)</span> 重实根</strong>：对应项</p>
+<div class="arithmatex">\[
+(C_1+C_2\ln|x|+\cdots+C_m\ln^{m-1}|x|)x^{k_0}
+\]</div>
+</li>
+<li>
+<p><strong>复根 <span class="arithmatex">\(k=\alpha\pm i\beta\)</span> 为 <span class="arithmatex">\(m\)</span> 重</strong>：对应项</p>
+<div class="arithmatex">\[
+x^\alpha\Bigl[(C_1+\cdots+C_m\ln^{m-1}|x|)\cos(\beta\ln|x|)
++(D_1+\cdots+D_m\ln^{m-1}|x|)\sin(\beta\ln|x|)\Bigr]
+\]</div>
+</li>
+</ul>
+<p>与 4.4 常系数情形相比，差别只在于把 <span class="arithmatex">\(e^{\lambda x}\)</span> 换成 <span class="arithmatex">\(x^k\)</span>，把 <span class="arithmatex">\(x\)</span> 的幂次因子换成 <span class="arithmatex">\(\ln|x|\)</span> 的幂次因子。</p>
+<h3 id="46">4.6 朗斯基行列式的性质</h3>
+<p>对齐次 <span class="arithmatex">\(n\)</span> 阶方程 <span class="arithmatex">\(y^{(n)}+a_1(x)y^{(n-1)}+\cdots+a_n(x)y=0\)</span>，设 <span class="arithmatex">\(y_1,\dots,y_n\)</span> 是 <span class="arithmatex">\(n\)</span> 个解。对 <span class="arithmatex">\(W(x)\)</span> 求导时，
+按行列式求导法则逐行求导；前 <span class="arithmatex">\(n-1\)</span> 个被求导的行与其上一行成比例，对应行列式为零，只剩最后一行被求导的行列式。
+利用原方程把 <span class="arithmatex">\(y_i^{(n)}\)</span> 替换为 <span class="arithmatex">\(-a_1(x)y_i^{(n-1)}-\cdots-a_n(x)y_i\)</span>，按最后一行展开后得到</p>
+<div class="arithmatex">\[
+W'(x)=-a_1(x)W(x)
+\]</div>
+<p>这是关于 <span class="arithmatex">\(W\)</span> 的一阶线性方程，解出</p>
+<div class="arithmatex">\[
+W(x)=W(x_0)\exp\!\left(-\int_{x_0}^{x}a_1(s)\,ds\right)
+\]</div>
+<p>指数因子恒不为零，故 <span class="arithmatex">\(W(x)\)</span> 是否为零完全由 <span class="arithmatex">\(W(x_0)\)</span> 决定：某一点为零则处处为零，某一点非零则处处非零。这正是定理 3.1 中"齐次时充要"的依据。</p>
+<h3 id="47">4.7 齐次线性方程由已知解降阶</h3>
+<p><strong>缺因变量的高阶降阶</strong>：方程形如 <span class="arithmatex">\(F(x,y^{(k)},y^{(k+1)},\dots,y^{(n)})=0\)</span>，不含低于 <span class="arithmatex">\(k\)</span> 阶的导数。令 <span class="arithmatex">\(z=y^{(k)}\)</span>，
+方程化为 <span class="arithmatex">\(n-k\)</span> 阶方程 <span class="arithmatex">\(F(x,z,z',\dots,z^{(n-k)})=0\)</span>；解出 <span class="arithmatex">\(z\)</span> 后再积分 <span class="arithmatex">\(k\)</span> 次回代得到 <span class="arithmatex">\(y\)</span>。</p>
+<p><strong>缺自变量的高阶降阶</strong>：方程形如 <span class="arithmatex">\(F(y,y',\dots,y^{(n)})=0\)</span>，不含 <span class="arithmatex">\(x\)</span>。令 <span class="arithmatex">\(r=y'=r(y)\)</span>，逐阶使用</p>
+<div class="arithmatex">\[
+y''=r\,\frac{dr}{dy},\qquad
+y'''=\frac{d}{dy}\!\left(r\,\frac{dr}{dy}\right)r
+\]</div>
+<p>把方程化为关于 <span class="arithmatex">\(r(y)\)</span> 的方程。</p>
+<p><strong>已知一解的降阶（定理 3.2 的推导）</strong>：设 <span class="arithmatex">\(y_1(x)\not\equiv0\)</span> 是 <span class="arithmatex">\(y''+a_1(x)y'+a_2(x)y=0\)</span> 的解，
+令 <span class="arithmatex">\(y=y_1\int z\,dx\)</span>（即 <span class="arithmatex">\(y'=y_1' \int z\,dx+y_1 z\)</span>）。代入原方程，含 <span class="arithmatex">\(\int z\,dx\)</span> 的项因 <span class="arithmatex">\(y_1\)</span> 本身是解而相消，
+余下关于 <span class="arithmatex">\(z\)</span> 的一阶方程，不含 <span class="arithmatex">\(\int z\,dx\)</span> 项。解出 <span class="arithmatex">\(z=\dfrac{1}{y_1^2}e^{-\int a_1(x)\,dx}\)</span>，再积分即得定理 3.2 的第二解。</p>
+<h3 id="48">4.8 非齐次线性方程的常数变易法</h3>
+<p>设非齐次方程为</p>
+<div class="arithmatex">\[
+y^{(n)}+a_1(x)y^{(n-1)}+\cdots+a_n(x)y=f(x)
+\]</div>
+<p>Step 1：先求出对应齐次方程的通解 <span class="arithmatex">\(y=C_1y_1+\cdots+C_ny_n\)</span>，其中 <span class="arithmatex">\(y_1,\dots,y_n\)</span> 是基本解组。</p>
+<p>Step 2：把常数换成待定函数，设特解</p>
+<div class="arithmatex">\[
+y^*=C_1(x)y_1(x)+\cdots+C_n(x)y_n(x)
+\]</div>
+<p>Step 3：依次求到 <span class="arithmatex">\(n-1\)</span> 阶导数。为避免高阶导数中出现 <span class="arithmatex">\(C_i'(x)\)</span> 的复杂组合，在前 <span class="arithmatex">\(n-1\)</span> 阶导数中逐次令</p>
+<div class="arithmatex">\[
+\begin{cases}
+y_1(x)C_1'(x)+\cdots+y_n(x)C_n'(x)=0\\
+y_1'(x)C_1'(x)+\cdots+y_n'(x)C_n'(x)=0\\
+\qquad\cdots\\
+y_1^{(n-2)}(x)C_1'(x)+\cdots+y_n^{(n-2)}(x)C_n'(x)=0
+\end{cases}
+\]</div>
+<p>于是 <span class="arithmatex">\(y^{*(j)}\)</span> 的表达式中只含 <span class="arithmatex">\(C_i(x)\)</span>，不含 <span class="arithmatex">\(C_i'(x)\)</span>，<span class="arithmatex">\(j=0,1,\dots,n-1\)</span>。</p>
+<p>Step 4：对 <span class="arithmatex">\(y^{*(n-1)}\)</span> 再求一次导数得到 <span class="arithmatex">\(y^{*(n)}\)</span>，代回原方程，与上面 <span class="arithmatex">\(n-1\)</span> 个条件联立，
+得到关于 <span class="arithmatex">\(C_1'(x),\dots,C_n'(x)\)</span> 的 <span class="arithmatex">\(n\)</span> 阶线性代数方程组；系数行列式正是 <span class="arithmatex">\(W(x)\)</span>，基本解组保证 <span class="arithmatex">\(W(x)\neq 0\)</span>，故可解出各 <span class="arithmatex">\(C_i'(x)\)</span>，
+积分后回代即得非齐次特解。</p>
+<h3 id="49-bessel">4.9 Bessel 方程的幂级数解</h3>
+<p>Bessel 方程（Bessel equation）为</p>
+<div class="arithmatex">\[
+x^2y''+xy'+(x^2-n^2)y=0
+\]</div>
+<p>在 <span class="arithmatex">\(x=0\)</span> 附近用幂级数解法。当 <span class="arithmatex">\(n\)</span> 不为自然数时，指标方程给出两个线性无关的指标 <span class="arithmatex">\(n\)</span> 与 <span class="arithmatex">\(-n\)</span>，对应两个 Bessel 函数</p>
+<div class="arithmatex">\[
+J_n(x)=\sum_{k=0}^{\infty}\frac{(-1)^k}{k!\,\Gamma(n+k+1)}
+\left(\frac{x}{2}\right)^{2k+n}
+\]</div>
+<div class="arithmatex">\[
+J_{-n}(x)=\sum_{k=0}^{\infty}\frac{(-1)^k}{k!\,\Gamma(-n+k+1)}
+\left(\frac{x}{2}\right)^{2k-n}
+\]</div>
+<p>通解为 <span class="arithmatex">\(y=C_1J_n(x)+C_2J_{-n}(x)\)</span>。</p>
+<p>当 <span class="arithmatex">\(n\)</span> 为自然数时，<span class="arithmatex">\(J_n\)</span> 与 <span class="arithmatex">\(J_{-n}\)</span> 线性相关（相差常数倍），不能再作为两个基本解。第二解由定理 3.2 的降阶公式给出：
+方程写成 <span class="arithmatex">\(y''+\dfrac{1}{x}y'+\left(1-\dfrac{n^2}{x^2}\right)y=0\)</span>，即 <span class="arithmatex">\(a_1(x)=1/x\)</span>，故</p>
+<div class="arithmatex">\[
+y=J_n(x)\left[C_1+C_2\int \frac{1}{J_n^2(x)}e^{-\int \frac{1}{x}\,dx}\,dx\right]
+\]</div>
+<p><code>[待核]</code> 被积函数在 <span class="arithmatex">\(J_n(x)\)</span> 的零点处奇异，上式只在不含零点的区间上成立；具体区间需按所讨论的解的零点分布另行确定。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.1 · 可降阶的隐式方程（Clairaut 型）</p>
+<p><strong>题目</strong>：解方程 <span class="arithmatex">\(2y'^2(y-xy')=1\)</span>。</p>
+<p><strong>思路</strong>：先把方程解出 <span class="arithmatex">\(y\)</span>，整理成 <span class="arithmatex">\(y=xy'+f(y')\)</span> 的形式；再按第一章定理 1.3 的参数微分思想，令 <span class="arithmatex">\(r=y'\)</span> 为参数，两边对 <span class="arithmatex">\(x\)</span> 求导消去 <span class="arithmatex">\(y\)</span>，
+分别处理导数为零与因子为零两种分支。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：在 <span class="arithmatex">\(y'\neq 0\)</span> 处两边除以 <span class="arithmatex">\(2y'^2\)</span>，得</p>
+<div class="arithmatex">\[
+y=xy'+\frac{1}{2y'^2}
+\]</div>
+<p><strong>第 2 步</strong>：令 <span class="arithmatex">\(r=y'\)</span>，即 <span class="arithmatex">\(y=xr+\dfrac{1}{2r^2}\)</span>。两边对 <span class="arithmatex">\(x\)</span> 求导，注意 <span class="arithmatex">\(r\)</span> 是 <span class="arithmatex">\(x\)</span> 的函数：</p>
+<div class="arithmatex">\[
+r=r+x\frac{dr}{dx}-\frac{1}{r^3}\frac{dr}{dx}
+\]</div>
+<p>整理得</p>
+<div class="arithmatex">\[
+\left(x-\frac{1}{r^3}\right)\frac{dr}{dx}=0
+\]</div>
+<p><strong>第 3 步</strong>：分支一 <span class="arithmatex">\(\dfrac{dr}{dx}=0\)</span>，即 <span class="arithmatex">\(r=C\)</span>（<span class="arithmatex">\(C\neq 0\)</span>）。代回 <span class="arithmatex">\(y=xr+\dfrac{1}{2r^2}\)</span>，得通解</p>
+<div class="arithmatex">\[
+y=Cx+\frac{1}{2C^2}
+\]</div>
+<p><strong>第 4 步</strong>：分支二 <span class="arithmatex">\(x-\dfrac{1}{r^3}=0\)</span>，即 <span class="arithmatex">\(x=r^{-3}\)</span>。代回 <span class="arithmatex">\(y\)</span> 的表达式，</p>
+<div class="arithmatex">\[
+y=\frac{1}{r^2}+\frac{1}{2r^2}=\frac{3}{2r^2}
+\]</div>
+<p>这是参数形式的奇解（通解族的包络），参数为 <span class="arithmatex">\(r\neq 0\)</span>。</p>
+<p><strong>结果</strong>：通解为 <span class="arithmatex">\(y=Cx+\dfrac{1}{2C^2}\)</span>（<span class="arithmatex">\(C\neq 0\)</span> 任意常数）；奇解参数形式为 <span class="arithmatex">\(x=r^{-3},\ y=\dfrac{3}{2r^2}\)</span>。</p>
+<p><strong>验证</strong>：对通解求导得 <span class="arithmatex">\(y'=C\)</span>，代入原方程左端 <span class="arithmatex">\(2C^2(Cx+\frac{1}{2C^2}-xC)=2C^2\cdot\frac{1}{2C^2}=1\)</span>，与右端一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.2 · 在 <span class="arithmatex">\(x=1\)</span> 处展开的幂级数解</p>
+<p><strong>题目</strong>：解方程 <span class="arithmatex">\(xy''-2yy'+9x=0\)</span>，初值 <span class="arithmatex">\(y(1)=3\)</span>，在 <span class="arithmatex">\(x=1\)</span> 处展开为幂级数。</p>
+<p><strong>思路</strong>：特解不好直接猜，在 <span class="arithmatex">\(x=1\)</span> 邻域作 Taylor 幂级数，设 <span class="arithmatex">\(m=x-1\)</span>，把 <span class="arithmatex">\(x=1+m\)</span> 一并代入，按 <span class="arithmatex">\(m\)</span> 的幂次逐阶比较系数。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：设</p>
+<div class="arithmatex">\[
+y=3+a_1m+a_2m^2+a_3m^3+a_4m^4+\cdots
+\]</div>
+<p>逐阶求导得</p>
+<div class="arithmatex">\[
+y'=a_1+2a_2m+3a_3m^2+4a_4m^3+\cdots
+\]</div>
+<div class="arithmatex">\[
+y''=2a_2+6a_3m+12a_4m^2+\cdots
+\]</div>
+<p><strong>第 2 步</strong>：先算出三块乘积的展开式。<span class="arithmatex">\(xy''=(1+m)y''\)</span>：</p>
+<div class="arithmatex">\[
+xy''=2a_2+(2a_2+6a_3)m+(6a_3+12a_4)m^2+\cdots
+\]</div>
+<p><span class="arithmatex">\(yy'=\bigl(3+a_1m+a_2m^2+\cdots\bigr)\bigl(a_1+2a_2m+3a_3m^2+\cdots\bigr)\)</span>：</p>
+<div class="arithmatex">\[
+yy'=3a_1+(6a_2+a_1^2)m+(9a_3+3a_1a_2)m^2+\cdots
+\]</div>
+<p>以及 <span class="arithmatex">\(9x=9+9m\)</span>。</p>
+<p><strong>第 3 步</strong>：代入 <span class="arithmatex">\(xy''-2yy'+9x=0\)</span>，按 <span class="arithmatex">\(m\)</span> 的低次幂比较系数。</p>
+<p>常数项：</p>
+<div class="arithmatex">\[
+2a_2-6a_1+9=0
+\]</div>
+<p><span class="arithmatex">\(m\)</span> 一次项：</p>
+<div class="arithmatex">\[
+(2a_2+6a_3)-2(6a_2+a_1^2)+9=0
+\]</div>
+<p><span class="arithmatex">\(m\)</span> 二次项：</p>
+<div class="arithmatex">\[
+(6a_3+12a_4)-2(9a_3+3a_1a_2)=0
+\]</div>
+<p><strong>第 4 步</strong>：逐阶解出系数。由常数项</p>
+<div class="arithmatex">\[
+a_2=3a_1-\frac{9}{2} .
+\]</div>
+<p>一次项整理为 <span class="arithmatex">\(6a_3-10a_2-2a_1^2+9=0\)</span>，代入 <span class="arithmatex">\(a_2\)</span> 得</p>
+<div class="arithmatex">\[
+a_3=\frac{10a_2+2a_1^2-9}{6}
+=\frac{a_1^2+15a_1-27}{3} .
+\]</div>
+<p>二次项整理为 <span class="arithmatex">\(12a_4-12a_3-6a_1a_2=0\)</span>，故</p>
+<div class="arithmatex">\[
+a_4=a_3+\frac{a_1a_2}{2}
+=\frac{22a_1^2+33a_1-108}{12} .
+\]</div>
+<p>更高阶系数按同样方式逐阶递推。</p>
+<p><strong>结果</strong>：级数形式解为</p>
+<div class="arithmatex">\[
+y=3+a_1m+\left(3a_1-\frac{9}{2}\right)m^2
++\frac{a_1^2+15a_1-27}{3}m^3
++\frac{22a_1^2+33a_1-108}{12}m^4+\cdots,\qquad m=x-1 ,
+\]</div>
+<p>其中 <span class="arithmatex">\(a_1=y'(1)\)</span> 是自由参数：二阶方程需要两个初值条件，题目只给了 <span class="arithmatex">\(y(1)=3\)</span>。</p>
+<p><strong>验证</strong>：把 <span class="arithmatex">\(a_2,a_3,a_4\)</span> 代回第 3 步的三条系数方程。常数项 <span class="arithmatex">\(2a_2-6a_1+9=2\left(3a_1-\frac92\right)-6a_1+9=0\)</span>；
+一次项 <span class="arithmatex">\(6a_3-10a_2-2a_1^2+9=2(a_1^2+15a_1-27)-10\left(3a_1-\frac92\right)-2a_1^2+9=0\)</span>；
+二次项 <span class="arithmatex">\(12a_4-12a_3-6a_1a_2=12\cdot\frac{22a_1^2+33a_1-108}{12}-12\cdot\frac{a_1^2+15a_1-27}{3}-6a_1\left(3a_1-\frac92\right)=0\)</span>
+。三阶以内系数全部抵消，且 <span class="arithmatex">\(m=0\)</span> 时 <span class="arithmatex">\(y=3\)</span> 符合初值。</p>
+<p><strong>说明</strong>：本例只求形式幂级数解，收敛半径需另行判定。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.3 · 二阶非齐次线性方程的常数变易法</p>
+<p><strong>题目</strong>：解方程 <span class="arithmatex">\(y''+3y'+2y=\dfrac{1}{1+e^x}\)</span>。</p>
+<p><strong>思路</strong>：右端不是多项式乘指数的标准形状，待定系数法不便使用，改用常数变易法：先求齐次通解，再把两个常数换成待定函数。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：特征方程 <span class="arithmatex">\(\lambda^2+3\lambda+2=0\)</span>，根为 <span class="arithmatex">\(\lambda=-1,-2\)</span>，齐次通解为</p>
+<div class="arithmatex">\[
+y=C_1e^{-x}+C_2e^{-2x}
+\]</div>
+<p><strong>第 2 步</strong>：设非齐次特解</p>
+<div class="arithmatex">\[
+y^*=C_1(x)e^{-x}+C_2(x)e^{-2x}
+\]</div>
+<p><strong>第 3 步</strong>：按 4.8 的常数变易条件，列出关于 <span class="arithmatex">\(C_1'(x),C_2'(x)\)</span> 的方程组</p>
+<div class="arithmatex">\[
+e^{-x}C_1'(x)+e^{-2x}C_2'(x)=0
+\]</div>
+<div class="arithmatex">\[
+-e^{-x}C_1'(x)-2e^{-2x}C_2'(x)=\frac{1}{1+e^x}
+\]</div>
+<p><strong>第 4 步</strong>：两式相加、相减消元，解出</p>
+<div class="arithmatex">\[
+C_1'(x)=\frac{e^x}{1+e^x},\qquad
+C_2'(x)=-\frac{e^{2x}}{1+e^x}
+\]</div>
+<p><strong>第 5 步</strong>：积分。第一个积分 <span class="arithmatex">\(\displaystyle\int\frac{e^x}{1+e^x}\,dx=\ln(1+e^x)\)</span>；第二个积分</p>
+<div class="arithmatex">\[
+C_2(x)=\int -\frac{e^{2x}}{1+e^x}\,dx
+=-e^x+\ln(1+e^x)
+\]</div>
+<p>（求导验证：<span class="arithmatex">\(-e^x+\dfrac{e^x}{1+e^x}=-\dfrac{e^{2x}}{1+e^x}\)</span>，与 <span class="arithmatex">\(C_2'(x)\)</span> 一致。）</p>
+<p><strong>结果</strong>：通解为</p>
+<div class="arithmatex">\[
+y=C_1e^{-x}+C_2e^{-2x}
++e^{-x}\ln(1+e^x)
++e^{-2x}\bigl[-e^x+\ln(1+e^x)\bigr]
+\]</div>
+<p><strong>验证</strong>：特解中两项分别是 <span class="arithmatex">\(e^{-x}\)</span> 与 <span class="arithmatex">\(e^{-2x}\)</span> 乘待定函数，代入后齐次部分自动相消，余下非齐次右端 <span class="arithmatex">\(\dfrac{1}{1+e^x}\)</span>；
+常数 <span class="arithmatex">\(C_1,C_2\)</span> 可吸收被积常数。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.4 · 缺自变量的高阶方程降阶</p>
+<p><strong>题目</strong>：解方程 <span class="arithmatex">\(y'y'''-(y'')^2-y''=0\)</span>。</p>
+<p><strong>思路</strong>：方程既不含自变量 <span class="arithmatex">\(x\)</span> 也不含因变量 <span class="arithmatex">\(y\)</span>，按缺自变量的手续降阶：先令 <span class="arithmatex">\(z=y'\)</span> 把方程降为二阶，再把 <span class="arithmatex">\(z'\)</span> 看作 <span class="arithmatex">\(z\)</span> 的函数继续降阶。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：令 <span class="arithmatex">\(z=y'\)</span>，则 <span class="arithmatex">\(y''=z'\)</span>，<span class="arithmatex">\(y'''=z''\)</span>，方程化为</p>
+<div class="arithmatex">\[
+z z''-(z')^2-z'=0
+\]</div>
+<p><strong>第 2 步</strong>：把 <span class="arithmatex">\(z'\)</span> 看作 <span class="arithmatex">\(z\)</span> 的函数，令 <span class="arithmatex">\(r=z'=r(z)\)</span>，由复合求导 <span class="arithmatex">\(z''=r\,\dfrac{dr}{dz}\)</span>，代入得</p>
+<div class="arithmatex">\[
+z\,r\,\frac{dr}{dz}=r^2+r=r(r+1)
+\]</div>
+<p><strong>第 3 步</strong>：分支一 <span class="arithmatex">\(r=0\)</span>。此时 <span class="arithmatex">\(z'=0\)</span>，<span class="arithmatex">\(z=C_1\)</span>，积分得</p>
+<div class="arithmatex">\[
+y=C_1x+C_2
+\]</div>
+<p>包含 <span class="arithmatex">\(z=0\)</span>（即 <span class="arithmatex">\(y\equiv\)</span> 常数）的情形。</p>
+<p><strong>第 4 步</strong>：分支二 <span class="arithmatex">\(r\neq 0\)</span>，约去 <span class="arithmatex">\(r\)</span> 并分离变量：</p>
+<div class="arithmatex">\[
+\frac{dr}{r+1}=\frac{dz}{z}
+\]</div>
+<p>积分得 <span class="arithmatex">\(r+1=Cz\)</span>，即 <span class="arithmatex">\(z'-Cz=-1\)</span>。</p>
+<p><strong>第 5 步</strong>：解这个一阶线性方程。当 <span class="arithmatex">\(C\neq 0\)</span> 时，</p>
+<div class="arithmatex">\[
+z=e^{Cx}\!\left(\int e^{-Cx}(-1)\,dx+C'\right)
+=C'e^{Cx}+\frac{1}{C}
+\]</div>
+<p>再积分一次得</p>
+<div class="arithmatex">\[
+y=\frac{1}{C_5}x+\frac{C_6}{C_5}e^{C_5x}+C_7,\qquad C_5\neq 0
+\]</div>
+<p>当 <span class="arithmatex">\(C=0\)</span> 时，<span class="arithmatex">\(r=-1\)</span>，即 <span class="arithmatex">\(z=-x+C_3\)</span>，再积分得</p>
+<div class="arithmatex">\[
+y=-\frac{1}{2}x^2+C_3x+C_4
+\]</div>
+<p><strong>结果</strong>：通解分三类：<span class="arithmatex">\(y=C_1x+C_2\)</span>；<span class="arithmatex">\(y=-\dfrac{1}{2}x^2+C_3x+C_4\)</span>；
+<span class="arithmatex">\(y=\dfrac{1}{C_5}x+\dfrac{C_6}{C_5}e^{C_5x}+C_7\)</span>（<span class="arithmatex">\(C_5\neq 0\)</span>）。</p>
+<p><strong>验证</strong>：对 <span class="arithmatex">\(y=C_1x+C_2\)</span>，<span class="arithmatex">\(y'=C_1,\ y''=y'''=0\)</span>，左端为 <span class="arithmatex">\(0\)</span>；对指数分支，<span class="arithmatex">\(y'\)</span> 与 <span class="arithmatex">\(y''\)</span> 成比例，<span class="arithmatex">\(y'y'''-(y'')^2=0\)</span>，
+左端仅剩 <span class="arithmatex">\(-y''\)</span>，代入一次函数与二次函数分支可核对成立。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.5 · 由朗斯基行列式证明两解成比例</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(\varphi_1(x),\varphi_2(x)\)</span> 是方程 <span class="arithmatex">\(y''+a_1(x)y'+a_2(x)y=0\)</span> 的两个解，
+且 <span class="arithmatex">\(\varphi_1(0)=\varphi_2(0)=0\)</span>。证明存在常数 <span class="arithmatex">\(C\)</span>，使 <span class="arithmatex">\(\varphi_1\equiv C\varphi_2\)</span>。</p>
+<p><strong>思路</strong>：两解在同一点同时为零，先算该点的朗斯基行列式；再用 <span class="arithmatex">\(W'(x)=-a_1(x)W(x)\)</span> 说明行列式处处为零，由定理 3.1 得到线性相关。</p>
+<p><strong>证明</strong></p>
+<p><strong>第 1 步</strong>：写出朗斯基行列式</p>
+<div class="arithmatex">\[
+W(x)=
+\begin{vmatrix}
+\varphi_1 &amp; \varphi_2\\
+\varphi_1' &amp; \varphi_2'
+\end{vmatrix}
+=\varphi_1\varphi_2'-\varphi_2\varphi_1'
+\]</div>
+<p><strong>第 2 步</strong>：由 4.6 的推导，<span class="arithmatex">\(W'(x)=-a_1(x)W(x)\)</span>，故</p>
+<div class="arithmatex">\[
+W(x)=W(0)e^{-\int_0^x a_1(s)\,ds}
+\]</div>
+<p><strong>第 3 步</strong>：代入 <span class="arithmatex">\(x=0\)</span> 的初值条件，</p>
+<div class="arithmatex">\[
+W(0)=\varphi_1(0)\varphi_2'(0)-\varphi_2(0)\varphi_1'(0)=0
+\]</div>
+<p>指数因子恒不为零，故 <span class="arithmatex">\(W(x)\equiv 0\)</span> 于求解区间上。</p>
+<p><strong>第 4 步</strong>：由定理 3.1，齐次方程的两解朗斯基行列式恒为零等价于线性相关，
+即存在不全为零的常数 <span class="arithmatex">\(C_1,C_2\)</span> 使 <span class="arithmatex">\(C_1\varphi_1+C_2\varphi_2\equiv 0\)</span>。若 <span class="arithmatex">\(\varphi_2\not\equiv 0\)</span>，
+则 <span class="arithmatex">\(C_2\neq 0\)</span>，令 <span class="arithmatex">\(C=-C_1/C_2\)</span>，即得 <span class="arithmatex">\(\varphi_1\equiv C\varphi_2\)</span>。</p>
+<p><strong>结果</strong>：存在常数 <span class="arithmatex">\(C\)</span> 使 <span class="arithmatex">\(\varphi_1\equiv C\varphi_2\)</span>。当 <span class="arithmatex">\(\varphi_2\not\equiv 0\)</span> 时取
+<span class="arithmatex">\(C=-C_1/C_2\)</span>；当 <span class="arithmatex">\(\varphi_2\equiv 0\)</span> 时，由线性相关关系取 <span class="arithmatex">\(C_1=1,C_2=0\)</span> 得 <span class="arithmatex">\(\varphi_1\equiv 0\)</span>，
+此时取 <span class="arithmatex">\(C=0\)</span>。</p>
+<p><strong>验证</strong>：若 <span class="arithmatex">\(\varphi_2\equiv 0\)</span>，结论显然成立；若 <span class="arithmatex">\(\varphi_2\not\equiv 0\)</span>，比例关系已由线性相关直接给出。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.6 · Sturm 分离定理与零点交错</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(\varphi(x),\psi(x)\)</span> 是方程 <span class="arithmatex">\(y''+a_1(x)y'+a_2(x)y=0\)</span> 的两个线性无关解。证明：
+<span class="arithmatex">\(\varphi\)</span> 的任意两个相邻零点之间必有 <span class="arithmatex">\(\psi\)</span> 的一个零点；且两解不在同一点同时为零。</p>
+<p><strong>思路</strong>：作商 <span class="arithmatex">\(g=\varphi/\psi\)</span>，其导数可用朗斯基行列式表示；无关解的 <span class="arithmatex">\(W\)</span> 恒不为零且不变号，故 <span class="arithmatex">\(g\)</span> 严格单调，若 <span class="arithmatex">\(\psi\)</span> 在区间内无零点则 <span class="arithmatex">\(g\)</span> 连续，
+两端同值与严格单调矛盾。</p>
+<p><strong>证明</strong></p>
+<p><strong>第 1 步</strong>：设 <span class="arithmatex">\(x_1,x_2\)</span> 是 <span class="arithmatex">\(\varphi\)</span> 的相邻零点，即 <span class="arithmatex">\(\varphi(x_1)=\varphi(x_2)=0\)</span>，
+且 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((x_1,x_2)\)</span> 内无零点。反设 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\((x_1,x_2)\)</span> 内没有零点。</p>
+<p><strong>第 2 步</strong>：令 <span class="arithmatex">\(g(x)=\dfrac{\varphi(x)}{\psi(x)}\)</span>。在 <span class="arithmatex">\(\psi\neq 0\)</span> 处求导，</p>
+<div class="arithmatex">\[
+g'(x)=\frac{\varphi'\psi-\varphi\psi'}{\psi^2}
+=-\frac{W(\varphi,\psi)(x)}{\psi^2(x)}
+\]</div>
+<p><strong>第 3 步</strong>：由定理 3.1，<span class="arithmatex">\(\varphi,\psi\)</span> 线性无关，故 <span class="arithmatex">\(W(x)\not\equiv 0\)</span>；又由 4.6，
+<span class="arithmatex">\(W(x)=W(x_0)e^{-\int_{x_0}^x a_1(s)\,ds}\)</span>，指数因子恒正，故 <span class="arithmatex">\(W(x)\)</span> 在区间上不变号。于是 <span class="arithmatex">\(g'(x)\)</span> 恒正或恒负，<span class="arithmatex">\(g\)</span> 严格单调。</p>
+<p><strong>第 4 步</strong>：若 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\((x_1,x_2)\)</span> 内无零点，则 <span class="arithmatex">\(g\)</span> 在 <span class="arithmatex">\([x_1,x_2]\)</span> 上连续，且</p>
+<div class="arithmatex">\[
+g(x_1)=\frac{\varphi(x_1)}{\psi(x_1)}=0,\qquad
+g(x_2)=\frac{\varphi(x_2)}{\psi(x_2)}=0
+\]</div>
+<p><span class="arithmatex">\(g\)</span> 在两端取同值却严格单调，矛盾。故反设不成立，<span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\((x_1,x_2)\)</span> 内至少有一个零点。</p>
+<p><strong>第 5 步</strong>：若存在 <span class="arithmatex">\(x_0\)</span> 使 <span class="arithmatex">\(\varphi(x_0)=\psi(x_0)=0\)</span>，则 <span class="arithmatex">\(W(x_0)=0\)</span>，由定理 3.1 两解线性相关，与题设无关矛盾。
+故两解不在同一点同时为零。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(\varphi\)</span> 的任意两个相邻零点之间必有 <span class="arithmatex">\(\psi\)</span> 的一个零点，且两解不在同一点同时为零，
+即两个线性无关解的零点互相交错。</p>
+<p><strong>验证</strong>：取 <span class="arithmatex">\(y''+y=0\)</span> 的两个线性无关解 <span class="arithmatex">\(\varphi=\sin x\)</span>、<span class="arithmatex">\(\psi=\cos x\)</span>。<span class="arithmatex">\(\varphi\)</span> 的相邻零点为
+<span class="arithmatex">\(k\pi\)</span> 与 <span class="arithmatex">\((k+1)\pi\)</span>，而 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\((k\pi,(k+1)\pi)\)</span> 内恰有一个零点 <span class="arithmatex">\(k\pi+\dfrac{\pi}{2}\)</span>；
+且 <span class="arithmatex">\(\sin x\)</span> 与 <span class="arithmatex">\(\cos x\)</span> 没有公共零点，与结论一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.7 · 零点分布的两个判别（<span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 两端为零且内部无零点）</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(\varphi(x),\psi(x)\)</span> 是方程 <span class="arithmatex">\(y''+a_1(x)y'+a_2(x)y=0\)</span> 的两个解，其中 <span class="arithmatex">\(\varphi(a)=\varphi(b)=0\)</span>，
+且 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内恒不为零。证明：</p>
+<p>（1）<span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上有零点；</p>
+<p>（2）若 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上有三个零点，则 <span class="arithmatex">\(\psi\equiv 0\)</span>。</p>
+<p><strong>思路</strong>：（1）反设 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上无零点，则 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上不变号；
+由 <span class="arithmatex">\(\varphi(a)=\varphi(b)=0\)</span> 与 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内不变号可知 <span class="arithmatex">\(\varphi'(a)\)</span> 与 <span class="arithmatex">\(\varphi'(b)\)</span> 严格异号，
+于是朗斯基行列式在 <span class="arithmatex">\(a,b\)</span> 两点异号，由介值定理它在内点为零，与定理 3.1 矛盾。（2）用 Sturm 分离定理（定理 3.3）：
+<span class="arithmatex">\(\psi\)</span> 的相邻零点之间必夹着 <span class="arithmatex">\(\varphi\)</span> 的零点，与 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内无零点矛盾。</p>
+<p><strong>证明</strong></p>
+<p><strong>第 1 步（先排除线性相关的情形）</strong>：若 <span class="arithmatex">\(\varphi,\psi\)</span> 线性相关，则 <span class="arithmatex">\(\psi=C\varphi\)</span>，于是 <span class="arithmatex">\(\psi(a)=C\varphi(a)=0\)</span>，
+即 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上有零点，（1）已成立。以下设 <span class="arithmatex">\(\varphi,\psi\)</span> 线性无关，由定理 3.1，
+<span class="arithmatex">\(W(x)=W(\varphi,\psi)(x)\)</span> 在求解区间上恒不为零。</p>
+<p><strong>第 2 步（反设并算两端点）</strong>：反设 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上没有零点，则 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上不变号，
+特别地 <span class="arithmatex">\(\psi(a),\psi(b)\)</span> 非零且同号。又 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内恒不为零，故在 <span class="arithmatex">\((a,b)\)</span> 内恒正或恒负。
+若 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内恒正，则由 <span class="arithmatex">\(\varphi(a)=0\)</span> 与右导数的定义得 <span class="arithmatex">\(\varphi'(a)\ge 0\)</span>，
+由 <span class="arithmatex">\(\varphi(b)=0\)</span> 得 <span class="arithmatex">\(\varphi'(b)\le 0\)</span>（恒负时两个不等号同时反向）。
+由 <span class="arithmatex">\(W=\varphi\psi'-\varphi'\psi\)</span> 及 <span class="arithmatex">\(\varphi(a)=\varphi(b)=0\)</span>，</p>
+<div class="arithmatex">\[
+W(a)=-\varphi'(a)\psi(a),\qquad W(b)=-\varphi'(b)\psi(b) .
+\]</div>
+<p>若 <span class="arithmatex">\(\varphi'(a)=0\)</span>，则 <span class="arithmatex">\(W(a)=0\)</span>，与第 1 步的"<span class="arithmatex">\(W\)</span> 恒不为零"矛盾；同理 <span class="arithmatex">\(\varphi'(b)\neq 0\)</span>。
+故 <span class="arithmatex">\(\varphi'(a)\)</span> 与 <span class="arithmatex">\(\varphi'(b)\)</span> 严格异号，而 <span class="arithmatex">\(\psi(a)\)</span> 与 <span class="arithmatex">\(\psi(b)\)</span> 同号，于是 <span class="arithmatex">\(W(a)\)</span> 与 <span class="arithmatex">\(W(b)\)</span> 异号。</p>
+<p><strong>第 3 步（介值定理）</strong>：<span class="arithmatex">\(W\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上连续，由介值定理存在 <span class="arithmatex">\(\xi\in(a,b)\)</span> 使 <span class="arithmatex">\(W(\xi)=0\)</span>，与第 1 步的"<span class="arithmatex">\(W\)</span> 恒不为零"矛盾。
+故反设不成立，<span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上有零点。</p>
+<p><strong>第 4 步（证（2））</strong>：设 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上有三个零点 <span class="arithmatex">\(x_1&lt;x_2&lt;x_3\)</span>。若 <span class="arithmatex">\(\psi\not\equiv 0\)</span>，
+则 <span class="arithmatex">\(\psi\)</span> 与 <span class="arithmatex">\(\varphi\)</span> 线性无关（否则 <span class="arithmatex">\(\psi=C\varphi\)</span>，而 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上只有 <span class="arithmatex">\(a,b\)</span> 两个零点，与三个零点矛盾）。
+在 <span class="arithmatex">\([x_1,x_2]\)</span> 上取 <span class="arithmatex">\(\psi\)</span> 的两个相邻零点 <span class="arithmatex">\(u&lt;v\)</span>（<span class="arithmatex">\(x_1,x_2\)</span> 本身相邻时就取 <span class="arithmatex">\(u=x_1\)</span>、<span class="arithmatex">\(v=x_2\)</span>），
+由定理 3.3（把 <span class="arithmatex">\(\psi\)</span> 与 <span class="arithmatex">\(\varphi\)</span> 的角色互换）知 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((u,v)\subseteq(x_1,x_2)\)</span> 内有零点；而 <span class="arithmatex">\(x_1\ge a\)</span>、
+<span class="arithmatex">\(x_2&lt;x_3\le b\)</span>，故 <span class="arithmatex">\((x_1,x_2)\subset(a,b)\)</span>，与 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内恒不为零矛盾。故 <span class="arithmatex">\(\psi\equiv 0\)</span>。</p>
+<p><strong>结果</strong>：（1）<span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上必有零点；（2）若 <span class="arithmatex">\(\psi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上有三个零点，则 <span class="arithmatex">\(\psi\equiv 0\)</span>。</p>
+<p><strong>验证</strong>：取方程 <span class="arithmatex">\(y''+y=0\)</span> 的解 <span class="arithmatex">\(\varphi=\sin x\)</span>，<span class="arithmatex">\(a=0\)</span>、<span class="arithmatex">\(b=\pi\)</span>，
+则 <span class="arithmatex">\(\varphi(0)=\varphi(\pi)=0\)</span> 且 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\((0,\pi)\)</span> 内恒正。另一解 <span class="arithmatex">\(\psi=\cos x\)</span> 在 <span class="arithmatex">\([0,\pi]\)</span> 上恰有一个零点
+ <span class="arithmatex">\(x=\pi/2\)</span>，符合（1）；而非零解的相邻零点间距为 <span class="arithmatex">\(\pi\)</span>，在 <span class="arithmatex">\([0,\pi]\)</span> 上最多两个零点，故"三个零点"只能发生在零解上，符合（2）。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：<span class="arithmatex">\(y''=f(y,y')\)</span> 中误把 <span class="arithmatex">\(y'\)</span> 写成 <span class="arithmatex">\(x\)</span> 的函数</summary>
+<p><strong>错在哪</strong>：对缺 <span class="arithmatex">\(x\)</span> 的方程令 <span class="arithmatex">\(r=y'\)</span> 后，直接写 <span class="arithmatex">\(y''=r'\)</span>，把 <span class="arithmatex">\(r\)</span> 当作 <span class="arithmatex">\(x\)</span> 的函数。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(r\)</span> 是 <span class="arithmatex">\(y\)</span> 的函数时，<span class="arithmatex">\(dr/dx=(dr/dy)(dy/dx)=r\,dr/dy\)</span>；写成 <span class="arithmatex">\(r'\)</span> 就丢掉了因子 <span class="arithmatex">\(r\)</span>，方程随之改错。</p>
+<p><strong>正确做法</strong>：先判断方程缺的是 <span class="arithmatex">\(x\)</span> 还是 <span class="arithmatex">\(y\)</span>：缺 <span class="arithmatex">\(y\)</span> 时令 <span class="arithmatex">\(r=r(x)\)</span>，<span class="arithmatex">\(y''=r'\)</span>；缺 <span class="arithmatex">\(x\)</span> 时令 <span class="arithmatex">\(r=r(y)\)</span>，<span class="arithmatex">\(y''=r\,dr/dy\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：待定系数法中漏乘 <span class="arithmatex">\(x^k\)</span> 或 <span class="arithmatex">\(k\)</span> 取错</summary>
+<p><strong>错在哪</strong>：右端 <span class="arithmatex">\(e^{rx}\)</span> 中的 <span class="arithmatex">\(r\)</span> 已经是特征根，仍直接设 <span class="arithmatex">\(y^*=Q_m(x)e^{rx}\)</span>，不乘 <span class="arithmatex">\(x^k\)</span>。</p>
+<p><strong>为什么错</strong>：齐次通解已经包含 <span class="arithmatex">\(e^{rx}\)</span> 形式的解，同一个形式代入非齐次方程会被齐次部分消去，必须乘 <span class="arithmatex">\(x\)</span> 的幂次把解"抬"出齐次解空间。</p>
+<p><strong>正确做法</strong>：先核对 <span class="arithmatex">\(r\)</span>（或 <span class="arithmatex">\(\alpha\pm i\beta\)</span>）是不是特征根、是几重根；不是根 <span class="arithmatex">\(k=0\)</span>，单根 <span class="arithmatex">\(k=1\)</span>，二重根 <span class="arithmatex">\(k=2\)</span>；
+复根情形 <span class="arithmatex">\(k\)</span> 只取 <span class="arithmatex">\(0\)</span> 或 <span class="arithmatex">\(1\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点三：类型 II 只设余弦项，漏掉正弦项</summary>
+<p><strong>错在哪</strong>：右端只写 <span class="arithmatex">\(P_l(x)\cos\beta x\)</span>，特解也只设余弦多项式。</p>
+<p><strong>为什么错</strong>：方程含 <span class="arithmatex">\(y'\)</span> 项时，余弦函数求导会产生正弦项，只设余弦无法令正弦项系数为零。</p>
+<p><strong>正确做法</strong>：无论右端是否含正弦，特解一律同时设 <span class="arithmatex">\(M_n(x)\cos\beta x+N_n(x)\sin\beta x\)</span>，两个多项式都待定。</p>
+</details>
+<details class="note">
+<summary>卡点四：欧拉方程中 <span class="arithmatex">\(\ln|x|\)</span> 漏了绝对值或混淆 <span class="arithmatex">\(x^k\)</span> 与 <span class="arithmatex">\(e^{\lambda x}\)</span></summary>
+<p><strong>错在哪</strong>：把欧拉方程解写成 <span class="arithmatex">\(e^{\lambda t}\)</span> 形式，或把 <span class="arithmatex">\(\ln|x|\)</span> 写成 <span class="arithmatex">\(\ln x\)</span>。</p>
+<p><strong>为什么错</strong>：欧拉方程换元后自变量是 <span class="arithmatex">\(t=\ln|x|\)</span>，回代时 <span class="arithmatex">\(e^{kt}=x^k\)</span>；<span class="arithmatex">\(x&lt;0\)</span> 时 <span class="arithmatex">\(\ln x\)</span> 无定义，必须写 <span class="arithmatex">\(\ln|x|\)</span>。</p>
+<p><strong>正确做法</strong>：对照 4.5 的对照表：单根对应 <span class="arithmatex">\(x^k\)</span>，重根对应 <span class="arithmatex">\(x^{k_0}\)</span> 乘 <span class="arithmatex">\(\ln|x|\)</span> 的幂次，
+复根乘 <span class="arithmatex">\(\cos(\beta\ln|x|)\)</span> 与 <span class="arithmatex">\(\sin(\beta\ln|x|)\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：常数变易法方程组漏掉前 <span class="arithmatex">\(n-1\)</span> 个零条件</summary>
+<p><strong>错在哪</strong>：只列代回原方程得到的那一个方程，直接去解 <span class="arithmatex">\(n\)</span> 个待定函数。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(n\)</span> 个待定函数需要 <span class="arithmatex">\(n\)</span> 个方程；前 <span class="arithmatex">\(n-1\)</span> 个零条件是为了让高阶导数不出现 <span class="arithmatex">\(C_i'(x)\)</span> 的混合项，缺了它们导数表达式无法化简。</p>
+<p><strong>正确做法</strong>：按 4.8 Step 3 逐阶列出 <span class="arithmatex">\(n-1\)</span> 个 <span class="arithmatex">\(\sum y_i^{(j)}C_i'=0\)</span>（<span class="arithmatex">\(j=0,\dots,n-2\)</span>），再与原方程代回所得方程联立。</p>
+</details>
+<details class="note">
+<summary>卡点六：把朗斯基行列式恒为零当作一般方程线性相关的充要条件</summary>
+<p><strong>错在哪</strong>：对任意函数组，见到 <span class="arithmatex">\(W(x)\equiv 0\)</span> 就断言线性相关。</p>
+<p><strong>为什么错</strong>：单向成立：线性相关 <span class="arithmatex">\(\Rightarrow W\equiv 0\)</span>；反过来，非齐次方程或非线性方程的解组可能 <span class="arithmatex">\(W\equiv 0\)</span> 却线性无关。只有对齐次线性方程，
+二者才互为充要。</p>
+<p><strong>正确做法</strong>：先确认方程是齐次线性方程，再使用定理 3.1 的双向等价；其他情形只使用"相关 <span class="arithmatex">\(\Rightarrow W=0\)</span>"这一方向。</p>
+</details>
+<details class="note">
+<summary>卡点七：Bessel 方程自然数阶时误用 <span class="arithmatex">\(J_n\)</span> 与 <span class="arithmatex">\(J_{-n}\)</span> 作基本解组</summary>
+<p><strong>错在哪</strong>：<span class="arithmatex">\(n\)</span> 为自然数时仍写 <span class="arithmatex">\(y=C_1J_n+C_2J_{-n}\)</span>。</p>
+<p><strong>为什么错</strong>：此时 <span class="arithmatex">\(J_{-n}\)</span> 与 <span class="arithmatex">\(J_n\)</span> 线性相关，只提供一个解；第二解必须由降阶积分公式（或标准 Neumann 函数）给出。</p>
+<p><strong>正确做法</strong>：先判断 <span class="arithmatex">\(n\)</span> 是否为自然数；非自然数用 <span class="arithmatex">\(J_n,J_{-n}\)</span>，自然数用 <span class="arithmatex">\(J_n\)</span> 加 4.9 的降阶积分第二解。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">降阶与结构方法是两条主线</p>
+<p>本章的方法可归为两条主线：<strong>降阶线</strong>——缺 <span class="arithmatex">\(y\)</span> 令 <span class="arithmatex">\(r=y'(x)\)</span>、缺 <span class="arithmatex">\(x\)</span> 令 <span class="arithmatex">\(r=y'(y)\)</span>，高阶方程逐阶降到一阶，再用第一章 1.2 节识别表对应的一阶解法；
+<strong>结构线</strong>——常系数齐次方程用特征根法，非齐次方程按右端形状用待定系数法或常数变易法，朗斯基行列式负责判别解组是否线性无关，
+并配合介值定理给出零点交错的 Sturm 分离结论（定理 3.3）。欧拉方程通过 <span class="arithmatex">\(t=\ln|x|\)</span> 化归常系数情形，Bessel 方程则是幂级数解法的典型代表。</p>
+<p>做题时按四步走：<strong>认类型</strong>（对照 1.2 的识别表）→ <strong>定手续</strong>（降阶代换 / 特征根 / 待定系数 / 常数变易）→ <strong>算到底</strong>（系数比较或积分不跳步）→ <strong>补分支</strong>（除
+以因子、设 <span class="arithmatex">\(r\neq0\)</span> 时漏掉的常值分支与参数分支）。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-ode-ch2-general-theory.html"><span class="pager-label">← 上一章</span><span class="pager-title">第二章 一阶微分方程的一般理论</span></a><a class="pager-item next" href="2027-01-01-ode-ch4-linear-systems.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 线性微分方程组</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 拿到方程怎么认</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 两类可降阶方程</a></li>
+<li><a href="#42">4.2 二阶常系数齐次线性方程</a></li>
+<li><a href="#43">4.3 待定系数法的两种右端类型</a></li>
+<li><a href="#44-n">4.4 \(n\) 阶常系数齐次线性方程</a></li>
+<li><a href="#45">4.5 欧拉方程</a></li>
+<li><a href="#46">4.6 朗斯基行列式的性质</a></li>
+<li><a href="#47">4.7 齐次线性方程由已知解降阶</a></li>
+<li><a href="#48">4.8 非齐次线性方程的常数变易法</a></li>
+<li><a href="#49-bessel">4.9 Bessel 方程的幂级数解</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

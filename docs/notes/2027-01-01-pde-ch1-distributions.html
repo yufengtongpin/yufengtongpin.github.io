@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章 广义函数 · 与风同频</title>
+<meta name="description" content="从试验函数空间与磨光逼近出发，建立分布的定义、连续性判据、局部零性与基本运算，完成截断与单位分解构造，并给出 δ 型弱收敛的判别。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shulifangcheng.html">数理方程</a><span class="rail-meta">9 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li class="current"><a href="2027-01-01-pde-ch1-distributions.html" aria-current="page">第 1 章 广义函数</a></li><li><a href="2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a></li><li><a href="2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a></li><li><a href="2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a></li><li><a href="2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a></li><li><a href="2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a></li><li><a href="2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a></li><li><a href="2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a></li><li><a href="2027-01-01-pde-ch7-wave-2.html">第 7 章 波动方程（二）</a></li><li class="rail-full"><a href="2027-01-01-pde-full-book.html">数理方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shulifangcheng.html">数理方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数理方程</span>
+      <h1 class="note-title">第 1 章 广义函数</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 12298 字</span>
+        <span class="dot">·</span>
+        <span>预计 35 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=广义函数">广义函数</a><a class="tag tag-click" href="../search.html?tag=试验函数">试验函数</a><a class="tag tag-click" href="../search.html?tag=磨光逼近">磨光逼近</a><a class="tag tag-click" href="../search.html?tag=截断函数">截断函数</a><a class="tag tag-click" href="../search.html?tag=单位分解">单位分解</a><a class="tag tag-click" href="../search.html?tag=分布运算">分布运算</a><a class="tag tag-click" href="../search.html?tag=δ 极限">δ 极限</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-pde-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>经典微积分中，一个函数的导数存在，首先要求它在每一点可微；但物理与方程问题中经常出现两类经典框架处理不了的对象：</p>
+<ul>
+<li><strong>集中在一点的点源</strong>：一根质量为 1 的细杆，质量全部集中在原点，其"密度"在原点以外为 0、在原点为无穷大；任何普通可积函数都无法表示这种密度。</li>
+<li><strong>间断函数的导数</strong>：Heaviside 函数在 <span class="arithmatex">\(x=0\)</span> 处有跳跃，经典意义下它在跳跃点不可导；但在方程中它的导数正是上面的点源，需要被合法地表达出来。</li>
+</ul>
+<p>广义函数（distribution，也称分布）的思路是：不再把对象理解为"逐点取值的函数"，而把它理解为<strong>作用在光滑、紧支的试验函数上的连续线性泛函</strong>。一旦采用这个观点，函数的微分、乘以光滑函数、平移、缩放、反射等运算，都可以通过分部积分与变量代换转嫁给试验函数，从而在更宽的函数类上被合法地定义；间断函数与点源由此被纳入同一套框架。</p>
+<p>本章建立的分布语言，是后续各章表述基本解、点源方程、初值极限与卷积运算的基础：第 2 章在分布框架下定义卷积，第 4 章以后用基本解承载点源项，第 6 章用磨光核的弱收敛刻画初值条件。</p>
+<h3 id="12">1.2 本章要解决什么</h3>
+<p>本章沿两条主线展开：</p>
+<ol>
+<li><strong>磨光 → 截断 → 单位分解 → 局部化</strong>：先用光滑函数局部逼近不够光滑的函数，再构造在指定区域内恒 1、在指定区域外恒 0 的截断函数，进而得到从属于任意开覆盖的局部有限单位分解；最后利用单位分解，把"在每个开子集上为零"的局部结论提升为全域结论。</li>
+<li><strong>有限阶估计 → 分布运算 → 弱收敛</strong>：先用紧集上的有限阶导数估计刻画分布的连续性，再据此定义微分、光滑乘子、平移、缩放、反射与转置算子，最后在弱收敛意义下讨论函数列（磨光核、Cauchy 核、Gauss 核等）趋于 Dirac 分布的判别。</li>
+</ol>
+<p>下表把经典对象与本章的分布推广对应起来，供读到具体问题时识别类型：</p>
+<table>
+<thead>
+<tr>
+<th>经典对象或概念</th>
+<th>分布框架中的推广</th>
+<th>所用工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>局部可积函数</td>
+<td>正则分布</td>
+<td>试验函数上的积分配对</td>
+</tr>
+<tr>
+<td>集中在一点的点源密度</td>
+<td>Dirac 分布 <span class="arithmatex">\(\delta\)</span></td>
+<td>试验函数在原点的取值</td>
+</tr>
+<tr>
+<td>不够光滑的函数</td>
+<td>磨光函数 <span class="arithmatex">\(f_\varepsilon\)</span></td>
+<td>磨光核卷积</td>
+</tr>
+<tr>
+<td>从区域中截取出一块</td>
+<td>截断函数 <span class="arithmatex">\(\chi\)</span></td>
+<td>示性函数磨光</td>
+</tr>
+<tr>
+<td>把开覆盖拆成局部小块</td>
+<td>单位分解 <span class="arithmatex">\(\{\varphi_j\}\)</span></td>
+<td>紧穷竭、壳层细化、归一化</td>
+</tr>
+<tr>
+<td>函数在每一点附近为零</td>
+<td>分布局部零性</td>
+<td>单位分解 + 有限个局部配对</td>
+</tr>
+<tr>
+<td>函数列逐点收敛</td>
+<td><span class="arithmatex">\(D'\)</span> 弱收敛</td>
+<td>对每个固定试验函数的配对收敛</td>
+</tr>
+<tr>
+<td>间断函数的导数</td>
+<td>分布导数</td>
+<td>分部积分转嫁到试验函数</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><strong>区域</strong>：<span class="arithmatex">\(\Omega\subset\mathbb R^n\)</span> 为开集；<span class="arithmatex">\(K\subset\subset\Omega\)</span> 表示 <span class="arithmatex">\(K\)</span> 是紧集且其闭包包含于 <span class="arithmatex">\(\Omega\)</span>（紧含）。</li>
+<li><strong>支集</strong>：使函数（或分布）取值不为零的点集的闭包，记为 <span class="arithmatex">\(\operatorname{supp} f\)</span>；支集是闭集，紧的支集称为紧支集。</li>
+<li><strong>多重指标</strong>：<span class="arithmatex">\(\alpha=(\alpha_1,\dots,\alpha_n)\in\mathbb N_0^n\)</span>，记 <span class="arithmatex">\(|\alpha|=\alpha_1+\cdots+\alpha_n\)</span>，<span class="arithmatex">\(\alpha!=\alpha_1!\cdots\alpha_n!\)</span>，<span class="arithmatex">\(x^\alpha=x_1^{\alpha_1}\cdots x_n^{\alpha_n}\)</span>；<span class="arithmatex">\(\beta\le\alpha\)</span> 表示逐分量 <span class="arithmatex">\(\beta_i\le\alpha_i\)</span>，多重指标阶乘满足
+  <span class="arithmatex">\(\binom{\alpha}{\beta}=\frac{\alpha!}{\beta!(\alpha-\beta)!}\)</span>。多重指标偏导记为 <span class="arithmatex">\(\partial_x^\alpha=\partial_{x_1}^{\alpha_1}\cdots\partial_{x_n}^{\alpha_n}\)</span>，本章只对 <span class="arithmatex">\(x\)</span> 微分时简记 <span class="arithmatex">\(\partial^\alpha=\partial_x^\alpha\)</span>。</li>
+</ul>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.1 试验函数空间 <span class="arithmatex">\(D(\Omega)\)</span></p>
+<p>具有紧支集的无穷次可微函数全体记为</p>
+<div class="arithmatex">\[
+D(\Omega)=C_0^\infty(\Omega)=\{\varphi\in C^\infty(\Omega):\operatorname{supp}\varphi\ \text{为}\ \Omega\ \text{中的紧集}\}.
+\]</div>
+<p>对紧集 <span class="arithmatex">\(K\subset\subset\Omega\)</span>，记</p>
+<div class="arithmatex">\[
+C_0^\infty(K)=\{\varphi\in D(\Omega):\operatorname{supp}\varphi\subset K\}.
+\]</div>
+<p><span class="arithmatex">\(D(\Omega)\)</span> 的元素称为<strong>试验函数</strong>（test function）。与之对照，全体光滑函数记为 <span class="arithmatex">\(E(\Omega)=C^\infty(\Omega)\)</span>；紧支条件是额外限制，故 <span class="arithmatex">\(D(\Omega)\subset E(\Omega)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.2 <span class="arithmatex">\(D(\Omega)\)</span> 中的收敛</p>
+<p>函数列 <span class="arithmatex">\(\varphi_j\in D(\Omega)\)</span> 在 <span class="arithmatex">\(D(\Omega)\)</span> 中趋于 <span class="arithmatex">\(0\)</span>，指同时满足：</p>
+<ol>
+<li>存在一个与 <span class="arithmatex">\(j\)</span> 无关的紧集 <span class="arithmatex">\(K\subset\subset\Omega\)</span>，使对所有 <span class="arithmatex">\(j\)</span> 都有 <span class="arithmatex">\(\operatorname{supp}\varphi_j\subset K\)</span>；</li>
+<li>对每个固定的多重指标 <span class="arithmatex">\(\alpha\)</span>，序列 <span class="arithmatex">\(\partial_x^\alpha\varphi_j\)</span> 在 <span class="arithmatex">\(K\)</span> 上一致收敛于 <span class="arithmatex">\(0\)</span>。</li>
+</ol>
+<p>注意：第 2 条只要求对<strong>固定阶数</strong>的导数一致趋零，不要求对阶数也一致；第 1 条的共同紧集不能由"支集各自为紧"替代。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.3 光滑凸起函数与磨光核</p>
+<p>取非负函数 <span class="arithmatex">\(g\in D(\mathbb R^n)\)</span>，<span class="arithmatex">\(\operatorname{supp}g\subset\overline{B(0,1)}\)</span>，记 <span class="arithmatex">\(c=\int_{\mathbb R^n}g(x)\,dx&gt;0\)</span>。对 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 定义磨光核</p>
+<div class="arithmatex">\[
+J_\varepsilon(x)=\frac{1}{c\,\varepsilon^n}g\!\left(\frac{x}{\varepsilon}\right).
+\]</div>
+<p>换元 <span class="arithmatex">\(y=x/\varepsilon\)</span> 得 <span class="arithmatex">\(\int_{\mathbb R^n}J_\varepsilon(x)\,dx=1\)</span>；<span class="arithmatex">\(J_1=g/c\)</span> 只是该公式在 <span class="arithmatex">\(\varepsilon=1\)</span> 的取值。标准光滑凸起函数可取</p>
+<div class="arithmatex">\[
+j(x)=\exp\!\left[-\frac{1}{1-|x|^2}\right],\quad |x|&lt;1,
+\]</div>
+<p>在 <span class="arithmatex">\(|x|\ge 1\)</span> 处取 <span class="arithmatex">\(0\)</span>，于是 <span class="arithmatex">\(g\)</span> 可取为 <span class="arithmatex">\(j\)</span>。</p>
+<p>对局部可积函数 <span class="arithmatex">\(f\)</span>，磨光函数（正则化）定义为卷积</p>
+<div class="arithmatex">\[
+f_\varepsilon(x)=(f*J_\varepsilon)(x)=\int_{\mathbb R^n}f(y)J_\varepsilon(x-y)\,dy,
+\]</div>
+<p><span class="arithmatex">\(J_\varepsilon\)</span> 称为磨光核，与核作卷积的算子称为磨光算子。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.4 分布（广义函数）</p>
+<p><span class="arithmatex">\(D(\Omega)\)</span> 上的<strong>连续线性泛函</strong>称为 <span class="arithmatex">\(\Omega\)</span> 上的分布，全体记为 <span class="arithmatex">\(D'(\Omega)\)</span>。具体地，<span class="arithmatex">\(f\in D'(\Omega)\)</span> 指：</p>
+<ol>
+<li><strong>线性性</strong>：对任意 <span class="arithmatex">\(\varphi_1,\varphi_2\in D(\Omega)\)</span> 与常数 <span class="arithmatex">\(c_1,c_2\)</span>，
+   <span class="arithmatex">\(\langle f,c_1\varphi_1+c_2\varphi_2\rangle=c_1\langle f,\varphi_1\rangle+c_2\langle f,\varphi_2\rangle;\)</span></li>
+<li><strong>连续性</strong>：若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D(\Omega)\)</span>，则 <span class="arithmatex">\(\langle f,\varphi_j\rangle\to0\)</span>。</li>
+</ol>
+<p>配对记号 <span class="arithmatex">\(\langle f,\varphi\rangle\)</span> 中，<span class="arithmatex">\(x\)</span> 只是指示作用变量，分布 <span class="arithmatex">\(f\)</span> 并不是普通意义下关于 <span class="arithmatex">\(x\)</span> 的函数。<span class="arithmatex">\(E(\Omega)\)</span> 的对偶空间记为 <span class="arithmatex">\(E'(\Omega)\)</span>，其元素是具有紧支集的分布，且 <span class="arithmatex">\(E'(\Omega)\subset D'(\Omega)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.5 正则分布与奇异分布</p>
+<p>若 <span class="arithmatex">\(f\in L^1_{\rm loc}(\Omega)\)</span>（局部可积函数），按</p>
+<div class="arithmatex">\[
+\langle f,\varphi\rangle=\int_\Omega f(x)\varphi(x)\,dx
+\]</div>
+<p>诱导的分布称为<strong>正则分布</strong>；不能由局部可积函数诱导的分布称为<strong>奇异分布</strong>（非正则分布）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.6 分布在开集上为零、广义相等、分布支集</p>
+<p>设 <span class="arithmatex">\(U\subset\Omega\)</span> 为开集，<span class="arithmatex">\(f\in D'(\Omega)\)</span>。若对所有 <span class="arithmatex">\(\varphi\in C_0^\infty(U)\)</span> 都有 <span class="arithmatex">\(\langle f,\varphi\rangle=0\)</span>，则称 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(U\)</span> 上为零，记 <span class="arithmatex">\(f|_U=0\)</span>。若 <span class="arithmatex">\(f_1-f_2\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上为零，则称 <span class="arithmatex">\(f_1,f_2\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上广义相等。</p>
+<p>分布 <span class="arithmatex">\(f\)</span> 的<strong>支集</strong>是使 <span class="arithmatex">\(f\)</span> 为零的最大开集之余集：</p>
+<div class="arithmatex">\[
+\operatorname{supp}f=\{x:\ \text{存在开集}\ U\subset\Omega,\ x\in U,\ \text{且在}\ U\ \text{上}\ f=0\}^c.
+\]</div>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.7 平移、相似、反射与偶/奇分布</p>
+<p>在全空间 <span class="arithmatex">\(\mathbb R^n\)</span> 上定义：</p>
+<ul>
+<li><strong>平移</strong>：对 <span class="arithmatex">\(a\in\mathbb R^n\)</span>，
+  <span class="arithmatex">\(\langle f(\cdot-a),\varphi\rangle=\langle f,\varphi(\cdot+a)\rangle;\)</span></li>
+<li><strong>相似</strong>：对 <span class="arithmatex">\(c\neq0\)</span>，
+  <span class="arithmatex">\(\langle f(c\cdot),\varphi(x)\rangle=\frac{1}{|c|^n}\left\langle f,\varphi\!\left(\frac{\cdot}{c}\right)\right\rangle;\)</span></li>
+<li><strong>反射</strong>：取 <span class="arithmatex">\(c=-1\)</span>，记 <span class="arithmatex">\(\check f(x)=f(-x)\)</span>，则
+  <span class="arithmatex">\(\langle\check f,\varphi\rangle=\langle f,\check\varphi\rangle,\qquad \check\varphi(x)=\varphi(-x).\)</span>
+  若 <span class="arithmatex">\(\check f=f\)</span>，称 <span class="arithmatex">\(f\)</span> 为<strong>偶分布</strong>；若 <span class="arithmatex">\(\check f=-f\)</span>，称 <span class="arithmatex">\(f\)</span> 为<strong>奇分布</strong>。</li>
+</ul>
+<p>又若对 <span class="arithmatex">\(c&gt;0\)</span> 有 <span class="arithmatex">\(f(c\cdot)=c^\lambda f\)</span> 广义相等，则称 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(\lambda\)</span> 阶齐次分布。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.8 分布的线性运算、微分与乘子</p>
+<p>设 <span class="arithmatex">\(f,f_1,f_2\in D'(\Omega)\)</span>，<span class="arithmatex">\(a\in C^\infty(\Omega)\)</span>，<span class="arithmatex">\(\varphi\in D(\Omega)\)</span>：</p>
+<ul>
+<li><strong>线性运算</strong>：
+  <span class="arithmatex">\(\langle c_1f_1+c_2f_2,\varphi\rangle=c_1\langle f_1,\varphi\rangle+c_2\langle f_2,\varphi\rangle;\)</span></li>
+<li><strong>微分运算</strong>：对多重指标 <span class="arithmatex">\(\alpha\)</span>，
+  <span class="arithmatex">\(\langle\partial_x^\alpha f,\varphi\rangle=(-1)^{|\alpha|}\langle f,\partial_x^\alpha\varphi\rangle;\)</span></li>
+<li><strong>乘子运算</strong>：
+  <span class="arithmatex">\(\langle a f,\varphi\rangle=\langle f,a\varphi\rangle.\)</span></li>
+</ul>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.9 转置算子</p>
+<p>设线性偏微分算子</p>
+<div class="arithmatex">\[
+P(x,\partial_x)=\sum_{|\alpha|\le m}a_\alpha(x)\partial_x^\alpha,\qquad a_\alpha(x)\in C^\infty(\Omega),
+\]</div>
+<p>其<strong>转置算子</strong>记为 <span class="arithmatex">\({}^{t}P\)</span>，定义为</p>
+<div class="arithmatex">\[
+{}^{t}P\varphi=\sum_{|\alpha|\le m}(-1)^{|\alpha|}\partial_x^\alpha(a_\alpha(x)\varphi(x)).
+\]</div>
+<p>它是分部积分转嫁作用的算子版本，与带复共轭的 Hilbert 空间伴随不同。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.10 截断函数与单位分解</p>
+<p>设 <span class="arithmatex">\(\Omega_1\subset\subset\Omega_2\subset\mathbb R^n\)</span>。若存在 <span class="arithmatex">\(\chi\in C^\infty(\mathbb R^n)\)</span>，<span class="arithmatex">\(0\le\chi\le1\)</span>，使</p>
+<div class="arithmatex">\[
+\chi(x)=1\ (x\in\Omega_1),\qquad \chi(x)=0\ (x\notin\Omega_2),
+\]</div>
+<p>则称 <span class="arithmatex">\(\chi\)</span> 为从属于 <span class="arithmatex">\(\Omega_2\)</span>、在 <span class="arithmatex">\(\Omega_1\)</span> 上恒 1 的<strong>截断函数</strong>（cut-off function）。</p>
+<p>设 <span class="arithmatex">\(\{U_a\}_{a\in I}\)</span> 是 <span class="arithmatex">\(\Omega\)</span> 的任意开覆盖。若存在可数族 <span class="arithmatex">\(\{\varphi_\nu\}\subset C_0^\infty(\Omega)\)</span>，满足：</p>
+<ol>
+<li><span class="arithmatex">\(0\le\varphi_\nu\le1\)</span>；</li>
+<li>局部有限：每一点 <span class="arithmatex">\(x\in\Omega\)</span> 都有一个邻域 <span class="arithmatex">\(V\)</span>，使只有有限多个 <span class="arithmatex">\(\varphi_\nu\)</span> 在 <span class="arithmatex">\(V\)</span> 上非零（即只有有限多个 <span class="arithmatex">\(\operatorname{supp}\varphi_\nu\)</span> 与 <span class="arithmatex">\(V\)</span> 相交）；</li>
+<li><span class="arithmatex">\(\sum_\nu\varphi_\nu(x)=1\)</span>；</li>
+<li>每项支集 <span class="arithmatex">\(\operatorname{supp}\varphi_\nu\subset U_{a(\nu)}\)</span>，</li>
+</ol>
+<p>则称 <span class="arithmatex">\(\{\varphi_\nu\}\)</span> 为从属于 <span class="arithmatex">\(\{U_a\}\)</span> 的光滑<strong>单位分解</strong>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.11 分布弱收敛</p>
+<p>设 <span class="arithmatex">\(\{f_j\}\subset D'(\Omega)\)</span>，<span class="arithmatex">\(f\in D'(\Omega)\)</span>。若对每个固定的 <span class="arithmatex">\(\varphi\in D(\Omega)\)</span> 都有</p>
+<div class="arithmatex">\[
+\lim_{j\to\infty}\langle f_j,\varphi\rangle=\langle f,\varphi\rangle,
+\]</div>
+<p>则称 <span class="arithmatex">\(f_j\to f\)</span> 于 <span class="arithmatex">\(D'(\Omega)\)</span>。这种收敛准确地说是依 <span class="arithmatex">\(*\)</span>-弱拓扑的弱 <span class="arithmatex">\(*\)</span> 收敛。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>试验函数空间</td>
+<td><span class="arithmatex">\(D(\Omega)=C_0^\infty(\Omega)\)</span></td>
+<td>不再使用带下标 <span class="arithmatex">\(c\)</span> 的替代写法</td>
+</tr>
+<tr>
+<td>紧集上试验函数</td>
+<td><span class="arithmatex">\(C_0^\infty(K)\)</span></td>
+<td><span class="arithmatex">\(K\subset\subset\Omega\)</span></td>
+</tr>
+<tr>
+<td>光滑空间及其对偶</td>
+<td><span class="arithmatex">\(E(\Omega)=C^\infty(\Omega)\)</span>、<span class="arithmatex">\(E'(\Omega)\)</span></td>
+<td><span class="arithmatex">\(E'\)</span> 为紧支集分布，与基本解记号 <span class="arithmatex">\(E\)</span> 靠上下文区分</td>
+</tr>
+<tr>
+<td>分布空间</td>
+<td><span class="arithmatex">\(D'(\Omega)\)</span></td>
+<td>分布一般记 <span class="arithmatex">\(f\)</span>，作用记 <span class="arithmatex">\(\langle f,\varphi\rangle\)</span></td>
+</tr>
+<tr>
+<td>磨光核</td>
+<td><span class="arithmatex">\(J_\varepsilon(x)=\frac{1}{c\varepsilon^n}g(x/\varepsilon)\)</span></td>
+<td><span class="arithmatex">\(g\ge0\)</span>、<span class="arithmatex">\(\operatorname{supp}g\subset\overline{B(0,1)}\)</span>、<span class="arithmatex">\(c=\int g&gt;0\)</span></td>
+</tr>
+<tr>
+<td>磨光函数</td>
+<td><span class="arithmatex">\(f_\varepsilon=f*J_\varepsilon\)</span></td>
+<td>局部使用时需先作规定的零延拓</td>
+</tr>
+<tr>
+<td>截断函数</td>
+<td><span class="arithmatex">\(\chi,\chi_\varepsilon\)</span></td>
+<td>明确等于 1 的区域、支集与导数尺度</td>
+</tr>
+<tr>
+<td>单位分解</td>
+<td><span class="arithmatex">\(\{\varphi_j\}\)</span>，细化指标写 <span class="arithmatex">\(\varphi_\nu\)</span></td>
+<td>证明中与被分解的试验函数用下标区分</td>
+</tr>
+<tr>
+<td>多重指标微分</td>
+<td><span class="arithmatex">\(\partial_x^\alpha\)</span></td>
+<td>本章只对 <span class="arithmatex">\(x\)</span> 微分时简记 <span class="arithmatex">\(\partial^\alpha=\partial_x^\alpha\)</span></td>
+</tr>
+<tr>
+<td>反射</td>
+<td><span class="arithmatex">\(\check f(x)=f(-x)\)</span></td>
+<td>与 Fourier 变换的 <span class="arithmatex">\(\widehat f\)</span> 区分</td>
+</tr>
+<tr>
+<td>原点 Dirac 分布</td>
+<td><span class="arithmatex">\(\delta\)</span></td>
+<td><span class="arithmatex">\(\langle\delta,\varphi\rangle=\varphi(0)\)</span>；其他中心写 <span class="arithmatex">\(\delta(x-Q)\)</span></td>
+</tr>
+<tr>
+<td>转置算子</td>
+<td><span class="arithmatex">\({}^{t}P\)</span></td>
+<td>左上标写法</td>
+</tr>
+<tr>
+<td>到紧集的距离</td>
+<td><span class="arithmatex">\(\operatorname{dist}(x,K)=\inf_{y\in K}\vert x-y\vert\)</span></td>
+<td>距离邻域 <span class="arithmatex">\(K_\varepsilon=\{x:\operatorname{dist}(x,K)\le\varepsilon\}\)</span></td>
+</tr>
+<tr>
+<td>Heaviside 函数</td>
+<td><span class="arithmatex">\(H(x)\)</span></td>
+<td>一维为 <span class="arithmatex">\(H(x)=1\ (x\ge0)\)</span>、<span class="arithmatex">\(H(x)=0\ (x&lt;0)\)</span>；<span class="arithmatex">\(H'=\delta\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>本章未引入 Schwartz 空间 <span class="arithmatex">\(S(\mathbb R^n)\)</span> 与缓增分布 <span class="arithmatex">\(S'(\mathbb R^n)\)</span>，它们在第 3 章定义；本章不使用 Fourier 微分记号 <span class="arithmatex">\(D_{x_j}=\frac1i\partial_{x_j}\)</span>，普通分布微分一律写 <span class="arithmatex">\(\partial\)</span>。</p>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition lemma">
+<p class="admonition-title">引理 1.1 含边界项的分部积分公式</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb R^n\)</span> 为开集，<span class="arithmatex">\(u,v\in C^1(\Omega)\)</span> 且足够光滑到边界，则对 <span class="arithmatex">\(j=1,\dots,n\)</span> 有</p>
+<div class="arithmatex">\[
+\int_\Omega v(x)\partial_{x_j}u(x)\,dx
+=-\int_\Omega u(x)\partial_{x_j}v(x)\,dx
++\int_{\partial\Omega}uv\,\vec n_j\,dS,
+\]</div>
+<p>其中 <span class="arithmatex">\(\vec n_j\)</span> 是外法向量 <span class="arithmatex">\(\vec n\)</span> 的第 <span class="arithmatex">\(j\)</span> 个分量。试验函数或磨光核在边界邻域恒为零时，边界项为零。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.1 紧集上的连续函数一致连续</p>
+<p><strong>条件</strong>：<span class="arithmatex">\((X,d_X)\)</span> 为度量空间，<span class="arithmatex">\(K\subset X\)</span> 为紧集，<span class="arithmatex">\(f:K\to\mathbb R\)</span> 连续。</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(K\)</span> 上一致连续，即对任意 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，存在 <span class="arithmatex">\(\delta&gt;0\)</span>，使得对任意 <span class="arithmatex">\(p,q\in K\)</span>，只要 <span class="arithmatex">\(d_X(p,q)&lt;\delta\)</span>，就有 <span class="arithmatex">\(|f(p)-f(q)|&lt;\varepsilon\)</span>。</p>
+<p>这是磨光逼近误差估计的依据：紧集上连续函数的各阶偏导数也在紧集上一致连续。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.2 局部 <span class="arithmatex">\(C^k\)</span> 磨光逼近</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in C^k(\Omega)\)</span>，<span class="arithmatex">\(K\subset\subset\Omega\)</span>。</p>
+<p><strong>结论</strong>：存在 <span class="arithmatex">\(f_\varepsilon\in C_0^\infty(\Omega)\)</span>，使对每个固定的多重指标 <span class="arithmatex">\(|\alpha|\le k\)</span>，</p>
+<div class="arithmatex">\[
+\sup_{x\in K}\left|\partial_x^\alpha f_\varepsilon(x)-\partial_x^\alpha f(x)\right|\longrightarrow0
+\qquad(\varepsilon\to0).
+\]</div>
+<p>若进一步 <span class="arithmatex">\(f\in C_0^k(\mathbb R^n)\)</span>，则支集满足</p>
+<div class="arithmatex">\[
+\operatorname{supp}f_\varepsilon\subset\{x:\operatorname{dist}(x,\operatorname{supp}f)\le\varepsilon\}.
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.3 截断函数存在</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\Omega_1\subset\subset\Omega_2\subset\mathbb R^n\)</span>（即 <span class="arithmatex">\(\overline{\Omega_1}\subset\Omega_2\)</span>）。</p>
+<p><strong>结论</strong>：存在 <span class="arithmatex">\(\chi\in C^\infty(\mathbb R^n)\)</span>，<span class="arithmatex">\(0\le\chi\le1\)</span>，使</p>
+<div class="arithmatex">\[
+\chi(x)=1\ (x\in\Omega_1),\qquad \chi(x)=0\ (x\notin\Omega_2).
+\]</div>
+<p>并且对每个多重指标 <span class="arithmatex">\(\alpha\)</span>，存在只依赖 <span class="arithmatex">\(\alpha\)</span> 与核、不依赖尺度参数的常数 <span class="arithmatex">\(C_\alpha\)</span>，使截断函数导数满足尺度估计</p>
+<div class="arithmatex">\[
+|\partial_x^\alpha\chi(x)|\le C_\alpha\,\varepsilon^{-|\alpha|},
+\]</div>
+<p>其中 <span class="arithmatex">\(\varepsilon\)</span> 是构造时预留的邻域尺度。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.4 从属任意开覆盖的局部有限单位分解存在</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(\{U_a\}_{a\in I}\)</span> 是开集 <span class="arithmatex">\(\Omega\)</span> 的任意开覆盖。</p>
+<p><strong>结论</strong>：存在可数、局部有限的族 <span class="arithmatex">\(\{\varphi_\nu\}\subset C_0^\infty(\Omega)\)</span>，<span class="arithmatex">\(0\le\varphi_\nu\le1\)</span>，<span class="arithmatex">\(\sum_\nu\varphi_\nu=1\)</span>，且每项支集包含于某个 <span class="arithmatex">\(U_{a(\nu)}\)</span>。同一覆盖成员可以对应多项细化函数，不能要求每个原成员只配一个紧支函数。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.5 分布连续性与有限阶估计等价</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\)</span> 是 <span class="arithmatex">\(D(\Omega)\)</span> 上的线性泛函。</p>
+<p><strong>结论</strong>：以下两条等价：</p>
+<ol>
+<li>（连续性）若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D(\Omega)\)</span>，则 <span class="arithmatex">\(\langle f,\varphi_j\rangle\to0\)</span>；</li>
+<li>（有限阶估计）对任意紧集 <span class="arithmatex">\(K\subset\subset\Omega\)</span>，存在常数 <span class="arithmatex">\(c&gt;0\)</span> 与非负整数 <span class="arithmatex">\(k\)</span>，使对每个 <span class="arithmatex">\(\varphi\in C_0^\infty(K)\)</span> 都有
+   <span class="arithmatex">\(|\langle f,\varphi\rangle| \le c\sum_{|\alpha|\le k}\sup_{x\in K}|\partial_x^\alpha\varphi(x)|.\)</span>
+常数 <span class="arithmatex">\(c\)</span> 与阶数 <span class="arithmatex">\(k\)</span> 可以依赖紧集 <span class="arithmatex">\(K\)</span>，但不能依赖该紧集内任取的试验函数 <span class="arithmatex">\(\varphi\)</span>；对固定的 <span class="arithmatex">\(K\)</span>，<span class="arithmatex">\(c,k\)</span> 不随序列下标变化。若对所有紧集存在统一的 <span class="arithmatex">\(k\)</span>，称 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(k\)</span> 阶分布。</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.6 分布零性的局部化</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f\in D'(\Omega)\)</span>。</p>
+<p><strong>结论</strong>：</p>
+<ol>
+<li>（整体蕴含局部）若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上为零，则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 的任一开子集 <span class="arithmatex">\(U\)</span> 上的限制 <span class="arithmatex">\(f|_U=0\)</span>；</li>
+<li>（局部蕴含整体）若存在 <span class="arithmatex">\(\Omega\)</span> 的开覆盖 <span class="arithmatex">\(\{U_a\}\)</span>，使对每个 <span class="arithmatex">\(a\)</span> 都有 <span class="arithmatex">\(f|_{U_a}=0\)</span>，则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上为零。</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.7 求导关于弱收敛连续</p>
+<p><strong>条件</strong>：<span class="arithmatex">\(f_j\to f\)</span> 于 <span class="arithmatex">\(D'(\Omega)\)</span>。</p>
+<p><strong>结论</strong>：对任意多重指标 <span class="arithmatex">\(\alpha\)</span>，都有</p>
+<div class="arithmatex">\[
+\partial_x^\alpha f_j\longrightarrow\partial_x^\alpha f\qquad\text{于}\ D'(\Omega).
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.8 区间积分判据推出 <span class="arithmatex">\(\delta\)</span> 极限</p>
+<p><strong>条件</strong>：设 <span class="arithmatex">\(f_n\in C^\infty(\mathbb R)\)</span> 满足：</p>
+<ol>
+<li>对任意 <span class="arithmatex">\(M&gt;0\)</span>，当 <span class="arithmatex">\(|a|&lt;M\)</span>、<span class="arithmatex">\(|b|&lt;M\)</span> 时，
+   <span class="arithmatex">\(\left|\int_a^b f_n(x)\,dx\right|\le c_M,\)</span>
+   常数 <span class="arithmatex">\(c_M\)</span> 只依赖 <span class="arithmatex">\(M\)</span>，不依赖 <span class="arithmatex">\(n\)</span>；</li>
+<li>对固定的 <span class="arithmatex">\(a&lt;b\)</span>，
+   <span class="arithmatex">\(\lim_{n\to\infty}\int_a^b f_n(x)\,dx= \begin{cases} 0,&amp; a,b\ \text{同号},\\ 1,&amp; a&lt;0&lt;b. \end{cases}\)</span>
+<strong>结论</strong>：<span class="arithmatex">\(f_n\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span>。该结论只是分布极限，不能把 <span class="arithmatex">\(\delta\)</span> 理解为有普通点值的函数。</li>
+</ol>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 磨光卷积的光滑性与支集包含</h3>
+<p>设 <span class="arithmatex">\(f\in C(\mathbb R^n)\)</span> 具有紧支集 <span class="arithmatex">\(K\)</span>，<span class="arithmatex">\(J_\varepsilon\)</span> 为磨光核，定义
+<span class="arithmatex">\(f_\varepsilon(x)=\int_{\mathbb R^n}f(y)J_\varepsilon(x-y)\,dy\)</span>。</p>
+<p><strong>卷积有意义</strong>：<span class="arithmatex">\(f\)</span> 有界且紧支，<span class="arithmatex">\(J_\varepsilon\)</span> 有界且支集包含于 <span class="arithmatex">\(\overline{B(0,\varepsilon)}\)</span>，被积函数在紧集上有界，故积分有限。</p>
+<p><strong>光滑性</strong>：对任意多重指标 <span class="arithmatex">\(\gamma\)</span>，在积分号下对 <span class="arithmatex">\(x\)</span> 求导：</p>
+<div class="arithmatex">\[
+\partial_x^\gamma f_\varepsilon(x)
+=\int_{\mathbb R^n}f(y)\,\partial_x^\gamma J_\varepsilon(x-y)\,dy.
+\]</div>
+<p>固定 <span class="arithmatex">\(x\)</span> 的紧邻域后，核的各阶导数有统一界，乘上可积的 <span class="arithmatex">\(|f|\)</span> 控制差商，故可逐阶在积分号下微分，<span class="arithmatex">\(f_\varepsilon\in C^\infty(\mathbb R^n)\)</span>。</p>
+<p><strong>支集包含</strong>：若 <span class="arithmatex">\(\operatorname{dist}(x,K)&gt;\varepsilon\)</span>，则对所有 <span class="arithmatex">\(y\in K\)</span> 都有 <span class="arithmatex">\(|x-y|&gt;\varepsilon\)</span>，而 <span class="arithmatex">\(J_\varepsilon(x-y)\)</span> 的支集在 <span class="arithmatex">\(|x-y|\le\varepsilon\)</span> 内，故被积函数恒为零，<span class="arithmatex">\(f_\varepsilon(x)=0\)</span>。于是</p>
+<div class="arithmatex">\[
+\operatorname{supp}f_\varepsilon\subset\{x:\operatorname{dist}(x,K)\le\varepsilon\}=K_\varepsilon.
+\]</div>
+<p>这里支集只是包含于该邻域，一般不等于它。</p>
+<h3 id="42-11">4.2 紧集一致连续的证明（定理 1.1）</h3>
+<p>设 <span class="arithmatex">\(f:K\to\mathbb R\)</span> 连续。对任意 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 和任意 <span class="arithmatex">\(x\in K\)</span>，由连续性存在 <span class="arithmatex">\(\delta_x&gt;0\)</span>，使当 <span class="arithmatex">\(y\in K\)</span> 且 <span class="arithmatex">\(d_X(x,y)&lt;\delta_x\)</span> 时，<span class="arithmatex">\(|f(x)-f(y)|&lt;\varepsilon/2\)</span>。开球族 <span class="arithmatex">\(\{B(x,\delta_x/2)\}_{x\in K}\)</span> 构成 <span class="arithmatex">\(K\)</span> 的开覆盖；由紧性存在有限子覆盖</p>
+<div class="arithmatex">\[
+K\subset\bigcup_{i=1}^n B(x_i,\delta_{x_i}/2).
+\]</div>
+<p>令</p>
+<div class="arithmatex">\[
+\delta=\min_{1\le i\le n}\frac{\delta_{x_i}}{2}&gt;0.
+\]</div>
+<p>任取 <span class="arithmatex">\(p,q\in K\)</span> 满足 <span class="arithmatex">\(d_X(p,q)&lt;\delta\)</span>。由 <span class="arithmatex">\(p\)</span> 被某个球覆盖，存在 <span class="arithmatex">\(i\)</span> 使 <span class="arithmatex">\(d_X(p,x_i)&lt;\delta_{x_i}/2\)</span>。由三角不等式，</p>
+<div class="arithmatex">\[
+d_X(q,x_i)\le d_X(q,p)+d_X(p,x_i)
+&lt;\delta+\frac{\delta_{x_i}}{2}\le\delta_{x_i}.
+\]</div>
+<p>因此 <span class="arithmatex">\(q\in B(x_i,\delta_{x_i})\)</span>，由 <span class="arithmatex">\(\delta_{x_i}\)</span> 的定义得</p>
+<div class="arithmatex">\[
+|f(p)-f(x_i)|&lt;\frac{\varepsilon}{2},\qquad |f(q)-f(x_i)|&lt;\frac{\varepsilon}{2},
+\]</div>
+<p>再由三角不等式，<span class="arithmatex">\(|f(p)-f(q)|&lt;\varepsilon\)</span>。故 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(K\)</span> 上一致连续。</p>
+<h3 id="43-11">4.3 含边界项的分部积分（引理 1.1）</h3>
+<p>对向量场 <span class="arithmatex">\(uv\,\vec e_j\)</span> 应用散度定理：</p>
+<div class="arithmatex">\[
+\int_\Omega\partial_{x_j}(uv)\,dx=\int_{\partial\Omega}uv\,\vec n_j\,dS.
+\]</div>
+<p>由乘积求导法则 <span class="arithmatex">\(\partial_{x_j}(uv)=v\,\partial_{x_j}u+u\,\partial_{x_j}v\)</span>，移项即得</p>
+<div class="arithmatex">\[
+\int_\Omega v\,\partial_{x_j}u\,dx
+=-\int_\Omega u\,\partial_{x_j}v\,dx+\int_{\partial\Omega}uv\,\vec n_j\,dS.
+\]</div>
+<p>当试验函数或磨光核在边界邻域恒为零时，边界积分为零，这正是后面导数转移时去掉边界项的依据。</p>
+<h3 id="44">4.4 连续函数的局部光滑逼近</h3>
+<p>设 <span class="arithmatex">\(f\in C(\Omega)\)</span>，<span class="arithmatex">\(K\subset\subset\Omega\)</span>。取 <span class="arithmatex">\(\varepsilon_0&gt;0\)</span> 使距离邻域 <span class="arithmatex">\(K_{\varepsilon_0}\subset\subset\Omega\)</span>（紧集在开集中可被稍大的紧集包含）。作零延拓</p>
+<div class="arithmatex">\[
+\widetilde f(x)=
+\begin{cases}
+f(x),&amp; x\in K_{\varepsilon_0},\\
+0,&amp; x\notin K_{\varepsilon_0},
+\end{cases}
+\]</div>
+<p>则 <span class="arithmatex">\(\widetilde f\)</span> 有界、紧支、局部可积，但其跨接缝处不一定连续。对 <span class="arithmatex">\(\widetilde f\)</span> 磨光，取 <span class="arithmatex">\(0&lt;\varepsilon&lt;\varepsilon_0\)</span>，记</p>
+<div class="arithmatex">\[
+\widetilde f_\varepsilon(x)=\int_{\mathbb R^n}\widetilde f(y)J_\varepsilon(x-y)\,dy.
+\]</div>
+<p>由 4.1 的光滑性论证，<span class="arithmatex">\(\widetilde f_\varepsilon\in C^\infty(\mathbb R^n)\)</span>；又 <span class="arithmatex">\(\operatorname{supp}\widetilde f_\varepsilon\subset K_{\varepsilon_0+\varepsilon}\subset K_{2\varepsilon_0}\subset\subset\Omega\)</span>，故 <span class="arithmatex">\(\widetilde f_\varepsilon\in C_0^\infty(\Omega)\)</span>。</p>
+<p>对 <span class="arithmatex">\(x\in K\)</span>，利用核质量归一，</p>
+<div class="arithmatex">\[
+f(x)=f(x)\int_{\mathbb R^n}J_\varepsilon(x-y)\,dy
+=\int_{\mathbb R^n}f(x)J_\varepsilon(x-y)\,dy.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+|\widetilde f_\varepsilon(x)-f(x)|
+=\left|\int_{\mathbb R^n}(\widetilde f(y)-f(x))J_\varepsilon(x-y)\,dy\right|.
+\]</div>
+<p>当 <span class="arithmatex">\(y\in K_\varepsilon\subset K_{\varepsilon_0}\)</span> 时有 <span class="arithmatex">\(\widetilde f(y)=f(y)\)</span>，故</p>
+<div class="arithmatex">\[
+|\widetilde f_\varepsilon(x)-f(x)|
+\le \max_{\substack{|x-y|\le\varepsilon\\ x\in K}}|f(y)-f(x)|
+\cdot\int_{\mathbb R^n}J_\varepsilon(x-y)\,dy.
+\]</div>
+<p>积分等于 <span class="arithmatex">\(1\)</span>；由定理 1.1，<span class="arithmatex">\(f\)</span> 在紧集 <span class="arithmatex">\(K_{\varepsilon_0}\)</span> 上一致连续，右端第一项随 <span class="arithmatex">\(\varepsilon\to0\)</span> 一致趋于零。因此 <span class="arithmatex">\(\widetilde f_\varepsilon\)</span> 在 <span class="arithmatex">\(K\)</span> 上一致收敛于 <span class="arithmatex">\(f\)</span>。</p>
+<h3 id="45-ck-12">4.5 <span class="arithmatex">\(C^k\)</span> 函数各阶导数的一致逼近（定理 1.2）</h3>
+<p>沿用 4.4 的构造，<span class="arithmatex">\(\widetilde f\)</span> 在 <span class="arithmatex">\(K_{\varepsilon_0}\)</span> 内等于 <span class="arithmatex">\(f\)</span>，下面把磨光函数 <span class="arithmatex">\(\widetilde f_\varepsilon\)</span> 仍记为 <span class="arithmatex">\(f_\varepsilon\)</span>。对 <span class="arithmatex">\(|\alpha|\le k\)</span>，</p>
+<div class="arithmatex">\[
+|\partial_x^\alpha f_\varepsilon(x)-\partial_x^\alpha f(x)|
+=\left|\int_{\mathbb R^n}\widetilde f(y)\,\partial_x^\alpha J_\varepsilon(x-y)\,dy
+-\int_{\mathbb R^n}(\partial_x^\alpha f(x))J_\varepsilon(x-y)\,dy\right|.
+\]</div>
+<p>先把导数从核转到被磨光函数。利用 <span class="arithmatex">\(\partial_{x_j}J_\varepsilon(x-y)=-\partial_{y_j}J_\varepsilon(x-y)\)</span>，多次使用 4.3 的分部积分，接缝处 <span class="arithmatex">\(\widetilde f(y)J_\varepsilon(x-y)\)</span> 在边界邻域为零，边界项消失；每次分部积分产生的负号与导数转移的负号抵消，得到</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}\widetilde f(y)\,\partial_x^\alpha J_\varepsilon(x-y)\,dy
+=\int_{K_{\varepsilon_0}\subset\Omega}(\partial_y^\alpha\widetilde f(y))J_\varepsilon(x-y)\,dy.
+\]</div>
+<p>在 <span class="arithmatex">\(K_\varepsilon\)</span> 内 <span class="arithmatex">\(\widetilde f=f\)</span>，故 <span class="arithmatex">\(\partial_y^\alpha\widetilde f=\partial_y^\alpha f\)</span>。代回后</p>
+<div class="arithmatex">\[
+|\partial_x^\alpha f_\varepsilon(x)-\partial_x^\alpha f(x)|
+\le \max_{\substack{|x-y|\le\varepsilon\\ x\in K}}
+|\partial_y^\alpha f(y)-\partial_x^\alpha f(x)|
+\cdot\int_{\mathbb R^n}J_\varepsilon(x-y)\,dy.
+\]</div>
+<p><span class="arithmatex">\(\partial^\alpha f\)</span> 是紧集上的连续函数，由定理 1.1 一致连续，右端第一项随 <span class="arithmatex">\(\varepsilon\to0\)</span> 一致趋于零；<span class="arithmatex">\(|\alpha|\le k\)</span> 的多重指标只有有限个，可同时取最大，定理 1.2 得证。</p>
+<h3 id="46-13">4.6 截断函数构造与尺度估计（定理 1.3）</h3>
+<p>设 <span class="arithmatex">\(K\subset\subset\Omega\)</span>，取尺度 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 使 <span class="arithmatex">\(K_{3\varepsilon}\subset\subset\Omega\)</span>。先取略扩大紧集的示性函数</p>
+<div class="arithmatex">\[
+\chi_0(x)=
+\begin{cases}
+1,&amp; x\in K_{2\varepsilon},\\
+0,&amp; x\notin K_{2\varepsilon},
+\end{cases}
+\]</div>
+<p>作磨光</p>
+<div class="arithmatex">\[
+\chi_\varepsilon(x)=(J_\varepsilon*\chi_0)(x)=\int_{\mathbb R^n}\chi_0(y)J_\varepsilon(x-y)\,dy.
+\]</div>
+<p><strong>光滑性与支集</strong>：由 4.1 的求导论证，<span class="arithmatex">\(\chi_\varepsilon\in C^\infty(\mathbb R^n)\)</span>；支集包含于 <span class="arithmatex">\(K_{2\varepsilon+\varepsilon}=K_{3\varepsilon}\subset\subset\Omega\)</span>，故 <span class="arithmatex">\(\chi_\varepsilon\in C_0^\infty(\mathbb R^n)\)</span>。</p>
+<p><strong>取值</strong>：因 <span class="arithmatex">\(0\le\chi_0\le1\)</span> 且核非负、质量为 1，有 <span class="arithmatex">\(0\le\chi_\varepsilon\le1\)</span>。若 <span class="arithmatex">\(x\in K_\varepsilon\)</span>，则对所有 <span class="arithmatex">\(y\in\operatorname{supp}J_\varepsilon(x-\cdot)\)</span>（即 <span class="arithmatex">\(|x-y|\le\varepsilon\)</span>）都有 <span class="arithmatex">\(y\in K_{2\varepsilon}\)</span>，<span class="arithmatex">\(\chi_0(y)=1\)</span>，故</p>
+<div class="arithmatex">\[
+\chi_\varepsilon(x)=\int_{\mathbb R^n}J_\varepsilon(x-y)\,dy=1.
+\]</div>
+<p>若 <span class="arithmatex">\(\operatorname{dist}(x,K)&gt;3\varepsilon\)</span>，则 <span class="arithmatex">\(|x-y|\le\varepsilon\)</span> 时 <span class="arithmatex">\(y\notin K_{2\varepsilon}\)</span>，<span class="arithmatex">\(\chi_0(y)=0\)</span>，故 <span class="arithmatex">\(\chi_\varepsilon(x)=0\)</span>。</p>
+<p><strong>导数尺度估计</strong>：对任意 <span class="arithmatex">\(\alpha\)</span>，</p>
+<div class="arithmatex">\[
+\partial_x^\alpha\chi_\varepsilon(x)
+=\int_{\mathbb R^n}\chi_0(y)\,\partial_x^\alpha J_\varepsilon(x-y)\,dy.
+\]</div>
+<p>由 <span class="arithmatex">\(J_\varepsilon(x)=\frac{1}{c\varepsilon^n}g(x/\varepsilon)\)</span>，链式法则给出</p>
+<div class="arithmatex">\[
+\partial_x^\alpha J_\varepsilon(x)
+=\varepsilon^{-n-|\alpha|}(\partial^\alpha J_1)(x/\varepsilon).
+\]</div>
+<p>换元 <span class="arithmatex">\(z=(x-y)/\varepsilon\)</span>，<span class="arithmatex">\(dy=\varepsilon^n dz\)</span>，于是</p>
+<div class="arithmatex">\[
+\begin{aligned}
+|\partial_x^\alpha\chi_\varepsilon(x)|
+&amp;\le\int_{\mathbb R^n}|\partial_x^\alpha J_\varepsilon(x-y)|\,dy\\
+&amp;=\varepsilon^{-|\alpha|}\int_{\mathbb R^n}|\partial^\alpha J_1(z)|\,dz
+=C_\alpha\,\varepsilon^{-|\alpha|}.
+\end{aligned}
+\]</div>
+<p><span class="arithmatex">\(\varepsilon^{-n}\)</span> 被换元的 Jacobian <span class="arithmatex">\(\varepsilon^n\)</span> 抵消，剩余负幂次为 <span class="arithmatex">\(\varepsilon^{-|\alpha|}\)</span>；常数 <span class="arithmatex">\(C_\alpha\)</span> 只依赖核与阶数，不依赖 <span class="arithmatex">\(\varepsilon\)</span>。</p>
+<h3 id="47-14">4.7 单位分解存在性（定理 1.4）</h3>
+<p>设 <span class="arithmatex">\(\{U_a\}_{a\in I}\)</span> 是 <span class="arithmatex">\(\Omega\)</span> 的开覆盖。</p>
+<p><strong>第一步：紧穷竭</strong>。取一列紧集 <span class="arithmatex">\(K_j\subset\subset\operatorname{int}K_{j+1}\)</span>，满足 <span class="arithmatex">\(\bigcup_jK_j=\Omega\)</span>。可取</p>
+<div class="arithmatex">\[
+K_j=\{x\in\Omega:|x|\le j,\ \operatorname{dist}(x,\Omega^c)\ge 1/j\},
+\]</div>
+<p><span class="arithmatex">\(\Omega=\mathbb R^n\)</span> 时省去距离条件。令 <span class="arithmatex">\(K_0=K_{-1}=\varnothing\)</span>，定义壳层与邻域</p>
+<div class="arithmatex">\[
+A_j=K_j\setminus\operatorname{int}K_{j-1},\qquad
+W_j=\operatorname{int}K_{j+1}\setminus K_{j-2}.
+\]</div>
+<p><span class="arithmatex">\(A_j\)</span> 是紧集，包含于开集 <span class="arithmatex">\(W_j\)</span>，且各壳层覆盖整个 <span class="arithmatex">\(\Omega\)</span>。</p>
+<p><strong>第二步：壳层有限细化</strong>。对每个 <span class="arithmatex">\(x\in A_j\)</span>，在含 <span class="arithmatex">\(x\)</span> 的 <span class="arithmatex">\(U_a\cap W_j\)</span> 内选球 <span class="arithmatex">\(B(x,r_x)\)</span>，使其闭二倍球仍包含于该交集。由 <span class="arithmatex">\(A_j\)</span> 紧，选有限子覆盖 <span class="arithmatex">\(\{B_{j,\ell}\}_\ell\)</span>。对每个闭球用 4.6 的截断构造，取 <span class="arithmatex">\(b_{j,\ell}\in C_0^\infty(U_{a(j,\ell)}\cap W_j)\)</span>，<span class="arithmatex">\(0\le b_{j,\ell}\le1\)</span>，且在 <span class="arithmatex">\(B_{j,\ell}\)</span> 上恒为 1。</p>
+<p><strong>第三步：局部有限性</strong>。任取 <span class="arithmatex">\(x_0\in\Omega\)</span>，选 <span class="arithmatex">\(j_0\)</span> 使 <span class="arithmatex">\(x_0\in\operatorname{int}K_{j_0}\)</span>，再取邻域 <span class="arithmatex">\(V\subset\operatorname{int}K_{j_0}\)</span>。当 <span class="arithmatex">\(j\ge j_0+2\)</span> 时，<span class="arithmatex">\(K_{j_0}\subset K_{j-2}\)</span>，而 <span class="arithmatex">\(\operatorname{supp}b_{j,\ell}\subset W_j\)</span> 与 <span class="arithmatex">\(K_{j-2}\)</span> 不交，故 <span class="arithmatex">\(V\)</span> 不遇到这些层的支集；其余只有有限个 <span class="arithmatex">\(j\)</span>，每层又只有有限项，因此 <span class="arithmatex">\(V\)</span> 只与有限多个支集相交。这是邻域意义下的局部有限，而不只是"每一点只有有限个函数非零"。</p>
+<p><strong>第四步：归一化</strong>。令 <span class="arithmatex">\(S=\sum_{j,\ell}b_{j,\ell}\)</span>。由局部有限性，<span class="arithmatex">\(S\)</span> 在每个紧集上是有限和，故 <span class="arithmatex">\(S\in C^\infty(\Omega)\)</span>；壳层被所选球覆盖，每点至少有一个 <span class="arithmatex">\(b_{j,\ell}\)</span> 为 1，故 <span class="arithmatex">\(S\ge1\)</span>。定义</p>
+<div class="arithmatex">\[
+\varphi_{j,\ell}=\frac{b_{j,\ell}}{S}.
+\]</div>
+<p>则 <span class="arithmatex">\(\varphi_{j,\ell}\in C_0^\infty(\Omega)\)</span>，<span class="arithmatex">\(0\le\varphi_{j,\ell}\le1\)</span>，支集仍包含于原来的 <span class="arithmatex">\(U_{a(j,\ell)}\)</span>，局部有限性不变，且 <span class="arithmatex">\(\sum_{j,\ell}\varphi_{j,\ell}=1\)</span>。</p>
+<p>若只需在一个紧集 <span class="arithmatex">\(K\)</span> 附近分解，可直接选有限个从属球与截断函数，在 <span class="arithmatex">\(K\)</span> 的邻域内归一化；分母只需在 <span class="arithmatex">\(\operatorname{supp}\varphi\)</span> 的邻域为正，各项在其余处作零延拓，因试验函数在相关外边界邻域为零而保持光滑。</p>
+<h3 id="48-15">4.8 连续性判据与有限阶估计的等价性（定理 1.5）</h3>
+<p><strong>充分性（有限阶估计推出连续性）</strong>。设 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D(\Omega)\)</span>，由定义存在共同紧集 <span class="arithmatex">\(K\)</span>。对这个 <span class="arithmatex">\(K\)</span> 按有限阶估计取定 <span class="arithmatex">\(c&gt;0\)</span> 与非负整数 <span class="arithmatex">\(k\)</span>。对每个 <span class="arithmatex">\(|\alpha|\le k\)</span>，<span class="arithmatex">\(\sup_{x\in K}|\partial_x^\alpha\varphi_j(x)|\to0\)</span>；这样的多重指标只有有限个，故</p>
+<div class="arithmatex">\[
+|\langle f,\varphi_j\rangle|
+\le c\sum_{|\alpha|\le k}\sup_{x\in K}|\partial_x^\alpha\varphi_j(x)|
+\longrightarrow0.
+\]</div>
+<p><strong>必要性（连续性推出有限阶估计）</strong>。反设存在某个紧集 <span class="arithmatex">\(K\subset\subset\Omega\)</span>，使对任意 <span class="arithmatex">\(c&gt;0\)</span> 和非负整数 <span class="arithmatex">\(k\)</span>，都存在 <span class="arithmatex">\(\varphi\in C_0^\infty(K)\)</span> 违反估计。对每个 <span class="arithmatex">\(j\ge1\)</span> 取 <span class="arithmatex">\(c=j\)</span>、<span class="arithmatex">\(k=j\)</span>，选 <span class="arithmatex">\(\varphi_j\in C_0^\infty(K)\)</span> 满足</p>
+<div class="arithmatex">\[
+|\langle f,\varphi_j\rangle|
+&gt;j\sum_{|\alpha|\le j}\sup_{x\in K}|\partial_x^\alpha\varphi_j(x)|.
+\]</div>
+<p>左边非零，令</p>
+<div class="arithmatex">\[
+\psi_j=\frac{\varphi_j}{\langle f,\varphi_j\rangle}.
+\]</div>
+<p>由线性性，<span class="arithmatex">\(\langle f,\psi_j\rangle=1\)</span>，且</p>
+<div class="arithmatex">\[
+\sum_{|\alpha|\le j}\sup_{x\in K}|\partial_x^\alpha\psi_j(x)|&lt;\frac1j.
+\]</div>
+<p>任意固定一个多重指标 <span class="arithmatex">\(\alpha\)</span>，当 <span class="arithmatex">\(j\ge|\alpha|\)</span> 时，对应项包含在上述非负和中，故 <span class="arithmatex">\(\sup_{x\in K}|\partial_x^\alpha\psi_j(x)|&lt;1/j\to0\)</span>；所有 <span class="arithmatex">\(\psi_j\)</span> 的支集又都包含于固定 <span class="arithmatex">\(K\)</span>，所以 <span class="arithmatex">\(\psi_j\to0\)</span> 于 <span class="arithmatex">\(D(\Omega)\)</span>。由连续性应有 <span class="arithmatex">\(\langle f,\psi_j\rangle\to0\)</span>，但 <span class="arithmatex">\(\langle f,\psi_j\rangle\equiv1\)</span>，矛盾。</p>
+<p>局部阶数 <span class="arithmatex">\(k\)</span> 可以随 <span class="arithmatex">\(K\)</span> 变化，定理并不给出整个 <span class="arithmatex">\(\Omega\)</span> 上的统一阶数。</p>
+<h3 id="49-dirac">4.9 正则分布与 Dirac 分布</h3>
+<p><strong>局部可积函数诱导分布</strong>。设 <span class="arithmatex">\(f\in L^1_{\rm loc}(\Omega)\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle f,\varphi\rangle=\int_\Omega f(x)\varphi(x)\,dx=\int_{\operatorname{supp}\varphi}f(x)\varphi(x)\,dx.
+\]</div>
+<p>线性性来自积分的线性性。对紧集 <span class="arithmatex">\(K\subset\subset\Omega\)</span>、<span class="arithmatex">\(\varphi\in C_0^\infty(K)\)</span>，</p>
+<div class="arithmatex">\[
+|\langle f,\varphi\rangle|
+\le\int_K|f(x)\varphi(x)|\,dx
+\le\sup_{x\in K}|\varphi(x)|\int_K|f(x)|\,dx
+=c\sup_{x\in K}|\varphi(x)|,
+\]</div>
+<p>其中 <span class="arithmatex">\(c=\int_K|f(x)|\,dx\)</span>。这是定理 1.5 中 <span class="arithmatex">\(k=0\)</span> 的有限阶估计，故 <span class="arithmatex">\(f\)</span> 诱导一个正则分布。</p>
+<p><strong>Dirac 分布</strong>。定义</p>
+<div class="arithmatex">\[
+\langle\delta,\varphi\rangle=\varphi(0).
+\]</div>
+<p>线性性由取值函数的线性性直接给出；且</p>
+<div class="arithmatex">\[
+|\langle\delta,\varphi\rangle|=|\varphi(0)|\le\sup_{x\in K}|\varphi(x)|,
+\]</div>
+<p>对应 <span class="arithmatex">\(c=1\)</span>、<span class="arithmatex">\(k=0\)</span>，故 <span class="arithmatex">\(\delta\in D'(\Omega)\)</span>。它不能由局部可积函数诱导，是奇异分布。</p>
+<h3 id="410-16">4.10 局部化定理证明（定理 1.6）</h3>
+<p><strong>整体蕴含局部</strong>。设 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上为零，<span class="arithmatex">\(U\)</span> 是 <span class="arithmatex">\(\Omega\)</span> 的任一开子集。任取 <span class="arithmatex">\(\psi\in C_0^\infty(U)\)</span>，其支集紧含于 <span class="arithmatex">\(U\)</span>，作零延拓</p>
+<div class="arithmatex">\[
+\widetilde\psi(x)=
+\begin{cases}
+\psi(x),&amp; x\in U,\\
+0,&amp; x\in\Omega\setminus U,
+\end{cases}
+\]</div>
+<p>则 <span class="arithmatex">\(\widetilde\psi\in D(\Omega)\)</span>，且 <span class="arithmatex">\(\langle f,\psi\rangle=\langle f,\widetilde\psi\rangle=0\)</span>。由 <span class="arithmatex">\(\psi\)</span> 任意，<span class="arithmatex">\(f|_U=0\)</span>。</p>
+<p><strong>局部蕴含整体</strong>。设开覆盖 <span class="arithmatex">\(\{U_a\}\)</span> 上每个 <span class="arithmatex">\(f|_{U_a}=0\)</span>。任取 <span class="arithmatex">\(\varphi\in D(\Omega)\)</span>，记 <span class="arithmatex">\(K=\operatorname{supp}\varphi\)</span>，<span class="arithmatex">\(K\)</span> 为紧集。<span class="arithmatex">\(\{U_a\}\)</span> 是 <span class="arithmatex">\(K\)</span> 的开覆盖，由紧性取有限子覆盖 <span class="arithmatex">\(\{U_{k}\}_{k=1}^n\)</span>。作对从属于该有限覆盖的单位分解 <span class="arithmatex">\(\psi_1,\dots,\psi_n\)</span>（由 4.7 的紧集版本构造），则</p>
+<div class="arithmatex">\[
+\varphi=\varphi\cdot1=\varphi\sum_{k=1}^n\psi_k=\sum_{k=1}^n\varphi\psi_k,
+\]</div>
+<p>其中 <span class="arithmatex">\(\varphi\psi_k\in D(\Omega)\)</span>，且</p>
+<div class="arithmatex">\[
+\operatorname{supp}(\varphi\psi_k)\subset\operatorname{supp}\psi_k\subset U_k.
+\]</div>
+<p>由局部条件，每项与 <span class="arithmatex">\(f\)</span> 的配对为零，故</p>
+<div class="arithmatex">\[
+\langle f,\varphi\rangle
+=\sum_{k=1}^n\langle f,\varphi\psi_k\rangle=0.
+\]</div>
+<p>由 <span class="arithmatex">\(\varphi\)</span> 任意，<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上为零。注意分解式中保留乘积 <span class="arithmatex">\(\varphi\psi_k\)</span>，不能漏掉 <span class="arithmatex">\(\varphi\)</span>。</p>
+<h3 id="411">4.11 平移、相似与反射的合法性</h3>
+<p><strong>平移</strong>。设 <span class="arithmatex">\(f\in D'(\mathbb R^n)\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle f(\cdot-a),\varphi\rangle=\langle f,\varphi(\cdot+a)\rangle.
+\]</div>
+<p>若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D\)</span>，则 <span class="arithmatex">\(\varphi_j(\cdot+a)\)</span> 的支集是原共同紧集的平移，仍是固定紧集；固定阶导数只是平移后一致趋零，故 <span class="arithmatex">\(\varphi_j(\cdot+a)\to0\)</span> 于 <span class="arithmatex">\(D\)</span>，由 <span class="arithmatex">\(f\)</span> 连续得到新泛函连续。对正则分布 <span class="arithmatex">\(f\in L^1_{\rm loc}\)</span>，换元 <span class="arithmatex">\(y=x-a\)</span> 给出</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}f(x-a)\varphi(x)\,dx
+=\int_{\mathbb R^n}f(y)\varphi(y+a)\,dy,
+\]</div>
+<p>与定义相容。</p>
+<p><strong>相似</strong>。设 <span class="arithmatex">\(c\neq0\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle f(c\cdot),\varphi(x)\rangle=\frac{1}{|c|^n}\left\langle f,\varphi\!\left(\frac{\cdot}{c}\right)\right\rangle.
+\]</div>
+<p>变换后试验函数的支集落在固定的缩放紧集，固定阶导数仅多出固定幂次 <span class="arithmatex">\(|c|^{-1}\)</span>，故仍保持 <span class="arithmatex">\(D\)</span> 收敛。对正则分布，换元 <span class="arithmatex">\(y=cx\)</span>，<span class="arithmatex">\(dx=|c|^{-n}dy\)</span>，</p>
+<div class="arithmatex">\[
+\int_{\mathbb R^n}f(cx)\varphi(x)\,dx
+=\frac{1}{|c|^n}\int_{\mathbb R^n}f(y)\varphi(y/c)\,dy,
+\]</div>
+<p>Jacobian 取绝对值，与定义一致。取 <span class="arithmatex">\(c=-1\)</span> 即反射 <span class="arithmatex">\(\check f\)</span>，<span class="arithmatex">\(\langle\check f,\varphi\rangle=\langle f,\check\varphi\rangle\)</span>；两次反射回到原对象。由此 <span class="arithmatex">\(\delta(c\cdot)=|c|^{-n}\delta\)</span>。</p>
+<h3 id="412">4.12 微分、乘子与转置算子的合法性</h3>
+<p><strong>微分</strong>。设 <span class="arithmatex">\(f\in D'(\Omega)\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle\partial_x^\alpha f,\varphi\rangle=(-1)^{|\alpha|}\langle f,\partial_x^\alpha\varphi\rangle.
+\]</div>
+<p>若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D\)</span>，则 <span class="arithmatex">\(\partial_x^\alpha\varphi_j\to0\)</span>：共同支集不扩大，原序列的更高阶导数仍是固定阶导数且一致趋零；由 <span class="arithmatex">\(f\)</span> 连续，新泛函连续，线性性直接成立。对正则分布，试验函数紧支使积分分部无边界项，故该定义与经典导数相容。</p>
+<p><strong>光滑乘子</strong>。设 <span class="arithmatex">\(a\in C^\infty(\Omega)\)</span>，定义</p>
+<div class="arithmatex">\[
+\langle af,\varphi\rangle=\langle f,a\varphi\rangle.
+\]</div>
+<p>需验证 <span class="arithmatex">\(a\varphi\in D(\Omega)\)</span>：<span class="arithmatex">\(a\varphi\)</span> 光滑，且 <span class="arithmatex">\(\operatorname{supp}(a\varphi)\subset\operatorname{supp}\varphi\subset K\)</span>。若 <span class="arithmatex">\(\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D\)</span>，由 Leibniz 展开，对固定 <span class="arithmatex">\(\beta\)</span>，<span class="arithmatex">\(\partial^\beta(a\varphi_j)\)</span> 是有限和，每项系数 <span class="arithmatex">\(\partial^\gamma a\)</span> 在共同紧集 <span class="arithmatex">\(K\)</span> 上有界，另一因子一致趋零，支集仍在 <span class="arithmatex">\(K\)</span>，故 <span class="arithmatex">\(a\varphi_j\to0\)</span> 于 <span class="arithmatex">\(D\)</span>，乘子运算合法。</p>
+<p><strong>转置算子公式</strong>。设</p>
+<div class="arithmatex">\[
+P(x,\partial_x)=\sum_{|\alpha|\le m}a_\alpha(x)\partial_x^\alpha,\qquad u\in D'(\Omega).
+\]</div>
+<p>对 <span class="arithmatex">\(\varphi\in D(\Omega)\)</span>，依次使用乘子与微分定义：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle Pu,\varphi\rangle
+&amp;=\sum_{|\alpha|\le m}\langle a_\alpha\partial_x^\alpha u,\varphi\rangle\\
+&amp;=\sum_{|\alpha|\le m}\langle\partial_x^\alpha u,a_\alpha\varphi\rangle\\
+&amp;=\sum_{|\alpha|\le m}(-1)^{|\alpha|}\langle u,\partial_x^\alpha(a_\alpha\varphi)\rangle\\
+&amp;=\langle u,\sum_{|\alpha|\le m}(-1)^{|\alpha|}\partial_x^\alpha(a_\alpha\varphi)\rangle.
+\end{aligned}
+\]</div>
+<p>右端正是 <span class="arithmatex">\(\langle u,{}^{t}P\varphi\rangle\)</span>，故</p>
+<div class="arithmatex">\[
+\langle Pu,\varphi\rangle=\langle u,{}^{t}P\varphi\rangle,\qquad
+{}^{t}P\varphi=\sum_{|\alpha|\le m}(-1)^{|\alpha|}\partial_x^\alpha(a_\alpha\varphi).
+\]</div>
+<p>多次微分作用于整个 <span class="arithmatex">\(a_\alpha\varphi\)</span>，不能把变系数 <span class="arithmatex">\(a_\alpha\)</span> 拿出导数号。由微分与乘子定义，分布的一阶 Leibniz 公式为</p>
+<div class="arithmatex">\[
+\partial_{x_j}(af)=(\partial_{x_j}a)f+a\,\partial_{x_j}f.
+\]</div>
+<h3 id="413-leibniz">4.13 算子作用于乘积的 Leibniz 与象征展开</h3>
+<p>设 <span class="arithmatex">\(\varphi,f\in C_0^\infty(\mathbb R^n)\)</span>，算子</p>
+<div class="arithmatex">\[
+P(x,\partial_x)=\sum_{|\alpha|\le m}a_\alpha(x)\partial_x^\alpha,
+\]</div>
+<p>其象征（Symbol）为</p>
+<div class="arithmatex">\[
+P(x,\xi)=\sum_{|\alpha|\le m}a_\alpha(x)\xi^\alpha.
+\]</div>
+<p>对多重指标 <span class="arithmatex">\(\beta\le\alpha\)</span>，记 <span class="arithmatex">\(P^{(\beta)}(x,\xi)=\partial_\xi^\beta P(x,\xi)\)</span>。对 <span class="arithmatex">\(\xi^\alpha\)</span> 求 <span class="arithmatex">\(\xi\)</span> 的偏导得</p>
+<div class="arithmatex">\[
+\partial_\xi^\beta\xi^\alpha
+=\frac{\alpha!}{(\alpha-\beta)!}\xi^{\alpha-\beta},
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+P^{(\beta)}(x,\xi)
+=\sum_{|\alpha|\le m}a_\alpha(x)\frac{\alpha!}{(\alpha-\beta)!}\xi^{\alpha-\beta},
+\]</div>
+<p>对应算子</p>
+<div class="arithmatex">\[
+P^{(\beta)}(x,\partial_x)
+=\sum_{|\alpha|\le m}a_\alpha(x)\frac{\alpha!}{(\alpha-\beta)!}\partial_x^{\alpha-\beta}.
+\]</div>
+<p>由多元 Leibniz 公式，</p>
+<div class="arithmatex">\[
+\partial_x^\alpha(\varphi f)
+=\sum_{\beta\le\alpha}\binom{\alpha}{\beta}
+(\partial_x^\beta\varphi)\,\partial_x^{\alpha-\beta}f.
+\]</div>
+<p>代入 <span class="arithmatex">\(P(\varphi f)\)</span> 并交换两个有限和：固定 <span class="arithmatex">\(\beta\)</span> 时，<span class="arithmatex">\(\partial_x^\beta\varphi\)</span> 的系数为</p>
+<div class="arithmatex">\[
+\sum_{\alpha\ge\beta}a_\alpha(x)\binom{\alpha}{\beta}\partial_x^{\alpha-\beta}f
+=\frac{1}{\beta!}P^{(\beta)}(x,\partial_x)f.
+\]</div>
+<p>因此</p>
+<div class="arithmatex">\[
+P(\varphi f)=\sum_{|\beta|\le m}\frac{1}{\beta!}\,
+\partial_x^\beta\varphi\,P^{(\beta)}(x,\partial_x)f.
+\]</div>
+<p>作为验证工具，指数函数满足 <span class="arithmatex">\(\partial_x^\alpha e^{x\cdot\xi}=\xi^\alpha e^{x\cdot\xi}\)</span>，这是象征方法的来源；但对指数函数的验证不能替代对任意函数的上述 Leibniz 展开。对分布情形，由 4.12 的乘子 Leibniz 迭代与同一有限和得到相同公式。</p>
+<h3 id="414-heaviside">4.14 Heaviside 函数及其分布导数</h3>
+<p>一维 Heaviside 函数</p>
+<div class="arithmatex">\[
+H(x)=
+\begin{cases}
+1,&amp; x\ge0,\\
+0,&amp; x&lt;0,
+\end{cases}
+\]</div>
+<p>是 <span class="arithmatex">\(L^1_{\rm loc}\)</span> 函数，诱导正则分布。对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R)\)</span>，由微分定义与分部积分，</p>
+<div class="arithmatex">\[
+\langle H',\varphi\rangle=-\langle H,\varphi'\rangle
+=-\int_0^\infty\varphi'(x)\,dx
+=-(0-\varphi(0))=\varphi(0)=\langle\delta,\varphi\rangle.
+\]</div>
+<p>故 <span class="arithmatex">\(H'=\delta\)</span>。</p>
+<p>在 <span class="arithmatex">\(n\)</span> 维正卦限，令</p>
+<div class="arithmatex">\[
+H_n(x)=\prod_{i=1}^n h(x_i),\qquad h\ \text{为一维 Heaviside 函数}.
+\]</div>
+<p>对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，逐变量使用一维结论；紧支集保证各次积分分部无边界项，<span class="arithmatex">\(n\)</span> 个分部积分的负号与定义中的 <span class="arithmatex">\((-1)^n\)</span> 抵消，得</p>
+<div class="arithmatex">\[
+\partial_{x_1}\cdots\partial_{x_n}H_n=\delta.
+\]</div>
+<h3 id="415-17">4.15 求导关于弱收敛连续（定理 1.7）</h3>
+<p>设 <span class="arithmatex">\(f_j\to f\)</span> 于 <span class="arithmatex">\(D'(\Omega)\)</span>。对任意 <span class="arithmatex">\(\varphi\in D(\Omega)\)</span> 与多重指标 <span class="arithmatex">\(\alpha\)</span>，<span class="arithmatex">\(\partial_x^\alpha\varphi\in D(\Omega)\)</span>，由微分定义，</p>
+<div class="arithmatex">\[
+\langle\partial_x^\alpha f_j,\varphi\rangle
+=(-1)^{|\alpha|}\langle f_j,\partial_x^\alpha\varphi\rangle
+\longrightarrow(-1)^{|\alpha|}\langle f,\partial_x^\alpha\varphi\rangle
+=\langle\partial_x^\alpha f,\varphi\rangle.
+\]</div>
+<p>由 <span class="arithmatex">\(\varphi\)</span> 任意，<span class="arithmatex">\(\partial_x^\alpha f_j\to\partial_x^\alpha f\)</span> 于 <span class="arithmatex">\(D'(\Omega)\)</span>。</p>
+<h3 id="416-d-delta">4.16 磨光核在 <span class="arithmatex">\(D'\)</span> 中趋于 <span class="arithmatex">\(\delta\)</span></h3>
+<p>设 <span class="arithmatex">\(g\in D(\mathbb R^n)\)</span>，<span class="arithmatex">\(0\le g\le1\)</span>，<span class="arithmatex">\(\operatorname{supp}g\subset\overline{B(0,1)}\)</span>，<span class="arithmatex">\(c=\int_{\mathbb R^n}g(x)\,dx&gt;0\)</span>，<span class="arithmatex">\(J_\varepsilon(x)=\frac{1}{c\varepsilon^n}g(x/\varepsilon)\)</span>。对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R^n)\)</span>，</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle J_\varepsilon,\varphi\rangle
+&amp;=\int_{\mathbb R^n}\frac{1}{c\varepsilon^n}g(x/\varepsilon)\varphi(x)\,dx\\
+&amp;=\frac{1}{c}\int_{\mathbb R^n}g(y)\varphi(\varepsilon y)\,dy,
+\end{aligned}
+\]</div>
+<p>换元 <span class="arithmatex">\(y=x/\varepsilon\)</span>，<span class="arithmatex">\(dx=\varepsilon^n dy\)</span>。<span class="arithmatex">\(g\)</span> 紧支，<span class="arithmatex">\(\varphi\)</span> 有界，可取 <span class="arithmatex">\(|g(y)\varphi(\varepsilon y)|\le |g(y)|\,\|\varphi\|_\infty\)</span> 为可积控制函数；由控制收敛定理，<span class="arithmatex">\(\varepsilon\to0^+\)</span> 时 <span class="arithmatex">\(\varphi(\varepsilon y)\to\varphi(0)\)</span>，故</p>
+<div class="arithmatex">\[
+\lim_{\varepsilon\to0^+}\langle J_\varepsilon,\varphi\rangle
+=\frac{\varphi(0)}{c}\int_{\mathbb R^n}g(y)\,dy
+=\varphi(0)=\langle\delta,\varphi\rangle.
+\]</div>
+<p>即 <span class="arithmatex">\(J_\varepsilon\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R^n)\)</span>。</p>
+<h3 id="417-18">4.17 区间积分判据证明（定理 1.8）</h3>
+<p>设 <span class="arithmatex">\(\{f_n\}\)</span> 满足定理 1.8 的两条条件。取原函数</p>
+<div class="arithmatex">\[
+F_n(x)=\int_{-1}^x f_n(\xi)\,d\xi.
+\]</div>
+<p>由条件 (i)，在任一有界区间内 <span class="arithmatex">\(F_n(x)\)</span> 对 <span class="arithmatex">\(n\)</span> 一致有界。由条件 (ii)：<span class="arithmatex">\(x&gt;0\)</span> 时跨零区间积分趋于 <span class="arithmatex">\(1\)</span>；<span class="arithmatex">\(x&lt;0\)</span> 时两端同号，积分趋于 <span class="arithmatex">\(0\)</span>；<span class="arithmatex">\(x&lt;-1\)</span> 时反向积分仍趋 <span class="arithmatex">\(0\)</span>；<span class="arithmatex">\(x=0\)</span> 处的极限不影响积分。故除 <span class="arithmatex">\(x=0\)</span> 外，<span class="arithmatex">\(F_n(x)\to H(x)\)</span>，其中 <span class="arithmatex">\(H\)</span> 为一维 Heaviside 函数。</p>
+<p>任取 <span class="arithmatex">\(\varphi\in D(\mathbb R)\)</span>，取 <span class="arithmatex">\(M\)</span> 包住 <span class="arithmatex">\(\varphi\)</span> 的支集。在该支集上 <span class="arithmatex">\(|F_n|\le c_M\)</span>，于是 <span class="arithmatex">\(|F_n\varphi'|\le c_M|\varphi'|\)</span> 是可积控制函数。由分部积分（分布微分定义）与控制收敛定理，</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\lim_{n\to\infty}\langle f_n,\varphi\rangle
+&amp;=\lim_{n\to\infty}\langle F_n',\varphi\rangle
+=-\lim_{n\to\infty}\langle F_n,\varphi'\rangle\\
+&amp;=-\int_{\mathbb R}\left(\lim_{n\to\infty}F_n(x)\right)\varphi'(x)\,dx\\
+&amp;=-\int_{\mathbb R}H(x)\varphi'(x)\,dx
+=\varphi(0)=\langle\delta,\varphi\rangle.
+\end{aligned}
+\]</div>
+<p>故 <span class="arithmatex">\(f_n\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span>。条件 (i) 只控制原函数的变化，不控制绝对积分，不能把它换成 <span class="arithmatex">\(\int_a^b|f_n|\le c_M\)</span>；定理中的收敛是分布极限。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 1.1 · 截断函数的构造与导数尺度估计</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(\Omega_1\subset\subset\Omega_2\subset\mathbb R^n\)</span>，构造 <span class="arithmatex">\(\chi\in C^\infty(\mathbb R^n)\)</span>，使 <span class="arithmatex">\(0\le\chi\le1\)</span>、<span class="arithmatex">\(\chi=1\)</span> 于 <span class="arithmatex">\(\Omega_1\)</span>、<span class="arithmatex">\(\chi=0\)</span> 于 <span class="arithmatex">\(\mathbb R^n\setminus\Omega_2\)</span>，并给出 <span class="arithmatex">\(\partial_x^\alpha\chi\)</span> 的尺度估计。</p>
+<p><strong>思路</strong>：先预留两层邻域，用略扩大紧集的示性函数与磨光核卷积；依次核对光滑性、取值区域、支集范围，最后通过换元给出导数的负幂次估计。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：由 <span class="arithmatex">\(\Omega_1\subset\subset\Omega_2\)</span>，存在 <span class="arithmatex">\(\varepsilon_0&gt;0\)</span>，使 <span class="arithmatex">\(\Omega_1\)</span> 的 <span class="arithmatex">\(2\varepsilon_0\)</span> 邻域包含于 <span class="arithmatex">\(\Omega_2\)</span>。取尺度 <span class="arithmatex">\(0&lt;\varepsilon&lt;\varepsilon_0\)</span>，令</p>
+<div class="arithmatex">\[
+\chi_0(x)=
+\begin{cases}
+1,&amp; x\in(\Omega_1)_{2\varepsilon},\\
+0,&amp; x\notin(\Omega_1)_{2\varepsilon},
+\end{cases}
+\qquad
+\chi_\varepsilon(x)=\int_{\mathbb R^n}\chi_0(y)J_\varepsilon(x-y)\,dy.
+\]</div>
+<p><strong>第 2 步</strong>：由 4.1 的求导论证，<span class="arithmatex">\(\chi_\varepsilon\in C^\infty(\mathbb R^n)\)</span>；支集包含于 <span class="arithmatex">\((\Omega_1)_{3\varepsilon}\subset\Omega_2\)</span>。因 <span class="arithmatex">\(0\le\chi_0\le1\)</span> 且核非负、质量为 1，<span class="arithmatex">\(0\le\chi_\varepsilon\le1\)</span>。</p>
+<p><strong>第 3 步</strong>：若 <span class="arithmatex">\(x\in\Omega_1\)</span>，则 <span class="arithmatex">\(|x-y|\le\varepsilon\)</span> 时 <span class="arithmatex">\(y\in(\Omega_1)_{2\varepsilon}\)</span>，<span class="arithmatex">\(\chi_0(y)=1\)</span>，故 <span class="arithmatex">\(\chi_\varepsilon(x)=1\)</span>；若 <span class="arithmatex">\(x\notin(\Omega_1)_{3\varepsilon}\)</span>，则 <span class="arithmatex">\(|x-y|\le\varepsilon\)</span> 时 <span class="arithmatex">\(y\notin(\Omega_1)_{2\varepsilon}\)</span>，<span class="arithmatex">\(\chi_0(y)=0\)</span>，故 <span class="arithmatex">\(\chi_\varepsilon(x)=0\)</span>。</p>
+<p><strong>第 4 步</strong>：对任意 <span class="arithmatex">\(\alpha\)</span>，换元 <span class="arithmatex">\(z=(x-y)/\varepsilon\)</span>，</p>
+<div class="arithmatex">\[
+|\partial_x^\alpha\chi_\varepsilon(x)|
+\le\int_{\mathbb R^n}|\partial_x^\alpha J_\varepsilon(x-y)|\,dy
+=\varepsilon^{-|\alpha|}\int_{\mathbb R^n}|\partial^\alpha J_1(z)|\,dz
+=C_\alpha\varepsilon^{-|\alpha|}.
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(\chi=\chi_\varepsilon\)</span> 即为所求截断函数；<span class="arithmatex">\(|\partial_x^\alpha\chi(x)|\le C_\alpha\varepsilon^{-|\alpha|}\)</span>，常数 <span class="arithmatex">\(C_\alpha\)</span> 只依赖核与阶数。</p>
+<p><strong>验证</strong>：在 <span class="arithmatex">\(\Omega_1\)</span> 内 <span class="arithmatex">\(\chi\equiv1\)</span>，其导数为零，与估计相容；支集落在 <span class="arithmatex">\(\Omega_2\)</span> 内，边界邻域恒零，符合截断函数定义。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.2 · 偶分布与奇分布的分解、微商及判别</p>
+<p><strong>题目</strong>：在 <span class="arithmatex">\(\mathbb R^n\)</span> 上，对任意 <span class="arithmatex">\(u\in D'(\mathbb R^n)\)</span>，证明它可唯一分解为偶分布与奇分布之和；证明偶分布的任一坐标偏微商为奇分布；并证明 <span class="arithmatex">\(u\)</span> 为偶分布当且仅当它与每个奇试验函数的配对为零。</p>
+<p><strong>思路</strong>：用反射算子 <span class="arithmatex">\(\check u\)</span> 作对称与反对称部分；唯一性由"既奇又偶的分布必为零"得到；微商与反射交换时产生负号。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：定义</p>
+<div class="arithmatex">\[
+u_e=\frac{u+\check u}{2},\qquad u_o=\frac{u-\check u}{2}.
+\]</div>
+<p>反射两次回到原对象，故 <span class="arithmatex">\(\check{\check u}=u\)</span>，于是</p>
+<div class="arithmatex">\[
+\check u_e=\frac{\check u+u}{2}=u_e,\qquad
+\check u_o=\frac{\check u-u}{2}=-u_o,
+\]</div>
+<p>且 <span class="arithmatex">\(u=u_e+u_o\)</span>。</p>
+<p><strong>第 2 步</strong>：唯一性。若另有 <span class="arithmatex">\(u=u_e'+u_o'\)</span>，其中 <span class="arithmatex">\(u_e'\)</span> 偶、<span class="arithmatex">\(u_o'\)</span> 奇，则 <span class="arithmatex">\(\check u=u_e'-u_o'\)</span>。联立解得</p>
+<div class="arithmatex">\[
+u_e'=\frac{u+\check u}{2}=u_e,\qquad u_o'=\frac{u-\check u}{2}=u_o.
+\]</div>
+<p><strong>第 3 步</strong>：偶分布的微商为奇分布。设 <span class="arithmatex">\(u=\check u\)</span>，对任意 <span class="arithmatex">\(\varphi\)</span>，利用 <span class="arithmatex">\(\partial_{x_j}\check\varphi=-\check{(\partial_{x_j}\varphi)}\)</span>，</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\langle\check{(\partial_{x_j}u)},\varphi\rangle
+&amp;=\langle\partial_{x_j}u,\check\varphi\rangle
+=-\langle u,\partial_{x_j}\check\varphi\rangle\\
+&amp;=\langle u,\check{(\partial_{x_j}\varphi)}\rangle
+=\langle\check u,\partial_{x_j}\varphi\rangle
+=\langle u,\partial_{x_j}\varphi\rangle
+=-\langle\partial_{x_j}u,\varphi\rangle.
+\end{aligned}
+\]</div>
+<p>故 <span class="arithmatex">\(\check{(\partial_{x_j}u)}=-\partial_{x_j}u\)</span>。</p>
+<p><strong>第 4 步</strong>：判别条件。若 <span class="arithmatex">\(u\)</span> 偶，<span class="arithmatex">\(\varphi\)</span> 奇（<span class="arithmatex">\(\check\varphi=-\varphi\)</span>），则</p>
+<div class="arithmatex">\[
+\langle u,\varphi\rangle=\langle\check u,\varphi\rangle=\langle u,\check\varphi\rangle=-\langle u,\varphi\rangle,
+\]</div>
+<p>故 <span class="arithmatex">\(\langle u,\varphi\rangle=0\)</span>。反之，若 <span class="arithmatex">\(u\)</span> 与每个奇试验函数配对为零，将任意试验函数分解为偶部 <span class="arithmatex">\(\varphi_e\)</span> 与奇部 <span class="arithmatex">\(\varphi_o\)</span>，则 <span class="arithmatex">\(\langle u,\varphi_o\rangle=0\)</span>，于是</p>
+<div class="arithmatex">\[
+\langle u,\check\varphi\rangle=\langle u,\varphi_e-\varphi_o\rangle=\langle u,\varphi_e\rangle=\langle u,\varphi\rangle,
+\]</div>
+<p>即 <span class="arithmatex">\(\check u=u\)</span>。</p>
+<p><strong>结果</strong>：任意分布唯一分解为偶部与奇部之和；偶分布微商为奇分布；偶分布等价于湮灭全部奇试验函数。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(\delta\)</span> 与常值分布为偶分布；由第 3 步，<span class="arithmatex">\(\delta'\)</span> 为奇分布，与一维 <span class="arithmatex">\(H'=\delta\)</span>、<span class="arithmatex">\(H\)</span> 的对称性质一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.3 · 间断函数的跳跃分布导数与 <span class="arithmatex">\(H\sin x\)</span>、<span class="arithmatex">\(H\cos x\)</span></p>
+<p><strong>题目</strong>：设一维 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(0\)</span> 两侧分段 <span class="arithmatex">\(C^2\)</span>，<span class="arithmatex">\(u\)</span> 与 <span class="arithmatex">\(u'\)</span> 在 <span class="arithmatex">\(0\)</span> 处有有限左右极限，分段二阶导数 <span class="arithmatex">\(u''_{\rm pw}\in L^1_{\rm loc}(\mathbb R)\)</span>。记跳跃 <span class="arithmatex">\([u]_0=u(0+)-u(0-)\)</span>，<span class="arithmatex">\([u']_0=u'(0+)-u'(0-)\)</span>。证明</p>
+<div class="arithmatex">\[
+u''=u''_{\rm pw}+[u']_0\delta+[u]_0\delta'.
+\]</div>
+<p>并据此验证：<span class="arithmatex">\(g=H(x)\sin x\)</span> 满足 <span class="arithmatex">\(g''+g=\delta\)</span>，<span class="arithmatex">\(f=H(x)\cos x\)</span> 满足 <span class="arithmatex">\(f''+f=\delta'\)</span>。</p>
+<p><strong>思路</strong>：先在避开 <span class="arithmatex">\(0\)</span> 的两侧分部积分，令挖去的邻域收缩到 <span class="arithmatex">\(0\)</span>，得到一阶跳跃公式；再求一次分布导数得到二阶公式。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对任意 <span class="arithmatex">\(\varphi\in D(\mathbb R)\)</span>，在 <span class="arithmatex">\((-\infty,-\varepsilon)\)</span> 与 <span class="arithmatex">\((\varepsilon,+\infty)\)</span> 分别分部积分，再令 <span class="arithmatex">\(\varepsilon\downarrow0\)</span>。试验函数紧支使无穷远边界项为零，<span class="arithmatex">\(0\)</span> 两侧的有限极限给出 <span class="arithmatex">\([u]_0\varphi(0)\)</span>，故</p>
+<div class="arithmatex">\[
+u'=u'_{\rm pw}+[u]_0\delta.
+\]</div>
+<p><strong>第 2 步</strong>：对上式再求一次分布导数。分段经典一阶导数在 <span class="arithmatex">\(0\)</span> 的跳跃为 <span class="arithmatex">\([u']_0\)</span>，<span class="arithmatex">\(u''_{\rm pw}\)</span> 局部可积使各积分可恢复到 <span class="arithmatex">\(0\)</span> 附近，得到</p>
+<div class="arithmatex">\[
+u''=u''_{\rm pw}+[u']_0\delta+[u]_0\delta'.
+\]</div>
+<p><strong>第 3 步</strong>：对 <span class="arithmatex">\(g=H\sin x\)</span>，<span class="arithmatex">\(g\)</span> 在 <span class="arithmatex">\(0\)</span> 的跳跃 <span class="arithmatex">\([g]_0=0\)</span>，<span class="arithmatex">\(g'\)</span> 的跳跃 <span class="arithmatex">\([g']_0=1\)</span>，分段满足 <span class="arithmatex">\(g''_{\rm pw}+g=0\)</span>，故</p>
+<div class="arithmatex">\[
+g''+g=\delta.
+\]</div>
+<p>对 <span class="arithmatex">\(f=H\cos x\)</span>，<span class="arithmatex">\([f]_0=1\)</span>，<span class="arithmatex">\([f']_0=0\)</span>，分段满足 <span class="arithmatex">\(f''_{\rm pw}+f=0\)</span>，故</p>
+<div class="arithmatex">\[
+f''+f=\delta'.
+\]</div>
+<p><strong>结果</strong>：跳跃公式为 <span class="arithmatex">\(u''=u''_{\rm pw}+[u']_0\delta+[u]_0\delta'\)</span>；<span class="arithmatex">\(H\sin x\)</span> 满足 <span class="arithmatex">\(u''+u=\delta\)</span>，<span class="arithmatex">\(H\cos x\)</span> 满足 <span class="arithmatex">\(u''+u=\delta'\)</span>。</p>
+<p><strong>验证</strong>：直接计算 <span class="arithmatex">\(f'=H'\cos x+H(\cos x)'=\delta-H\sin x=\delta-g\)</span>，<span class="arithmatex">\(g'=H'\sin x+H(\sin x)'=f\)</span>；再求导得 <span class="arithmatex">\(g''=f'=\delta-g\)</span>，<span class="arithmatex">\(f''=\delta'-g'=\delta'-f\)</span>，与跳跃公式一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.4 · Cauchy 核在 <span class="arithmatex">\(D'\)</span> 中趋于 <span class="arithmatex">\(\delta\)</span></p>
+<p><strong>题目</strong>：设</p>
+<div class="arithmatex">\[
+f_n(x)=\frac{1}{\pi}\frac{n}{n^2x^2+1}.
+\]</div>
+<p>验证 <span class="arithmatex">\(f_n\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span>。</p>
+<p><strong>思路</strong>：用定理 1.8 的区间积分判据：先验证任意有限区间上积分一致有界，再核对同号端点趋零、跨零端点趋一。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：换元 <span class="arithmatex">\(y=nx\)</span>，<span class="arithmatex">\(dx=dy/n\)</span>，</p>
+<div class="arithmatex">\[
+\int_a^b f_n(x)\,dx
+=\frac{1}{\pi}\int_{na}^{nb}\frac{1}{y^2+1}\,dy
+=\frac{1}{\pi}\bigl(\arctan(nb)-\arctan(na)\bigr).
+\]</div>
+<p><strong>第 2 步</strong>：一致有界性，</p>
+<div class="arithmatex">\[
+\left|\int_a^b f_n(x)\,dx\right|
+\le\frac{1}{\pi}\int_{-\infty}^{+\infty}\frac{dy}{y^2+1}=1.
+\]</div>
+<p><strong>第 3 步</strong>：若 <span class="arithmatex">\(a,b\)</span> 同号，<span class="arithmatex">\(n\to\infty\)</span> 时 <span class="arithmatex">\(na,nb\)</span> 同趋于 <span class="arithmatex">\(+\infty\)</span> 或同趋于 <span class="arithmatex">\(-\infty\)</span>，两个反正切同趋于 <span class="arithmatex">\(\pi/2\)</span> 或 <span class="arithmatex">\(-\pi/2\)</span>，差趋于 <span class="arithmatex">\(0\)</span>；若 <span class="arithmatex">\(a&lt;0&lt;b\)</span>，则 <span class="arithmatex">\(nb\to+\infty\)</span>、<span class="arithmatex">\(na\to-\infty\)</span>，差趋于 <span class="arithmatex">\(\pi\)</span>，除以 <span class="arithmatex">\(\pi\)</span> 得 <span class="arithmatex">\(1\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(f_n\)</span> 满足定理 1.8 的两条条件，故 <span class="arithmatex">\(f_n\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span>。</p>
+<p><strong>验证</strong>：核非负且总质量为 <span class="arithmatex">\(1\)</span>；对固定试验函数，质量随 <span class="arithmatex">\(n\)</span> 集中到原点附近，与 4.16 的磨光核极限属于同一类 <span class="arithmatex">\(\delta\)</span> 逼近。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.5 · Gauss 核在 <span class="arithmatex">\(D'\)</span> 中趋于 <span class="arithmatex">\(\delta\)</span></p>
+<p><strong>题目</strong>：设</p>
+<div class="arithmatex">\[
+f_t(x)=\frac{1}{2\sqrt{\pi t}}e^{-x^2/(4t)},\qquad t&gt;0,
+\]</div>
+<p>验证 <span class="arithmatex">\(f_t\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span>。</p>
+<p><strong>思路</strong>：仍用定理 1.8（连续参数 <span class="arithmatex">\(t\)</span> 令 <span class="arithmatex">\(n=1/t\)</span> 化为序列）；先把积分换成标准 Gauss 积分，利用 <span class="arithmatex">\(\int_{\mathbb R}e^{-y^2}dy=\sqrt\pi\)</span> 给出归一与一致有界，再按端点符号取极限。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：换元 <span class="arithmatex">\(y=x/(2\sqrt t)\)</span>，<span class="arithmatex">\(dx=2\sqrt t\,dy\)</span>，</p>
+<div class="arithmatex">\[
+\int_a^b f_t(x)\,dx
+=\frac{1}{\sqrt\pi}\int_{a/(2\sqrt t)}^{b/(2\sqrt t)}e^{-y^2}\,dy.
+\]</div>
+<p><strong>第 2 步</strong>：标准 Gauss 积分</p>
+<div class="arithmatex">\[
+\int_{-\infty}^{+\infty}e^{-y^2}\,dy
+=\sqrt{\int_{\mathbb R^2}e^{-(x^2+y^2)}\,dx\,dy}
+=\sqrt{\int_0^{2\pi}\int_0^\infty e^{-r^2}r\,dr\,d\theta}
+=\sqrt\pi,
+\]</div>
+<p>故 <span class="arithmatex">\(|\int_a^b f_t|\le\frac1{\sqrt\pi}\int_{\mathbb R}e^{-y^2}dy=1\)</span>。</p>
+<p><strong>第 3 步</strong>：<span class="arithmatex">\(t\to0^+\)</span> 时，<span class="arithmatex">\(a,b\)</span> 同号则两个积分限同号趋于无穷，积分差趋 <span class="arithmatex">\(0\)</span>；<span class="arithmatex">\(a&lt;0&lt;b\)</span> 则积分覆盖整个 <span class="arithmatex">\(\mathbb R\)</span>，趋于 <span class="arithmatex">\(1\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(f_t\)</span> 满足定理 1.8 条件，故 <span class="arithmatex">\(f_t\to\delta\)</span> 于 <span class="arithmatex">\(D'(\mathbb R)\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(\int_{\mathbb R}f_t(x)\,dx=1\)</span> 对每个 <span class="arithmatex">\(t&gt;0\)</span> 成立；该 Gauss 核即一维热方程的初值核，其 <span class="arithmatex">\(t\to0^+\)</span> 的分布极限在第 6 章结合热方程再次使用。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.6 · 连续函数与所有试验函数配对为零则恒零</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f\in C(\Omega)\)</span> 为实值连续函数，若对所有 <span class="arithmatex">\(\varphi\in D(\Omega)\)</span> 都有</p>
+<div class="arithmatex">\[
+\int_\Omega f(x)\varphi(x)\,dx=0,
+\]</div>
+<p>证明 <span class="arithmatex">\(f\equiv0\)</span>。</p>
+<p><strong>思路</strong>：反设某点函数值非零，由连续性取一个小邻域使 <span class="arithmatex">\(f\)</span> 保持同号；再取非负、非零且支集落在该邻域的试验函数，积分严格非零，与题设矛盾。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：反设存在 <span class="arithmatex">\(x_0\in\Omega\)</span> 使 <span class="arithmatex">\(f(x_0)&gt;0\)</span>。由连续性，存在球 <span class="arithmatex">\(\overline B_r(x_0)\subset\Omega\)</span>，使球内 <span class="arithmatex">\(f(x)\ge f(x_0)/2&gt;0\)</span>。</p>
+<p><strong>第 2 步</strong>：由光滑凸起函数，取 <span class="arithmatex">\(\varphi\in C_0^\infty(B_r(x_0))\)</span>，<span class="arithmatex">\(\varphi\ge0\)</span>，且 <span class="arithmatex">\(\varphi\)</span> 在某个更小的球上严格为正。</p>
+<p><strong>第 3 步</strong>：</p>
+<div class="arithmatex">\[
+\int_\Omega f(x)\varphi(x)\,dx
+=\int_{B_r(x_0)}f(x)\varphi(x)\,dx
+\ge\frac{f(x_0)}{2}\int_{B_r(x_0)}\varphi(x)\,dx&gt;0,
+\]</div>
+<p>与题设积分为零矛盾。<span class="arithmatex">\(f(x_0)&lt;0\)</span> 时对 <span class="arithmatex">\(-f\)</span> 同样讨论。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(f\equiv0\)</span>。</p>
+<p><strong>验证</strong>：若函数只局部可积而不连续，相应结论应改为 <span class="arithmatex">\(f\)</span> 几乎处处为零，不能推出任一代表元处处为零。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：把 <span class="arithmatex">\(D\)</span> 中收敛当成逐点收敛</summary>
+<p><strong>错在哪</strong>：认为试验函数列逐点趋于零就可以在分布配对中取极限，或忽略共同紧支集条件。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(D\)</span> 中收敛要求两条同时成立——存在与 <span class="arithmatex">\(j\)</span> 无关的共同紧集，且每个固定阶导数在该紧集上一致趋零；逐点收敛既不保证共同紧支，也不保证导数一致收敛。分布连续性只能对 <span class="arithmatex">\(D\)</span> 收敛使用。</p>
+<p><strong>正确做法</strong>：判断序列是否 <span class="arithmatex">\(D\)</span> 收敛时，先找共同紧集，再逐个核对固定阶导数的一致收敛；两条缺一不可。</p>
+</details>
+<details class="note">
+<summary>卡点二：有限阶估计的常数与阶数依赖对象搞错</summary>
+<p><strong>错在哪</strong>：写成"对每个试验函数可取不同的 <span class="arithmatex">\(c,k\)</span>"，或让 <span class="arithmatex">\(c,k\)</span> 随序列下标变化。</p>
+<p><strong>为什么错</strong>：定理 1.5 的估计是对固定紧集 <span class="arithmatex">\(K\)</span> 取定一次 <span class="arithmatex">\(c&gt;0\)</span> 与非负整数 <span class="arithmatex">\(k\)</span>，再对该紧集内所有 <span class="arithmatex">\(\varphi\)</span> 统一成立；<span class="arithmatex">\(c,k\)</span> 可依赖 <span class="arithmatex">\(K\)</span>，但不能依赖 <span class="arithmatex">\(\varphi\)</span>。若每个 <span class="arithmatex">\(\varphi\)</span> 各取一个常数，反证必要性时无法构造出 <span class="arithmatex">\(\psi_j\to0\)</span> 的序列。</p>
+<p><strong>正确做法</strong>：写估计时先固定紧集 <span class="arithmatex">\(K\)</span>，再声明存在 <span class="arithmatex">\(c,k\)</span>，估计式对 <span class="arithmatex">\(\varphi\in C_0^\infty(K)\)</span> 统一成立。</p>
+</details>
+<details class="note">
+<summary>卡点三：截断与磨光构造中忽略邻域预留</summary>
+<p><strong>错在哪</strong>：直接对示性函数 <span class="arithmatex">\(1_K\)</span> 磨光，就断言 <span class="arithmatex">\(K\)</span> 上结果恒为 1；或把零延拓后的函数直接当作全域 <span class="arithmatex">\(C^k\)</span> 函数求导。</p>
+<p><strong>为什么错</strong>：卷积把核的边缘向外移动一个 <span class="arithmatex">\(\varepsilon\)</span> 尺度，必须先预留两层邻域；若磨光 <span class="arithmatex">\(1_K\)</span>，<span class="arithmatex">\(K\)</span> 边缘处核只取到一部分质量，不能保证积分为 1。未经控制的零延拓跨接缝处不连续，不能在全域按经典函数求导。</p>
+<p><strong>正确做法</strong>：先取稍大的紧集 <span class="arithmatex">\(K_{2\varepsilon}\)</span> 作示性函数，卷积支集落在 <span class="arithmatex">\(K_{3\varepsilon}\)</span>；接缝处的光滑性由核卷积给出，导数转移靠分部积分且边界项为零。</p>
+</details>
+<details class="note">
+<summary>卡点四：分布微分的符号与乘子顺序写错</summary>
+<p><strong>错在哪</strong>：漏掉 <span class="arithmatex">\((-1)^{|\alpha|}\)</span>，或把乘子 <span class="arithmatex">\(a\)</span> 拿出导数号，写成 <span class="arithmatex">\(\partial^\alpha(af)=a\partial^\alpha f\)</span>。</p>
+<p><strong>为什么错</strong>：分布导数定义由分部积分而来，转嫁到试验函数时每次分部积分产生一个负号，多重指标下为 <span class="arithmatex">\((-1)^{|\alpha|}\)</span>；乘积求导必须展开 Leibniz 公式，变系数不能越过导数。</p>
+<p><strong>正确做法</strong>：<span class="arithmatex">\(\langle\partial^\alpha f,\varphi\rangle=(-1)^{|\alpha|}\langle f,\partial^\alpha\varphi\rangle\)</span>；<span class="arithmatex">\(\partial_{x_j}(af)=(\partial_{x_j}a)f+a\partial_{x_j}f\)</span>；转置算子中 <span class="arithmatex">\(\partial^\alpha\)</span> 作用于整个 <span class="arithmatex">\(a_\alpha\varphi\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：相似变换漏掉 Jacobian</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(\langle f(c\cdot),\varphi\rangle\)</span> 写成 <span class="arithmatex">\(\langle f,\varphi(\cdot/c)\rangle\)</span> 而漏掉 <span class="arithmatex">\(|c|^{-n}\)</span>，或 Jacobian 不取绝对值。</p>
+<p><strong>为什么错</strong>：换元 <span class="arithmatex">\(y=cx\)</span> 时 <span class="arithmatex">\(dx=|c|^{-n}dy\)</span>，缩放的维数因子必须进入配对；<span class="arithmatex">\(c&lt;0\)</span> 时 Jacobian 为负，积分体积元取绝对值。</p>
+<p><strong>正确做法</strong>：<span class="arithmatex">\(\langle f(c\cdot),\varphi(x)\rangle=|c|^{-n}\langle f,\varphi(\cdot/c)\rangle\)</span>；<span class="arithmatex">\(c=-1\)</span> 时即反射，<span class="arithmatex">\(\delta(c\cdot)=|c|^{-n}\delta\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点六：把 <span class="arithmatex">\(\delta\)</span> 当成有普通点值的函数</summary>
+<p><strong>错在哪</strong>：用函数列的逐点极限代替分布极限，例如认为矩形核</p>
+<div class="arithmatex">\[
+f_\varepsilon(x)=\frac{1}{2\varepsilon}\mathbf{1}_{(-\varepsilon,\varepsilon)}(x)
+\]</div>
+<p>"在原点为无穷大、其余为零"就是 <span class="arithmatex">\(\delta\)</span>。</p>
+<p><strong>为什么错</strong>：逐点极限在原点不可有限取值，不是普通函数；<span class="arithmatex">\(f_\varepsilon\to\delta\)</span> 是指对每个固定试验函数 <span class="arithmatex">\(\varphi\)</span>，</p>
+<div class="arithmatex">\[
+\langle f_\varepsilon,\varphi\rangle=\frac{1}{2\varepsilon}\int_{-\varepsilon}^{\varepsilon}\varphi(x)\,dx\to\varphi(0),
+\]</div>
+<p>这是配对意义下的弱极限，不能用点态图景代替。</p>
+<p><strong>正确做法</strong>：讨论核极限时固定试验函数，经换元或原函数把配对化为可取极限的积分，再由控制收敛或一致连续得到 <span class="arithmatex">\(\varphi(0)\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点七：局部化证明中漏掉乘积或移出无限和</summary>
+<p><strong>错在哪</strong>：从"每个开集上为零"直接推出全域为零，不经过试验函数分解；或分解式中写成 <span class="arithmatex">\(\langle f,\varphi_\nu\rangle\)</span> 漏掉 <span class="arithmatex">\(\varphi\)</span>。</p>
+<p><strong>为什么错</strong>：局部条件只作用于支集落在某个 <span class="arithmatex">\(U_a\)</span> 内的试验函数，任意试验函数的支集可能跨多个 <span class="arithmatex">\(U_a\)</span>，必须用单位分解拆成有限个局部试验函数；分解式每项是 <span class="arithmatex">\(\varphi_\nu\varphi\)</span>，不是单独的 <span class="arithmatex">\(\varphi_\nu\)</span>。</p>
+<p><strong>正确做法</strong>：固定 <span class="arithmatex">\(\varphi\)</span> 的紧支集 → 有限子覆盖 → 从属单位分解 → 有限个 <span class="arithmatex">\(\varphi_\nu\varphi\)</span> 逐项配对为零；配对与求和的交换只在有限和上进行。</p>
+</details>
+<details class="note">
+<summary>卡点八：把逐点有限当成局部有限</summary>
+<p><strong>错在哪</strong>：构造单位分解时只说明每一点至多有有限个函数非零，就断言总和光滑。</p>
+<p><strong>为什么错</strong>：可以在趋于同一点的一列两两不交小区间上各放一个光滑小山包，每点只有一个函数非零，但总和在该点不连续。局部有限要求存在一个邻域，其中只有有限多个支集相交；这是邻域层面的条件，强于逐点有限。</p>
+<p><strong>正确做法</strong>：按紧穷竭的壳层布置细化函数，使固定邻域只遇到有限层；总和由局部有限性保证在每个紧集上是有限光滑和，再归一化。</p>
+</details>
+<details class="note">
+<summary>卡点九：误以为分布乘子必须是紧支光滑函数</summary>
+<p><strong>错在哪</strong>：定义乘子运算时要求 <span class="arithmatex">\(a\in C_0^\infty(\Omega)\)</span>，把紧支集也当作乘子条件。</p>
+<p><strong>为什么错</strong>：乘子只需要 <span class="arithmatex">\(a\in C^\infty(\Omega)\)</span>；<span class="arithmatex">\(a\varphi\)</span> 的紧支来自试验函数 <span class="arithmatex">\(\varphi\)</span> 的紧支，不需要 <span class="arithmatex">\(a\)</span> 自身紧支。要求 <span class="arithmatex">\(a\)</span> 紧支会不必要地缩小可用乘子类。</p>
+<p><strong>正确做法</strong>：核对 <span class="arithmatex">\(a\varphi\in D(\Omega)\)</span>：光滑性由 <span class="arithmatex">\(a,\varphi\)</span> 光滑保证，支集包含于 <span class="arithmatex">\(\operatorname{supp}\varphi\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">两条主线：局部化工具链与分布运算链</p>
+<p>本章的工具链可以串成一条线：磨光核给出光滑逼近，示性函数磨光给出截断函数，截断函数逐层拼装出从属任意开覆盖的局部有限单位分解，单位分解再把局部零性提升为全域性质；与之并行，紧集上的有限阶估计刻画了分布连续性，微分、乘子、平移、缩放、反射与转置算子都由试验函数上的对应运算转嫁定义，而弱收敛下求导连续，磨光核、Cauchy 核、Gauss 核等在 <span class="arithmatex">\(D'\)</span> 中趋于 <span class="arithmatex">\(\delta\)</span>。</p>
+<p>做题时的固定步骤：先固定试验函数 <span class="arithmatex">\(\varphi\in D(\Omega)\)</span>，核对其支集与所在空间；需要局部结论时取有限子覆盖与单位分解；需要运算时按定义把运算转嫁到 <span class="arithmatex">\(\varphi\)</span> 上并核对 <span class="arithmatex">\(D\)</span> 收敛；取极限前先给出共同紧集与可积控制，再由连续性回收分布结论。本章的卷积运算（分布与函数、分布与分布的卷积）在第 2 章展开，Schwartz 空间与缓增分布在第 3 章展开。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item next" href="2027-01-01-pde-ch2-convolution.html"><span class="pager-label">下一章 →</span><span class="pager-title">第 2 章 卷积</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本章要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 磨光卷积的光滑性与支集包含</a></li>
+<li><a href="#42-11">4.2 紧集一致连续的证明（定理 1.1）</a></li>
+<li><a href="#43-11">4.3 含边界项的分部积分（引理 1.1）</a></li>
+<li><a href="#44">4.4 连续函数的局部光滑逼近</a></li>
+<li><a href="#45-ck-12">4.5 \(C^k\) 函数各阶导数的一致逼近（定理 1.2）</a></li>
+<li><a href="#46-13">4.6 截断函数构造与尺度估计（定理 1.3）</a></li>
+<li><a href="#47-14">4.7 单位分解存在性（定理 1.4）</a></li>
+<li><a href="#48-15">4.8 连续性判据与有限阶估计的等价性（定理 1.5）</a></li>
+<li><a href="#49-dirac">4.9 正则分布与 Dirac 分布</a></li>
+<li><a href="#410-16">4.10 局部化定理证明（定理 1.6）</a></li>
+<li><a href="#411">4.11 平移、相似与反射的合法性</a></li>
+<li><a href="#412">4.12 微分、乘子与转置算子的合法性</a></li>
+<li><a href="#413-leibniz">4.13 算子作用于乘积的 Leibniz 与象征展开</a></li>
+<li><a href="#414-heaviside">4.14 Heaviside 函数及其分布导数</a></li>
+<li><a href="#415-17">4.15 求导关于弱收敛连续（定理 1.7）</a></li>
+<li><a href="#416-d-delta">4.16 磨光核在 \(D'\) 中趋于 \(\delta\)</a></li>
+<li><a href="#417-18">4.17 区间积分判据证明（定理 1.8）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>与风同频</title>
+    <link>https://yufengtongpin.github.io</link>
+    <description>一位南开数学与应用数学专业本科生的个人数学知识库：按课程组织的长篇笔记，定理与推导尽量写全每一步，公式用 KaTeX 在本地渲染。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0800</lastBuildDate>
+    <atom:link href="https://yufengtongpin.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>第一章 一阶微分方程的初等解法</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-ch1-first-order-elementary.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-ode-ch1-first-order-elementary.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>先给出类型识别表，再系统推导变量分离、齐次、一阶线性、伯努利、恰当方程与积分因子及一阶隐式方程的初等解法。</description>
+      <category>常微分方程</category>
+      <category>一阶微分方程</category>
+      <category>变量分离</category>
+      <category>齐次方程</category>
+      <category>一阶线性</category>
+      <category>伯努利方程</category>
+      <category>积分因子</category>
+      <category>参数法</category>
+    </item>
+    <item>
+      <title>第二章 一阶微分方程的一般理论</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-ch2-general-theory.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-ode-ch2-general-theory.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>用 Picard 逐步逼近法证明一阶初值问题的局部存在唯一性并给出误差估计，再用 Gronwall 不等式、参数变分方程与单调性条件处理唯一性与解对参数的依赖。</description>
+      <category>常微分方程</category>
+      <category>存在唯一性</category>
+      <category>Picard 逐步逼近</category>
+      <category>误差估计</category>
+      <category>Gronwall 不等式</category>
+      <category>参数依赖</category>
+      <category>唯一性证明</category>
+    </item>
+    <item>
+      <title>第三章 高阶微分方程</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-ch3-higher-order.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-ode-ch3-higher-order.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从可降阶方程入手，系统给出常系数齐次与非齐次线性方程的特征根法和待定系数法、欧拉方程换元、朗斯基行列式判别、齐次线性方程降阶与常数变易法，并给出 Bessel 方程的两类幂级数解。</description>
+      <category>常微分方程</category>
+      <category>高阶微分方程</category>
+      <category>可降阶</category>
+      <category>常系数线性方程</category>
+      <category>欧拉方程</category>
+      <category>朗斯基行列式</category>
+      <category>常数变易法</category>
+      <category>Bessel方程</category>
+    </item>
+    <item>
+      <title>第四章 线性微分方程组</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-ch4-linear-systems.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-ode-ch4-linear-systems.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从高阶方程化为一阶方程组出发，给出线性方程组解的存在唯一性、基本解矩阵与矩阵指数，系统推导常系数齐次方程组的特征值解法（含重根、广义特征向量与复特征值）。</description>
+      <category>常微分方程</category>
+      <category>线性微分方程组</category>
+      <category>矩阵指数</category>
+      <category>特征值法</category>
+      <category>Jordan标准型</category>
+      <category>朗斯基行列式</category>
+      <category>广义特征向量</category>
+      <category>Picard逼近</category>
+    </item>
+    <item>
+      <title>第五章 定性与稳定性理论</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-ch5-stability.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-ode-ch5-stability.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从平衡点稳定性的定义出发，依次给出线性化特征根判别、Routh–Hurwitz 判据、Lyapunov 直接法与平面线性系统的奇点分类。</description>
+      <category>常微分方程</category>
+      <category>稳定性</category>
+      <category>线性化</category>
+      <category>Routh-Hurwitz判据</category>
+      <category>平面奇点</category>
+      <category>Lyapunov函数</category>
+      <category>相图</category>
+    </item>
+    <item>
+      <title>附录 拉普拉斯变换</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-appendix-laplace.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-ode-appendix-laplace.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>定义单边拉普拉斯变换，推导线性性质、导数像公式与卷积定理，给出用变换求解常系数线性方程初值问题的完整流程与例题。</description>
+      <category>常微分方程</category>
+      <category>拉普拉斯变换</category>
+      <category>像函数</category>
+      <category>导数像公式</category>
+      <category>卷积定理</category>
+      <category>部分分式分解</category>
+      <category>常系数线性方程初值问题</category>
+    </item>
+    <item>
+      <title>第 1 章 广义函数</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch1-distributions.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch1-distributions.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从试验函数空间与磨光逼近出发，建立分布的定义、连续性判据、局部零性与基本运算，完成截断与单位分解构造，并给出 δ 型弱收敛的判别。</description>
+      <category>数理方程</category>
+      <category>广义函数</category>
+      <category>试验函数</category>
+      <category>磨光逼近</category>
+      <category>截断函数</category>
+      <category>单位分解</category>
+      <category>分布运算</category>
+      <category>δ 极限</category>
+    </item>
+    <item>
+      <title>第 2 章 卷积</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch2-convolution.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch2-convolution.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从函数卷积出发，逐层推广到分布与试验函数、分布与分布的卷积，整理其定义合法性、光滑性、支集、微分、交换律、结合律与单位元。</description>
+      <category>数理方程</category>
+      <category>卷积</category>
+      <category>广义函数</category>
+      <category>分布卷积</category>
+      <category>磨光逼近</category>
+      <category>紧支集分布</category>
+      <category>单位元</category>
+    </item>
+    <item>
+      <title>第 3 章 Fourier 变换</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch3-fourier-transform.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch3-fourier-transform.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从急减函数空间 S(\mathbb R^n) 出发建立 Fourier 变换的微分、乘子、平移、缩放、卷积与乘积公式，经对偶推广到缓增广义函数 S&#x27;(\mathbb R^n)，并给出常系数方程基本解的 Fourier 求法套路。</description>
+      <category>数理方程</category>
+      <category>Fourier变换</category>
+      <category>急减函数</category>
+      <category>缓增广义函数</category>
+      <category>卷积定理</category>
+      <category>逆变换</category>
+      <category>算子象征</category>
+      <category>基本解</category>
+    </item>
+    <item>
+      <title>第 4 章 偏微分方程一般理论</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch4-general-theory.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch4-general-theory.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从局部可解性与分布弱解出发建立常系数算子的基本解概念，推导卷积特解公式，并给出线性、半线性、拟线性分类以及二阶方程按主符号的椭圆、抛物、双曲、超双曲判别。</description>
+      <category>数理方程</category>
+      <category>偏微分方程</category>
+      <category>基本解</category>
+      <category>分布弱解</category>
+      <category>线性与非线性分类</category>
+      <category>主符号</category>
+      <category>特征方程</category>
+    </item>
+    <item>
+      <title>第 5 章 椭圆型方程（一）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch5-elliptic.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch5-elliptic.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从 Laplace 算子的基本解出发，建立调和函数的平均值公式与极值原理，推导 Green 公式、位势表示与 Green 函数，并给出半平面、圆盘与球上的 Poisson 积分解法。</description>
+      <category>数理方程</category>
+      <category>Laplace方程</category>
+      <category>调和函数</category>
+      <category>平均值公式</category>
+      <category>极值原理</category>
+      <category>Green公式</category>
+      <category>Green函数</category>
+      <category>Poisson核</category>
+    </item>
+    <item>
+      <title>第 5 章 椭圆型方程（二）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch5-elliptic-2.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch5-elliptic-2.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立平均值公式逆定理与可去奇点定理，给出 Liouville 结论、调和函数列收敛性质与 Harnack 不等式，并以奇异支集和亚椭圆性刻画 Laplace 分布解的光滑性与实解析性。</description>
+      <category>数理方程</category>
+      <category>调和函数</category>
+      <category>可去奇点</category>
+      <category>Liouville定理</category>
+      <category>Harnack不等式</category>
+      <category>奇异支集</category>
+      <category>亚椭圆</category>
+      <category>正则性</category>
+    </item>
+    <item>
+      <title>第 6 章 抛物型方程</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch6-parabolic.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch6-parabolic.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从热传导方程的模型与定解提法出发，构造 Gauss 型热基本解，给出全空间 Cauchy 问题的卷积表示与有界类唯一性、稳定性，并用极值原理与分离变量法求解有限区间边初值问题。</description>
+      <category>数理方程</category>
+      <category>热传导方程</category>
+      <category>热基本解</category>
+      <category>抛物型方程</category>
+      <category>Cauchy问题</category>
+      <category>极值原理</category>
+      <category>分离变量</category>
+      <category>Duhamel原理</category>
+    </item>
+    <item>
+      <title>第 7 章 波动方程（一）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch7-wave.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch7-wave.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从弦振动方程的导出与定解条件出发，用特征换元得到一维波动方程的通解与 d&#x27;Alembert 公式，并用分离变量法、奇延拓与 Duhamel 原理求解有限弦、半无界弦与非齐次方程，最后验证一维波动基本解。</description>
+      <category>数理方程</category>
+      <category>波动方程</category>
+      <category>弦振动</category>
+      <category>d&#x27;Alembert公式</category>
+      <category>分离变量法</category>
+      <category>Duhamel原理</category>
+      <category>行波</category>
+      <category>半无界弦</category>
+    </item>
+    <item>
+      <title>第 7 章 波动方程（二）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-01-pde-ch7-wave-2.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-01-pde-ch7-wave-2.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+      <description>构造三维波动基本解并由球面平均得到 Kirchhoff 公式，经降维法得到二维 Poisson 公式；用能量方法证明有界域、阻尼、变系数、Robin 边界与特征锥上的唯一性、稳定性与局部能量估计。</description>
+      <category>数理方程</category>
+      <category>高维波动方程</category>
+      <category>Kirchhoff公式</category>
+      <category>球面平均</category>
+      <category>降维法</category>
+      <category>能量方法</category>
+      <category>唯一性</category>
+      <category>特征锥</category>
+    </item>
+  </channel>
+</rss>

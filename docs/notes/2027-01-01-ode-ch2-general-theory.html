@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 一阶微分方程的一般理论 · 与风同频</title>
+<meta name="description" content="用 Picard 逐步逼近法证明一阶初值问题的局部存在唯一性并给出误差估计，再用 Gronwall 不等式、参数变分方程与单调性条件处理唯一性与解对参数的依赖。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/changweifenfangcheng.html">常微分方程</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-ode-ch1-first-order-elementary.html">第一章 一阶微分方程的初等解法</a></li><li class="current"><a href="2027-01-01-ode-ch2-general-theory.html" aria-current="page">第二章 一阶微分方程的一般理论</a></li><li><a href="2027-01-01-ode-ch3-higher-order.html">第三章 高阶微分方程</a></li><li><a href="2027-01-01-ode-ch4-linear-systems.html">第四章 线性微分方程组</a></li><li><a href="2027-01-01-ode-ch5-stability.html">第五章 定性与稳定性理论</a></li><li><a href="2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a></li><li class="rail-full"><a href="2027-01-01-ode-full.html">常微分方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/changweifenfangcheng.html">常微分方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">常微分方程</span>
+      <h1 class="note-title">第二章 一阶微分方程的一般理论</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 7297 字</span>
+        <span class="dot">·</span>
+        <span>预计 21 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=存在唯一性">存在唯一性</a><a class="tag tag-click" href="../search.html?tag=Picard 逐步逼近">Picard 逐步逼近</a><a class="tag tag-click" href="../search.html?tag=误差估计">误差估计</a><a class="tag tag-click" href="../search.html?tag=Gronwall 不等式">Gronwall 不等式</a><a class="tag tag-click" href="../search.html?tag=参数依赖">参数依赖</a><a class="tag tag-click" href="../search.html?tag=唯一性证明">唯一性证明</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-ode-full.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>第一章把"能靠有限次积分写出通解"的一阶方程分成了几类，并给出了各自的解法；同时第一章 1.1 节也指出，像 <span class="arithmatex">\(y'=x^2+y^2\)</span> 这样的方程不属于其中任何一类。写不出通解，
+并不等于没有解。对一般的一阶方程 <span class="arithmatex">\(y'=f(x,y)\)</span>，我们仍然要回答三个更基础的问题：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>用一句话说清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存在性</td>
+<td>给定初值 <span class="arithmatex">\(y(x_0)=y_0\)</span>，在 <span class="arithmatex">\(x_0\)</span> 附近有没有解？</td>
+</tr>
+<tr>
+<td>唯一性</td>
+<td>如果有解，是不是只有一个？</td>
+</tr>
+<tr>
+<td>依赖性</td>
+<td>解随初值、随方程中的参数怎样变化？</td>
+</tr>
+</tbody>
+</table>
+<p>这三个问题不是"数学上的洁癖"。第一章 2.1 节把<strong>特解</strong>定义成"由初值条件唯一确定的那个解"，这句话里的"唯一"正是本章要保证的东西；
+第一章 4.3 节用常数变易法求一阶线性方程的通解时，把任意常数 <span class="arithmatex">\(C\)</span> 换成待定函数 <span class="arithmatex">\(C(x)\)</span>，隐含地用了"初值问题的解唯一"——只有解唯一，凑出来的才是全部解。第三章、
+第四章讨论高阶方程与线性方程组时，同样要先有存在唯一性才谈得上"通解""基本解矩阵"。</p>
+<h3 id="12">1.2 本章要解决什么</h3>
+<p>本章给出三条工具，分别处理不同强度的问题：</p>
+<table>
+<thead>
+<tr>
+<th>要解决的问题</th>
+<th>需要的条件</th>
+<th>用到的工具</th>
+<th>结论位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>局部存在性</td>
+<td><span class="arithmatex">\(f\)</span> 连续，且关于 <span class="arithmatex">\(y\)</span> 满足 Lipschitz 条件</td>
+<td>Picard 逐步逼近</td>
+<td>定理 2.1，3.2 节</td>
+</tr>
+<tr>
+<td>唯一性</td>
+<td>同上</td>
+<td>Gronwall 不等式的推论</td>
+<td>定理 2.1，3.3 节</td>
+</tr>
+<tr>
+<td>近似解的误差</td>
+<td><span class="arithmatex">\(M=\max_R\lvert f\rvert\)</span>、<span class="arithmatex">\(L\)</span>、<span class="arithmatex">\(h\)</span></td>
+<td>相邻两代之差的归纳估计</td>
+<td>定理 2.2，3.3 节</td>
+</tr>
+<tr>
+<td>解对参数的导数</td>
+<td><span class="arithmatex">\(f_y,f_\varepsilon\)</span> 连续，初值可微</td>
+<td>变分方程</td>
+<td>定理 2.4，3.5 节</td>
+</tr>
+<tr>
+<td>弱条件下的唯一性</td>
+<td><span class="arithmatex">\(f\)</span> 连续且关于 <span class="arithmatex">\(y\)</span> 单调不增</td>
+<td>差函数法</td>
+<td>定理 2.5，3.6 节</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">这张表怎么用</p>
+<p>做题时先判断手上问题的类型：问"有没有解、唯一吗"就用定理 2.1；问"第 <span class="arithmatex">\(n\)</span> 代近似解差多少"就用定理 2.2；问"解对参数怎么变"就用定理 2.4 的变分方程；只有单调性可用、
+又没有 Lipschitz 条件时，才用定理 2.5。注意定理 2.1 与定理 2.2 给的都是<strong>局部</strong>结论，存在区间是 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span>，
+不是整个矩形。</p>
+</div>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.1（初值问题与解）</p>
+<p>设 <span class="arithmatex">\(f(x,y)\)</span> 在平面区域 <span class="arithmatex">\(D\)</span> 上有定义，<span class="arithmatex">\((x_0,y_0)\in D\)</span>。<strong>初值问题</strong>（initial value problem，也称 Cauchy 问题）是指</p>
+<div class="arithmatex">\[
+y'=f(x,y),\qquad y(x_0)=y_0 .
+\]</div>
+<p>设 <span class="arithmatex">\(I\)</span> 是含 <span class="arithmatex">\(x_0\)</span> 的区间。称 <span class="arithmatex">\(\varphi\in C^1(I)\)</span> 是该初值问题在 <span class="arithmatex">\(I\)</span> 上的<strong>解</strong>（solution），
+如果对一切 <span class="arithmatex">\(x\in I\)</span> 有 <span class="arithmatex">\((x,\varphi(x))\in D\)</span>，<span class="arithmatex">\(\varphi'(x)=f(x,\varphi(x))\)</span>，且 <span class="arithmatex">\(\varphi(x_0)=y_0\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.2（关于 <span class="arithmatex">\(y\)</span> 的 Lipschitz 条件）</p>
+<p>设 <span class="arithmatex">\(f\)</span> 在区域 <span class="arithmatex">\(D\)</span> 上有定义，<span class="arithmatex">\(L\ge 0\)</span> 是常数。称 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上<strong>关于 <span class="arithmatex">\(y\)</span> 满足 Lipschitz 条件</strong>（Lipschitz condition in 
+<span class="arithmatex">\(y\)</span>），如果对任意 <span class="arithmatex">\((x,y_1),(x,y_2)\in D\)</span>（同一 <span class="arithmatex">\(x\)</span>）有</p>
+<div class="arithmatex">\[
+\lvert f(x,y_1)-f(x,y_2)\rvert\le L\lvert y_1-y_2\rvert .
+\]</div>
+<p>这样的 <span class="arithmatex">\(L\)</span> 称为 Lipschitz 常数。若 <span class="arithmatex">\(f_y=\dfrac{\partial f}{\partial y}\)</span> 在 <span class="arithmatex">\(D\)</span> 上连续，
+且 <span class="arithmatex">\(D\)</span> 在竖直方向是凸的（例如矩形区域），则由拉格朗日中值定理可取 <span class="arithmatex">\(L=\max_D\lvert f_y\rvert\)</span>。因此"Lipschitz 条件"比"<span class="arithmatex">\(f_y\)</span> 连续"略弱，
+是更一般的假设。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.3（逐步逼近序列）</p>
+<p>设 <span class="arithmatex">\(f\)</span> 在闭矩形 <span class="arithmatex">\(R\)</span> 上连续，<span class="arithmatex">\((x_0,y_0)\)</span> 是 <span class="arithmatex">\(R\)</span> 的中心。<strong>逐步逼近序列</strong>（Picard 序列）定义为</p>
+<div class="arithmatex">\[
+\varphi_0(x)\equiv y_0,\qquad
+\varphi_{n+1}(x)=y_0+\int_{x_0}^{x}f\bigl(s,\varphi_n(s)\bigr)\,ds .
+\]</div>
+<p>每一步都是"把上一代近似解代回方程右端、再积分一次"，因此又叫迭代积分法。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>本文统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自变量与未知函数</td>
+<td><span class="arithmatex">\(x\)</span>，<span class="arithmatex">\(y=y(x)\)</span></td>
+<td>与第一章、第三章一致，导数记 <span class="arithmatex">\(y'\)</span></td>
+</tr>
+<tr>
+<td>方程右端</td>
+<td><span class="arithmatex">\(f(x,y)\)</span></td>
+<td>本章只讨论显式方程 <span class="arithmatex">\(y'=f(x,y)\)</span></td>
+</tr>
+<tr>
+<td>闭矩形区域</td>
+<td><span class="arithmatex">\(R=\{(x,y):\lvert x-x_0\rvert\le a,\ \lvert y-y_0\rvert\le b\}\)</span></td>
+<td><span class="arithmatex">\(a,b&gt;0\)</span>，<span class="arithmatex">\(R\)</span> 以初值点 <span class="arithmatex">\((x_0,y_0)\)</span> 为中心</td>
+</tr>
+<tr>
+<td>右端上界</td>
+<td><span class="arithmatex">\(M=\max_{R}\lvert f(x,y)\rvert\)</span></td>
+<td>由 <span class="arithmatex">\(f\)</span> 在闭矩形上连续，最大值存在</td>
+</tr>
+<tr>
+<td>Lipschitz 常数</td>
+<td><span class="arithmatex">\(L\)</span></td>
+<td>见定义 2.2；本章凡出现 <span class="arithmatex">\(L\)</span> 都指它</td>
+</tr>
+<tr>
+<td>解的存在区间半长</td>
+<td><span class="arithmatex">\(h=\min\left\{a,\dfrac{b}{M}\right\}\)</span></td>
+<td><span class="arithmatex">\(M=0\)</span> 时约定 <span class="arithmatex">\(h=a\)</span>（此时 <span class="arithmatex">\(f\equiv 0\)</span>，解为常函数）</td>
+</tr>
+<tr>
+<td>逐步逼近序列</td>
+<td><span class="arithmatex">\(\varphi_0,\varphi_1,\dots\)</span></td>
+<td>见定义 2.3</td>
+</tr>
+<tr>
+<td>初值问题的解</td>
+<td><span class="arithmatex">\(\varphi(x)\)</span></td>
+<td>一般讨论中也写 <span class="arithmatex">\(y(x)\)</span></td>
+</tr>
+<tr>
+<td>Gronwall 不等式中的函数与常数</td>
+<td><span class="arithmatex">\(F(x),G(x)\)</span>，常数 <span class="arithmatex">\(K\)</span></td>
+<td>故意不用 <span class="arithmatex">\(f,g\)</span>，以免与方程右端 <span class="arithmatex">\(f(x,y)\)</span> 混淆</td>
+</tr>
+<tr>
+<td>含参数初值问题的参数</td>
+<td><span class="arithmatex">\(\varepsilon\)</span></td>
+<td>避开第一章已占用的积分因子记号 <span class="arithmatex">\(\mu(x),\nu(y)\)</span></td>
+</tr>
+<tr>
+<td>差函数</td>
+<td><span class="arithmatex">\(d(x)=y_1(x)-y_2(x)\)</span></td>
+<td>唯一性证明中比较两个解时使用</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition lemma">
+<p class="admonition-title">引理 2.1（初值问题与积分方程的等价）</p>
+<p>设 <span class="arithmatex">\(f\)</span> 在区域 <span class="arithmatex">\(D\)</span> 上连续，<span class="arithmatex">\(I\)</span> 是含 <span class="arithmatex">\(x_0\)</span> 的区间。
+则 <span class="arithmatex">\(\varphi\in C^1(I)\)</span> 是初值问题 <span class="arithmatex">\(y'=f(x,y),\ y(x_0)=y_0\)</span> 在 <span class="arithmatex">\(I\)</span> 上的解，当且仅当 <span class="arithmatex">\(\varphi\in C(I)\)</span>，
+对一切 <span class="arithmatex">\(x\in I\)</span> 有 <span class="arithmatex">\((x,\varphi(x))\in D\)</span>，并且</p>
+<div class="arithmatex">\[
+\varphi(x)=y_0+\int_{x_0}^{x}f\bigl(s,\varphi(s)\bigr)\,ds .
+\]</div>
+<p>这条引理是全部推导的起点：逐步逼近法构造的是积分方程的解，而积分方程的解自动属于 <span class="arithmatex">\(C^1\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.1（Picard 存在唯一性定理）</p>
+<p><strong>一句话</strong>：右端连续且关于未知函数满足 Lipschitz 条件时，初值问题在初值点附近存在唯一解，并且可以由逐步逼近序列逐次逼近。</p>
+<p>设闭矩形 <span class="arithmatex">\(R=\{(x,y):\lvert x-x_0\rvert\le a,\ \lvert y-y_0\rvert\le b\}\)</span>，<span class="arithmatex">\(f\in C(R)\)</span>，
+且存在常数 <span class="arithmatex">\(L\ge 0\)</span> 使</p>
+<div class="arithmatex">\[
+\lvert f(x,y_1)-f(x,y_2)\rvert\le L\lvert y_1-y_2\rvert ,
+\qquad (x,y_1),(x,y_2)\in R .
+\]</div>
+<p>记 <span class="arithmatex">\(M=\max_{R}\lvert f\rvert\)</span>，<span class="arithmatex">\(h=\min\left\{a,\dfrac{b}{M}\right\}\)</span>。则初值问题 
+<span class="arithmatex">\(y'=f(x,y),\ y(x_0)=y_0\)</span> 在区间 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 上存在唯一解 <span class="arithmatex">\(\varphi\)</span>，
+且逐步逼近序列 <span class="arithmatex">\(\varphi_n\)</span> 在该区间上一致收敛于 <span class="arithmatex">\(\varphi\)</span>。</p>
+<p>条件各自的作用：<span class="arithmatex">\(f\)</span> 连续保证 <span class="arithmatex">\(M\)</span> 存在、保证迭代所得函数连续并能逐项积分；Lipschitz 条件使相邻两代之差每迭代一次多出一个因子 <span class="arithmatex">\(L\)</span>，从而收敛，也保证唯一性；
+<span class="arithmatex">\(h\)</span> 的取法保证迭代始终留在 <span class="arithmatex">\(R\)</span> 内（见 4.2 节）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.2（逐步逼近的误差估计）</p>
+<p>在定理 2.1 的条件下，设 <span class="arithmatex">\(\varphi\)</span> 是初值问题的解，<span class="arithmatex">\(\varphi_n\)</span> 是逐步逼近序列。
+则对 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 与一切 <span class="arithmatex">\(n\ge 0\)</span> 有</p>
+<div class="arithmatex">\[
+\lvert\varphi_n(x)-\varphi(x)\rvert
+\le \frac{ML^n}{(n+1)!}\lvert x-x_0\rvert^{n+1}
+\le \frac{ML^n}{(n+1)!}h^{n+1} .
+\]</div>
+<p>误差随 <span class="arithmatex">\(n\)</span> 按阶乘下降，说明逐步逼近法收敛很快；它同时是定理 2.1 中"一致收敛"的定量版本。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.3（Gronwall 不等式）</p>
+<p><strong>一句话</strong>：一个非负函数若被"常数 + 它自己与已知函数的积分"控制，就一定被指数函数控制。</p>
+<p>设 <span class="arithmatex">\(F,G\in C([\alpha,\beta])\)</span>，<span class="arithmatex">\(F(x)\ge 0\)</span>，<span class="arithmatex">\(G(x)\ge 0\)</span>，<span class="arithmatex">\(K\ge 0\)</span> 是常数。若对一切 <span class="arithmatex">\(x\in[\alpha,\beta]\)</span> 有</p>
+<div class="arithmatex">\[
+F(x)\le K+\int_{\alpha}^{x}F(s)G(s)\,ds ,
+\]</div>
+<p>则</p>
+<div class="arithmatex">\[
+F(x)\le K\exp\left(\int_{\alpha}^{x}G(s)\,ds\right),
+\qquad x\in[\alpha,\beta] .
+\]</div>
+</div>
+<div class="admonition lemma">
+<p class="admonition-title">推论 2.1（Gronwall 不等式的积分型推论）</p>
+<p>设 <span class="arithmatex">\(G\in C([\alpha,\beta])\)</span>，<span class="arithmatex">\(G\ge 0\)</span>，<span class="arithmatex">\(L\ge 0\)</span> 是常数，<span class="arithmatex">\(x_0\in[\alpha,\beta]\)</span>。
+若对一切 <span class="arithmatex">\(x\in[\alpha,\beta]\)</span> 有</p>
+<div class="arithmatex">\[
+G(x)\le L\left\lvert\int_{x_0}^{x}G(s)\,ds\right\rvert ,
+\]</div>
+<p>则 <span class="arithmatex">\(G\equiv 0\)</span>。这条推论是唯一性证明的常用工具：把两个解的差的绝对值化成满足上述不等式的非负函数。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.4（解对参数的可微性与变分方程）</p>
+<p>设 <span class="arithmatex">\(f(x,y,\varepsilon)\)</span> 在区域</p>
+<div class="arithmatex">\[
+D=\{(x,y,\varepsilon):\lvert x-x_0\rvert\le a,\ \lvert y-y_0\rvert\le b,\ \lvert\varepsilon-\varepsilon_0\rvert\le c\}
+\]</div>
+<p>上连续，<span class="arithmatex">\(f_y\)</span> 与 <span class="arithmatex">\(f_\varepsilon\)</span> 在 <span class="arithmatex">\(D\)</span> 上连续；
+设初值 <span class="arithmatex">\(y_0(\varepsilon)\)</span> 在 <span class="arithmatex">\(\lvert\varepsilon-\varepsilon_0\rvert\le c\)</span> 上可微。
+记 <span class="arithmatex">\(M=\max_{D}\lvert f\rvert\)</span>，<span class="arithmatex">\(h=\min\{a,b/M\}\)</span>。则含参数初值问题</p>
+<div class="arithmatex">\[
+y'=f(x,y,\varepsilon),\qquad y(x_0)=y_0(\varepsilon)
+\]</div>
+<p>的解 <span class="arithmatex">\(y=y(x,\varepsilon)\)</span> 在 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 上关于 <span class="arithmatex">\(\varepsilon\)</span> 连续可微，
+并且 <span class="arithmatex">\(z(x,\varepsilon)=\dfrac{\partial y}{\partial\varepsilon}(x,\varepsilon)\)</span> 满足线性初值问题</p>
+<div class="arithmatex">\[
+z'=f_y\bigl(x,y(x,\varepsilon),\varepsilon\bigr)z
++f_\varepsilon\bigl(x,y(x,\varepsilon),\varepsilon\bigr),
+\qquad z(x_0,\varepsilon)=y_0'(\varepsilon) .
+\]</div>
+<p><code>[待核]</code> 上面这组条件（<span class="arithmatex">\(f_y,f_\varepsilon\)</span> 连续）是充分条件；通行表述里还有更弱的版本（例如只要求 <span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 满足 Lipschitz 条件、
+<span class="arithmatex">\(f_\varepsilon\)</span> 连续）。本章按上面这组较强条件使用，不依赖更弱版本。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.5（单调不增条件下的唯一性）</p>
+<p><strong>一句话</strong>：右端关于未知函数单调不增时，初值问题在初值点右侧的解唯一，不需要 Lipschitz 条件。</p>
+<p>设 <span class="arithmatex">\(f(x,y)\)</span> 在区域 <span class="arithmatex">\(D\)</span> 上连续，且对每个固定的 <span class="arithmatex">\(x\)</span>，函数 <span class="arithmatex">\(y\mapsto f(x,y)\)</span> 单调不增。设 <span class="arithmatex">\(x_1&gt;x_0\)</span>，
+<span class="arithmatex">\(y_1,y_2\)</span> 都是初值问题 <span class="arithmatex">\(y'=f(x,y),\ y(x_0)=y_0\)</span> 在 <span class="arithmatex">\([x_0,x_1]\)</span> 上的解。则 <span class="arithmatex">\(y_1\equiv y_2\)</span>。</p>
+<p>备注（方向不能反）：把"单调不增"换成"单调不减"，结论只在 <span class="arithmatex">\(x\le x_0\)</span> 一侧成立，右侧唯一性会失效，反例见例 2.2 的验证。定理 2.5 只给唯一性，不给存在性。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-21">4.1 积分方程的等价（引理 2.1）</h3>
+<div class="admonition proof">
+<p class="admonition-title">引理 2.1 的证明</p>
+<p><strong>必要性</strong>：设 <span class="arithmatex">\(\varphi\in C^1(I)\)</span> 是解，则 <span class="arithmatex">\(\varphi'(s)=f(s,\varphi(s))\)</span>，
+且 <span class="arithmatex">\(s\mapsto f(s,\varphi(s))\)</span> 连续（<span class="arithmatex">\(f\)</span> 连续、<span class="arithmatex">\(\varphi\)</span> 连续）。在 <span class="arithmatex">\(x_0\)</span> 与 <span class="arithmatex">\(x\)</span> 之间对 <span class="arithmatex">\(\varphi'\)</span> 积分，
+由牛顿–莱布尼茨公式得</p>
+<div class="arithmatex">\[
+\varphi(x)-\varphi(x_0)=\int_{x_0}^{x}\varphi'(s)\,ds
+=\int_{x_0}^{x}f\bigl(s,\varphi(s)\bigr)\,ds ,
+\]</div>
+<p>再用 <span class="arithmatex">\(\varphi(x_0)=y_0\)</span> 即得积分方程。</p>
+<p><strong>充分性</strong>：设 <span class="arithmatex">\(\varphi\in C(I)\)</span> 满足积分方程。被积函数 <span class="arithmatex">\(s\mapsto f(s,\varphi(s))\)</span> 连续，故由变上限积分求导公式，
+积分方程右端关于 <span class="arithmatex">\(x\)</span> 可微，导数为 <span class="arithmatex">\(f(x,\varphi(x))\)</span>；于是 <span class="arithmatex">\(\varphi\in C^1(I)\)</span> 且 <span class="arithmatex">\(\varphi'(x)=f(x,\varphi(x))\)</span>。
+在积分方程中令 <span class="arithmatex">\(x=x_0\)</span> 得 <span class="arithmatex">\(\varphi(x_0)=y_0\)</span>。故 <span class="arithmatex">\(\varphi\)</span> 是初值问题的解。</p>
+</div>
+<h3 id="42-21">4.2 逐步逼近序列与存在性（定理 2.1 的存在性部分）</h3>
+<div class="admonition proof">
+<p class="admonition-title">第 1 步：迭代始终留在 <span class="arithmatex">\(R\)</span> 内</p>
+<p>先证：对每个 <span class="arithmatex">\(n\)</span> 与 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span>，<span class="arithmatex">\(\varphi_n\)</span> 在 <span class="arithmatex">\([x_0-h,x_0+h]\)</span> 上连续，且</p>
+<div class="arithmatex">\[
+\lvert\varphi_n(x)-y_0\rvert\le M\lvert x-x_0\rvert\le Mh\le b .
+\]</div>
+<p><strong>归纳基</strong>：<span class="arithmatex">\(\varphi_0\equiv y_0\)</span> 连续，且 <span class="arithmatex">\(\lvert\varphi_0-y_0\rvert=0\le b\)</span>。</p>
+<p><strong>归纳步</strong>：设 <span class="arithmatex">\(\varphi_n\)</span> 连续且 <span class="arithmatex">\(\lvert\varphi_n(s)-y_0\rvert\le b\)</span> 对一切 <span class="arithmatex">\(\lvert s-x_0\rvert\le h\)</span> 成立。
+则 <span class="arithmatex">\((s,\varphi_n(s))\in R\)</span>，被积函数连续，所以</p>
+<div class="arithmatex">\[
+\varphi_{n+1}(x)=y_0+\int_{x_0}^{x}f\bigl(s,\varphi_n(s)\bigr)\,ds
+\]</div>
+<p>连续，并且</p>
+<div class="arithmatex">\[
+\lvert\varphi_{n+1}(x)-y_0\rvert
+\le \int_{x_0}^{x}\bigl\lvert f(s,\varphi_n(s))\bigr\rvert\,ds
+\le M\lvert x-x_0\rvert\le Mh\le b .
+\]</div>
+<p>这里用到的正是 <span class="arithmatex">\(h\le b/M\)</span>：它把"右端在 <span class="arithmatex">\(R\)</span> 内的上界 <span class="arithmatex">\(M\)</span>"与"矩形在 <span class="arithmatex">\(y\)</span> 方向的半宽 <span class="arithmatex">\(b\)</span>"匹配起来，迭代不会跑出 <span class="arithmatex">\(R\)</span>。若把 <span class="arithmatex">\(h\)</span> 误取成 <span class="arithmatex">\(a\)</span>，
+这一步就可能失效。</p>
+</div>
+<div class="admonition proof">
+<p class="admonition-title">第 2 步：相邻两代之差与一致收敛</p>
+<p><strong>相邻两代之差</strong>：证明对一切 <span class="arithmatex">\(n\ge 0\)</span> 与 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 有</p>
+<div class="arithmatex">\[
+\lvert\varphi_{n+1}(x)-\varphi_n(x)\rvert
+\le \frac{ML^n}{(n+1)!}\lvert x-x_0\rvert^{n+1} .
+\]</div>
+<p>归纳基 <span class="arithmatex">\(n=0\)</span>：<span class="arithmatex">\(\varphi_1-\varphi_0=\int_{x_0}^{x}f(s,y_0)\,ds\)</span>，
+故 <span class="arithmatex">\(\lvert\varphi_1-\varphi_0\rvert\le M\lvert x-x_0\rvert\)</span>，与右端（<span class="arithmatex">\(L^0=1\)</span>，<span class="arithmatex">\((n+1)!=1\)</span>）一致。</p>
+<p>归纳步：设对 <span class="arithmatex">\(n\)</span> 成立。由定义 2.3 与 Lipschitz 条件，</p>
+<div class="arithmatex">\[
+\lvert\varphi_{n+2}(x)-\varphi_{n+1}(x)\rvert
+\le \int_{x_0}^{x}\bigl\lvert f(s,\varphi_{n+1}(s))-f(s,\varphi_n(s))\bigr\rvert\,ds
+\le L\int_{x_0}^{x}\lvert\varphi_{n+1}(s)-\varphi_n(s)\rvert\,ds .
+\]</div>
+<p>代入归纳假设并积分（<span class="arithmatex">\(\lvert s-x_0\rvert^{n+1}\)</span> 在 <span class="arithmatex">\(x_0\)</span> 与 <span class="arithmatex">\(x\)</span> 之间积分得 
+<span class="arithmatex">\(\dfrac{\lvert x-x_0\rvert^{n+2}}{n+2}\)</span>）：</p>
+<div class="arithmatex">\[
+\lvert\varphi_{n+2}(x)-\varphi_{n+1}(x)\rvert
+\le L\cdot\frac{ML^n}{(n+1)!}\cdot\frac{\lvert x-x_0\rvert^{n+2}}{n+2}
+=\frac{ML^{n+1}}{(n+2)!}\lvert x-x_0\rvert^{n+2} .
+\]</div>
+<p>归纳完成。</p>
+<p><strong>优级数</strong>：在 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 上，</p>
+<div class="arithmatex">\[
+\lvert\varphi_{n+1}(x)-\varphi_n(x)\rvert\le \frac{ML^n}{(n+1)!}h^{n+1},
+\qquad
+\sum_{n=0}^{\infty}\frac{ML^n}{(n+1)!}h^{n+1}
+=\frac{M}{L}\bigl(e^{Lh}-1\bigr)&lt;\infty
+\]</div>
+<p>（<span class="arithmatex">\(L=0\)</span> 时该级数只有首项 <span class="arithmatex">\(Mh\)</span>，同样收敛）。由魏尔斯特拉斯判别法，</p>
+<div class="arithmatex">\[
+\varphi_n=\varphi_0+\sum_{k=0}^{n-1}\bigl(\varphi_{k+1}-\varphi_k\bigr)
+\]</div>
+<p>在 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 上一致收敛于某个连续函数 <span class="arithmatex">\(\varphi\)</span>。</p>
+</div>
+<div class="admonition proof">
+<p class="admonition-title">第 3 步：极限满足积分方程</p>
+<p>由一致收敛与第 1 步的估计，极限满足 <span class="arithmatex">\(\lvert\varphi(x)-y_0\rvert\le M\lvert x-x_0\rvert\le b\)</span>，
+故 <span class="arithmatex">\((s,\varphi(s))\in R\)</span>。又由 Lipschitz 条件，</p>
+<div class="arithmatex">\[
+\bigl\lvert f(s,\varphi_n(s))-f(s,\varphi(s))\bigr\rvert
+\le L\lvert\varphi_n(s)-\varphi(s)\rvert\to 0
+\]</div>
+<p>一致成立，所以可以在积分号下取极限：</p>
+<div class="arithmatex">\[
+\varphi(x)=\lim_{n\to\infty}\varphi_{n+1}(x)
+=y_0+\int_{x_0}^{x}f\bigl(s,\varphi(s)\bigr)\,ds .
+\]</div>
+<p>由引理 2.1，<span class="arithmatex">\(\varphi\)</span> 是初值问题的解，且 <span class="arithmatex">\(\varphi\in C^1\)</span>。</p>
+</div>
+<h3 id="43-21-22">4.3 唯一性与误差估计（定理 2.1 的唯一性部分、定理 2.2）</h3>
+<div class="admonition proof">
+<p class="admonition-title">定理 2.2 的证明</p>
+<p>对 <span class="arithmatex">\(n\)</span> 归纳证明 
+<span class="arithmatex">\(\lvert\varphi_n(x)-\varphi(x)\rvert\le \dfrac{ML^n}{(n+1)!}\lvert x-x_0\rvert^{n+1}\)</span>。</p>
+<p><strong>归纳基</strong> <span class="arithmatex">\(n=0\)</span>：由积分方程 <span class="arithmatex">\(\varphi(x)-y_0=\int_{x_0}^{x}f(s,\varphi(s))\,ds\)</span>，有</p>
+<div class="arithmatex">\[
+\lvert\varphi_0(x)-\varphi(x)\rvert=\lvert y_0-\varphi(x)\rvert\le M\lvert x-x_0\rvert .
+\]</div>
+<p><strong>归纳步</strong>：设对 <span class="arithmatex">\(n-1\)</span> 成立（<span class="arithmatex">\(n\ge 1\)</span>）。由两者的积分方程相减，再用 Lipschitz 条件，</p>
+<div class="arithmatex">\[
+\lvert\varphi_n(x)-\varphi(x)\rvert
+\le L\int_{x_0}^{x}\lvert\varphi_{n-1}(s)-\varphi(s)\rvert\,ds
+\le L\cdot\frac{ML^{n-1}}{n!}\cdot\frac{\lvert x-x_0\rvert^{n+1}}{n+1}
+=\frac{ML^n}{(n+1)!}\lvert x-x_0\rvert^{n+1} .
+\]</div>
+<p>再用 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 即得定理中的第二个不等式。</p>
+</div>
+<div class="admonition proof">
+<p class="admonition-title">定理 2.1 的唯一性部分</p>
+<p>设 <span class="arithmatex">\(\varphi,\psi\)</span> 都是初值问题在 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 上的解，令 <span class="arithmatex">\(d=\varphi-\psi\)</span>。由引理 2.1，两者都满足积分方程，相减得</p>
+<div class="arithmatex">\[
+d(x)=\int_{x_0}^{x}\bigl(f(s,\varphi(s))-f(s,\psi(s))\bigr)\,ds .
+\]</div>
+<p>取绝对值并用 Lipschitz 条件（积分区间在 <span class="arithmatex">\(x_0\)</span> 的哪一侧都按长度取绝对值）：</p>
+<div class="arithmatex">\[
+\lvert d(x)\rvert
+\le L\int_{\min\{x_0,x\}}^{\max\{x_0,x\}}\lvert d(s)\rvert\,ds
+=L\left\lvert\int_{x_0}^{x}\lvert d(s)\rvert\,ds\right\rvert .
+\]</div>
+<p>令 <span class="arithmatex">\(G(x)=\lvert d(x)\rvert\)</span>。<span class="arithmatex">\(G\)</span> 连续非负，且满足推论 2.1 的条件，故 <span class="arithmatex">\(G\equiv 0\)</span>，即 <span class="arithmatex">\(\varphi\equiv\psi\)</span>。</p>
+</div>
+<h3 id="44-gronwall-23-21">4.4 Gronwall 不等式与推论（定理 2.3、推论 2.1）</h3>
+<div class="admonition proof">
+<p class="admonition-title">定理 2.3 的证明</p>
+<p>令</p>
+<div class="arithmatex">\[
+U(x)=K+\int_{\alpha}^{x}F(s)G(s)\,ds .
+\]</div>
+<p>则 <span class="arithmatex">\(U\in C^1([\alpha,\beta])\)</span>，<span class="arithmatex">\(U(\alpha)=K\)</span>，<span class="arithmatex">\(U(x)\ge K\ge 0\)</span>，并且</p>
+<div class="arithmatex">\[
+U'(x)=F(x)G(x)\le U(x)G(x) ,
+\]</div>
+<p>其中用了假设 <span class="arithmatex">\(F(x)\le U(x)\)</span> 与 <span class="arithmatex">\(G(x)\ge 0\)</span>。于是</p>
+<div class="arithmatex">\[
+\left(U(x)\exp\left(-\int_{\alpha}^{x}G(s)\,ds\right)\right)'
+=\exp\left(-\int_{\alpha}^{x}G(s)\,ds\right)\bigl(U'(x)-U(x)G(x)\bigr)\le 0 .
+\]</div>
+<p>故该函数在 <span class="arithmatex">\([\alpha,\beta]\)</span> 上单调不增，从而</p>
+<div class="arithmatex">\[
+U(x)\exp\left(-\int_{\alpha}^{x}G(s)\,ds\right)\le U(\alpha)=K ,
+\]</div>
+<p>即 <span class="arithmatex">\(U(x)\le K\exp\left(\int_{\alpha}^{x}G(s)\,ds\right)\)</span>。再由 <span class="arithmatex">\(F(x)\le U(x)\)</span> 得结论。</p>
+</div>
+<div class="admonition proof">
+<p class="admonition-title">推论 2.1 的证明</p>
+<p>分 <span class="arithmatex">\(x\ge x_0\)</span> 与 <span class="arithmatex">\(x\le x_0\)</span> 两侧。</p>
+<p><strong>右侧</strong> <span class="arithmatex">\(x\in[x_0,\beta]\)</span>：令 <span class="arithmatex">\(U(x)=\int_{x_0}^{x}G(s)\,ds\)</span>。因 <span class="arithmatex">\(G\ge 0\)</span>，有 <span class="arithmatex">\(U(x)\ge 0\)</span>、<span class="arithmatex">\(U(x_0)=0\)</span>，且</p>
+<div class="arithmatex">\[
+U'(x)=G(x)\le L\left\lvert\int_{x_0}^{x}G(s)\,ds\right\rvert=LU(x) .
+\]</div>
+<p>故 <span class="arithmatex">\(\bigl(e^{-L(x-x_0)}U(x)\bigr)'\le 0\)</span>，于是 <span class="arithmatex">\(e^{-L(x-x_0)}U(x)\le U(x_0)=0\)</span>；
+结合 <span class="arithmatex">\(U\ge 0\)</span> 得 <span class="arithmatex">\(U\equiv 0\)</span>，再由 <span class="arithmatex">\(0\le G(x)\le LU(x)=0\)</span> 得 <span class="arithmatex">\(G(x)=0\)</span>。</p>
+<p><strong>左侧</strong> <span class="arithmatex">\(x\in[\alpha,x_0]\)</span>：令 <span class="arithmatex">\(V(x)=\int_{x}^{x_0}G(s)\,ds\ge 0\)</span>，则 <span class="arithmatex">\(V(x_0)=0\)</span>，<span class="arithmatex">\(V'(x)=-G(x)\)</span>。由假设</p>
+<div class="arithmatex">\[
+G(x)\le L\left\lvert\int_{x_0}^{x}G(s)\,ds\right\rvert=LV(x) ,
+\]</div>
+<p>故 <span class="arithmatex">\(V'(x)=-G(x)\ge -LV(x)\)</span>，即</p>
+<div class="arithmatex">\[
+\bigl(e^{L(x-x_0)}V(x)\bigr)'
+=e^{L(x-x_0)}\bigl(V'(x)+LV(x)\bigr)\ge 0 .
+\]</div>
+<p>该函数单调不减，所以对 <span class="arithmatex">\(x\le x_0\)</span> 有 <span class="arithmatex">\(e^{L(x-x_0)}V(x)\le V(x_0)=0\)</span>；结合 <span class="arithmatex">\(V\ge 0\)</span> 得 <span class="arithmatex">\(V\equiv 0\)</span>，从而 <span class="arithmatex">\(G(x)=0\)</span>。</p>
+<p>两侧合起来 <span class="arithmatex">\(G\equiv 0\)</span>。</p>
+</div>
+<h3 id="45-24">4.5 解对参数的可微性（定理 2.4）</h3>
+<div class="admonition proof">
+<p class="admonition-title">定理 2.4 的证明（关键一步）</p>
+<p>由定理 2.1，对每个固定的 <span class="arithmatex">\(\varepsilon\)</span>，解 <span class="arithmatex">\(y(\cdot,\varepsilon)\)</span> 在 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 上存在唯一，并满足积分方程</p>
+<div class="arithmatex">\[
+y(x,\varepsilon)=y_0(\varepsilon)+\int_{x_0}^{x}f\bigl(s,y(s,\varepsilon),\varepsilon\bigr)\,ds .
+\]</div>
+<p>在 <span class="arithmatex">\(f_y,f_\varepsilon\)</span> 连续的条件下，可以对 <span class="arithmatex">\(\varepsilon\)</span> 在积分号下求导（严格依据是"解关于参数连续可微"：
+通行证明先证逐步逼近序列 <span class="arithmatex">\(\varphi_n\)</span> 关于 <span class="arithmatex">\(\varepsilon\)</span> 一致收敛，且 <span class="arithmatex">\(\partial_\varepsilon\varphi_n\)</span> 也一致收敛，再取极限；
+<code>[待核]</code> 这一步的最弱条件本章不展开）。求导得</p>
+<div class="arithmatex">\[
+\frac{\partial y}{\partial\varepsilon}(x,\varepsilon)
+=y_0'(\varepsilon)+\int_{x_0}^{x}\left[
+f_y\bigl(s,y(s,\varepsilon),\varepsilon\bigr)\frac{\partial y}{\partial\varepsilon}(s,\varepsilon)
++f_\varepsilon\bigl(s,y(s,\varepsilon),\varepsilon\bigr)
+\right]ds .
+\]</div>
+<p>记 <span class="arithmatex">\(z(x,\varepsilon)=\dfrac{\partial y}{\partial\varepsilon}(x,\varepsilon)\)</span>。右端被积函数连续，
+故 <span class="arithmatex">\(z\)</span> 关于 <span class="arithmatex">\(x\)</span> 可微，对 <span class="arithmatex">\(x\)</span> 求导即得变分方程</p>
+<div class="arithmatex">\[
+z'=f_y\bigl(x,y(x,\varepsilon),\varepsilon\bigr)z
++f_\varepsilon\bigl(x,y(x,\varepsilon),\varepsilon\bigr),
+\qquad z(x_0,\varepsilon)=y_0'(\varepsilon) .
+\]</div>
+<p>这是关于 <span class="arithmatex">\(z\)</span> 的一阶线性方程，其系数与右端都由已知解 <span class="arithmatex">\(y(x,\varepsilon)\)</span> 决定，因此可以直接用第一章 4.3 节的通解公式求出 <span class="arithmatex">\(z\)</span>。</p>
+</div>
+<h3 id="46-25">4.6 单调不增条件下的唯一性（定理 2.5）</h3>
+<div class="admonition proof">
+<p class="admonition-title">定理 2.5 的证明（差函数法）</p>
+<p>令 <span class="arithmatex">\(d(x)=y_1(x)-y_2(x)\)</span>。则 <span class="arithmatex">\(d\in C^1([x_0,x_1])\)</span>，<span class="arithmatex">\(d(x_0)=0\)</span>，且</p>
+<div class="arithmatex">\[
+d'(x)=y_1'(x)-y_2'(x)
+=f\bigl(x,y_1(x)\bigr)-f\bigl(x,y_2(x)\bigr) .
+\]</div>
+<p><strong>第 1 步（关键不等式）</strong>：对任意 <span class="arithmatex">\(x\in[x_0,x_1]\)</span>，若 <span class="arithmatex">\(d(x)&gt;0\)</span>，即 <span class="arithmatex">\(y_1(x)&gt;y_2(x)\)</span>，
+由 <span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 单调不增得 <span class="arithmatex">\(f(x,y_1(x))\le f(x,y_2(x))\)</span>，即 <span class="arithmatex">\(d'(x)\le 0\)</span>；若 <span class="arithmatex">\(d(x)&lt;0\)</span>，则 <span class="arithmatex">\(y_1(x)&lt;y_2(x)\)</span>，
+同样由单调不增得 <span class="arithmatex">\(d'(x)\ge 0\)</span>；若 <span class="arithmatex">\(d(x)=0\)</span>，乘积为零。三种情形合起来就是</p>
+<div class="arithmatex">\[
+d(x)d'(x)\le 0,\qquad x\in[x_0,x_1] .
+\]</div>
+<p><strong>第 2 步（平方差单调）</strong>：由 <span class="arithmatex">\((d^2)'=2dd'\le 0\)</span> 知 <span class="arithmatex">\(d^2\)</span> 在 <span class="arithmatex">\([x_0,x_1]\)</span> 上单调不增，故对 <span class="arithmatex">\(x\ge x_0\)</span> 有</p>
+<div class="arithmatex">\[
+0\le d^2(x)\le d^2(x_0)=0 ,
+\]</div>
+<p>于是 <span class="arithmatex">\(d(x)=0\)</span>，即 <span class="arithmatex">\(y_1\equiv y_2\)</span>。</p>
+<p><strong>另一写法（"最后一个零点"论证）</strong>：若想避开平方差，可反设存在 <span class="arithmatex">\(x'\in(x_0,x_1]\)</span> 使 <span class="arithmatex">\(d(x')&gt;0\)</span>（<span class="arithmatex">\(d(x')&lt;0\)</span> 时交换 <span class="arithmatex">\(y_1,y_2\)</span>）。令</p>
+<div class="arithmatex">\[
+x_*=\max\{x\in[x_0,x']:d(x)\le 0\} .
+\]</div>
+<p>该集合非空（<span class="arithmatex">\(x_0\)</span> 在其中）且闭，故最大值存在；由 <span class="arithmatex">\(d(x')&gt;0\)</span> 知 <span class="arithmatex">\(x_*&lt;x'\)</span>，由连续性 <span class="arithmatex">\(d(x_*)=0\)</span>，由最大性在 <span class="arithmatex">\((x_*,x']\)</span> 上 <span class="arithmatex">\(d(x)&gt;0\)</span>。
+于是该区间上 <span class="arithmatex">\(d'(x)\le 0\)</span>，<span class="arithmatex">\(d\)</span> 单调不增，故 <span class="arithmatex">\(d(x')\le d(x_*)=0\)</span>，与 <span class="arithmatex">\(d(x')&gt;0\)</span> 矛盾。注意：
+若改用 <span class="arithmatex">\(x_*=\inf\{x:d(x)&gt;0\}\)</span>，不能直接断言 <span class="arithmatex">\((x_*,x']\)</span> 上 <span class="arithmatex">\(d&gt;0\)</span>，这正是 6.1 节卡点八的内容。</p>
+</div>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 2.1 · 含参数初值问题求 <span class="arithmatex">\(\dfrac{\partial y}{\partial\varepsilon}\)</span></p>
+<p><strong>题目</strong>：设含参数初值问题</p>
+<div class="arithmatex">\[
+y'=x+\varepsilon y^2,\qquad y(0)=\varepsilon+1 .
+\]</div>
+<p>求 <span class="arithmatex">\(\left.\dfrac{\partial y}{\partial\varepsilon}\right|_{\varepsilon=0}\)</span>。</p>
+<p><strong>思路</strong>：直接对 <span class="arithmatex">\(y\)</span> 关于 <span class="arithmatex">\(\varepsilon\)</span> 求导不好下手，因为 <span class="arithmatex">\(y\)</span> 本身是 <span class="arithmatex">\(\varepsilon\)</span> 的未知函数。改用两步：
+先令 <span class="arithmatex">\(\varepsilon=0\)</span> 求出基准解 <span class="arithmatex">\(y_0(x)\)</span>；再对积分方程关于 <span class="arithmatex">\(\varepsilon\)</span> 求导，得到变分方程（定理 2.4），
+在 <span class="arithmatex">\(\varepsilon=0\)</span> 处化为一个可以直接积分的方程。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（基准解）</strong>：令 <span class="arithmatex">\(\varepsilon=0\)</span>，方程变为 <span class="arithmatex">\(y'=x\)</span>，积分得 <span class="arithmatex">\(y=\dfrac{x^2}{2}+C\)</span>；由 <span class="arithmatex">\(y(0)=1\)</span> 得 <span class="arithmatex">\(C=1\)</span>，故</p>
+<div class="arithmatex">\[
+y_0(x)=\frac{x^2}{2}+1 .
+\]</div>
+<p><strong>第 2 步（写出积分方程）</strong>：由引理 2.1，</p>
+<div class="arithmatex">\[
+y(x,\varepsilon)=\varepsilon+1+\int_0^{x}\bigl(s+\varepsilon y^2(s,\varepsilon)\bigr)\,ds .
+\]</div>
+<p><strong>第 3 步（对参数求导）</strong>：由定理 2.4，对 <span class="arithmatex">\(\varepsilon\)</span> 求偏导（初值 <span class="arithmatex">\(y_0(\varepsilon)=\varepsilon+1\)</span> 的导数为 <span class="arithmatex">\(1\)</span>）：</p>
+<div class="arithmatex">\[
+\frac{\partial y}{\partial\varepsilon}(x,\varepsilon)
+=1+\int_0^{x}\left(y^2(s,\varepsilon)+2\varepsilon y(s,\varepsilon)\frac{\partial y}{\partial\varepsilon}(s,\varepsilon)\right)ds .
+\]</div>
+<p><strong>第 4 步（令 <span class="arithmatex">\(\varepsilon=0\)</span>）</strong>：记 
+<span class="arithmatex">\(z(x)=\left.\dfrac{\partial y}{\partial\varepsilon}\right|_{\varepsilon=0}\)</span>。因 <span class="arithmatex">\(\varepsilon=0\)</span> 时
+ <span class="arithmatex">\(y=y_0\)</span>，上式化为</p>
+<div class="arithmatex">\[
+z(x)=1+\int_0^{x}y_0^2(s)\,ds
+=1+\int_0^{x}\left(\frac{s^2}{2}+1\right)^2 ds .
+\]</div>
+<p>对 <span class="arithmatex">\(x\)</span> 求导得初值问题</p>
+<div class="arithmatex">\[
+z'(x)=\left(\frac{x^2}{2}+1\right)^2=\frac{x^4}{4}+x^2+1,\qquad z(0)=1 .
+\]</div>
+<p><strong>第 5 步（积分）</strong>：</p>
+<div class="arithmatex">\[
+z(x)=1+\frac{x^5}{20}+\frac{x^3}{3}+x .
+\]</div>
+<p><strong>结果</strong>：</p>
+<div class="arithmatex">\[
+\left.\frac{\partial y}{\partial\varepsilon}\right|_{\varepsilon=0}
+=\frac{x^5}{20}+\frac{x^3}{3}+x+1 .
+\]</div>
+<p><strong>验证</strong>：把 <span class="arithmatex">\(y=y_0+\varepsilon z+O(\varepsilon^2)\)</span> 代入原方程，比较 <span class="arithmatex">\(\varepsilon\)</span> 的一次项。左边</p>
+<div class="arithmatex">\[
+y'=y_0'+\varepsilon z'+O(\varepsilon^2)
+=x+\varepsilon\left(\frac{x^4}{4}+x^2+1\right)+O(\varepsilon^2) ;
+\]</div>
+<p>右边</p>
+<div class="arithmatex">\[
+x+\varepsilon y^2=x+\varepsilon y_0^2+O(\varepsilon^2)
+=x+\varepsilon\left(\frac{x^4}{4}+x^2+1\right)+O(\varepsilon^2) .
+\]</div>
+<p>一次项系数一致，初值 <span class="arithmatex">\(z(0)=1=\dfrac{d}{d\varepsilon}(\varepsilon+1)\)</span> 也一致，故结果正确。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.2 · 单调不增条件下的唯一性证明</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(f(x,y)\)</span> 在区域 <span class="arithmatex">\(D\)</span> 上连续，且对每个固定的 <span class="arithmatex">\(x\)</span>，<span class="arithmatex">\(y\mapsto f(x,y)\)</span> 单调不增。证明初值问题</p>
+<div class="arithmatex">\[
+y'=f(x,y),\qquad y(x_0)=y_0
+\]</div>
+<p>在 <span class="arithmatex">\(x\ge x_0\)</span> 一侧的解是唯一的。</p>
+<p><strong>思路</strong>：这是定理 2.5 的直接应用。设有两个解，作差函数 <span class="arithmatex">\(d=y_1-y_2\)</span>，利用单调不增把 <span class="arithmatex">\(d\)</span> 的符号与 <span class="arithmatex">\(d'\)</span> 的符号联系起来，再用 <span class="arithmatex">\(d^2\)</span> 的单调性收尾。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：设 <span class="arithmatex">\(y_1,y_2\)</span> 都是 <span class="arithmatex">\([x_0,x_1]\)</span>（<span class="arithmatex">\(x_1&gt;x_0\)</span>）上的解，令 <span class="arithmatex">\(d(x)=y_1(x)-y_2(x)\)</span>，则</p>
+<div class="arithmatex">\[
+d(x_0)=0,\qquad
+d'(x)=f\bigl(x,y_1(x)\bigr)-f\bigl(x,y_2(x)\bigr) .
+\]</div>
+<p><strong>第 2 步</strong>：对任意 <span class="arithmatex">\(x\in[x_0,x_1]\)</span>，若 <span class="arithmatex">\(d(x)&gt;0\)</span> 则 <span class="arithmatex">\(y_1(x)&gt;y_2(x)\)</span>，由单调不增得 <span class="arithmatex">\(d'(x)\le 0\)</span>；
+若 <span class="arithmatex">\(d(x)&lt;0\)</span> 则 <span class="arithmatex">\(d'(x)\ge 0\)</span>；若 <span class="arithmatex">\(d(x)=0\)</span> 则乘积为零。故</p>
+<div class="arithmatex">\[
+d(x)d'(x)\le 0 .
+\]</div>
+<p><strong>第 3 步</strong>：于是</p>
+<div class="arithmatex">\[
+\bigl(d^2(x)\bigr)'=2d(x)d'(x)\le 0 ,
+\]</div>
+<p><span class="arithmatex">\(d^2\)</span> 在 <span class="arithmatex">\([x_0,x_1]\)</span> 上单调不增，从而</p>
+<div class="arithmatex">\[
+0\le d^2(x)\le d^2(x_0)=0 .
+\]</div>
+<p><strong>结果</strong>：<span class="arithmatex">\(d\equiv 0\)</span>，即 <span class="arithmatex">\(y_1\equiv y_2\)</span>，解在 <span class="arithmatex">\(x\ge x_0\)</span> 一侧唯一。</p>
+<p><strong>验证（条件方向不能反）</strong>：把条件换成"<span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 单调不减"，结论在 <span class="arithmatex">\(x\ge x_0\)</span> 一侧不成立。
+取 <span class="arithmatex">\(f(x,y)=3y^{2/3}\)</span>（在 <span class="arithmatex">\(y\ge 0\)</span> 上连续且单调不减），初值 <span class="arithmatex">\(y(0)=0\)</span>。则 <span class="arithmatex">\(y\equiv 0\)</span> 与 <span class="arithmatex">\(y=x^3\)</span>（<span class="arithmatex">\(x\ge 0\)</span>）都是解：前者显然；
+后者 <span class="arithmatex">\(y'=3x^2\)</span>，而 <span class="arithmatex">\(3y^{2/3}=3(x^3)^{2/3}=3x^2\)</span>，初值也满足。这说明"单调不增"与"单调不减"给出的是相反方向的唯一性，定理 2.5 的方向不能写反。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.3 · 逐步逼近法与误差估计的具体计算</p>
+<p><strong>题目</strong>：用逐步逼近法求初值问题</p>
+<div class="arithmatex">\[
+y'=y,\qquad y(0)=1
+\]</div>
+<p>的近似解，并按定理 2.2 给出第 <span class="arithmatex">\(n\)</span> 代近似解的误差估计。</p>
+<p><strong>思路</strong>：右端 <span class="arithmatex">\(f(x,y)=y\)</span> 在任意闭矩形上连续，关于 <span class="arithmatex">\(y\)</span> 的 Lipschitz 常数可取 <span class="arithmatex">\(L=1\)</span>。逐步逼近的每一步都是"代入再积分"，可以直接算出通项。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（构造序列）</strong>：<span class="arithmatex">\(\varphi_0(x)\equiv 1\)</span>，</p>
+<div class="arithmatex">\[
+\varphi_1(x)=1+\int_0^{x}\varphi_0(s)\,ds=1+x ,
+\]</div>
+<div class="arithmatex">\[
+\varphi_2(x)=1+\int_0^{x}(1+s)\,ds=1+x+\frac{x^2}{2} .
+\]</div>
+<p>一般地，若 <span class="arithmatex">\(\varphi_n(x)=\displaystyle\sum_{k=0}^{n}\frac{x^k}{k!}\)</span>，则</p>
+<div class="arithmatex">\[
+\varphi_{n+1}(x)=1+\int_0^{x}\sum_{k=0}^{n}\frac{s^k}{k!}\,ds
+=\sum_{k=0}^{n+1}\frac{x^k}{k!} .
+\]</div>
+<p>故 <span class="arithmatex">\(\varphi_n(x)=\displaystyle\sum_{k=0}^{n}\frac{x^k}{k!}\)</span>，极限为 <span class="arithmatex">\(\varphi(x)=e^x\)</span>。</p>
+<p><strong>第 2 步（误差估计）</strong>：取闭矩形 <span class="arithmatex">\(R=\{(x,y):\lvert x\rvert\le a,\ \lvert y-1\rvert\le b\}\)</span>。
+在 <span class="arithmatex">\(R\)</span> 上 <span class="arithmatex">\(M=\max_R\lvert y\rvert=1+b\)</span>，<span class="arithmatex">\(L=1\)</span>，<span class="arithmatex">\(h=\min\{a,b/(1+b)\}\)</span>。由定理 2.2，</p>
+<div class="arithmatex">\[
+\lvert\varphi_n(x)-e^x\rvert
+\le \frac{(1+b)}{(n+1)!}\lvert x\rvert^{n+1}
+\le \frac{(1+b)h^{n+1}}{(n+1)!} .
+\]</div>
+<p><strong>结果</strong>：第 <span class="arithmatex">\(n\)</span> 代近似解为 <span class="arithmatex">\(\varphi_n(x)=\displaystyle\sum_{k=0}^{n}\dfrac{x^k}{k!}\)</span>，
+误差不超过 <span class="arithmatex">\(\dfrac{(1+b)h^{n+1}}{(n+1)!}\)</span>。例如取 <span class="arithmatex">\(a=b=1\)</span>，则 <span class="arithmatex">\(M=2\)</span>、<span class="arithmatex">\(h=\min\{1,1/2\}=1/2\)</span>，<span class="arithmatex">\(n=4\)</span> 时误差不超过</p>
+<div class="arithmatex">\[
+\frac{2(1/2)^5}{5!}=\frac{1}{1920} .
+\]</div>
+<p><strong>验证</strong>：<span class="arithmatex">\(\varphi_n\)</span> 正是 <span class="arithmatex">\(e^x\)</span> 的泰勒部分和，<span class="arithmatex">\(\varphi_n\to e^x\)</span> 在 <span class="arithmatex">\(\lvert x\rvert\le h\)</span> 上一致成立；
+<span class="arithmatex">\(e^x\)</span> 满足 <span class="arithmatex">\(y'=y\)</span>、<span class="arithmatex">\(y(0)=1\)</span>，由定理 2.1 的唯一性，它就是初值问题的唯一解，与逐步逼近的极限一致。
+（注意定理 2.1 只保证 <span class="arithmatex">\(\lvert x\rvert\le h\)</span> 上的结论；<span class="arithmatex">\(e^x\)</span> 能延拓到全直线是另一回事，不在本章范围。）</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：把解的存在区间写成 <span class="arithmatex">\(\lvert x-x_0\rvert\le a\)</span></summary>
+<p><strong>错在哪</strong>：只记得"右端在矩形上连续"，把存在区间直接取成矩形的 <span class="arithmatex">\(x\)</span> 方向半宽 <span class="arithmatex">\(a\)</span>。</p>
+<p><strong>为什么错</strong>：逐步逼近要保证 <span class="arithmatex">\(\varphi_n\)</span> 不跑出矩形，
+必须有 <span class="arithmatex">\(\lvert\varphi_{n+1}(x)-y_0\rvert\le M\lvert x-x_0\rvert\le b\)</span>，
+这要求 <span class="arithmatex">\(\lvert x-x_0\rvert\le b/M\)</span>。取 <span class="arithmatex">\(h=\min\{a,b/M\}\)</span> 正是把"积分一步最多增长 <span class="arithmatex">\(M\lvert x-x_0\rvert\)</span>"与"矩形高度 
+<span class="arithmatex">\(b\)</span>"匹配起来。</p>
+<p><strong>正确做法</strong>：先算 <span class="arithmatex">\(M=\max_R\lvert f\rvert\)</span>，再写 <span class="arithmatex">\(h=\min\{a,b/M\}\)</span>；定理与误差估计里出现的都是 <span class="arithmatex">\(h\)</span> 而不是 <span class="arithmatex">\(a\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：逐步逼近时忘了验证迭代留在矩形内</summary>
+<p><strong>错在哪</strong>：直接写 <span class="arithmatex">\(\varphi_{n+1}=y_0+\int_{x_0}^{x}f(s,\varphi_n(s))\,ds\)</span> 并估计相邻两代之差，
+却没有先说明 <span class="arithmatex">\(\varphi_n\)</span> 的值域仍在 <span class="arithmatex">\(R\)</span> 内。</p>
+<p><strong>为什么错</strong>：Lipschitz 条件与上界 <span class="arithmatex">\(M\)</span> 都只在 <span class="arithmatex">\(R\)</span> 上成立。若某一代跑出 <span class="arithmatex">\(R\)</span>，后续估计全部失效。</p>
+<p><strong>正确做法</strong>：用归纳法先证 <span class="arithmatex">\(\lvert\varphi_n(x)-y_0\rvert\le M\lvert x-x_0\rvert\le Mh\le b\)</span>（4.2 节第 1 步），
+再进入差估计。</p>
+</details>
+<details class="note">
+<summary>卡点三：误差估计的指标错位</summary>
+<p><strong>错在哪</strong>：把误差写成 <span class="arithmatex">\(\dfrac{ML^n}{n!}h^n\)</span> 或 <span class="arithmatex">\(\dfrac{ML^{n+1}}{(n+1)!}h^{n+1}\)</span>。</p>
+<p><strong>为什么错</strong>：归纳基是 <span class="arithmatex">\(\lvert\varphi_0-\varphi\rvert\le M\lvert x-x_0\rvert\)</span>（对应 <span class="arithmatex">\(n=0\)</span>），
+每迭代一次多一个因子 <span class="arithmatex">\(L\lvert x-x_0\rvert/(n+1)\)</span>，所以第 <span class="arithmatex">\(n\)</span> 代对应的是 <span class="arithmatex">\(L^n\)</span> 与 <span class="arithmatex">\((n+1)!\)</span>，指标必须对齐。</p>
+<p><strong>正确做法</strong>：记住 <span class="arithmatex">\(\lvert\varphi_n-\varphi\rvert\le \dfrac{ML^n}{(n+1)!}\lvert x-x_0\rvert^{n+1}\)</span>；
+相邻两代之差 <span class="arithmatex">\(\lvert\varphi_{n+1}-\varphi_n\rvert\)</span> 用的是同一形式。</p>
+</details>
+<details class="note">
+<summary>卡点四：唯一性证明只写“两解作差即得零”</summary>
+<p><strong>错在哪</strong>：写出 <span class="arithmatex">\(d(x)=\int_{x_0}^{x}[f(s,y_1)-f(s,y_2)]\,ds\)</span> 后直接说"由 Lipschitz 条件 <span class="arithmatex">\(d\equiv 0\)</span>"。</p>
+<p><strong>为什么错</strong>：Lipschitz 条件只给出 <span class="arithmatex">\(\lvert d(x)\rvert\le L\int\lvert d\rvert\)</span>，这是一个积分不等式，
+不能"显然"推出 <span class="arithmatex">\(d\equiv 0\)</span>。</p>
+<p><strong>正确做法</strong>：令 <span class="arithmatex">\(G=\lvert d\rvert\)</span>，验证 <span class="arithmatex">\(G\)</span> 连续非负并满足推论 2.1 的条件，再引用推论；
+也可以对 <span class="arithmatex">\(U(x)=\int_{x_0}^{x}G\)</span> 直接用 4.4 节的微分不等式论证。</p>
+</details>
+<details class="note">
+<summary>卡点五：Gronwall 不等式里把 <span class="arithmatex">\(F,G\)</span> 写成 <span class="arithmatex">\(f,g\)</span></summary>
+<p><strong>错在哪</strong>：照抄常见写法用 <span class="arithmatex">\(f(t),g(t)\)</span> 表示两个函数，与方程右端 <span class="arithmatex">\(f(x,y)\)</span> 撞车。</p>
+<p><strong>为什么错</strong>：同一章里 <span class="arithmatex">\(f\)</span> 已经是初值问题的右端，混用会让"用 Lipschitz 常数 <span class="arithmatex">\(L\)</span> 控制 <span class="arithmatex">\(f\)</span> 的差"这一步难以辨认。</p>
+<p><strong>正确做法</strong>：本章统一把 Gronwall 不等式里的两个函数记为 <span class="arithmatex">\(F,G\)</span>，常数记为 <span class="arithmatex">\(K\)</span>，并在 2.2 节记号表里声明。</p>
+</details>
+<details class="note">
+<summary>卡点六：Gronwall 推论只证一侧</summary>
+<p><strong>错在哪</strong>：只对 <span class="arithmatex">\(x\ge x_0\)</span> 令 <span class="arithmatex">\(U(x)=\int_{x_0}^{x}G\)</span>，就宣布 <span class="arithmatex">\(G\equiv 0\)</span>。</p>
+<p><strong>为什么错</strong>：存在唯一性定理与误差估计都要用到 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span> 的双侧区间，只证右侧会漏掉 <span class="arithmatex">\(x&lt;x_0\)</span>。</p>
+<p><strong>正确做法</strong>：右侧用 <span class="arithmatex">\(U(x)=\int_{x_0}^{x}G\ge 0\)</span>；左侧改令 <span class="arithmatex">\(V(x)=\int_{x}^{x_0}G\ge 0\)</span>，
+并对 <span class="arithmatex">\(e^{L(x-x_0)}V(x)\)</span> 求导（4.4 节）。</p>
+</details>
+<details class="note">
+<summary>卡点七：把单调不增与单调不减的方向用反</summary>
+<p><strong>错在哪</strong>：在定理 2.5 或例 2.2 中把条件写成"<span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 单调递增"，仍宣称 <span class="arithmatex">\(x\ge x_0\)</span> 一侧唯一。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(d(x)&gt;0\)</span> 时需要 <span class="arithmatex">\(d'(x)\le 0\)</span> 才能得到 <span class="arithmatex">\(dd'\le 0\)</span>，这要求 <span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 单调不增；方向反了以后得到的是 <span class="arithmatex">\(dd'\ge 0\)</span>，
+只能推出左侧唯一。</p>
+<p><strong>正确做法</strong>：右侧唯一性用单调不增，左侧唯一性用单调不减；反例 <span class="arithmatex">\(y'=3y^{2/3},\ y(0)=0\)</span> 说明方向不能混用。</p>
+</details>
+<details class="note">
+<summary>卡点八：差函数法误用 <span class="arithmatex">\(\inf\{x:d(x)&gt;0\}\)</span></summary>
+<p><strong>错在哪</strong>：反设 <span class="arithmatex">\(d(x')&gt;0\)</span> 后令 <span class="arithmatex">\(x_*=\inf\{x\in[x_0,x']:d(x)&gt;0\}\)</span>，并直接断言"在 <span class="arithmatex">\((x_*,x']\)</span> 上 <span class="arithmatex">\(d&gt;0\)</span>"。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(\inf\)</span> 只保证在 <span class="arithmatex">\(x_*\)</span> 左侧没有 <span class="arithmatex">\(d&gt;0\)</span> 的点，不能排除 <span class="arithmatex">\(d\)</span> 在 <span class="arithmatex">\(x_*\)</span> 右侧先变负再变正；断言 <span class="arithmatex">\((x_*,x']\)</span> 上 <span class="arithmatex">\(d&gt;0\)</span> 缺少依据。</p>
+<p><strong>正确做法</strong>：改取 <span class="arithmatex">\(x_*=\max\{x\in[x_0,x']:d(x)\le 0\}\)</span>。该集合非空且闭，最大值存在，由最大性在 <span class="arithmatex">\((x_*,x']\)</span> 上 <span class="arithmatex">\(d&gt;0\)</span>，
+由连续性 <span class="arithmatex">\(d(x_*)=0\)</span>，于是 <span class="arithmatex">\(d\)</span> 在该区间单调不增，得 <span class="arithmatex">\(d(x')\le 0\)</span> 矛盾。或直接用 4.6 节的平方差论证，完全避开这一处。</p>
+</details>
+<details class="note">
+<summary>卡点九：含参数问题直接在方程里对参数求导</summary>
+<p><strong>错在哪</strong>：对 <span class="arithmatex">\(y'=x+\varepsilon y^2\)</span> 两边直接写 
+<span class="arithmatex">\(\dfrac{\partial y'}{\partial\varepsilon}=y^2+2\varepsilon y\dfrac{\partial y}{\partial\varepsilon}\)</span>
+，不说明解关于 <span class="arithmatex">\(\varepsilon\)</span> 可微。</p>
+<p><strong>为什么错</strong>：解 <span class="arithmatex">\(y(x,\varepsilon)\)</span> 关于 <span class="arithmatex">\(\varepsilon\)</span> 的可微性不是自动的，
+需要 <span class="arithmatex">\(f_y,f_\varepsilon\)</span> 连续（或更弱的相应条件）以及初值可微。</p>
+<p><strong>正确做法</strong>：引用定理 2.4，写出变分方程 <span class="arithmatex">\(z'=f_yz+f_\varepsilon\)</span>、<span class="arithmatex">\(z(x_0)=y_0'(\varepsilon)\)</span>，
+再在 <span class="arithmatex">\(\varepsilon=0\)</span> 处代入基准解计算。</p>
+</details>
+<details class="note">
+<summary>卡点十：以为右端连续就足够</summary>
+<p><strong>错在哪</strong>：把定理 2.1 的条件记成"<span class="arithmatex">\(f\)</span> 连续"，漏掉 Lipschitz 条件。</p>
+<p><strong>为什么错</strong>：连续性本身不能保证唯一性。<span class="arithmatex">\(y'=3y^{2/3},\ y(0)=0\)</span> 的右端连续，却有 <span class="arithmatex">\(y\equiv 0\)</span> 与 <span class="arithmatex">\(y=x^3\)</span> 两个解。</p>
+<p><strong>正确做法</strong>：存在唯一性一定要写出 Lipschitz 条件（或用 <span class="arithmatex">\(f_y\)</span> 连续作为充分条件）；只有连续性时只能谈存在性，不能谈唯一性。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">从积分方程到存在唯一性，再到参数与单调性</p>
+<p>本章的主线是把初值问题 <span class="arithmatex">\(y'=f(x,y),\ y(x_0)=y_0\)</span> 换成等价的积分方程（引理 2.1），
+再用逐步逼近序列 <span class="arithmatex">\(\varphi_{n+1}=y_0+\int_{x_0}^{x}f(s,\varphi_n(s))\,ds\)</span> 构造解：
+<span class="arithmatex">\(h=\min\{a,b/M\}\)</span> 保证迭代留在矩形内，Lipschitz 条件给出相邻两代之差不超过 
+<span class="arithmatex">\(\dfrac{ML^n}{(n+1)!}\lvert x-x_0\rvert^{n+1}\)</span>，从而一致收敛（定理 2.1 的存在性）；唯一性靠 Gronwall 不等式的推论（定理 2.3、
+推论 2.1），误差估计由同一组不等式给出（定理 2.2）。</p>
+<p>做题时的固定步骤：<strong>先判条件</strong>（<span class="arithmatex">\(f\)</span> 是否连续、是否关于 <span class="arithmatex">\(y\)</span> 满足 Lipschitz 条件、<span class="arithmatex">\(f_y\)</span> 是否连续）→ <strong>再选工具</strong>（逐步逼近看 <span class="arithmatex">\(M,L,h\)</span>；
+唯一性看 Gronwall 或单调性；参数导数看变分方程）→ <strong>最后写清区间</strong>（存在性只给 <span class="arithmatex">\(\lvert x-x_0\rvert\le h\)</span>，
+不要写成 <span class="arithmatex">\(\lvert x-x_0\rvert\le a\)</span>）。</p>
+<p>本章结论在后面章节会被反复引用：第三章、第四章讨论高阶方程与线性方程组时，需要的存在唯一性由本章定理 2.1 的逐步逼近格式给出（向量形式在第四章展开）；
+第五章在比较解的偏差时使用本章定理 2.3 的 Gronwall 不等式。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-ode-ch1-first-order-elementary.html"><span class="pager-label">← 上一章</span><span class="pager-title">第一章 一阶微分方程的初等解法</span></a><a class="pager-item next" href="2027-01-01-ode-ch3-higher-order.html"><span class="pager-label">下一章 →</span><span class="pager-title">第三章 高阶微分方程</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本章要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-21">4.1 积分方程的等价（引理 2.1）</a></li>
+<li><a href="#42-21">4.2 逐步逼近序列与存在性（定理 2.1 的存在性部分）</a></li>
+<li><a href="#43-21-22">4.3 唯一性与误差估计（定理 2.1 的唯一性部分、定理 2.2）</a></li>
+<li><a href="#44-gronwall-23-21">4.4 Gronwall 不等式与推论（定理 2.3、推论 2.1）</a></li>
+<li><a href="#45-24">4.5 解对参数的可微性（定理 2.4）</a></li>
+<li><a href="#46-25">4.6 单调不增条件下的唯一性（定理 2.5）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章 椭圆型方程（一） · 与风同频</title>
+<meta name="description" content="从 Laplace 算子的基本解出发，建立调和函数的平均值公式与极值原理，推导 Green 公式、位势表示与 Green 函数，并给出半平面、圆盘与球上的 Poisson 积分解法。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shulifangcheng.html">数理方程</a><span class="rail-meta">9 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a></li><li><a href="2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a></li><li><a href="2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a></li><li><a href="2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a></li><li class="current"><a href="2027-01-01-pde-ch5-elliptic.html" aria-current="page">第 5 章 椭圆型方程（一）</a></li><li><a href="2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a></li><li><a href="2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a></li><li><a href="2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a></li><li><a href="2027-01-01-pde-ch7-wave-2.html">第 7 章 波动方程（二）</a></li><li class="rail-full"><a href="2027-01-01-pde-full-book.html">数理方程 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shulifangcheng.html">数理方程</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数理方程</span>
+      <h1 class="note-title">第 5 章 椭圆型方程（一）</h1>
+
+      <div class="meta">
+        <span>2027-01-01</span>
+        <span class="dot">·</span>
+        <span>约 11809 字</span>
+        <span class="dot">·</span>
+        <span>预计 34 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=Laplace方程">Laplace方程</a><a class="tag tag-click" href="../search.html?tag=调和函数">调和函数</a><a class="tag tag-click" href="../search.html?tag=平均值公式">平均值公式</a><a class="tag tag-click" href="../search.html?tag=极值原理">极值原理</a><a class="tag tag-click" href="../search.html?tag=Green公式">Green公式</a><a class="tag tag-click" href="../search.html?tag=Green函数">Green函数</a><a class="tag tag-click" href="../search.html?tag=Poisson核">Poisson核</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-01-pde-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>椭圆型方程描述的是不含时间方向的稳态问题：静电场的势、稳态温度分布、不可压缩流体的速度势，平衡状态下的位移场，都满足二阶椭圆型方程。其中最基本、也是全章主线的是 Laplace 方程</p>
+<div class="arithmatex">\[
+\Delta u=0,\qquad \Delta=\sum_{j=1}^{n}\frac{\partial^2}{\partial x_j^2}
+\]</div>
+<p>以及带非齐次项的 Poisson 方程 <span class="arithmatex">\(\Delta u=f\)</span>。</p>
+<p>本章承接第 4 章的基本解概念：第 4 章把一般线性算子写成 <span class="arithmatex">\(Pu=f\)</span>，并定义了基本解 <span class="arithmatex">\(PE=\delta\)</span>；本章先为 Laplace 算子求出具体的基本解，再用 Green 公式把一个区域内的解值用边界数据和源项表示出来。有了这套表示工具，后面的平均值公式、极值原理、Green 函数构造、Poisson 积分公式都只是同一套位势表示的不同推论。</p>
+<p>椭圆型方程与抛物型、双曲型方程最根本的差别在于：它的解只受边界数据支配，内部没有"初值"可以起作用。这个差别集中体现为极值原理——调和函数的最大值和最小值只能在边界上取得。第 6 章处理热传导方程、第 7 章处理波动方程时，都会回到本章的位势表示与极值原理作对照。</p>
+<h3 id="12">1.2 本章要解决什么</h3>
+<p>本篇覆盖 Laplace 算子的基本解、平均值公式、极值原理、边值问题、格林公式以及 Laplace 方程的 Dirichlet 问题，依次回答四组问题：</p>
+<ol>
+<li>Laplace 算子的基本解是什么？<span class="arithmatex">\(n\)</span> 维情形下归一化常数如何确定，二维对数情形与三维幂次情形分别写成什么？</li>
+<li>调和函数在一个球内的平均值与球心值有什么关系？极值原理如何由平均值公式推出？三类边值问题各自的唯一性与稳定性条件是什么？</li>
+<li>怎样用 Green 公式把区域内一点的解值表示成边界积分与源项体积分？Green 函数怎样构造，它有哪些基本性质（对称性、符号、总通量）？</li>
+<li>半平面、上半空间、圆盘、球上的 Dirichlet 问题怎样用镜像法（反演点）构造 Green 函数，最终写成 Poisson 核的积分？</li>
+</ol>
+<p>下表是做题时的识别口径：先看方程与边界条件，再定位本篇中的对应结论。</p>
+<table>
+<thead>
+<tr>
+<th>看到的对象</th>
+<th>归属结论</th>
+<th>第一步处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\Delta u=0\)</span>，<span class="arithmatex">\(u\)</span> 在区域内二阶连续可导</td>
+<td>调和函数</td>
+<td>先确认区域连通性与边界正则性，再用均值公式或极值原理</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta u\ge 0\)</span></td>
+<td>次调和函数</td>
+<td>用次调和均值不等式与强极值原理，注意只能控制上确界</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta u=0\)</span>，<span class="arithmatex">\(u\vert_{\partial\Omega}=g\)</span></td>
+<td>Dirichlet 问题</td>
+<td>构造 Green 函数，用 <span class="arithmatex">\(\partial_n G\)</span> 的边界积分表示</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta u=f\)</span>，<span class="arithmatex">\(u\vert_{\partial\Omega}=0\)</span></td>
+<td>齐次边界 Poisson 问题</td>
+<td>用 <span class="arithmatex">\(G(p,Q)f(p)\)</span> 的体积分表示</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\partial_n u\vert_{\partial\Omega}=h\)</span></td>
+<td>Neumann 问题</td>
+<td>先检查相容条件 <span class="arithmatex">\(\int_\Omega f=\int_{\partial\Omega}h\)</span>，解差一个常数</td>
+</tr>
+<tr>
+<td>边界 <span class="arithmatex">\(u\)</span> 与 <span class="arithmatex">\(\partial_n u\)</span> 同时出现</td>
+<td>混合边值问题</td>
+<td>按边界分片分别归入 Dirichlet 与 Neumann 段</td>
+</tr>
+<tr>
+<td>区域为半平面、上半空间、圆盘、球</td>
+<td>可镜像求解的标准区域</td>
+<td>找镜像点（或反演点），使修正项在边界上抵消基本解</td>
+</tr>
+<tr>
+<td>题面只给 <span class="arithmatex">\(u\in C(\overline\Omega)\)</span>，未提内部导数</td>
+<td>经典解正则性不足</td>
+<td>结论只能在 <span class="arithmatex">\(C^2(\Omega)\cap C(\overline\Omega)\)</span> 类内使用，边界连续性单独核对</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">无界区域的额外提醒</p>
+<p>半平面、上半空间等无界区域上的唯一性、稳定性与极值结论，都必须附带函数类限制（有界解，或指定的增长阶）；不能把有界区域上的结论无条件外推到无界区域。本篇涉及无界域的结论处均会写明函数类。</p>
+</div>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.1（Laplace 方程的三类边值条件）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 为有界区域，<span class="arithmatex">\(\partial\Omega\)</span> 为其边界。Laplace 方程与 Poisson 方程的边值问题按边界条件分为三类：</p>
+<ul>
+<li><strong>Dirichlet 问题</strong>：未知函数在边界上取给定值，
+  <span class="arithmatex">\(\Delta u=f\ \text{于 }\Omega,\qquad u|_{\partial\Omega}=g\)</span></li>
+<li><strong>Neumann 问题</strong>：未知函数的外法向导数在边界上取给定值，
+  <span class="arithmatex">\(\Delta u=f\ \text{于 }\Omega,\qquad \partial_n u|_{\partial\Omega}=h\)</span>
+  其中 <span class="arithmatex">\(\partial_n\)</span> 表示沿边界单位外法向的方向导数。</li>
+<li><strong>混合边值问题</strong>：边界条件同时含函数值与法向导数，
+  <span class="arithmatex">\(a\,\partial_n u+b\,u|_{\partial\Omega}=k\)</span>
+  其中 <span class="arithmatex">\(a,b\)</span> 为给定系数；实践中也常表现为边界分片，一部分给 <span class="arithmatex">\(u\)</span>，一部分给 <span class="arithmatex">\(\partial_n u\)</span>。</li>
+</ul>
+<p>三种提法中，<span class="arithmatex">\(\Delta u=0\)</span> 即 Laplace 方程，<span class="arithmatex">\(\Delta u=f\neq 0\)</span> 即 Poisson 方程。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.2（调和函数、次调和函数、超调和函数）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 为开集。</p>
+<ul>
+<li>若 <span class="arithmatex">\(u\in C^2(\Omega)\)</span> 且在 <span class="arithmatex">\(\Omega\)</span> 内逐点满足 <span class="arithmatex">\(\Delta u=0\)</span>，则称 <span class="arithmatex">\(u\)</span> 为 <span class="arithmatex">\(\Omega\)</span> 上的<strong>调和函数</strong>（harmonic function）。</li>
+<li>若 <span class="arithmatex">\(u\in C^2(\Omega)\)</span> 且在 <span class="arithmatex">\(\Omega\)</span> 内逐点满足 <span class="arithmatex">\(\Delta u\ge 0\)</span>，则称 <span class="arithmatex">\(u\)</span> 为 <span class="arithmatex">\(\Omega\)</span> 上的<strong>次调和函数</strong>（subharmonic function）。</li>
+<li>若 <span class="arithmatex">\(u\in C^2(\Omega)\)</span> 且 <span class="arithmatex">\(\Delta u\le 0\)</span>，则称 <span class="arithmatex">\(u\)</span> 为<strong>超调和函数</strong>（superharmonic function）。</li>
+</ul>
+<p>次调和函数的最大值受边界控制；超调和函数的最小值受边界控制。<span class="arithmatex">\(u\)</span> 为次调和当且仅当 <span class="arithmatex">\(-u\)</span> 为超调和。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.3（Dirichlet Green 函数）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 为有界区域，<span class="arithmatex">\(Q\in\Omega\)</span>。以 <span class="arithmatex">\(p\)</span> 为积分点、<span class="arithmatex">\(Q\)</span> 为源点，若函数 <span class="arithmatex">\(G(p,Q)\)</span> 满足</p>
+<div class="arithmatex">\[
+\Delta_p G(p,Q)=\delta(p-Q),\qquad G(p,Q)\big|_{p\in\partial\Omega}=0
+\]</div>
+<p>则称 <span class="arithmatex">\(G(p,Q)\)</span> 为区域 <span class="arithmatex">\(\Omega\)</span> 上 Laplace 算子的 <strong>Dirichlet Green 函数</strong>。第一式在分布意义下理解：<span class="arithmatex">\(G(p,Q)\)</span> 在 <span class="arithmatex">\(p\neq Q\)</span> 处光滑调和，奇性集中在 <span class="arithmatex">\(Q\)</span> 点；第二式要求边界上取值恒为零。</p>
+<p>Green 函数由基本解与一个调和修正项叠加而成：</p>
+<div class="arithmatex">\[
+G(p,Q)=\Gamma(p,Q)+v(p,Q)
+\]</div>
+<p>其中 <span class="arithmatex">\(\Gamma(p,Q)\)</span> 是 Laplace 算子以 <span class="arithmatex">\(Q\)</span> 为中心的基本解，<span class="arithmatex">\(v(\cdot,Q)\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和，且在边界上 <span class="arithmatex">\(v(p,Q)=-\Gamma(p,Q)\)</span>，用以抵消基本解在边界上的取值。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\Omega\)</span></td>
+<td><span class="arithmatex">\(\mathbb{R}^n\)</span> 中的开区域</td>
+<td>有界情形另注明；无界情形另行声明函数类</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\partial\Omega\)</span></td>
+<td><span class="arithmatex">\(\Omega\)</span> 的边界</td>
+<td>法向均指单位外法向</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(B_R(Q)\)</span></td>
+<td>以 <span class="arithmatex">\(Q\)</span> 为球心、半径 <span class="arithmatex">\(R\)</span> 的开球</td>
+<td><span class="arithmatex">\(\overline{B_R(Q)}\)</span> 为闭球；<span class="arithmatex">\(\partial B_R(Q)\)</span> 为球面</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r(p,Q)=\vert p-Q\vert\)</span></td>
+<td>两点间欧氏距离</td>
+<td><span class="arithmatex">\(r(p,Q)=r(Q,p)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Gamma(p,Q)\)</span></td>
+<td>Laplace 基本解在 <span class="arithmatex">\(Q\)</span> 点的平移</td>
+<td>单点源表示；满足 <span class="arithmatex">\(\Delta_p\Gamma=\delta(p-Q)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E(x)\)</span></td>
+<td>基本解在原点的形式</td>
+<td><span class="arithmatex">\(E(x)=\Gamma(x,0)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(G(p,Q)\)</span></td>
+<td>Dirichlet Green 函数</td>
+<td>见定义 5.3</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S_{n-1}\)</span></td>
+<td><span class="arithmatex">\(\mathbb{R}^n\)</span> 中单位球面的面积</td>
+<td><span class="arithmatex">\(S_1=2\pi\)</span>（二维单位圆周长度），<span class="arithmatex">\(S_2=4\pi\)</span>（三维单位球面面积）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\partial_n\)</span></td>
+<td>沿边界单位外法向的方向导数</td>
+<td>内边界（挖去的球面）上外法向指向球心</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta_p\)</span></td>
+<td>对变量 <span class="arithmatex">\(p\)</span> 作用的 Laplace 算子</td>
+<td>区分对源点 <span class="arithmatex">\(Q\)</span> 还是对场点 <span class="arithmatex">\(p\)</span> 求导</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Omega_\varepsilon=\Omega\setminus\overline{B_\varepsilon(Q)}\)</span></td>
+<td>挖去奇点小球后的正则区域</td>
+<td>挖孔证明中使用</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\delta(x-Q)\)</span></td>
+<td>中心在 <span class="arithmatex">\(Q\)</span> 的 Dirac 分布</td>
+<td>原点情形简写为 <span class="arithmatex">\(\delta\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\partial_x^\alpha\)</span></td>
+<td>多重指标微分</td>
+<td><span class="arithmatex">\(\alpha=(\alpha_1,\dots,\alpha_n)\)</span>，<span class="arithmatex">\(\vert\alpha\vert=\sum\alpha_j\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>本篇出现的 <span class="arithmatex">\(n\)</span> 维公式，凡以三维形式给出者，均按三维书写并注明可推广到 <span class="arithmatex">\(n\)</span> 维；推广时球面面积与球体积换为相应维数的常数。</p>
+<h2 id="3">3. 主要结论</h2>
+<h3 id="31-green">3.1 基本解与 Green 公式</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.1（球对称函数的 Laplace 算子公式）</p>
+<p>设 <span class="arithmatex">\(E(x)=E(r)\)</span> 仅依赖于 <span class="arithmatex">\(r=|x|\)</span>，且在 <span class="arithmatex">\(r&gt;0\)</span> 处二阶连续可导，则</p>
+<div class="arithmatex">\[
+\Delta E(r)=\frac{d^2E}{dr^2}+\frac{n-1}{r}\,\frac{dE}{dr},\qquad r&gt;0
+\]</div>
+<p>该式把 <span class="arithmatex">\(n\)</span> 维径向函数的 Laplace 算子化为一个关于 <span class="arithmatex">\(r\)</span> 的常微分方程，是求径向基本解的出发点。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.2（Green 第二公式）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 为有界区域，边界 <span class="arithmatex">\(\partial\Omega\)</span> 分片光滑，<span class="arithmatex">\(u,v\in C^2(\Omega)\cap C^1(\overline\Omega)\)</span>。则</p>
+<div class="arithmatex">\[
+\int_\Omega (u\Delta v-v\Delta u)\,dx
+=\int_{\partial\Omega}\left(u\,\partial_n v-v\,\partial_n u\right)dS
+\]</div>
+<p>边界项按单位外法向取方向导数。公式对三维、<span class="arithmatex">\(n\)</span> 维均成立，差别仅在面积元与法向记号。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.3（位势积分公式，Poisson 表示）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 有界、边界分片光滑，<span class="arithmatex">\(u\in C^2(\Omega)\cap C^1(\overline\Omega)\)</span>，<span class="arithmatex">\(Q\in\Omega\)</span>。记 <span class="arithmatex">\(\Gamma(p,Q)\)</span> 为以 <span class="arithmatex">\(Q\)</span> 为中心的基本解。则</p>
+<div class="arithmatex">\[
+u(Q)=\int_{\partial\Omega}\left(u\,\partial_n\Gamma-\Gamma\,\partial_n u\right)dS_p
++\int_\Omega\Gamma(p,Q)\Delta u(p)\,dp
+\]</div>
+<p>若 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和（<span class="arithmatex">\(\Delta u=0\)</span>），体积分项消失，<span class="arithmatex">\(u(Q)\)</span> 完全由边界上的 <span class="arithmatex">\(u\)</span> 与 <span class="arithmatex">\(\partial_n u\)</span> 表示。</p>
+<p>三维情形写成显式：</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi}\int_{\partial\Omega}
+\left(\frac{1}{r(p,Q)}\partial_n u(p)
+-u(p)\partial_n\frac{1}{r(p,Q)}\right)dS_p
+-\frac{1}{4\pi}\int_\Omega\frac{1}{r(p,Q)}\Delta u(p)\,dp
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.4（Laplace 算子的基本解与归一化常数）</p>
+<p>在分布意义 <span class="arithmatex">\(\Delta E=\delta\)</span> 的约定下，Laplace 算子 <span class="arithmatex">\(\Delta\)</span> 的基本解为</p>
+<div class="arithmatex">\[
+E(x)=
+\begin{cases}
+\dfrac{1}{(2-n)S_{n-1}}|x|^{2-n},&amp; n\ge 3\\
+\dfrac{1}{2\pi}\ln|x|,&amp; n=2
+\end{cases}
+\]</div>
+<p>常用低维特例：</p>
+<ul>
+<li>三维 <span class="arithmatex">\(n=3\)</span>：<span class="arithmatex">\(E(x)=-\dfrac{1}{4\pi|x|}\)</span>，其中 <span class="arithmatex">\(S_2=4\pi\)</span>；</li>
+<li>二维 <span class="arithmatex">\(n=2\)</span>：<span class="arithmatex">\(E(x)=\dfrac{1}{2\pi}\ln|x|\)</span>，等价地写作 <span class="arithmatex">\(-\dfrac{1}{2\pi}\ln(1/|x|)\)</span>。</li>
+</ul>
+<p>径向通解在 <span class="arithmatex">\(r&gt;0\)</span> 处为 <span class="arithmatex">\(E(r)=C_n r^{2-n}+D\)</span>（<span class="arithmatex">\(n\ge 3\)</span>）或 <span class="arithmatex">\(E(r)=C_2\ln r+D\)</span>（<span class="arithmatex">\(n=2\)</span>）；常数 <span class="arithmatex">\(D\)</span> 对应可加的调和函数，不影响基本解性质，归一化常数由分布配对 <span class="arithmatex">\(\langle\Delta E,\varphi\rangle=\varphi(0)\)</span> 确定。</p>
+</div>
+<h3 id="32">3.2 平均值公式与极值原理</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.5（球面平均值公式）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 为开集，<span class="arithmatex">\(u\in C^2(\Omega)\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和，<span class="arithmatex">\(B_R(Q)\subset\Omega\)</span>。则 <span class="arithmatex">\(u\)</span> 在球心的值等于它在球面上的平均：</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{S_{n-1}R^{n-1}}\int_{\partial B_R(Q)}u(p)\,dS_p
+\]</div>
+<p>三维显式为</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi R^2}\int_{\partial B_R(Q)}u(p)\,dS_p
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">命题 5.1（体积平均值公式）</p>
+<p>在定理 5.5 同样条件下，<span class="arithmatex">\(u(Q)\)</span> 也等于它在球体上的体积平均：</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{|B_R(Q)|}\int_{B_R(Q)}u(p)\,dp
+\]</div>
+<p>三维显式为</p>
+<div class="arithmatex">\[
+u(Q)=\frac{3}{4\pi R^3}\iiint_{B_R(Q)}u(p)\,dV_p
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.6（极值原理，强形式）</p>
+<p>设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^n\)</span> 为连通开集，<span class="arithmatex">\(u\in C^2(\Omega)\cap C(\overline\Omega)\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和。</p>
+<ul>
+<li>若 <span class="arithmatex">\(u\)</span> 不恒为常数，则 <span class="arithmatex">\(u\)</span> 不能在 <span class="arithmatex">\(\Omega\)</span> 内部达到它在 <span class="arithmatex">\(\overline\Omega\)</span> 上的最大值或最小值；最大值、最小值都只能在 <span class="arithmatex">\(\partial\Omega\)</span> 上取得。</li>
+<li>次调和版本：若 <span class="arithmatex">\(u\)</span> 满足 <span class="arithmatex">\(\Delta u\ge 0\)</span>，且 <span class="arithmatex">\(u\)</span> 在某个内点 <span class="arithmatex">\(Q\in\Omega\)</span> 达到 <span class="arithmatex">\(\Omega\)</span> 上的上确界，则 <span class="arithmatex">\(u\)</span> 在整个连通域上恒等于该常数。次调和函数只受上确界约束，下确界没有相应结论。</li>
+</ul>
+<p>推论（弱极值原理）：若 <span class="arithmatex">\(u\)</span> 调和，则</p>
+<div class="arithmatex">\[
+\min_{\partial\Omega}u\le u(x)\le \max_{\partial\Omega}u,\qquad x\in\Omega
+\]</div>
+</div>
+<h3 id="33">3.3 边值问题的唯一性与稳定性</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.7（Dirichlet 问题的唯一性与稳定性）</p>
+<p>设 <span class="arithmatex">\(\Omega\)</span> 有界、边界分片光滑。Dirichlet 问题</p>
+<div class="arithmatex">\[
+\Delta u=0\ \text{于 }\Omega,\qquad u|_{\partial\Omega}=g
+\]</div>
+<p>的 <span class="arithmatex">\(C^2(\Omega)\cap C(\overline\Omega)\)</span> 类解至多有一个；若两个解的边界数据之差绝对值不超过 <span class="arithmatex">\(\varepsilon\)</span>，则两解在 <span class="arithmatex">\(\Omega\)</span> 内的差绝对值也不超过 <span class="arithmatex">\(\varepsilon\)</span>。即解对边界数据既唯一又稳定。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">命题 5.2（Neumann 问题的解差一个常数与相容条件）</p>
+<p>设 <span class="arithmatex">\(\Omega\)</span> 有界、边界分片光滑，<span class="arithmatex">\(u\in C^2(\Omega)\cap C^1(\overline\Omega)\)</span> 为 Neumann 问题</p>
+<div class="arithmatex">\[
+\Delta u=f\ \text{于 }\Omega,\qquad \partial_n u|_{\partial\Omega}=h
+\]</div>
+<p>的解。则：</p>
+<ul>
+<li>存在相容条件 <span class="arithmatex">\(\int_\Omega f\,dx=\int_{\partial\Omega}h\,dS\)</span>，否则问题无解；</li>
+<li>若 <span class="arithmatex">\(u_1,u_2\)</span> 都是解，则 <span class="arithmatex">\(u_1-u_2\equiv c\)</span> 为常数；全部解可写成 <span class="arithmatex">\(u+c\)</span>，<span class="arithmatex">\(c\in\mathbb{R}\)</span>。</li>
+</ul>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">命题 5.3（球心值修正公式与次调和均值不等式）</p>
+<p>设 <span class="arithmatex">\(\Omega=B_R(Q)\)</span>，<span class="arithmatex">\(u\in C^2(\Omega)\cap C(\overline\Omega)\)</span>。三维情形下</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi R^2}\int_{\partial B_R(Q)}u\,dS_p
++\frac{1}{4\pi}\int_{B_R(Q)}
+\left(\frac{1}{R}-\frac{1}{r(p,Q)}\right)\Delta u(p)\,dp
+\]</div>
+<p>若 <span class="arithmatex">\(\Delta u\ge 0\)</span>，则修正项非正（球内 <span class="arithmatex">\(1/R-1/r\le 0\)</span>），从而</p>
+<div class="arithmatex">\[
+u(Q)\le \frac{1}{4\pi R^2}\int_{\partial B_R(Q)}u\,dS_p
+\]</div>
+<p>这是次调和函数的球心值不超过球面平均的不等式。<span class="arithmatex">\(n\)</span> 维版本仅更换面积、体积常数与径向权函数。</p>
+</div>
+<h3 id="34-green-poisson">3.4 Green 函数与标准区域的 Poisson 积分</h3>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.8（Green 第一公式）</p>
+<p>设 <span class="arithmatex">\(\Omega\)</span> 有界、边界分片光滑，<span class="arithmatex">\(u\in C^1(\Omega)\cap C(\overline\Omega)\)</span>，<span class="arithmatex">\(v\in C^2(\Omega)\cap C^1(\overline\Omega)\)</span>。则</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega}u\,\partial_n v\,dS
+=\int_\Omega u\,\Delta v\,dx
++\int_\Omega \nabla u\cdot\nabla v\,dx
+\]</div>
+<p>其中 <span class="arithmatex">\(\nabla u\cdot\nabla v=\sum_{j=1}^n\partial_j u\,\partial_j v\)</span>。取 <span class="arithmatex">\(u=v\)</span> 即得能量恒等式</p>
+<div class="arithmatex">\[
+\int_\Omega |\nabla u|^2\,dx
+=\int_{\partial\Omega}u\,\partial_n u\,dS-\int_\Omega u\Delta u\,dx
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">命题 5.4（一般 Poisson–Dirichlet 问题的 Green 表示）</p>
+<p>设 <span class="arithmatex">\(\Omega\)</span> 有界、边界分片光滑，<span class="arithmatex">\(G(p,Q)\)</span> 为定义 5.3 的 Green 函数。问题</p>
+<div class="arithmatex">\[
+\Delta u=f\ \text{于 }\Omega,\qquad u|_{\partial\Omega}=g
+\]</div>
+<p>的解（在正则性满足时）表示为</p>
+<div class="arithmatex">\[
+u(Q)=\int_{\partial\Omega}\frac{\partial G(p,Q)}{\partial n}g(p)\,dS_p
++\int_\Omega G(p,Q)f(p)\,dp
+\]</div>
+<p>第一项是齐次方程带非齐次边值的贡献，第二项是非齐次源项在零边值下的贡献。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">性质 5.1（Green 函数的对称性）</p>
+<p>对有界光滑区域 <span class="arithmatex">\(\Omega\)</span> 上的 Dirichlet Green 函数，当 <span class="arithmatex">\(Q_1\neq Q_2\)</span> 时</p>
+<div class="arithmatex">\[
+G(Q_1,Q_2)=G(Q_2,Q_1)
+\]</div>
+<p>即 Green 函数关于两个变量对称。该结论不能把重合源点直接代入：<span class="arithmatex">\(Q_1=Q_2\)</span> 处 Green 函数有奇性，没有有限函数值。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">性质 5.2（三维 Green 函数的符号与总通量）</p>
+<p>设 <span class="arithmatex">\(n=3\)</span>，<span class="arithmatex">\(\Omega\)</span> 有界光滑，<span class="arithmatex">\(G\)</span> 为 Green 函数。则对 <span class="arithmatex">\(p\neq Q\)</span>：</p>
+<ul>
+<li>符号与上界：
+  <span class="arithmatex">\(0&lt;-G(p,Q)&lt;\frac{1}{r(p,Q)}\)</span></li>
+<li>边界总通量归一：
+  <span class="arithmatex">\(\int_{\partial\Omega}\frac{\partial G(p,Q)}{\partial n}\,dS_p=1\)</span></li>
+</ul>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">命题 5.5（上半平面与上半空间的 Poisson 积分）</p>
+<p>设上半平面 <span class="arithmatex">\(\mathbb{R}^2_+=\{(x,y):y&gt;0\}\)</span>，边值 <span class="arithmatex">\(u(x,0)=f(x)\)</span>。在有界增长类解中（解在闭半平面连续、内部调和，且满足必要的有界性或增长阶限制），解为</p>
+<div class="arithmatex">\[
+u(x,y)=\frac{1}{\pi}\int_{\mathbb{R}}
+\frac{y}{(x-\xi)^2+y^2}f(\xi)\,d\xi
+\]</div>
+<p>其中核 <span class="arithmatex">\(\dfrac{1}{\pi}\dfrac{y}{(x-\xi)^2+y^2}\)</span> 为二维上半平面 Poisson 核。</p>
+<p>三维上半空间 <span class="arithmatex">\(\mathbb{R}^3_+=\{(x,y,z):z&gt;0\}\)</span>，边值 <span class="arithmatex">\(u(x,y,0)=f(x,y)\)</span>，对应解为</p>
+<div class="arithmatex">\[
+u(x,y,z)=\iint_{\mathbb{R}^2}
+\frac{z}{2\pi\big[(x-x_1)^2+(y-y_1)^2+z^2\big]^{3/2}}
+f(x_1,y_1)\,dx_1dy_1
+\]</div>
+<p>无界区域上该表示只在上述函数类内保证唯一性与稳定性。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">命题 5.6（圆盘与球的 Poisson 积分）</p>
+<p>设圆盘 <span class="arithmatex">\(B_R(0)\subset\mathbb{R}^2\)</span>，边界上的连续边值为 <span class="arithmatex">\(f(\varphi)\)</span>，<span class="arithmatex">\(Q=(\rho,\theta)\)</span> 为内点，<span class="arithmatex">\(0\le\rho&lt;R\)</span>。圆盘 Dirichlet 问题的解为</p>
+<div class="arithmatex">\[
+u(\rho,\theta)=\frac{1}{2\pi}\int_0^{2\pi}
+\frac{R^2-\rho^2}{\rho^2+R^2-2R\rho\cos(\theta-\varphi)}
+f(\varphi)\,d\varphi
+\]</div>
+<p>三维球 <span class="arithmatex">\(B_R(0)\subset\mathbb{R}^3\)</span>，<span class="arithmatex">\(Q\)</span> 为内点，<span class="arithmatex">\(p\in\partial B_R\)</span>，球上 Poisson 表示为</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi R}\int_{\partial B_R}
+\frac{R^2-|Q|^2}{|p-Q|^3}f(p)\,dS_p
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">断言 5.1（Poisson 核的逼近单位性质）</p>
+<p>圆盘（或球）上的 Poisson 核在 <span class="arithmatex">\(\rho\to R^-\)</span> 时逼近边界点的 Dirac 测度：核非负、在整边界面上积分为 1，且当边界点 <span class="arithmatex">\(p\)</span> 离开被考察的边界点一个固定距离后，核一致趋于 0。边值 <span class="arithmatex">\(u\to g\)</span> 的结论正是由非负性、归一化与质量集中三点推出，而不能在积分号内直接令 <span class="arithmatex">\(\rho=R\)</span>。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-laplace-51">4.1 球对称函数的 Laplace 算子（定理 5.1）</h3>
+<p>设 <span class="arithmatex">\(E(x)=E(r)\)</span>，<span class="arithmatex">\(r=|x|=\left(\sum_{j=1}^n x_j^2\right)^{1/2}\)</span>。由链式法则，</p>
+<div class="arithmatex">\[
+\frac{\partial r}{\partial x_j}=\frac{x_j}{r}
+\]</div>
+<p>因而</p>
+<div class="arithmatex">\[
+\frac{\partial E}{\partial x_j}
+=\frac{dE}{dr}\frac{\partial r}{\partial x_j}
+=\frac{dE}{dr}\frac{x_j}{r}
+\]</div>
+<p>再对 <span class="arithmatex">\(x_j\)</span> 求一次导数，用乘积法则：</p>
+<div class="arithmatex">\[
+\frac{\partial^2 E}{\partial x_j^2}
+=\frac{d^2E}{dr^2}\left(\frac{x_j}{r}\right)^2
++\frac{dE}{dr}\frac{\partial}{\partial x_j}\left(\frac{x_j}{r}\right)
+\]</div>
+<p>其中</p>
+<div class="arithmatex">\[
+\frac{\partial}{\partial x_j}\left(\frac{x_j}{r}\right)
+=\frac{1}{r}-\frac{x_j^2}{r^3}
+\]</div>
+<p>对 <span class="arithmatex">\(j=1,\dots,n\)</span> 求和：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\Delta E
+&amp;=\sum_{j=1}^n\frac{\partial^2E}{\partial x_j^2}
+=\frac{d^2E}{dr^2}\frac{\sum_{j=1}^n x_j^2}{r^2}
++\frac{dE}{dr}\sum_{j=1}^n\left(\frac{1}{r}-\frac{x_j^2}{r^3}\right)\\
+&amp;=\frac{d^2E}{dr^2}
++\frac{dE}{dr}\left(\frac{n}{r}-\frac{r^2}{r^3}\right)
+=\frac{d^2E}{dr^2}+\frac{n-1}{r}\frac{dE}{dr}
+\end{aligned}
+\]</div>
+<p>此式在 <span class="arithmatex">\(r&gt;0\)</span> 处成立；原点附近的奇性另行按分布意义处理。</p>
+<h3 id="42-54">4.2 径向通解与基本解归一化（定理 5.4）</h3>
+<p>先在 <span class="arithmatex">\(r&gt;0\)</span> 区域内解齐次方程 <span class="arithmatex">\(\Delta E=0\)</span>。令 <span class="arithmatex">\(W(r)=dE/dr\)</span>，定理 5.1 给出</p>
+<div class="arithmatex">\[
+\frac{dW}{dr}+\frac{n-1}{r}W=0
+\]</div>
+<p>两边乘以 <span class="arithmatex">\(r^{n-1}\)</span>：</p>
+<div class="arithmatex">\[
+\frac{d}{dr}\big(r^{n-1}W(r)\big)=0
+\]</div>
+<p>故 <span class="arithmatex">\(r^{n-1}W(r)=C\)</span>，即 <span class="arithmatex">\(W(r)=C/r^{n-1}\)</span>。</p>
+<ul>
+<li>当 <span class="arithmatex">\(n\ge 3\)</span>，积分得 <span class="arithmatex">\(E(r)=\dfrac{C}{2-n}r^{2-n}+D\)</span>，记常数为 <span class="arithmatex">\(C_n\)</span>：</li>
+</ul>
+<div class="arithmatex">\[
+E(r)=C_n r^{2-n}+D
+\]</div>
+<ul>
+<li>当 <span class="arithmatex">\(n=2\)</span>，<span class="arithmatex">\(W(r)=C/r\)</span>，积分得</li>
+</ul>
+<div class="arithmatex">\[
+E(r)=C_2\ln r+D
+\]</div>
+<p>常数 <span class="arithmatex">\(D\)</span> 是可加的径向调和函数，取 <span class="arithmatex">\(D=0\)</span> 不影响基本解性质。下面确定 <span class="arithmatex">\(C_n\)</span>。</p>
+<p>取试验函数 <span class="arithmatex">\(\varphi\in C_0^\infty(\mathbb{R}^n)\)</span>，基本解要求分布意义下 <span class="arithmatex">\(\Delta E=\delta\)</span>，即</p>
+<div class="arithmatex">\[
+\varphi(0)=\langle\Delta E,\varphi\rangle=\langle E,\Delta\varphi\rangle
+\]</div>
+<p>以 <span class="arithmatex">\(n\ge 3\)</span> 为例，设 <span class="arithmatex">\(E(x)=C_n|x|^{2-n}\)</span>。用位势公式（定理 5.3，其证明见 4.4）取 <span class="arithmatex">\(u=\varphi\)</span>、<span class="arithmatex">\(Q=0\)</span>；由于 <span class="arithmatex">\(\varphi\)</span> 支集紧含于某个球内，外边界上 <span class="arithmatex">\(\varphi\)</span> 与 <span class="arithmatex">\(\partial_n\varphi\)</span> 均为零，位势公式给出</p>
+<div class="arithmatex">\[
+\varphi(0)=\frac{1}{(2-n)S_{n-1}}\int_{\mathbb{R}^n}|x|^{2-n}\Delta\varphi(x)\,dx
+\]</div>
+<p>与分布配对</p>
+<div class="arithmatex">\[
+\langle E,\Delta\varphi\rangle
+=C_n\int_{\mathbb{R}^n}|x|^{2-n}\Delta\varphi(x)\,dx
+\]</div>
+<p>比较两式，积分核同为 <span class="arithmatex">\(|x|^{2-n}\)</span>，得</p>
+<div class="arithmatex">\[
+C_n=\frac{1}{(2-n)S_{n-1}}
+\]</div>
+<p>三维 <span class="arithmatex">\(n=3\)</span> 时 <span class="arithmatex">\(S_2=4\pi\)</span>，故 <span class="arithmatex">\(C_3=-1/(4\pi)\)</span>，即 <span class="arithmatex">\(E(x)=-1/(4\pi|x|)\)</span>。</p>
+<p>二维情形由 <span class="arithmatex">\(\Delta\ln|x|=2\pi\delta\)</span>（分布意义），<span class="arithmatex">\(E(x)=(1/2\pi)\ln|x|\)</span> 满足 <span class="arithmatex">\(\Delta E=\delta\)</span>。注意与 <span class="arithmatex">\(\Delta E=\delta\)</span> 同时使用时，二维基本解写成 <span class="arithmatex">\(\frac{1}{2\pi}\ln|x|\)</span>，不要写成 <span class="arithmatex">\(+\frac{1}{2\pi}\ln(1/|x|)\)</span> 而仍声称 <span class="arithmatex">\(\Delta E=\delta\)</span>；两者相差一个负号。</p>
+<h3 id="43-green-52-58">4.3 Green 第一、第二公式（定理 5.2、定理 5.8）</h3>
+<p>Green 公式的起点是散度定理：若向量场 <span class="arithmatex">\(F\in C^1(\Omega)\cap C(\overline\Omega)\)</span>，<span class="arithmatex">\(\Omega\)</span> 有界、边界分片光滑，则</p>
+<div class="arithmatex">\[
+\int_\Omega \operatorname{div}F\,dx=\int_{\partial\Omega}F\cdot n\,dS
+\]</div>
+<p>其中 <span class="arithmatex">\(n\)</span> 为单位外法向量。</p>
+<p><strong>第一公式。</strong> 取 <span class="arithmatex">\(F=u\,\nabla v\)</span>。乘积散度法则给出</p>
+<div class="arithmatex">\[
+\operatorname{div}(u\nabla v)=\nabla u\cdot\nabla v+u\,\Delta v
+\]</div>
+<p>代入散度定理：</p>
+<div class="arithmatex">\[
+\int_\Omega(\nabla u\cdot\nabla v+u\Delta v)\,dx
+=\int_{\partial\Omega}u\,\nabla v\cdot n\,dS
+=\int_{\partial\Omega}u\,\partial_n v\,dS
+\]</div>
+<p>移项即得定理 5.8：</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega}u\,\partial_n v\,dS
+=\int_\Omega u\Delta v\,dx+\int_\Omega\nabla u\cdot\nabla v\,dx
+\]</div>
+<p><strong>第二公式。</strong> 在第一公式中交换 <span class="arithmatex">\(u,v\)</span>，得</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega}v\,\partial_n u\,dS
+=\int_\Omega v\Delta u\,dx+\int_\Omega\nabla v\cdot\nabla u\,dx
+\]</div>
+<p>两式相减，<span class="arithmatex">\(\nabla u\cdot\nabla v\)</span> 项抵消，即得定理 5.2：</p>
+<div class="arithmatex">\[
+\int_\Omega(u\Delta v-v\Delta u)\,dx
+=\int_{\partial\Omega}(u\partial_n v-v\partial_n u)\,dS
+\]</div>
+<p>条件说明：两公式要求 <span class="arithmatex">\(u,v\in C^2(\Omega)\cap C^1(\overline\Omega)\)</span>，以便内部二阶导数可积、边界法向导数连续到边界；散度定理在分片光滑边界上逐片使用。</p>
+<h3 id="44-53">4.4 位势积分公式的挖孔证明（定理 5.3）</h3>
+<p>设 <span class="arithmatex">\(u\in C^2(\Omega)\cap C^1(\overline\Omega)\)</span>，<span class="arithmatex">\(Q\in\Omega\)</span>。基本解 <span class="arithmatex">\(\Gamma(p,Q)\)</span> 在 <span class="arithmatex">\(p=Q\)</span> 处有奇性，不满足 Green 第二公式的正则性要求，因此先挖去以 <span class="arithmatex">\(Q\)</span> 为球心、半径 <span class="arithmatex">\(\varepsilon\)</span> 的小球：</p>
+<div class="arithmatex">\[
+\Omega_\varepsilon=\Omega\setminus\overline{B_\varepsilon(Q)}
+\]</div>
+<p>在 <span class="arithmatex">\(\Omega_\varepsilon\)</span> 上 <span class="arithmatex">\(\Gamma\)</span> 光滑，且 <span class="arithmatex">\(p\neq Q\)</span> 时 <span class="arithmatex">\(\Delta_p\Gamma=0\)</span>。在 <span class="arithmatex">\(\Omega_\varepsilon\)</span> 上对 <span class="arithmatex">\(u,\Gamma\)</span> 使用 Green 第二公式：</p>
+<div class="arithmatex">\[
+\int_{\Omega_\varepsilon}(u\Delta_p\Gamma-\Gamma\Delta u)\,dp
+=\int_{\partial\Omega_\varepsilon}\left(u\,\partial_n\Gamma-\Gamma\,\partial_n u\right)dS_p
+\]</div>
+<p>左边 <span class="arithmatex">\(\Delta_p\Gamma=0\)</span>，故</p>
+<div class="arithmatex">\[
+-\int_{\Omega_\varepsilon}\Gamma\Delta u\,dp
+=\int_{\partial\Omega}\left(u\partial_n\Gamma-\Gamma\partial_n u\right)dS_p
++\int_{\partial B_\varepsilon(Q)}\left(u\partial_n\Gamma-\Gamma\partial_n u\right)dS_p
+\]</div>
+<p>边界 <span class="arithmatex">\(\partial\Omega_\varepsilon\)</span> 由外边界 <span class="arithmatex">\(\partial\Omega\)</span> 与内边界 <span class="arithmatex">\(\partial B_\varepsilon(Q)\)</span> 组成。在内边界上，区域 <span class="arithmatex">\(\Omega_\varepsilon\)</span> 的外法向指向球心，即与径向方向相反：</p>
+<div class="arithmatex">\[
+\partial_n\big|_{\partial B_\varepsilon}=-\partial_r
+\]</div>
+<p>先计算内边界两项的极限。三维情形 <span class="arithmatex">\(\Gamma=-1/(4\pi r)\)</span>，<span class="arithmatex">\(\partial_r\Gamma=1/(4\pi r^2)\)</span>，故</p>
+<div class="arithmatex">\[
+\partial_n\Gamma=-\partial_r\Gamma=-\frac{1}{4\pi\varepsilon^2},\qquad
+\Gamma=-\frac{1}{4\pi\varepsilon}\quad (r=\varepsilon)
+\]</div>
+<p>内边界积分 <span class="arithmatex">\(I_\varepsilon\)</span> 写成</p>
+<div class="arithmatex">\[
+I_\varepsilon
+=\int_{\partial B_\varepsilon}u\left(-\frac{1}{4\pi\varepsilon^2}\right)dS_p
+-\int_{\partial B_\varepsilon}\left(-\frac{1}{4\pi\varepsilon}\right)\partial_n u\,dS_p
+\]</div>
+<p>第一项用 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(Q\)</span> 处的连续性与球面平均：存在 <span class="arithmatex">\(Q^*_\varepsilon\in\partial B_\varepsilon(Q)\)</span>，使</p>
+<div class="arithmatex">\[
+-\frac{1}{4\pi\varepsilon^2}\int_{\partial B_\varepsilon}u\,dS_p
+=-u(Q^*_\varepsilon)\longrightarrow -u(Q),\qquad \varepsilon\to0^+
+\]</div>
+<p>第二项估计：<span class="arithmatex">\(\partial_n u\)</span> 在 <span class="arithmatex">\(\overline\Omega\)</span> 上有界，记 <span class="arithmatex">\(M=\sup_{\overline\Omega}|\nabla u|\)</span>，则</p>
+<div class="arithmatex">\[
+\left|\frac{1}{4\pi\varepsilon}\int_{\partial B_\varepsilon}\partial_n u\,dS_p\right|
+\le \frac{1}{4\pi\varepsilon}\cdot M\cdot 4\pi\varepsilon^2
+=M\varepsilon\longrightarrow 0
+\]</div>
+<p>因此 <span class="arithmatex">\(\lim_{\varepsilon\to0^+}I_\varepsilon=-u(Q)\)</span>。</p>
+<p>再看体积分项：<span class="arithmatex">\(\Gamma\)</span> 在 <span class="arithmatex">\(n\ge 3\)</span> 时 <span class="arithmatex">\(r^{2-n}\)</span> 局部可积，二维时 <span class="arithmatex">\(\ln r\)</span> 局部可积，故 <span class="arithmatex">\(\int_{\Omega_\varepsilon}\Gamma\Delta u\,dp\to\int_\Omega\Gamma\Delta u\,dp\)</span>，收敛为局部可积函数在可去奇点上的积分恢复。</p>
+<p>把极限代回 Green 第二公式等式：</p>
+<div class="arithmatex">\[
+-\int_\Omega\Gamma\Delta u\,dp
+=\int_{\partial\Omega}(u\partial_n\Gamma-\Gamma\partial_n u)dS_p-u(Q)
+\]</div>
+<p>移项即得定理 5.3：</p>
+<div class="arithmatex">\[
+u(Q)=\int_{\partial\Omega}(u\partial_n\Gamma-\Gamma\partial_n u)dS_p
++\int_\Omega\Gamma\Delta u\,dp
+\]</div>
+<p>条件说明：<span class="arithmatex">\(u\)</span> 的 <span class="arithmatex">\(C^2(\Omega)\cap C^1(\overline\Omega)\)</span> 保证体积分与边界法向导数存在；小球面上使用的是积分中值定理与连续性，未对 <span class="arithmatex">\(u\)</span> 在奇点处的值作任何假设。<span class="arithmatex">\(n\)</span> 维版本仅更换 <span class="arithmatex">\(\Gamma\)</span> 的径向常数与球面面积。</p>
+<h3 id="45-55-51">4.5 平均值公式与零通量（定理 5.5、命题 5.1）</h3>
+<p>设 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和，<span class="arithmatex">\(B_R(Q)\subset\Omega\)</span>。在定理 5.3 的位势公式中取 <span class="arithmatex">\(\Omega=B_R(Q)\)</span>，因 <span class="arithmatex">\(\Delta u=0\)</span>，体积分项为零：</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi}\int_{\partial B_R(Q)}
+\left(\frac{1}{r}\partial_n u-u\,\partial_n\frac{1}{r}\right)dS_p
+\]</div>
+<p>球面 <span class="arithmatex">\(r=R\)</span> 上外法向即径向方向，<span class="arithmatex">\(\partial_n=\partial_r\)</span>。先证边界上 <span class="arithmatex">\(\partial_n u\)</span> 的积分为零。对 <span class="arithmatex">\(u\)</span> 与 <span class="arithmatex">\(v\equiv 1\)</span> 使用 Green 第二公式（定理 5.2）：</p>
+<div class="arithmatex">\[
+\int_{B_R(Q)}(u\Delta 1-1\cdot\Delta u)\,dp
+=\int_{\partial B_R(Q)}(u\partial_n 1-1\,\partial_n u)dS_p
+\]</div>
+<p>两边 <span class="arithmatex">\(\Delta 1=0\)</span>、<span class="arithmatex">\(\Delta u=0\)</span>，故左边为零，<span class="arithmatex">\(\partial_n 1=0\)</span>，于是</p>
+<div class="arithmatex">\[
+\int_{\partial B_R(Q)}\partial_n u\,dS_p=0
+\]</div>
+<p>这也可由散度定理直接得到：<span class="arithmatex">\(\int_{\partial B_R}\partial_n u\,dS_p=\int_{B_R}\Delta u\,dp=0\)</span>。</p>
+<p>回到位势公式，第一项含 <span class="arithmatex">\(\partial_n u\)</span> 的积分因上式消失；球面 <span class="arithmatex">\(r=R\)</span> 上</p>
+<div class="arithmatex">\[
+\partial_n\frac{1}{r}=\frac{\partial}{\partial r}\frac{1}{r}=-\frac{1}{R^2}
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+u(Q)=-\frac{1}{4\pi}\int_{\partial B_R(Q)}u\left(-\frac{1}{R^2}\right)dS_p
+=\frac{1}{4\pi R^2}\int_{\partial B_R(Q)}u\,dS_p
+\]</div>
+<p>即三维球面平均值公式。<span class="arithmatex">\(n\)</span> 维版本把 <span class="arithmatex">\(4\pi R^2\)</span> 换为 <span class="arithmatex">\(S_{n-1}R^{n-1}\)</span>。</p>
+<p>体积平均公式由球面平均对半径积分得到。对任意 <span class="arithmatex">\(0&lt;r\le R\)</span>，球面平均成立：</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi r^2}\int_{\partial B_r(Q)}u\,dS_p
+\]</div>
+<p>两边乘以 <span class="arithmatex">\(4\pi r^2\)</span>，再对 <span class="arithmatex">\(r\)</span> 从 <span class="arithmatex">\(0\)</span> 到 <span class="arithmatex">\(R\)</span> 积分：</p>
+<div class="arithmatex">\[
+4\pi u(Q)\int_0^R r^2\,dr
+=\int_0^R\int_{\partial B_r(Q)}u\,dS_p\,dr
+=\int_{B_R(Q)}u(p)\,dp
+\]</div>
+<p>左边积分值为 <span class="arithmatex">\(4\pi R^3/3\)</span>，故</p>
+<div class="arithmatex">\[
+u(Q)=\frac{3}{4\pi R^3}\int_{B_R(Q)}u(p)\,dp
+\]</div>
+<p>即命题 5.1。换元 <span class="arithmatex">\(p=Q+r\omega\)</span> 给出体积元 <span class="arithmatex">\(dp=r^{n-1}dr\,dS_\omega\)</span>，与球面平均衔接自然。</p>
+<h3 id="46-56">4.6 极值原理（定理 5.6）</h3>
+<p>先证内点最大值传播：若调和函数 <span class="arithmatex">\(u\)</span> 在某内点 <span class="arithmatex">\(Q\)</span> 达到区域上的最大值 <span class="arithmatex">\(M\)</span>，则 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(Q\)</span> 所在的连通分量上恒等于 <span class="arithmatex">\(M\)</span>。</p>
+<p>取 <span class="arithmatex">\(\overline{B_s(Q)}\subset\Omega\)</span>。由体积平均值公式，</p>
+<div class="arithmatex">\[
+\int_{B_s(Q)}(M-u(p))\,dp
+=M|B_s|-\int_{B_s(Q)}u(p)\,dp
+=|B_s|(M-u(Q))=0
+\]</div>
+<p>被积函数 <span class="arithmatex">\(M-u\)</span> 连续且非负。若球内存在 <span class="arithmatex">\(p_0\)</span> 使 <span class="arithmatex">\(u(p_0)&lt;M\)</span>，记 <span class="arithmatex">\(d=M-u(p_0)&gt;0\)</span>；由连续性，存在小球 <span class="arithmatex">\(B_\eta(p_0)\subset B_s(Q)\)</span>，使其中 <span class="arithmatex">\(M-u(p)&gt;d/2\)</span>。于是</p>
+<div class="arithmatex">\[
+\int_{B_s(Q)}(M-u)\,dp
+\ge\int_{B_\eta(p_0)}(M-u)\,dp
+\ge\frac d2|B_\eta|&gt;0
+\]</div>
+<p>与积分为零矛盾。故整个 <span class="arithmatex">\(B_s(Q)\)</span> 上 <span class="arithmatex">\(u\equiv M\)</span>。</p>
+<p>满足 <span class="arithmatex">\(u=M\)</span> 的点集 <span class="arithmatex">\(A\)</span> 因此是相对开集：每点都有邻域含于 <span class="arithmatex">\(A\)</span>。它同时也是相对闭集：<span class="arithmatex">\(u\)</span> 连续，<span class="arithmatex">\(A=u^{-1}(\{M\})\)</span> 是闭集在连续映射下的原像。<span class="arithmatex">\(\Omega\)</span> 连通，一个既开又闭的非空子集只能是全 <span class="arithmatex">\(\Omega\)</span>，故 <span class="arithmatex">\(u\equiv M\)</span>。</p>
+<p>由此得到调和函数的强极值原理：若 <span class="arithmatex">\(u\)</span> 不恒为常数，则最大值与最小值都不能在内部取得，只能在 <span class="arithmatex">\(\partial\Omega\)</span> 上取得。对最小值应用于 <span class="arithmatex">\(-u\)</span> 即可。</p>
+<p>次调和版本：设 <span class="arithmatex">\(\Delta u\ge 0\)</span>，<span class="arithmatex">\(u\)</span> 在内点 <span class="arithmatex">\(Q\)</span> 达到上确界 <span class="arithmatex">\(M\)</span>。用次调和均值不等式（命题 5.3）代替调和均值：</p>
+<div class="arithmatex">\[
+u(Q)\le\frac{1}{|B_s(Q)|}\int_{B_s(Q)}u\,dp
+\]</div>
+<p>但 <span class="arithmatex">\(u\le M\)</span> 且 <span class="arithmatex">\(u(Q)=M\)</span>，故右边 <span class="arithmatex">\(\le M\)</span>，不等号只能取等号，球内 <span class="arithmatex">\(u\equiv M\)</span>，后续开闭集论证与上相同。注意 <span class="arithmatex">\(\Delta u\ge 0\)</span> 只约束上确界；对下确界须改看 <span class="arithmatex">\(-u\)</span>（此时 <span class="arithmatex">\(\Delta(-u)\le 0\)</span>）。</p>
+<h3 id="47-neumann-57-52">4.7 唯一性、稳定性与 Neumann 差常数（定理 5.7、命题 5.2）</h3>
+<p><strong>Dirichlet 唯一性。</strong> 设 <span class="arithmatex">\(u_1,u_2\)</span> 都是同一 Dirichlet 问题的解，令 <span class="arithmatex">\(w=u_1-u_2\)</span>。则 <span class="arithmatex">\(\Delta w=0\)</span> 于 <span class="arithmatex">\(\Omega\)</span>，<span class="arithmatex">\(w|_{\partial\Omega}=0\)</span>。由弱极值原理，</p>
+<div class="arithmatex">\[
+\min_{\partial\Omega}w\le w(x)\le\max_{\partial\Omega}w
+\]</div>
+<p>边界上 <span class="arithmatex">\(w=0\)</span>，故 <span class="arithmatex">\(w(x)=0\)</span> 于 <span class="arithmatex">\(\Omega\)</span>，两解相同。</p>
+<p><strong>稳定性。</strong> 设两解 <span class="arithmatex">\(u_1,u_2\)</span> 的边值满足 <span class="arithmatex">\(|g_1-g_2|\le\varepsilon\)</span> 于 <span class="arithmatex">\(\partial\Omega\)</span>。对 <span class="arithmatex">\(w=u_1-u_2\)</span> 用极值原理：</p>
+<div class="arithmatex">\[
+-\varepsilon\le\min_{\partial\Omega}w\le w(x)\le\max_{\partial\Omega}w\le\varepsilon
+\]</div>
+<p>即 <span class="arithmatex">\(|u_1(x)-u_2(x)|\le\varepsilon\)</span>，解对边界数据稳定。</p>
+<p><strong>Neumann 相容条件。</strong> 对 <span class="arithmatex">\(u\)</span> 与 <span class="arithmatex">\(v\equiv 1\)</span> 用散度定理（或 Green 第一公式取 <span class="arithmatex">\(v=1\)</span>）：</p>
+<div class="arithmatex">\[
+\int_\Omega\Delta u\,dx=\int_{\partial\Omega}\partial_n u\,dS_p
+\]</div>
+<p>故 Neumann 问题 <span class="arithmatex">\(\Delta u=f\)</span>、<span class="arithmatex">\(\partial_n u|_{\partial\Omega}=h\)</span> 必须满足</p>
+<div class="arithmatex">\[
+\int_\Omega f\,dx=\int_{\partial\Omega}h\,dS
+\]</div>
+<p>不满足则无解。</p>
+<p><strong>Neumann 解差常数。</strong> 设 <span class="arithmatex">\(u_1,u_2\)</span> 为两个解，<span class="arithmatex">\(w=u_1-u_2\)</span>，则 <span class="arithmatex">\(\Delta w=0\)</span>、<span class="arithmatex">\(\partial_n w|_{\partial\Omega}=0\)</span>。对 <span class="arithmatex">\(w\)</span> 使用 Green 第一公式，取 <span class="arithmatex">\(u=v=w\)</span>：</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega}w\,\partial_n w\,dS
+=\int_\Omega w\Delta w\,dx+\int_\Omega|\nabla w|^2\,dx
+\]</div>
+<p>边界项 <span class="arithmatex">\(\partial_n w=0\)</span>，体积分中 <span class="arithmatex">\(\Delta w=0\)</span>，故</p>
+<div class="arithmatex">\[
+\int_\Omega|\nabla w|^2\,dx=0
+\]</div>
+<p>被积函数连续非负，故 <span class="arithmatex">\(\nabla w\equiv 0\)</span>，<span class="arithmatex">\(w\equiv c\)</span> 为常数。全部解写成 <span class="arithmatex">\(u+c\)</span>。</p>
+<h3 id="48-53">4.8 球心值修正公式（命题 5.3）</h3>
+<p>设 <span class="arithmatex">\(\Omega=B_R(Q)\)</span>，<span class="arithmatex">\(u\in C^2(\Omega)\cap C(\overline\Omega)\)</span>。由位势公式</p>
+<div class="arithmatex">\[
+u(Q)=\frac{1}{4\pi}\int_{\partial B_R(Q)}
+\left(\frac{1}{r}\partial_n u-u\,\partial_n\frac{1}{r}\right)dS_p
+-\frac{1}{4\pi}\int_{B_R(Q)}\frac{1}{r}\Delta u\,dp
+\]</div>
+<p>球面 <span class="arithmatex">\(r=R\)</span> 上 <span class="arithmatex">\(\partial_n=\partial_r\)</span>，<span class="arithmatex">\(\partial_n(1/r)=-1/R^2\)</span>，且 <span class="arithmatex">\(\int_{\partial B_R}\partial_n u\,dS_p=\int_{B_R}\Delta u\,dp\)</span>。把边界两项改写：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+u(Q)
+&amp;=\frac{1}{4\pi R}\int_{\partial B_R}\partial_n u\,dS_p
++\frac{1}{4\pi R^2}\int_{\partial B_R}u\,dS_p
+-\frac{1}{4\pi}\int_{B_R}\frac{1}{r}\Delta u\,dp\\
+&amp;=\frac{1}{4\pi R^2}\int_{\partial B_R}u\,dS_p
++\frac{1}{4\pi}\int_{B_R}\left(\frac1R-\frac1r\right)\Delta u\,dp
+\end{aligned}
+\]</div>
+<p>其中体积分项把 <span class="arithmatex">\(\frac{1}{R}\int_{\partial B_R}\partial_n u\,dS_p\)</span> 用散度定理换成 <span class="arithmatex">\(\frac{1}{R}\int_{B_R}\Delta u\,dp\)</span>。</p>
+<p>若 <span class="arithmatex">\(\Delta u\ge 0\)</span>，球内 <span class="arithmatex">\(r\le R\)</span> 故 <span class="arithmatex">\(1/R-1/r\le 0\)</span>，修正项非正，因而</p>
+<div class="arithmatex">\[
+u(Q)\le\frac{1}{4\pi R^2}\int_{\partial B_R}u\,dS_p
+\]</div>
+<p>这就是次调和函数的球心值上界。<span class="arithmatex">\(n\)</span> 维版本权函数与常数按维数更换。</p>
+<h3 id="49-green-54">4.9 Green 函数构造与一般问题的表示（命题 5.4）</h3>
+<p>固定 <span class="arithmatex">\(Q\in\Omega\)</span>。先求调和修正项 <span class="arithmatex">\(v(\cdot,Q)\)</span>：Dirichlet 问题</p>
+<div class="arithmatex">\[
+\Delta_p v=0\ \text{于 }\Omega,\qquad v|_{\partial\Omega}=-\Gamma(p,Q)
+\]</div>
+<p>再定义</p>
+<div class="arithmatex">\[
+G(p,Q)=\Gamma(p,Q)+v(p,Q)
+\]</div>
+<p>则 <span class="arithmatex">\(p\neq Q\)</span> 时 <span class="arithmatex">\(\Delta_p G=0\)</span>，分布意义下 <span class="arithmatex">\(\Delta_p G=\delta(p-Q)\)</span>，且边界上</p>
+<div class="arithmatex">\[
+G(p,Q)|_{\partial\Omega}=\Gamma(p,Q)-\Gamma(p,Q)=0
+\]</div>
+<p>满足定义 5.3。</p>
+<p>现解一般问题 <span class="arithmatex">\(\Delta u=f\)</span>、<span class="arithmatex">\(u|_{\partial\Omega}=g\)</span>。先对位势公式中的 <span class="arithmatex">\(u,\Gamma\)</span> 写作</p>
+<div class="arithmatex">\[
+u(Q)=\int_{\partial\Omega}(u\partial_n\Gamma-\Gamma\partial_n u)dS_p+\int_\Omega\Gamma f\,dp
+\]</div>
+<p>再对 <span class="arithmatex">\(u,v\)</span> 用 Green 第二公式（<span class="arithmatex">\(\Delta_p v=0\)</span>）：</p>
+<div class="arithmatex">\[
+\int_\Omega(u\cdot 0-vf)\,dp
+=\int_{\partial\Omega}(u\partial_n v-v\partial_n u)dS_p
+\]</div>
+<p>边界上 <span class="arithmatex">\(u=g\)</span>，<span class="arithmatex">\(v=-\Gamma\)</span>。整理出含 <span class="arithmatex">\(\Gamma\partial_n u\)</span> 的边界项并与位势公式合并：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+u(Q)
+&amp;=\int_{\partial\Omega}\big(g\,\partial_n(\Gamma+v)-(\Gamma+v)\partial_n u\big)dS_p
++\int_\Omega(\Gamma+v)f\,dp\\
+&amp;=\int_{\partial\Omega}g\,\partial_n G\,dS_p+\int_\Omega G f\,dp
+\end{aligned}
+\]</div>
+<p>即命题 5.4。第一项对应齐次方程带边值 <span class="arithmatex">\(g\)</span>，第二项对应零边值下的源项 <span class="arithmatex">\(f\)</span>。</p>
+<h3 id="410-green-51">4.10 Green 函数对称性（性质 5.1）</h3>
+<p>设 <span class="arithmatex">\(Q_1,Q_2\in\Omega\)</span>，<span class="arithmatex">\(Q_1\neq Q_2\)</span>。挖去两个小球</p>
+<div class="arithmatex">\[
+\Omega_\varepsilon=\Omega\setminus\big(\overline{B_\varepsilon(Q_1)}\cup\overline{B_\varepsilon(Q_2)}\big)
+\]</div>
+<p>在 <span class="arithmatex">\(\Omega_\varepsilon\)</span> 上，<span class="arithmatex">\(G(p,Q_1)\)</span> 与 <span class="arithmatex">\(G(p,Q_2)\)</span> 都是光滑调和函数。对它们使用 Green 第二公式：</p>
+<div class="arithmatex">\[
+0=\int_{\partial\Omega_\varepsilon}
+\left[G(p,Q_1)\partial_n G(p,Q_2)-G(p,Q_2)\partial_n G(p,Q_1)\right]dS_p
+\]</div>
+<p>外边界 <span class="arithmatex">\(\partial\Omega\)</span> 上两个 Green 函数都为零，积分消失。剩下两内边界 <span class="arithmatex">\(\partial B_\varepsilon(Q_1)\)</span>、<span class="arithmatex">\(\partial B_\varepsilon(Q_2)\)</span>，记相应积分为 <span class="arithmatex">\(I_1,I_2\)</span>，则 <span class="arithmatex">\(I_1+I_2=0\)</span>。</p>
+<p>在 <span class="arithmatex">\(\partial B_\varepsilon(Q_1)\)</span> 上，<span class="arithmatex">\(G(p,Q_2)\)</span> 在 <span class="arithmatex">\(Q_1\)</span> 附近光滑（两源点不重合），记其光滑部分为 <span class="arithmatex">\(H(p,Q_2)\)</span>；<span class="arithmatex">\(G(p,Q_1)\)</span> 的奇性来自基本解。<span class="arithmatex">\(n\ge 3\)</span> 时 <span class="arithmatex">\(\Gamma(p,Q_1)=C_n r(p,Q_1)^{2-n}\)</span>，<span class="arithmatex">\(\partial_r\Gamma=(2-n)C_n r^{1-n}\)</span>。</p>
+<p>内边界外法向指向球心，<span class="arithmatex">\(\partial_n=-\partial_r\)</span>。由基本解的归一化通量，在任一足够小的球面 <span class="arithmatex">\(\partial B_\varepsilon(A)\)</span> 上都有</p>
+<div class="arithmatex">\[
+\int_{\partial B_\varepsilon(A)}\partial_n\Gamma(p,A)\,dS_p=-1,
+\]</div>
+<p>对 <span class="arithmatex">\(n\ge3\)</span> 按 <span class="arithmatex">\(\Gamma=C_n r^{2-n}\)</span> 直接算即得 <span class="arithmatex">\((n-2)C_nS_{n-1}=-1\)</span>。</p>
+<p>在 <span class="arithmatex">\(\partial B_\varepsilon(Q_1)\)</span> 上，被积式为 <span class="arithmatex">\(G(p,Q_1)\partial_nG(p,Q_2)-G(p,Q_2)\partial_nG(p,Q_1)\)</span>。第一项中 <span class="arithmatex">\(G(p,Q_1)=O(r^{2-n})\)</span>（二维为 <span class="arithmatex">\(O(\ln r)\)</span>），球面面积是 <span class="arithmatex">\(O(\varepsilon^{n-1})\)</span>，被积函数光滑，故该项积分随 <span class="arithmatex">\(\varepsilon\to0\)</span> 趋于零；第二项中 <span class="arithmatex">\(G(p,Q_2)\)</span> 在 <span class="arithmatex">\(Q_1\)</span> 附近光滑，记其值为 <span class="arithmatex">\(G(Q_1,Q_2)+O(\varepsilon)\)</span>，故</p>
+<div class="arithmatex">\[
+\lim_{\varepsilon\to0^+}I_1
+=-G(Q_1,Q_2)\lim_{\varepsilon\to0^+}
+\int_{\partial B_\varepsilon(Q_1)}\partial_n\Gamma(p,Q_1)\,dS_p
+=G(Q_1,Q_2).
+\]</div>
+<p>在 <span class="arithmatex">\(\partial B_\varepsilon(Q_2)\)</span> 上，被积式里占主导的是带正号的第一项 <span class="arithmatex">\(G(p,Q_1)\partial_nG(p,Q_2)\)</span>，同理得到</p>
+<div class="arithmatex">\[
+\lim_{\varepsilon\to0^+}I_2
+=G(Q_2,Q_1)\lim_{\varepsilon\to0^+}
+\int_{\partial B_\varepsilon(Q_2)}\partial_n\Gamma(p,Q_2)\,dS_p
+=-G(Q_2,Q_1).
+\]</div>
+<p>由 <span class="arithmatex">\(I_1+I_2=0\)</span>，令 <span class="arithmatex">\(\varepsilon\to0^+\)</span> 得 <span class="arithmatex">\(G(Q_1,Q_2)-G(Q_2,Q_1)=0\)</span>，即 <span class="arithmatex">\(G(Q_1,Q_2)=G(Q_2,Q_1)\)</span>。二维情形把法向通量换成对数导数在孔面上的环量，同样为 <span class="arithmatex">\(-1\)</span>，结论相同。证明全程在挖孔后的正则区域上使用 Green 公式；<span class="arithmatex">\(Q_1=Q_2\)</span> 处奇性存在，不纳入等式。</p>
+<h3 id="411-green-52">4.11 Green 函数的符号与总通量（性质 5.2）</h3>
+<p><strong>总通量。</strong> 取 <span class="arithmatex">\(u\equiv 1\)</span> 代入命题 5.4 的表示：<span class="arithmatex">\(f=0\)</span>、<span class="arithmatex">\(g=1\)</span>，得</p>
+<div class="arithmatex">\[
+1=u(Q)=\int_{\partial\Omega}\frac{\partial G(p,Q)}{\partial n}\,dS_p
+\]</div>
+<p>即边界总通量归一为 1。</p>
+<p><strong>符号与上界。</strong> 三维情形 <span class="arithmatex">\(G=\Gamma+v\)</span>，<span class="arithmatex">\(\Gamma=-1/(4\pi r)\)</span>。令 <span class="arithmatex">\(w=-G\)</span>，则 <span class="arithmatex">\(w\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和（<span class="arithmatex">\(p\neq Q\)</span>），边界上 <span class="arithmatex">\(w=0\)</span>，且 <span class="arithmatex">\(w\)</span> 在 <span class="arithmatex">\(Q\)</span> 点有 <span class="arithmatex">\(+1/(4\pi r)\)</span> 型奇性。在 <span class="arithmatex">\(Q\)</span> 附近挖去小球后，<span class="arithmatex">\(w\)</span> 在剩余闭区域上连续到边界。先由极值原理说明 <span class="arithmatex">\(w&gt;0\)</span>：边界为零，奇点处趋于正无穷，内边界上的正值经极值原理传到全区域，故 <span class="arithmatex">\(w(p,Q)&gt;0\)</span> 于 <span class="arithmatex">\(\Omega\setminus\{Q\}\)</span>，即 <span class="arithmatex">\(-G&gt;0\)</span>。</p>
+<p>再看上界。<span class="arithmatex">\(v\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内调和，设其边界上的最大、最小值为 <span class="arithmatex">\(\nu_{\max},\nu_{\min}\)</span>。由极值原理，<span class="arithmatex">\(v\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 内介于二者之间；结合 <span class="arithmatex">\(-G=1/(4\pi r)-v\)</span> 与 <span class="arithmatex">\(v|_{\partial\Omega}=1/(4\pi r)\)</span>，可得</p>
+<div class="arithmatex">\[
+0&lt;-G(p,Q)&lt;\frac{1}{r(p,Q)}
+\]</div>
+<p>左端为正来自上述极值论证，右端来自调和修正项抵消了基本解在边界上的部分。</p>
+<h3 id="412-55">4.12 半平面与上半空间的镜像法（命题 5.5）</h3>
+<p><strong>二维上半平面。</strong> 设 <span class="arithmatex">\(\Omega=\mathbb{R}^2_+=\{(x,y):y&gt;0\}\)</span>，源点 <span class="arithmatex">\(Q=(x,y)\)</span>，<span class="arithmatex">\(y&gt;0\)</span>。关于边界线 <span class="arithmatex">\(y=0\)</span> 的镜像点为 <span class="arithmatex">\(Q_1=(x,-y)\)</span>，位于下半平面（域外）。二维基本解 <span class="arithmatex">\(E(p,Q)=\frac{1}{2\pi}\ln r(p,Q)\)</span>。构造</p>
+<div class="arithmatex">\[
+G(p,Q)=E(p,Q)-E(p,Q_1)
+=\frac{1}{2\pi}\ln\frac{r(p,Q)}{r(p,Q_1)}
+\]</div>
+<p>边界 <span class="arithmatex">\(y=0\)</span> 上 <span class="arithmatex">\(r(p,Q)=r(p,Q_1)\)</span>，故 <span class="arithmatex">\(G=0\)</span>。域内 <span class="arithmatex">\(Q_1\notin\Omega\)</span>，第二项调和，故 <span class="arithmatex">\(\Delta_p G=\delta(p-Q)\)</span>。</p>
+<p>记 <span class="arithmatex">\(p=(\xi,\eta)\)</span>，<span class="arithmatex">\(r^2=(\xi-x)^2+(\eta-y)^2\)</span>，<span class="arithmatex">\(r_1^2=(\xi-x)^2+(\eta+y)^2\)</span>。求边界法向导数。边界外法向为 <span class="arithmatex">\(-\eta\)</span> 方向，<span class="arithmatex">\(\partial_n=-\partial_\eta\)</span>。由</p>
+<div class="arithmatex">\[
+\partial_\eta\ln r=\frac{\eta-y}{r^2},\qquad
+\partial_\eta\ln r_1=\frac{\eta+y}{r_1^2}
+\]</div>
+<p>得</p>
+<div class="arithmatex">\[
+\partial_n G\big|_{\eta=0}
+=-\frac{1}{2\pi}\left(\frac{\eta-y}{r^2}-\frac{\eta+y}{r_1^2}\right)\bigg|_{\eta=0}
+=\frac{1}{\pi}\frac{y}{(\xi-x)^2+y^2}
+\]</div>
+<p>代入边界表示（命题 5.4，<span class="arithmatex">\(f=0\)</span>），边值 <span class="arithmatex">\(u(\xi,0)=f(\xi)\)</span>：</p>
+<div class="arithmatex">\[
+u(x,y)=\frac{1}{\pi}\int_{\mathbb R}\frac{y}{(x-\xi)^2+y^2}f(\xi)\,d\xi
+\]</div>
+<p><strong>三维上半空间。</strong> <span class="arithmatex">\(\Omega=\mathbb{R}^3_+=\{(x,y,z):z&gt;0\}\)</span>，源点 <span class="arithmatex">\(Q=(x_1,y_1,z_1)\)</span>，镜像点 <span class="arithmatex">\(Q_1=(x_1,y_1,-z_1)\)</span>。三维基本解 <span class="arithmatex">\(\Gamma=-1/(4\pi r)\)</span>，构造</p>
+<div class="arithmatex">\[
+G(p,Q)=-\frac{1}{4\pi r(p,Q)}+\frac{1}{4\pi r(p,Q_1)}
+\]</div>
+<p>边界 <span class="arithmatex">\(z=0\)</span> 上 <span class="arithmatex">\(r(p,Q)=r(p,Q_1)\)</span>，<span class="arithmatex">\(G=0\)</span>；<span class="arithmatex">\(Q_1\)</span> 在域外，第二项调和，域内 <span class="arithmatex">\(\Delta_p G=\delta(p-Q)\)</span>。边界外法向为 <span class="arithmatex">\(-z\)</span> 方向。计算 <span class="arithmatex">\(\partial_{z_1}\)</span> 方向的径向导数后取法向负号，在 <span class="arithmatex">\(z_1=0\)</span> 处</p>
+<div class="arithmatex">\[
+\frac{\partial G}{\partial n}\bigg|_{z=0}
+=\frac{z}{2\pi\,r(p,Q)^3}
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+u(x,y,z)=\iint_{\mathbb{R}^2}
+\frac{z}{2\pi\big[(x-x_1)^2+(y-y_1)^2+z^2\big]^{3/2}}
+f(x_1,y_1)\,dx_1dy_1
+\]</div>
+<p>无界域说明：以上积分表示成立的前提是 <span class="arithmatex">\(f\)</span> 与解满足必要的可积性（有界或指定增长阶）；无界域上不能仅凭边界值断定任意增长解唯一，唯一性与稳定性须在相应函数类内陈述。</p>
+<h3 id="413-56-51">4.13 圆盘与球的反演点构造（命题 5.6、断言 5.1）</h3>
+<p><strong>二维圆盘。</strong> 设圆盘 <span class="arithmatex">\(B_R(0)\)</span>，源点 <span class="arithmatex">\(Q\)</span> 到圆心距离 <span class="arithmatex">\(\rho=|OQ|&lt;R\)</span>。反演点 <span class="arithmatex">\(Q_1\)</span> 在射线 <span class="arithmatex">\(OQ\)</span> 上，满足</p>
+<div class="arithmatex">\[
+|OQ_1|=\frac{R^2}{\rho}
+\]</div>
+<p><span class="arithmatex">\(Q_1\)</span> 在圆盘外。对球面上任意点 <span class="arithmatex">\(p\)</span>，三角形 <span class="arithmatex">\(OpQ\)</span> 与 <span class="arithmatex">\(OpQ_1\)</span> 在顶点 <span class="arithmatex">\(O\)</span> 处有公共角，且夹边成比例 <span class="arithmatex">\(|OQ|/|Op|=|Op|/|OQ_1|=\rho/R\)</span>，故两三角形相似，给出</p>
+<div class="arithmatex">\[
+\frac{r(p,Q_1)}{r(p,Q)}=\frac{|OQ_1|}{R}=\frac{R}{\rho}
+\]</div>
+<p>构造 Green 函数</p>
+<div class="arithmatex">\[
+G(p,Q)=\frac{1}{2\pi}\ln\frac{r(p,Q)}{r(p,Q_1)}
++\frac{1}{2\pi}\ln\frac{R}{\rho}
+\]</div>
+<p>球面 <span class="arithmatex">\(|p|=R\)</span> 上，<span class="arithmatex">\(\frac{r(p,Q_1)}{r(p,Q)}=\frac{R}{\rho}\)</span>，故 <span class="arithmatex">\(\ln r(p,Q)-\ln r(p,Q_1)=\ln(\rho/R)\)</span>，与第二项 <span class="arithmatex">\(\ln(R/\rho)=-\ln(\rho/R)\)</span> 抵消，<span class="arithmatex">\(G=0\)</span>。第一项是 <span class="arithmatex">\(\frac{1}{2\pi}\ln r(p,Q)\)</span> 减去一个在域内调和的对数项（<span class="arithmatex">\(Q_1\)</span> 在域外），第二项是常数，故 <span class="arithmatex">\(\Delta_pG=\delta(p-Q)\)</span>，与定义 5.3 一致。</p>
+<p>对边界求外法向导数，代入圆盘边界表示，得圆盘 Poisson 核</p>
+<div class="arithmatex">\[
+P_R(\rho,\theta;\varphi)
+=\frac{1}{2\pi}\frac{R^2-\rho^2}{\rho^2+R^2-2R\rho\cos(\theta-\varphi)}
+\]</div>
+<p>从而</p>
+<div class="arithmatex">\[
+u(\rho,\theta)=\frac{1}{2\pi}\int_0^{2\pi}
+\frac{R^2-\rho^2}{\rho^2+R^2-2R\rho\cos(\theta-\varphi)}
+f(\varphi)\,d\varphi
+\]</div>
+<p><strong>三维球。</strong> 反演点 <span class="arithmatex">\(Q_1\)</span> 同样满足 <span class="arithmatex">\(|OQ_1|=R^2/\rho\)</span>，Green 函数</p>
+<div class="arithmatex">\[
+G(p,Q)=-\frac{1}{4\pi r(p,Q)}+\frac{R/\rho}{4\pi r(p,Q_1)}
+\]</div>
+<p>球面相似关系使边界上两项抵消。法向导数在 <span class="arithmatex">\(|p|=R\)</span> 上为</p>
+<div class="arithmatex">\[
+\frac{\partial G}{\partial n}\bigg|_{|p|=R}
+=\frac{R^2-\rho^2}{4\pi R\,r(p,Q)^3}
+\]</div>
+<p>球上 Poisson 表示即命题 5.6 的三维公式。</p>
+<p><strong>断言 5.1 的依据。</strong> 圆盘核非负：<span class="arithmatex">\(R^2-\rho^2&gt;0\)</span>，分母 <span class="arithmatex">\(|R e^{i\varphi}-\rho e^{i\theta}|^2\ge 0\)</span>。归一化：取边值 <span class="arithmatex">\(f\equiv 1\)</span>，对应调和解 <span class="arithmatex">\(u\equiv 1\)</span>，由表示式得</p>
+<div class="arithmatex">\[
+\int_0^{2\pi}P_R(\rho,\theta;\varphi)\,d\varphi=1
+\]</div>
+<p>质量集中：固定边界角 <span class="arithmatex">\(\theta\)</span>，当 <span class="arithmatex">\(\varphi\)</span> 离开 <span class="arithmatex">\(\theta\)</span> 一个固定角度差后，<span class="arithmatex">\(r(p,Q)\)</span> 有正下界，分子 <span class="arithmatex">\(R^2-\rho^2\to 0\)</span>，核一致趋于零。因此 <span class="arithmatex">\(\rho\to R^-\)</span> 时核逼近 <span class="arithmatex">\(\delta(\theta-\varphi)\)</span>，边值 <span class="arithmatex">\(u\to f\)</span> 由这三点推出；不能在积分号内直接令 <span class="arithmatex">\(\rho=R\)</span>，否则核在对角线上失去有限积分意义。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 5.1（基本解的归一化常数核对）</p>
+<p><strong>题目。</strong> 求 Laplace 算子 <span class="arithmatex">\(\Delta\)</span> 在 <span class="arithmatex">\(n\ge 3\)</span> 与 <span class="arithmatex">\(n=2\)</span> 时的基本解，并核对三维归一化常数 <span class="arithmatex">\(C_3=-1/(4\pi)\)</span>。</p>
+<p><strong>思路。</strong> 先由径向 ODE 写出通解形式，再用分布配对 <span class="arithmatex">\(\langle\Delta E,\varphi\rangle=\varphi(0)\)</span> 定常数；三维用位势公式作比较，二维直接用 <span class="arithmatex">\(\Delta\ln|x|=2\pi\delta\)</span>。</p>
+<p><strong>关键步骤。</strong> 设 <span class="arithmatex">\(E(x)=E(r)\)</span>，<span class="arithmatex">\(r=|x|\)</span>。由定理 5.1，<span class="arithmatex">\(r&gt;0\)</span> 处</p>
+<div class="arithmatex">\[
+E''(r)+\frac{n-1}{r}E'(r)=0
+\]</div>
+<p>令 <span class="arithmatex">\(W=E'\)</span>，得 <span class="arithmatex">\((r^{n-1}W)'=0\)</span>，故 <span class="arithmatex">\(W=C/r^{n-1}\)</span>。积分：<span class="arithmatex">\(n\ge 3\)</span> 时 <span class="arithmatex">\(E(r)=C_n r^{2-n}+D\)</span>；<span class="arithmatex">\(n=2\)</span> 时 <span class="arithmatex">\(E(r)=C_2\ln r+D\)</span>。</p>
+<p>取 <span class="arithmatex">\(\varphi\in C_0^\infty(\mathbb{R}^n)\)</span>。对 <span class="arithmatex">\(n\ge 3\)</span>，位势公式取 <span class="arithmatex">\(u=\varphi\)</span>、<span class="arithmatex">\(Q=0\)</span>，外边界上 <span class="arithmatex">\(\varphi\)</span>、<span class="arithmatex">\(\partial_n\varphi\)</span> 为零，给出</p>
+<div class="arithmatex">\[
+\varphi(0)=\frac{1}{(2-n)S_{n-1}}\int_{\mathbb{R}^n}|x|^{2-n}\Delta\varphi(x)\,dx
+\]</div>
+<p>而 <span class="arithmatex">\(\langle E,\Delta\varphi\rangle=C_n\int|x|^{2-n}\Delta\varphi\,dx\)</span>。比较得</p>
+<div class="arithmatex">\[
+C_n=\frac{1}{(2-n)S_{n-1}}
+\]</div>
+<p>三维 <span class="arithmatex">\(S_2=4\pi\)</span>，<span class="arithmatex">\(C_3=-1/(4\pi)\)</span>，<span class="arithmatex">\(E(x)=-1/(4\pi|x|)\)</span>。二维由 <span class="arithmatex">\(\Delta\ln|x|=2\pi\delta\)</span>，得 <span class="arithmatex">\(E(x)=\frac{1}{2\pi}\ln|x|\)</span>。</p>
+<p><strong>结果。</strong></p>
+<div class="arithmatex">\[
+E(x)=
+\begin{cases}
+\dfrac{1}{(2-n)S_{n-1}}|x|^{2-n},&amp; n\ge 3\\
+\dfrac{1}{2\pi}\ln|x|,&amp; n=2
+\end{cases}
+\]</div>
+<p><strong>验证。</strong> 三维在 <span class="arithmatex">\(x\neq 0\)</span> 处 <span class="arithmatex">\(\Delta(1/r)=0\)</span>；分布配对中 <span class="arithmatex">\(\langle\Delta(-1/(4\pi r)),\varphi\rangle=\varphi(0)\)</span>。二维 <span class="arithmatex">\(\langle\Delta(\frac{1}{2\pi}\ln|x|),\varphi\rangle=\varphi(0)\)</span>。可加常数 <span class="arithmatex">\(D\)</span> 不影响 <span class="arithmatex">\(\Delta E=\delta\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.2（带非齐次项的球心值公式）</p>
+<p><strong>题目。</strong> 设 <span class="arithmatex">\(u\in C^2(\overline{B_R(0)})\)</span>，在三维球 <span class="arithmatex">\(B_R(0)\)</span> 内满足 <span class="arithmatex">\(\Delta u=6\)</span>，边界 <span class="arithmatex">\(u|_{\partial B_R}=\varphi\)</span>。求 <span class="arithmatex">\(u(0)\)</span>，并用一个调和函数作独立检验。</p>
+<p><strong>思路。</strong> 直接用球面平均会丢掉源项；用命题 5.3 的球心值修正公式，把 <span class="arithmatex">\(\Delta u=6\)</span> 代入体积分项算到底。检验时构造 <span class="arithmatex">\(v=u-|p|^2\)</span>，其 Laplace 算子为零。</p>
+<p><strong>关键步骤。</strong> 修正公式为</p>
+<div class="arithmatex">\[
+u(0)=\frac{1}{4\pi R^2}\int_{\partial B_R}u(p)\,dS_p
++\frac{1}{4\pi}\int_{B_R}\left(\frac1R-\frac1r\right)\Delta u(p)\,dp
+\]</div>
+<p>代入 <span class="arithmatex">\(\Delta u=6\)</span>。取 <span class="arithmatex">\(p=r\omega\)</span>，<span class="arithmatex">\(dp=r^2dr\,dS_\omega\)</span>，<span class="arithmatex">\(\int_{|\omega|=1}dS_\omega=4\pi\)</span>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\frac{1}{4\pi}\int_{B_R}\left(\frac1R-\frac1r\right)6\,dp
+&amp;=6\int_0^R\left(\frac{r^2}{R}-r\right)dr\\
+&amp;=6\left[\frac{r^3}{3R}-\frac{r^2}{2}\right]_0^R
+=6\left(\frac{R^2}{3}-\frac{R^2}{2}\right)=-R^2
+\end{aligned}
+\]</div>
+<p>边界上 <span class="arithmatex">\(u=\varphi\)</span>，故</p>
+<div class="arithmatex">\[
+u(0)=\frac{1}{4\pi R^2}\int_{\partial B_R}\varphi\,dS_p-R^2
+\]</div>
+<p><strong>检验。</strong> 由 <span class="arithmatex">\(\partial_{p_j}^2|p|^2=2\)</span> 得 <span class="arithmatex">\(\Delta|p|^2=6\)</span>，故 <span class="arithmatex">\(v(p)=u(p)-|p|^2\)</span> 在球内调和。<span class="arithmatex">\(v(0)=u(0)\)</span>，边界值为 <span class="arithmatex">\(\varphi(p)-R^2\)</span>。球面平均给出</p>
+<div class="arithmatex">\[
+u(0)=v(0)=\frac{1}{4\pi R^2}\int_{\partial B_R}(\varphi(p)-R^2)\,dS_p
+=\frac{1}{4\pi R^2}\int_{\partial B_R}\varphi\,dS_p-R^2
+\]</div>
+<p>两式一致。</p>
+<p><strong>结果。</strong> <span class="arithmatex">\(u(0)=\frac{1}{4\pi R^2}\int_{\partial B_R}\varphi\,dS_p-R^2\)</span>。修正项为负，与次调和（<span class="arithmatex">\(\Delta u=6\ge 0\)</span>）球心值不超过球面平均一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.3（上半平面 Dirichlet 问题的镜像法）</p>
+<p><strong>题目。</strong> 求解二维上半平面问题</p>
+<div class="arithmatex">\[
+\Delta u(x,y)=0,\quad y&gt;0;\qquad u(x,0)=f(x)
+\]</div>
+<p>要求利用 Green 函数写出解的积分形式。</p>
+<p><strong>思路。</strong> 源点 <span class="arithmatex">\(Q=(x,y)\)</span> 关于边界 <span class="arithmatex">\(y=0\)</span> 取镜像 <span class="arithmatex">\(Q_1=(x,-y)\)</span>；在镜像处放置反号基本解，使 Green 函数在边界为零；求边界法向导数得到 Poisson 核。</p>
+<p><strong>关键步骤。</strong> 二维基本解 <span class="arithmatex">\(E(p,Q)=\frac{1}{2\pi}\ln r(p,Q)\)</span>。Green 函数</p>
+<div class="arithmatex">\[
+G(p,Q)=E(p,Q)-E(p,Q_1)=\frac{1}{2\pi}\ln\frac{r(p,Q_1)}{r(p,Q)}
+\]</div>
+<p>边界 <span class="arithmatex">\(y=0\)</span> 上 <span class="arithmatex">\(r(p,Q)=r(p,Q_1)\)</span>，<span class="arithmatex">\(G=0\)</span>；<span class="arithmatex">\(Q_1\)</span> 在下半平面，域内第二项调和，<span class="arithmatex">\(\Delta_p G=\delta(p-Q)\)</span>。</p>
+<p>记 <span class="arithmatex">\(p=(\xi,\eta)\)</span>，<span class="arithmatex">\(r^2=(\xi-x)^2+(\eta-y)^2\)</span>，<span class="arithmatex">\(r_1^2=(\xi-x)^2+(\eta+y)^2\)</span>。外法向为 <span class="arithmatex">\(-\eta\)</span> 方向，<span class="arithmatex">\(\partial_n=-\partial_\eta\)</span>。由</p>
+<div class="arithmatex">\[
+\partial_\eta\ln r=\frac{\eta-y}{r^2},\qquad
+\partial_\eta\ln r_1=\frac{\eta+y}{r_1^2}
+\]</div>
+<div class="arithmatex">\[
+\partial_n G\big|_{\eta=0}
+=-\frac{1}{2\pi}\left(\frac{-y}{(\xi-x)^2+y^2}-\frac{y}{(\xi-x)^2+y^2}\right)
+=\frac{y}{\pi[(\xi-x)^2+y^2]}
+\]</div>
+<p>代入边界表示 <span class="arithmatex">\(u(Q)=\int_{\partial\Omega}\partial_n G\,g\,dS_p\)</span>，边界线元 <span class="arithmatex">\(d\xi\)</span>：</p>
+<div class="arithmatex">\[
+u(x,y)=\frac{1}{\pi}\int_{\mathbb R}
+\frac{y}{(x-\xi)^2+y^2}f(\xi)\,d\xi
+\]</div>
+<p><strong>结果。</strong> 上半平面 Poisson 积分如上；核 <span class="arithmatex">\(\frac{1}{\pi}\frac{y}{(x-\xi)^2+y^2}\)</span> 为二维 Poisson 核。</p>
+<p><strong>验证。</strong> 核关于 <span class="arithmatex">\(x=\xi\)</span> 对称；<span class="arithmatex">\(\int_{\mathbb R}\frac{y}{(x-\xi)^2+y^2}d\xi=\pi\)</span>，故归一化成立。取 <span class="arithmatex">\(f\equiv 1\)</span> 时 <span class="arithmatex">\(u\equiv 1\)</span>。无界域上该结果限定在有界或满足增长阶的解类内；边值恢复由核的逼近单位性质保证，不能在积分号内直接令 <span class="arithmatex">\(y=0\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.4（二维两点对数源的总通量）</p>
+<p><strong>题目。</strong> 设 <span class="arithmatex">\(\Omega\subset\mathbb{R}^2\)</span> 为有界区域，<span class="arithmatex">\(P\neq Q\)</span> 为平面上两点，令</p>
+<div class="arithmatex">\[
+u(x)=\ln|x-Q|-\ln|x-P|
+\]</div>
+<p>求 <span class="arithmatex">\(\int_{\partial\Omega}\partial_n u\,dS\)</span>，并说明两点都在域内时总通量为零。</p>
+<p><strong>思路。</strong> 先在分布意义下读出两个点源的强度，再分别挖孔，在剩余正则区域上用散度定理；每个孔的通量等于该点源强度的相反数。</p>
+<p><strong>关键步骤。</strong> 二维点源满足 <span class="arithmatex">\(\Delta_x[\frac{1}{2\pi}\ln|x-A|]=\delta(x-A)\)</span>，故</p>
+<div class="arithmatex">\[
+\Delta u=2\pi\,\delta(x-Q)-2\pi\,\delta(x-P)
+\]</div>
+<p>取足够小的 <span class="arithmatex">\(\varepsilon\)</span>，挖去 <span class="arithmatex">\(\overline{B_\varepsilon(Q)}\)</span>、<span class="arithmatex">\(\overline{B_\varepsilon(P)}\)</span>，两孔互不相交且不触边界。在孔 <span class="arithmatex">\(A\)</span> 附近，<span class="arithmatex">\(u=\sigma_A\ln|x-A|+h\)</span>，其中 <span class="arithmatex">\(\sigma_Q=1\)</span>、<span class="arithmatex">\(\sigma_P=-1\)</span>，<span class="arithmatex">\(h\)</span> 在该孔邻域光滑调和。内边界法向指向孔心，<span class="arithmatex">\(\partial_n=-\partial_r\)</span>，故</p>
+<div class="arithmatex">\[
+\int_{\partial B_\varepsilon(A)}\partial_n u\,dS
+=-\frac{\sigma_A}{\varepsilon}\cdot 2\pi\varepsilon
+-\int_{B_\varepsilon(A)}\Delta h\,dx=-2\pi\sigma_A
+\]</div>
+<p>挖孔后区域内 <span class="arithmatex">\(\Delta u=0\)</span>，散度定理给出外边界通量与各孔通量之和为零：</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega}\partial_n u\,dS
+=2\pi\big(\mathbf{1}_\Omega(Q)-\mathbf{1}_\Omega(P)\big)
+\]</div>
+<p><strong>结果。</strong> 当 <span class="arithmatex">\(Q\in\Omega\)</span>、<span class="arithmatex">\(P\notin\Omega\)</span> 时通量为 <span class="arithmatex">\(2\pi\)</span>；<span class="arithmatex">\(P\in\Omega\)</span>、<span class="arithmatex">\(Q\notin\Omega\)</span> 时为 <span class="arithmatex">\(-2\pi\)</span>；两点都在域内时 <span class="arithmatex">\(2\pi-2\pi=0\)</span>；两点都在域外时为 <span class="arithmatex">\(0\)</span>。</p>
+<p><strong>验证。</strong> 单独看每个孔，<span class="arithmatex">\(2\pi\)</span> 是二维对数基本解的环量；总通量只记录净强度。两点源强度抵消并不意味着域内没有点源。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 卡点</h3>
+<details class="note">
+<summary>卡点 5.1：二维基本解的对数符号与 <span class="arithmatex">\(\Delta E=\delta\)</span> 约定不一致</summary>
+<p><strong>错在哪。</strong> 把二维基本解写成 <span class="arithmatex">\(E(x)=\frac{1}{2\pi}\ln(1/|x|)\)</span>，同时声称 <span class="arithmatex">\(\Delta E=\delta\)</span>。</p>
+<p><strong>为什么错。</strong> 分布意义下 <span class="arithmatex">\(\Delta\ln|x|=2\pi\delta\)</span>，因而 <span class="arithmatex">\(\Delta[-\frac{1}{2\pi}\ln(1/|x|)]=\delta\)</span>。<span class="arithmatex">\(\ln(1/r)=-\ln r\)</span>，正号配 <span class="arithmatex">\(\ln(1/r)\)</span> 得到的是 <span class="arithmatex">\(-\delta\)</span>，与点源方向相反。</p>
+<p><strong>正确做法。</strong> 在 <span class="arithmatex">\(\Delta E=\delta\)</span> 约定下统一写</p>
+<div class="arithmatex">\[
+E(x)=\frac{1}{2\pi}\ln|x|=-\frac{1}{2\pi}\ln\frac1{|x|}
+\]</div>
+<p>三维 <span class="arithmatex">\(E(x)=-1/(4\pi|x|)\)</span>；<span class="arithmatex">\(r\to0\)</span> 时三维 <span class="arithmatex">\(E\to-\infty\)</span>，二维 <span class="arithmatex">\(E=(1/2\pi)\ln|x|\to-\infty\)</span>，两者奇性都趋于负无穷，差别只在主项类型（三维幂次 <span class="arithmatex">\(r^{-1}\)</span>，二维对数 <span class="arithmatex">\(\ln r\)</span>）。写题前先确认本篇采用的是 <span class="arithmatex">\(\Delta E=\delta\)</span> 还是 <span class="arithmatex">\(-\Delta E=\delta\)</span>，全篇符号随之固定。</p>
+</details>
+<details class="note">
+<summary>卡点 5.2：挖孔证明中内边界法向方向写反</summary>
+<p><strong>错在哪。</strong> 挖孔区域 <span class="arithmatex">\(\Omega_\varepsilon=\Omega\setminus\overline{B_\varepsilon(Q)}\)</span> 上，把小球面的外法向仍取成径向向外（背离球心），漏去指向球心的负号。</p>
+<p><strong>为什么错。</strong> Green 公式中的法向永远是区域 <span class="arithmatex">\(\Omega_\varepsilon\)</span> 的单位外法向。挖去小球后，小球面是 <span class="arithmatex">\(\Omega_\varepsilon\)</span> 的内边界，其外法向指向被挖掉的球心，即 <span class="arithmatex">\(-e_r\)</span>。法向取反会使内边界通量的符号整体反转，位势公式中 <span class="arithmatex">\(u(Q)\)</span> 的正负号随之出错。</p>
+<p><strong>正确做法。</strong> 在内边界上明确写 <span class="arithmatex">\(\partial_n=-\partial_r\)</span>；计算 <span class="arithmatex">\(\partial_n\Gamma\)</span> 时先算径向导数再添负号。三维 <span class="arithmatex">\(\Gamma=-1/(4\pi r)\)</span>，<span class="arithmatex">\(\partial_r\Gamma=1/(4\pi r^2)\)</span>，故 <span class="arithmatex">\(\partial_n\Gamma=-1/(4\pi\varepsilon^2)\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点 5.3：位势公式边界项顺序写反</summary>
+<p><strong>错在哪。</strong> 把边界项写成 <span class="arithmatex">\(\Gamma\partial_n u-u\partial_n\Gamma\)</span>，或漏掉基本解一侧的法向导数。</p>
+<p><strong>为什么错。</strong> Green 第二公式由散度定理推出，边界项固定为 <span class="arithmatex">\(u\partial_n v-v\partial_n u\)</span>；取 <span class="arithmatex">\(v=\Gamma\)</span> 后顺序是 <span class="arithmatex">\(u\partial_n\Gamma-\Gamma\partial_n u\)</span>。顺序与 Green 公式的推导链条绑定，调换后无法由散度定理得到。</p>
+<p><strong>正确做法。</strong> 记住"函数值乘对方法向导数，减去自身法向导数乘对方"。写完用常数解检验：<span class="arithmatex">\(u\equiv 1\)</span> 调和，位势公式应给出 <span class="arithmatex">\(1=\int_{\partial\Omega}\partial_n\Gamma\,dS\)</span>；若边界项顺序反了，常数解代入得不到 1。</p>
+</details>
+<details class="note">
+<summary>卡点 5.4：无界区域上无条件外推唯一性与稳定性</summary>
+<p><strong>错在哪。</strong> 对半平面、上半空间直接照搬有界域结论：边界值相同则解唯一，边界数据小扰动则解一致小扰动，未给解附加任何增长限制。</p>
+<p><strong>为什么错。</strong> 无界域上存在增长过快的调和函数（例如二维 <span class="arithmatex">\(u(x,y)=x\)</span> 在半平面内调和、边界上为零），它们不破坏边界值却使唯一性失效。有界域极值原理依赖闭包紧、最值可达；无界域没有这个前提。</p>
+<p><strong>正确做法。</strong> 陈述无界域结论时写明函数类：有界连续解，或满足指定增长阶的解。本篇命题 5.5 的 Poisson 积分与唯一性、稳定性均在相应函数类内成立；做题时先确认题面是否限定 <span class="arithmatex">\(u\)</span> 有界。</p>
+</details>
+<details class="note">
+<summary>卡点 5.5：Neumann 问题忘记相容条件，或把解当成唯一</summary>
+<p><strong>错在哪。</strong> 解 Neumann 问题时不检查 <span class="arithmatex">\(\int_\Omega f=\int_{\partial\Omega}h\)</span>，并默认两个解必定相等。</p>
+<p><strong>为什么错。</strong> 散度定理给出 <span class="arithmatex">\(\int_\Omega\Delta u=\int_{\partial\Omega}\partial_n u\)</span>，右端边界通量必须与域内源项总量相等，否则无解。相容条件满足后，齐次 Neumann 问题的解只差一个常数，不能用 Dirichlet 的唯一性论证。</p>
+<p><strong>正确做法。</strong> 先核相容条件；唯一性证明改用 Green 第一公式（能量恒等式），由 <span class="arithmatex">\(\int_\Omega|\nabla w|^2=0\)</span> 得 <span class="arithmatex">\(\nabla w=0\)</span>，<span class="arithmatex">\(w\equiv c\)</span>。报告解时写成 <span class="arithmatex">\(u+c\)</span> 的形式。</p>
+</details>
+<details class="note">
+<summary>卡点 5.6：把 Green 函数当成全域光滑调和函数，对称性代入重合源点</summary>
+<p><strong>错在哪。</strong> 直接对 <span class="arithmatex">\(G(p,Q_1),G(p,Q_2)\)</span> 在整个 <span class="arithmatex">\(\Omega\)</span> 上用 Green 第二公式，不挖孔；或在对称性结论中令 <span class="arithmatex">\(Q_1=Q_2\)</span>。</p>
+<p><strong>为什么错。</strong> Green 函数在源点有基本解奇性，不满足 Green 公式要求的 <span class="arithmatex">\(C^2\cap C^1(\overline\Omega)\)</span> 正则性；不挖孔直接使用会在奇性处漏去通量项。<span class="arithmatex">\(Q_1=Q_2\)</span> 时 Green 函数趋于无穷，没有有限函数值，对称性等式只对两个不同源点陈述。</p>
+<p><strong>正确做法。</strong> 证明对称性时挖去两个互不相交的小球，在剩余正则区域上用第二公式，内边界通量单独取极限。引用对称性时写 <span class="arithmatex">\(Q_1\neq Q_2\)</span>；讨论对角值须另作奇性分析。</p>
+</details>
+<details class="note">
+<summary>卡点 5.7：Poisson 边值恢复时在积分号内直接令半径趋于边界</summary>
+<p><strong>错在哪。</strong> 证明圆盘（球）Poisson 积分恢复边值时，直接在积分号内令 <span class="arithmatex">\(\rho=R\)</span>，把核换成边界点的 Dirac 测度。</p>
+<p><strong>为什么错。</strong> <span class="arithmatex">\(\rho=R\)</span> 时核在对角线上趋于无穷，积分失去有限意义；逐项取极限需要核非负、归一、质量集中三个条件配合，不能交换积分与极限。</p>
+<p><strong>正确做法。</strong> 分两部分估计：靠近考察边界点的小段，用边值连续性与核积分接近 1 控制；远离的部分，核一致趋于零而边值有界。边值 <span class="arithmatex">\(u\to g\)</span> 由这两段估计推出，依据是断言 5.1 的逼近单位性质。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第一篇小结</p>
+<p>本篇以 Laplace 算子的基本解为主线，依次建立了以下链条：</p>
+<ol>
+<li><strong>基本解</strong>：径向 ODE 给出 <span class="arithmatex">\(r^{2-n}\)</span> 与 <span class="arithmatex">\(\ln r\)</span> 两类通解，分布配对确定归一化常数；三维 <span class="arithmatex">\(E=-1/(4\pi r)\)</span>，二维 <span class="arithmatex">\(E=\frac{1}{2\pi}\ln|x|\)</span>。</li>
+<li><strong>Green 公式与位势表示</strong>：散度定理推出第一、第二 Green 公式；挖去奇点小球后得到位势积分公式，把区域内解值写成边界 <span class="arithmatex">\(u,\partial_n u\)</span> 与源项 <span class="arithmatex">\(\Delta u\)</span> 的积分。</li>
+<li><strong>调和函数性质</strong>：位势公式给出球面与体积两种平均值公式；均值公式配合连通性推出强极值原理；次调和函数只受上确界约束。</li>
+<li><strong>边值问题</strong>：Dirichlet 问题唯一且稳定；Neumann 问题须满足相容条件，解差一个常数。</li>
+<li><strong>Green 函数与 Poisson 积分</strong>：<span class="arithmatex">\(G=\Gamma+v\)</span> 满足零边界与点源方程；Green 函数对称、三维情形符号为正且总通量归一；半平面、上半空间用镜像点，圆盘、球用反演点，分别得到 Poisson 核积分表示。</li>
+</ol>
+<p>下一篇继续讨论调和函数的逆定理、可去奇点、解析性、Liouville 定理、Harnack 估计以及亚椭圆性，把本篇的位势表示与极值原理用于更深入的正则性结论。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-01-pde-ch4-general-theory.html"><span class="pager-label">← 上一章</span><span class="pager-title">第 4 章 偏微分方程一般理论</span></a><a class="pager-item next" href="2027-01-01-pde-ch5-elliptic-2.html"><span class="pager-label">下一章 →</span><span class="pager-title">第 5 章 椭圆型方程（二）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 本章要解决什么</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a><ul>
+<li><a href="#31-green">3.1 基本解与 Green 公式</a></li>
+<li><a href="#32">3.2 平均值公式与极值原理</a></li>
+<li><a href="#33">3.3 边值问题的唯一性与稳定性</a></li>
+<li><a href="#34-green-poisson">3.4 Green 函数与标准区域的 Poisson 积分</a></li>
+</ul>
+</li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-laplace-51">4.1 球对称函数的 Laplace 算子（定理 5.1）</a></li>
+<li><a href="#42-54">4.2 径向通解与基本解归一化（定理 5.4）</a></li>
+<li><a href="#43-green-52-58">4.3 Green 第一、第二公式（定理 5.2、定理 5.8）</a></li>
+<li><a href="#44-53">4.4 位势积分公式的挖孔证明（定理 5.3）</a></li>
+<li><a href="#45-55-51">4.5 平均值公式与零通量（定理 5.5、命题 5.1）</a></li>
+<li><a href="#46-56">4.6 极值原理（定理 5.6）</a></li>
+<li><a href="#47-neumann-57-52">4.7 唯一性、稳定性与 Neumann 差常数（定理 5.7、命题 5.2）</a></li>
+<li><a href="#48-53">4.8 球心值修正公式（命题 5.3）</a></li>
+<li><a href="#49-green-54">4.9 Green 函数构造与一般问题的表示（命题 5.4）</a></li>
+<li><a href="#410-green-51">4.10 Green 函数对称性（性质 5.1）</a></li>
+<li><a href="#411-green-52">4.11 Green 函数的符号与总通量（性质 5.2）</a></li>
+<li><a href="#412-55">4.12 半平面与上半空间的镜像法（命题 5.5）</a></li>
+<li><a href="#413-56-51">4.13 圆盘与球的反演点构造（命题 5.6、断言 5.1）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

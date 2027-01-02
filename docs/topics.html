@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题库 · 与风同频</title>
+<meta name="description" content="跨课程的知识主题：把不同课程里讲同一件事的文章聚到一起。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">与风同频</a>
+
+    <form class="topsearch" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="index.html">首页</a>
+      <a class="" href="courses.html">课程库</a>
+      <a class="active" href="topics.html">专题库</a>
+      <a class="" href="search.html">搜索</a>
+      <a class="" href="about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page topics-page">
+  <header class="page-head">
+    <h1>专题库</h1>
+    <p class="page-sub">专题不是标签云：只有跨课程、或值得单独整理的知识主题才建专题。同一主题在不同课程里的文章会聚到一起；新增笔记只要带上相关知识点标签，就会自动归入。</p>
+  </header>
+  <section class="topic" id="fourier-analysis"><div class="topic-head"><h2>Fourier 分析</h2><span class="topic-count">3 篇关联文章</span></div><p class="topic-en">Fourier Analysis</p><p class="topic-desc">从急减函数空间上的 Fourier 变换出发，把微分、卷积与乘积都翻译成频域运算，再推广到缓增广义函数。它是求基本解、解热方程与波动方程的统一工具。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=Fourier变换">Fourier变换</a><a class="tag tag-click" href="search.html?tag=急减函数">急减函数</a><a class="tag tag-click" href="search.html?tag=缓增广义函数">缓增广义函数</a><a class="tag tag-click" href="search.html?tag=卷积定理">卷积定理</a><a class="tag tag-click" href="search.html?tag=逆变换">逆变换</a><a class="tag tag-click" href="search.html?tag=算子象征">算子象征</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-ode-appendix-laplace.html">附录 拉普拉斯变换</a><span class="topic-note-meta">常微分方程</span></li><li><a href="notes/2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-full-book.html">数理方程 全册通读</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+<section class="topic" id="convergence-and-weak-limits"><div class="topic-head"><h2>收敛性与弱极限</h2><span class="topic-count">3 篇关联文章</span></div><p class="topic-en">Convergence and Weak Limits</p><p class="topic-desc">把“函数列趋于谁”这件事分成多种收敛：试验函数空间中的收敛、分布意义下的弱收敛、磨光逼近与 δ 型极限。区分收敛类型是判断能否交换极限与求导、积分的关键。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=δ 极限">δ 极限</a><a class="tag tag-click" href="search.html?tag=磨光逼近">磨光逼近</a><a class="tag tag-click" href="search.html?tag=分布运算">分布运算</a><a class="tag tag-click" href="search.html?tag=分布卷积">分布卷积</a><a class="tag tag-click" href="search.html?tag=缓增广义函数">缓增广义函数</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+<section class="topic" id="mollification-and-regularization"><div class="topic-head"><h2>磨光与正则化</h2><span class="topic-count">3 篇关联文章</span></div><p class="topic-en">Mollification and Regularization</p><p class="topic-desc">用紧支光滑核做卷积，把不光滑的对象变光滑，同时保持支集与导数的可控；截断函数与单位分解是它的两个标准配套构造。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=磨光逼近">磨光逼近</a><a class="tag tag-click" href="search.html?tag=截断函数">截断函数</a><a class="tag tag-click" href="search.html?tag=单位分解">单位分解</a><a class="tag tag-click" href="search.html?tag=正则性">正则性</a><a class="tag tag-click" href="search.html?tag=试验函数">试验函数</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-pde-ch1-distributions.html">第 1 章 广义函数</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch2-convolution.html">第 2 章 卷积</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+<section class="topic" id="fundamental-solutions-and-green"><div class="topic-head"><h2>基本解与 Green 函数</h2><span class="topic-count">6 篇关联文章</span></div><p class="topic-en">Fundamental Solutions and Green&#x27;s Functions</p><p class="topic-desc">基本解把“点源”变成一个可配对的分布，Green 函数再把边界条件吸收进来。Laplace 方程、热方程与波动方程的基本解构造都走同一条路线。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=基本解">基本解</a><a class="tag tag-click" href="search.html?tag=Green函数">Green函数</a><a class="tag tag-click" href="search.html?tag=Green公式">Green公式</a><a class="tag tag-click" href="search.html?tag=热基本解">热基本解</a><a class="tag tag-click" href="search.html?tag=Poisson核">Poisson核</a><a class="tag tag-click" href="search.html?tag=奇异支集">奇异支集</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-pde-ch3-fourier-transform.html">第 3 章 Fourier 变换</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-full-book.html">数理方程 全册通读</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+<section class="topic" id="maximum-principles-and-uniqueness"><div class="topic-head"><h2>极值原理与唯一性</h2><span class="topic-count">4 篇关联文章</span></div><p class="topic-en">Maximum Principles and Uniqueness</p><p class="topic-desc">椭圆型与抛物型方程靠极值原理和比较函数控制解，波动方程靠能量方法。两条路都用来证明唯一性、稳定性与先验估计。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=极值原理">极值原理</a><a class="tag tag-click" href="search.html?tag=唯一性">唯一性</a><a class="tag tag-click" href="search.html?tag=能量方法">能量方法</a><a class="tag tag-click" href="search.html?tag=Harnack不等式">Harnack不等式</a><a class="tag tag-click" href="search.html?tag=平均值公式">平均值公式</a><a class="tag tag-click" href="search.html?tag=可去奇点">可去奇点</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-pde-ch5-elliptic.html">第 5 章 椭圆型方程（一）</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch7-wave-2.html">第 7 章 波动方程（二）</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+<section class="topic" id="pde-classification"><div class="topic-head"><h2>偏微分方程的分类与主符号</h2><span class="topic-count">5 篇关联文章</span></div><p class="topic-en">Classification of PDEs</p><p class="topic-desc">按主符号把二阶方程分成椭圆型、抛物型与双曲型，三类方程的适定提法、基本解形态与解的性质随之不同；亚椭圆性则刻画解的光滑程度。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=偏微分方程">偏微分方程</a><a class="tag tag-click" href="search.html?tag=主符号">主符号</a><a class="tag tag-click" href="search.html?tag=特征方程">特征方程</a><a class="tag tag-click" href="search.html?tag=线性与非线性分类">线性与非线性分类</a><a class="tag tag-click" href="search.html?tag=亚椭圆">亚椭圆</a><a class="tag tag-click" href="search.html?tag=椭圆型方程">椭圆型方程</a><a class="tag tag-click" href="search.html?tag=抛物型方程">抛物型方程</a><a class="tag tag-click" href="search.html?tag=波动方程">波动方程</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-pde-ch4-general-theory.html">第 4 章 偏微分方程一般理论</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch5-elliptic-2.html">第 5 章 椭圆型方程（二）</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-full-book.html">数理方程 全册通读</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+<section class="topic" id="separation-of-variables"><div class="topic-head"><h2>分离变量与模态方法</h2><span class="topic-count">2 篇关联文章</span></div><p class="topic-en">Separation of Variables</p><p class="topic-desc">把空间与时间分开，得到空间特征值问题与模态常微分方程；非齐次项再用 Duhamel 原理逐时刻叠加。热方程与波动方程的边初值问题都这样解。</p><div class="topic-tags"><a class="tag tag-click" href="search.html?tag=分离变量">分离变量</a><a class="tag tag-click" href="search.html?tag=分离变量法">分离变量法</a><a class="tag tag-click" href="search.html?tag=Duhamel原理">Duhamel原理</a><a class="tag tag-click" href="search.html?tag=弦振动">弦振动</a><a class="tag tag-click" href="search.html?tag=行波">行波</a></div><ul class="topic-notes"><li><a href="notes/2027-01-01-pde-ch6-parabolic.html">第 6 章 抛物型方程</a><span class="topic-note-meta">数理方程</span></li><li><a href="notes/2027-01-01-pde-ch7-wave.html">第 7 章 波动方程（一）</a><span class="topic-note-meta">数理方程</span></li></ul></section>
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>
