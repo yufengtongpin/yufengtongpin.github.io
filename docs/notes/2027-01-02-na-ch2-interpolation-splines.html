@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 多项式插值、Hermite 插值与三次样条 · 与风同频</title>
+<meta name="description" content="系统建立 Lagrange/Neville、差商与 Newton（含等距向前/向后）、Hermite 插值及其余项理论，分析 Runge 现象与分段三次 Hermite 误差界，并推导三次样条三弯矩法与 I 型样条的最小曲率最佳逼近性质。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shuzhifenxi.html">数值分析</a><span class="rail-meta">7 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a></li><li class="current"><a href="2027-01-02-na-ch2-interpolation-splines.html" aria-current="page">第二章 多项式插值、Hermite 插值与三次样条</a></li><li><a href="2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a></li><li><a href="2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a></li><li><a href="2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></li><li><a href="2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a></li><li><a href="2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a></li><li class="rail-full"><a href="2027-01-02-na-full-book.html">数值分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shuzhifenxi.html">数值分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数值分析</span>
+      <h1 class="note-title">第二章 多项式插值、Hermite 插值与三次样条</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 16767 字</span>
+        <span class="dot">·</span>
+        <span>预计 48 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=Lagrange插值">Lagrange插值</a><a class="tag tag-click" href="../search.html?tag=Neville递推">Neville递推</a><a class="tag tag-click" href="../search.html?tag=差商">差商</a><a class="tag tag-click" href="../search.html?tag=Newton插值">Newton插值</a><a class="tag tag-click" href="../search.html?tag=差分">差分</a><a class="tag tag-click" href="../search.html?tag=Hermite插值">Hermite插值</a><a class="tag tag-click" href="../search.html?tag=三次样条">三次样条</a><a class="tag tag-click" href="../search.html?tag=三弯矩法">三弯矩法</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-na-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>在实际科学计算中，函数 <span class="arithmatex">\(f(x)\)</span> 的解析表达式往往未知，或者求值代价过高，我们只能获知它在若干离散节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span> 上的函数值（有时还包含若干阶导数值）。<strong>插值（interpolation）</strong>的核心思想是：选取一类结构简单、便于求值、求导与积分的函数（例如代数多项式或分段低次多项式），要求它在给定节点处与目标函数 <span class="arithmatex">\(f\)</span> 取得完全一致的值（乃至导数值），从而用该替代函数近似 <span class="arithmatex">\(f\)</span> 在整个区间上的行为。</p>
+<p>本章围绕以下五类递进的问题展开，其输入信息、求解空间与适用场景整理如下表：</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>已知信息</th>
+<th>逼近空间</th>
+<th>典型方法与核心工具</th>
+<th>主要关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代数多项式插值（一般节点）</td>
+<td><span class="arithmatex">\(n+1\)</span> 个互异节点 <span class="arithmatex">\(x_0,\dots,x_n\)</span> 及函数值 <span class="arithmatex">\(f(x_i)\)</span></td>
+<td><span class="arithmatex">\(\mathcal{P}_n\)</span></td>
+<td>Lagrange 基函数、Neville 递推、差商与 Newton 插值</td>
+<td>存在唯一性、增节点递推性、插值余项</td>
+</tr>
+<tr>
+<td>等距节点多项式插值</td>
+<td>等距节点 <span class="arithmatex">\(x_k = x_0 + kh\)</span> 及函数值 <span class="arithmatex">\(f_k\)</span></td>
+<td><span class="arithmatex">\(\mathcal{P}_n\)</span></td>
+<td>向前/向后/中心差分、Newton 向前与向后公式</td>
+<td>差分与差商换算、边界附近高效率插值</td>
+</tr>
+<tr>
+<td>Hermite 插值（带导数）</td>
+<td>节点处函数值 <span class="arithmatex">\(f(x_i)\)</span> 与导数值 <span class="arithmatex">\(f'(x_i)\)</span></td>
+<td><span class="arithmatex">\(\mathcal{P}_{2n+1}\)</span></td>
+<td>Hermite 基函数、重节点差商</td>
+<td>兼顾函数值与切线斜率、余项与求积衔接</td>
+</tr>
+<tr>
+<td>分段低次插值</td>
+<td>剖分 <span class="arithmatex">\(\Delta\)</span> 上各节点函数值（及一阶导数）</td>
+<td><span class="arithmatex">\(\mathrm{Sp}(1;\Delta)\)</span> 或 <span class="arithmatex">\(\mathrm{Sp}(3;1;\Delta)\)</span></td>
+<td>分段线性插值、分段三次 Hermite 插值</td>
+<td>克服 Runge 现象、局部构造与一致收敛阶</td>
+</tr>
+<tr>
+<td>三次样条插值</td>
+<td>剖分 <span class="arithmatex">\(\Delta\)</span> 上各节点函数值及端点边界条件</td>
+<td><span class="arithmatex">\(\mathrm{Sp}(3;\Delta)\)</span></td>
+<td>三弯矩法（严格对角占优三对角方程组）</td>
+<td>全局 <span class="arithmatex">\(C^2\)</span> 光滑性、最小曲率与最佳逼近</td>
+</tr>
+</tbody>
+</table>
+<p>本章解决的核心矛盾在于：<strong>提高单个多项式的次数能否自动提升逼近精度？</strong> 答案是否定的——Runge 现象表明高次等距插值可能在端点附近剧烈发散。为此，我们一方面需要掌握多项式插值的余项结构（它将在第三章引出 Chebyshev 节点极小化），另一方面自然走向<strong>分段低次插值</strong>与<strong>三次样条插值</strong>，在保证稳定收敛的同时兼顾光滑性与计算复杂度。</p>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<p>全册统一记号如下：<span class="arithmatex">\(\mathcal{P}_n\)</span> 表示次数不超过 <span class="arithmatex">\(n\)</span> 的实代数多项式空间；<span class="arithmatex">\(C^k[a,b]\)</span> 表示区间 <span class="arithmatex">\([a,b]\)</span> 上 <span class="arithmatex">\(k\)</span> 阶连续可微函数全体。涉及浮点舍入误差的讨论沿用第一章记号 <span class="arithmatex">\(\mathrm{fl}(x)\)</span>。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.1（多项式插值问题与节点多项式）</p>
+<p>设函数 <span class="arithmatex">\(f(x)\)</span> 在区间 <span class="arithmatex">\([a,b]\)</span> 上有定义，且给定 <span class="arithmatex">\(n+1\)</span> 个互异节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a,b]\)</span>（不要求单调排列）及对应函数值 <span class="arithmatex">\(y_i = f(x_i)\)</span>（<span class="arithmatex">\(i=0,1,\dots,n\)</span>）。寻求多项式 <span class="arithmatex">\(p(x) \in \mathcal{P}_n\)</span>，使得满足<strong>插值条件</strong></p>
+<div class="arithmatex">\[
+p(x_i) = f(x_i), \qquad i = 0, 1, \dots, n,
+\]</div>
+<p>称为代数多项式插值问题，<span class="arithmatex">\(x_0, \dots, x_n\)</span> 称为<strong>插值节点（interpolation nodes）</strong>。</p>
+<p>与该节点组伴随的 <span class="arithmatex">\(n+1\)</span> 次首 <span class="arithmatex">\(1\)</span> 多项式</p>
+<div class="arithmatex">\[
+\omega_{n+1}(x) = \prod_{k=0}^{n} (x - x_k)
+\]</div>
+<p>称为<strong>节点多项式（nodal polynomial）</strong>。</p>
+<p>注：在第四章讨论 <span class="arithmatex">\(n\)</span> 点 Gauss 求积时，节点下标从 <span class="arithmatex">\(1\)</span> 编至 <span class="arithmatex">\(n\)</span>，届时会显式声明 <span class="arithmatex">\(\omega_n(x) = \prod_{k=1}^{n}(x-x_k)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.2（Lagrange 插值基函数）</p>
+<p>对 <span class="arithmatex">\(n+1\)</span> 个互异节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span>，定义 <span class="arithmatex">\(n+1\)</span> 个 <span class="arithmatex">\(n\)</span> 次多项式</p>
+<div class="arithmatex">\[
+\ell_k(x) = \prod_{\substack{j=0 \\ j \ne k}}^{n} \frac{x - x_j}{x_k - x_j} = \frac{\omega_{n+1}(x)}{(x - x_k)\omega'_{n+1}(x_k)}, \qquad k = 0, 1, \dots, n,
+\]</div>
+<p>称为关于节点 <span class="arithmatex">\(x_0, \dots, x_n\)</span> 的 <strong>Lagrange 插值基函数（Lagrange basis polynomials）</strong>。它们满足 Kronecker 性质</p>
+<div class="arithmatex">\[
+\ell_k(x_j) = \delta_{kj} = \begin{cases}
+1, &amp; j = k, \\
+0, &amp; j \ne k.
+\end{cases}
+\]</div>
+<p>由定义 2.2 计算 <span class="arithmatex">\(\omega_{n+1}'(x_k)\)</span> 的理由如下：将 <span class="arithmatex">\(\omega_{n+1}(x) = (x - x_k) \prod_{j \ne k}(x - x_j)\)</span> 按乘积法则求导后代入 <span class="arithmatex">\(x = x_k\)</span>，含 <span class="arithmatex">\((x - x_k)\)</span> 因子的项归零，恰得 <span class="arithmatex">\(\omega'_{n+1}(x_k) = \prod_{j \ne k}(x_k - x_j) \ne 0\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.3（差商与重节点差商）</p>
+<p>设函数 <span class="arithmatex">\(f(x)\)</span> 在互异节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span> 上有定义，递归定义<strong>差商（divided difference）</strong>：</p>
+<ol>
+<li><strong>零阶差商</strong>：<span class="arithmatex">\(f[x_i] = f(x_i)\)</span>，<span class="arithmatex">\(i = 0, 1, \dots, n\)</span>；</li>
+<li>
+<p><strong>一阶差商</strong>：对 <span class="arithmatex">\(x_i \ne x_j\)</span>，</p>
+<div class="arithmatex">\[
+f[x_i, x_j] = \frac{f[x_j] - f[x_i]}{x_j - x_i};
+\]</div>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(k\)</span> 阶差商</strong>（<span class="arithmatex">\(k \ge 1\)</span>）：对互异节点 <span class="arithmatex">\(x_{i_0}, x_{i_1}, \dots, x_{i_k}\)</span>，</p>
+<div class="arithmatex">\[
+f[x_{i_0}, x_{i_1}, \dots, x_{i_k}] = \frac{f[x_{i_1}, \dots, x_{i_k}] - f[x_{i_0}, \dots, x_{i_{k-1}}]}{x_{i_k} - x_{i_0}}.
+\]</div>
+</li>
+</ol>
+<p><strong>重节点差商（confluent divided difference）</strong>：若节点中出现重合，假设 <span class="arithmatex">\(f\)</span> 具备相应阶连续导数，定义重节点差商为互异节点差商的极限。特别地，若 <span class="arithmatex">\(k+1\)</span> 个节点全部重合于 <span class="arithmatex">\(x\)</span> 且 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 附近具有 <span class="arithmatex">\(k\)</span> 阶连续导数，则定义为</p>
+<div class="arithmatex">\[
+f[\underbrace{x, x, \dots, x}_{k+1\text{ 个}}] = \frac{f^{(k)}(x)}{k!};
+\]</div>
+<p>对于部分重合情形，例如 <span class="arithmatex">\(x_0, \dots, x_m\)</span> 互异且 <span class="arithmatex">\(x\)</span> 与它们均不相同、<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 处可导，则</p>
+<div class="arithmatex">\[
+f[x_0, \dots, x_m, x, x] = \lim_{y \to x} f[x_0, \dots, x_m, x, y] = \lim_{y \to x} \frac{f[x_0, \dots, x_m, y] - f[x_0, \dots, x_m, x]}{y - x} = \frac{d}{dx} f[x_0, \dots, x_m, x],
+\]</div>
+<p>一般含重节点的差商均按相邻两项相减除以两端点之差递归生成（遇到相同节点则取上述导数极限值）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.4（等距节点的三类差分）</p>
+<p>设等距节点为 <span class="arithmatex">\(x_k = x_0 + kh\)</span>（步长 <span class="arithmatex">\(h \ne 0\)</span>，<span class="arithmatex">\(k \in \mathbb{Z}\)</span>），简记 <span class="arithmatex">\(f_k = f(x_k)\)</span>。定义三类<strong>差分（finite differences）</strong>算子：</p>
+<ol>
+<li>
+<p><strong>向前差分（forward difference）<span class="arithmatex">\(\Delta\)</span></strong>：</p>
+<div class="arithmatex">\[
+\Delta f_k = f_{k+1} - f_k, \qquad \Delta^m f_k = \Delta^{m-1} f_{k+1} - \Delta^{m-1} f_k \quad (m \ge 1, \ \Delta^0 f_k = f_k);
+\]</div>
+</li>
+<li>
+<p><strong>向后差分（backward difference）<span class="arithmatex">\(\nabla\)</span></strong>：</p>
+<div class="arithmatex">\[
+\nabla f_k = f_k - f_{k-1}, \qquad \nabla^m f_k = \nabla^{m-1} f_k - \nabla^{m-1} f_{k-1} \quad (m \ge 1, \ \nabla^0 f_k = f_k);
+\]</div>
+</li>
+<li>
+<p><strong>中心差分（central difference）<span class="arithmatex">\(\delta\)</span></strong>：</p>
+<div class="arithmatex">\[
+\delta f_{k+1/2} = f_{k+1} - f_k, \qquad \delta^m f_r = \delta^{m-1} f_{r+1/2} - \delta^{m-1} f_{r-1/2} \quad (m \ge 1, \ \delta^0 f_r = f_r),
+\]</div>
+<p>其中 <span class="arithmatex">\(r\)</span> 按 <span class="arithmatex">\(m\)</span> 的奇偶性取值：<span class="arithmatex">\(m\)</span> 为奇数时 <span class="arithmatex">\(r = k + \frac{1}{2}\)</span>，<span class="arithmatex">\(m\)</span> 为偶数时 <span class="arithmatex">\(r = k\)</span>（例如 <span class="arithmatex">\(\delta^2 f_k = f_{k+1} - 2f_k + f_{k-1}\)</span>）。</p>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.5（Hermite 插值问题）</p>
+<p>设函数 <span class="arithmatex">\(f(x)\)</span> 在区间 <span class="arithmatex">\([a,b]\)</span> 上可微，给定 <span class="arithmatex">\(n+1\)</span> 个互异节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a,b]\)</span> 上的函数值 <span class="arithmatex">\(f(x_i)\)</span> 与一阶导数值 <span class="arithmatex">\(f'(x_i)\)</span>（<span class="arithmatex">\(i = 0, 1, \dots, n\)</span>）。寻求多项式 <span class="arithmatex">\(H_{2n+1}(x) \in \mathcal{P}_{2n+1}\)</span>，使得同时满足</p>
+<div class="arithmatex">\[
+H_{2n+1}(x_i) = f(x_i), \qquad H'_{2n+1}(x_i) = f'(x_i), \qquad i = 0, 1, \dots, n,
+\]</div>
+<p>称为（标准两点及以上重度的）<strong>Hermite 插值问题</strong>，<span class="arithmatex">\(H_{2n+1}(x)\)</span> 称为 <strong>Hermite 插值多项式</strong>。当 <span class="arithmatex">\(n=1\)</span>（两个节点 <span class="arithmatex">\(x_0, x_1\)</span>）时，称为<strong>两点三次 Hermite 插值</strong>，记为 <span class="arithmatex">\(H_3(x)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.6（样条空间与三次插值样条）</p>
+<p>设区间 <span class="arithmatex">\([a,b]\)</span> 给定剖分</p>
+<div class="arithmatex">\[
+\Delta \colon a = x_0 &lt; x_1 &lt; \dots &lt; x_n = b,
+\]</div>
+<p>记子区间 <span class="arithmatex">\(e_i = [x_{i-1}, x_i]\)</span>，步长 <span class="arithmatex">\(h_i = x_i - x_{i-1}\)</span>（<span class="arithmatex">\(i = 1, \dots, n\)</span>），最大步长 <span class="arithmatex">\(h = \max_{1 \le i \le n} h_i\)</span>。</p>
+<ol>
+<li>
+<p>给定整数 <span class="arithmatex">\(k \ge 1\)</span> 及重指标向量 <span class="arithmatex">\(M = (m_1, \dots, m_{n-1})\)</span>（各 <span class="arithmatex">\(m_i\)</span> 为满足 <span class="arithmatex">\(1 \le m_i \le k+1\)</span> 的整数，称为内节点 <span class="arithmatex">\(x_i\)</span> 的<strong>重数</strong>），定义 <span class="arithmatex">\(k\)</span> 次<strong>多项式样条空间（polynomial spline space）</strong>为</p>
+<div class="arithmatex">\[
+\mathrm{Sp}(k; M; \Delta) = \bigl\{ s \colon s\rvert_{e_i} \in \mathcal{P}_k \ (i=1,\dots,n), \ s \in C^{k-m_i}(x_i) \ (i=1,\dots,n-1) \bigr\},
+\]</div>
+<p>其中 <span class="arithmatex">\(s \in C^{k-m_i}(x_i)\)</span> 表示 <span class="arithmatex">\(s\)</span> 在内节点 <span class="arithmatex">\(x_i\)</span> 处直至 <span class="arithmatex">\(k - m_i\)</span> 阶导数均连续（约定 <span class="arithmatex">\(k - m_i = -1\)</span> 表示该节点处无连续性要求）。</p>
+</li>
+<li>
+<p>当所有内节点连续度一致，即 <span class="arithmatex">\(m_1 = \dots = m_{n-1} = k - l\)</span>（<span class="arithmatex">\(0 \le l \le k-1\)</span>）时，记为 <span class="arithmatex">\(\mathrm{Sp}(k; l; \Delta) = \{ s \in C^l[a,b] \colon s\rvert_{e_i} \in \mathcal{P}_k,\ i=1,\dots,n \}\)</span>。特别地，当 <span class="arithmatex">\(l = k - 1\)</span>（重数全为 <span class="arithmatex">\(1\)</span>）时，简记为 <span class="arithmatex">\(\mathrm{Sp}(k; \Delta)\)</span>。</p>
+</li>
+<li>当 <span class="arithmatex">\(k=3, l=2\)</span> 时，<span class="arithmatex">\(\mathrm{Sp}(3;\Delta) = \{s \in C^2[a,b] \colon s\rvert_{e_i} \in \mathcal{P}_3,\ i=1,\dots,n\}\)</span> 称为<strong>三次样条空间</strong>。若 <span class="arithmatex">\(S \in \mathrm{Sp}(3;\Delta)\)</span> 满足插值条件 <span class="arithmatex">\(S(x_i) = f(x_i)\)</span>（<span class="arithmatex">\(i=0,1,\dots,n\)</span>）及以下三类端点条件之一，则称 <span class="arithmatex">\(S\)</span> 为相应的<strong>三次插值样条</strong>：<ul>
+<li><strong>I 型边界条件（夹持样条，clamped）</strong>：给定两端一阶导数值 <span class="arithmatex">\(S'(x_0) = f'(x_0)\)</span>，<span class="arithmatex">\(S'(x_n) = f'(x_n)\)</span>；</li>
+<li><strong>II 型边界条件（二阶导数边界）</strong>：给定两端二阶导数值 <span class="arithmatex">\(S''(x_0) = f''(x_0)\)</span>，<span class="arithmatex">\(S''(x_n) = f''(x_n)\)</span>；特别地，取 <span class="arithmatex">\(S''(x_0) = S''(x_n) = 0\)</span> 时称为<strong>自然样条（natural spline）</strong>；</li>
+<li><strong>III 型边界条件（周期样条，periodic）</strong>：当 <span class="arithmatex">\(f(x_0) = f(x_n)\)</span> 时，要求 <span class="arithmatex">\(S'(x_0) = S'(x_n)\)</span>，<span class="arithmatex">\(S''(x_0) = S''(x_n)\)</span>。</li>
+</ul>
+</li>
+</ol>
+<p>本节记号约定：以下用 <span class="arithmatex">\(L_n(x)\)</span> 专指 Lagrange 形式插值多项式，<span class="arithmatex">\(P_{i,\dots,i+k}(x)\)</span> 专指节点 <span class="arithmatex">\(x_i,\dots,x_{i+k}\)</span> 上的 <span class="arithmatex">\(k\)</span> 次插值多项式（用于 Neville 递推），<span class="arithmatex">\(N_n(x)\)</span> 专指 Newton 形式插值多项式，用 <span class="arithmatex">\(M_i = S''(x_i)\)</span> 表示三次样条在节点处的二阶导数值（称为<strong>弯矩</strong>）。</p>
+</div>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<p>本章各定理的条件均完整写出，对应证明全部列于第 4 节相应小节。</p>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.1（Lagrange 插值存在唯一性与基函数表示）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a,b]\)</span> 为 <span class="arithmatex">\(n+1\)</span> 个互异实节点，给定任意实数 <span class="arithmatex">\(y_0, y_1, \dots, y_n\)</span>。则满足插值条件 <span class="arithmatex">\(p(x_k) = y_k\)</span>（<span class="arithmatex">\(k = 0, 1, \dots, n\)</span>）的多项式 <span class="arithmatex">\(p \in \mathcal{P}_n\)</span> 存在且唯一，并可表示为</p>
+<div class="arithmatex">\[
+L_n(x) = \sum_{k=0}^{n} y_k \ell_k(x) = \sum_{k=0}^{n} y_k \prod_{\substack{j=0 \\ j \ne k}}^{n} \frac{x - x_j}{x_k - x_j}.
+\]</div>
+<p>证明见 4.1 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.2（Lagrange 插值余项定理）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a,b]\)</span> 为 <span class="arithmatex">\(n+1\)</span> 个互异节点，函数 <span class="arithmatex">\(f \in C^n[a,b]\)</span> 且 <span class="arithmatex">\(f^{(n+1)}(x)\)</span> 在开区间 <span class="arithmatex">\((a,b)\)</span> 内处处存在。记 <span class="arithmatex">\(L_n(x)\)</span> 为 <span class="arithmatex">\(f\)</span> 在这 <span class="arithmatex">\(n+1\)</span> 个节点上的 Lagrange 插值多项式。则对任意 <span class="arithmatex">\(x \in [a,b]\)</span>，存在与 <span class="arithmatex">\(x\)</span> 有关的 <span class="arithmatex">\(\xi \in (a,b)\)</span>，使得</p>
+<div class="arithmatex">\[
+R_n(x) = f(x) - L_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!} \omega_{n+1}(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!} \prod_{k=0}^{n} (x - x_k).
+\]</div>
+<p>证明见 4.2 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.3（Neville 线性递推公式）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span> 互异，<span class="arithmatex">\(P_{i, i+1, \dots, i+k}(x) \in \mathcal{P}_k\)</span> 表示函数 <span class="arithmatex">\(f\)</span> 在连续编号的 <span class="arithmatex">\(k+1\)</span> 个节点 <span class="arithmatex">\(x_i, x_{i+1}, \dots, x_{i+k}\)</span> 上的唯一 Lagrange 插值多项式（<span class="arithmatex">\(0 \le i \le i+k \le n\)</span>）。则有初值 <span class="arithmatex">\(P_i(x) = f(x_i)\)</span> 及线性递推关系</p>
+<div class="arithmatex">\[
+P_{i, \dots, i+k}(x) = \frac{(x - x_i) P_{i+1, \dots, i+k}(x) - (x - x_{i+k}) P_{i, \dots, i+k-1}(x)}{x_{i+k} - x_i}, \qquad k = 1, 2, \dots, n.
+\]</div>
+<p>特别地，最终得到的 <span class="arithmatex">\(P_{0, 1, \dots, n}(x)\)</span> 恰为全部节点上的插值多项式 <span class="arithmatex">\(L_n(x)\)</span>。</p>
+<p>证明见 4.3 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.4（差商的基本性质与 Newton 插值公式）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a,b]\)</span> 为互异节点，<span class="arithmatex">\(k \in \{0, 1, \dots, n\}\)</span>。则差商满足以下性质：</p>
+<ol>
+<li>
+<p><strong>线性性</strong>：对任意常数 <span class="arithmatex">\(\alpha, \beta\)</span> 及在节点上有定义的函数 <span class="arithmatex">\(f, g\)</span>，</p>
+<div class="arithmatex">\[
+(\alpha f + \beta g)[x_0, \dots, x_k] = \alpha f[x_0, \dots, x_k] + \beta g[x_0, \dots, x_k];
+\]</div>
+</li>
+<li>
+<p><strong>Lagrange 系数展开</strong>：</p>
+<div class="arithmatex">\[
+f[x_0, x_1, \dots, x_k] = \sum_{i=0}^{k} \frac{f(x_i)}{\omega'_{k+1}(x_i)}, \qquad \omega_{k+1}(x) = \prod_{j=0}^{k} (x - x_j);
+\]</div>
+</li>
+<li>
+<p><strong>对称性</strong>：对 <span class="arithmatex">\((0, 1, \dots, k)\)</span> 的任意排列 <span class="arithmatex">\((i_0, i_1, \dots, i_k)\)</span>，</p>
+<div class="arithmatex">\[
+f[x_{i_0}, x_{i_1}, \dots, x_{i_k}] = f[x_0, x_1, \dots, x_k];
+\]</div>
+</li>
+<li>
+<p><strong>与导数的关系</strong>：若 <span class="arithmatex">\(k \ge 1\)</span>，<span class="arithmatex">\(f \in C^{k-1}[a_k, b_k]\)</span> 且 <span class="arithmatex">\(f^{(k)}\)</span> 在 <span class="arithmatex">\((a_k, b_k)\)</span> 存在（其中 <span class="arithmatex">\(a_k = \min_{0\le i\le k} x_i\)</span>，<span class="arithmatex">\(b_k = \max_{0\le i\le k} x_i\)</span>），则存在 <span class="arithmatex">\(\xi \in (a_k, b_k)\)</span>，使得</p>
+<div class="arithmatex">\[
+f[x_0, x_1, \dots, x_k] = \frac{f^{(k)}(\xi)}{k!};
+\]</div>
+</li>
+<li>
+<p><strong>Newton 插值公式及其余项</strong>：唯一插值多项式 <span class="arithmatex">\(L_n(x)\)</span> 可写为 Newton 形式</p>
+<div class="arithmatex">\[
+N_n(x) = f[x_0] + f[x_0, x_1](x - x_0) + \dots + f[x_0, \dots, x_n]\prod_{j=0}^{n-1}(x - x_j) = \sum_{k=0}^{n} f[x_0, \dots, x_k]\prod_{j=0}^{k-1}(x - x_j)
+\]</div>
+<p>（约定空积 <span class="arithmatex">\(\prod_{j=0}^{-1}(x-x_j) = 1\)</span>），且对任意 <span class="arithmatex">\(x \in [a,b]\)</span>，插值余项满足</p>
+<div class="arithmatex">\[
+R_n(x) = f(x) - N_n(x) = f[x, x_0, \dots, x_n]\,\omega_{n+1}(x)
+\]</div>
+<p>（当 <span class="arithmatex">\(x = x_i\)</span> 时右端按 <span class="arithmatex">\(0\)</span> 理解）。</p>
+</li>
+</ol>
+<p>证明见 4.4 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.5（等距节点差分、多项式高阶差分与 Newton 向前/向后插值公式）</p>
+<p>设节点等距排列为 <span class="arithmatex">\(x_j = x_0 + jh\)</span>（<span class="arithmatex">\(h \ne 0\)</span>），记 <span class="arithmatex">\(f_j = f(x_j)\)</span>。</p>
+<ol>
+<li>
+<p><strong>差分与差商的换算关系</strong>：对任意非负整数 <span class="arithmatex">\(k\)</span>，</p>
+<div class="arithmatex">\[
+f[x_j, x_{j+1}, \dots, x_{j+k}] = \frac{\Delta^k f_j}{k!\,h^k}, \qquad f[x_j, x_{j-1}, \dots, x_{j-k}] = \frac{\nabla^k f_j}{k!\,h^k}.
+\]</div>
+</li>
+<li>
+<p><strong>多项式的高阶差商与差分性质</strong>：设 <span class="arithmatex">\(p(x) = a_n x^n + a_{n-1}x^{n-1} + \dots + a_0\)</span>（<span class="arithmatex">\(a_n \ne 0\)</span>）为 <span class="arithmatex">\(n\)</span> 次实多项式。则对任意互异节点组，其 <span class="arithmatex">\(n\)</span> 阶差商为常数 <span class="arithmatex">\(p[x_0, \dots, x_n] = a_n\)</span>，而当 <span class="arithmatex">\(k &gt; n\)</span> 时 <span class="arithmatex">\(p[x_0, \dots, x_k] = 0\)</span>；在等距节点上，其 <span class="arithmatex">\(n\)</span> 阶差分为常数</p>
+<div class="arithmatex">\[
+\Delta^n p_j = \nabla^n p_j = \delta^n p_r = a_n\,n!\,h^n
+\]</div>
+<p>（特别地，当步长 <span class="arithmatex">\(h=1\)</span> 时该常数为 <span class="arithmatex">\(a_n\,n!\)</span>），而当 <span class="arithmatex">\(k &gt; n\)</span> 时，<span class="arithmatex">\(\Delta^k p_j = \nabla^k p_j = \delta^k p_r = 0\)</span>。</p>
+</li>
+<li>
+<p><strong>Newton 向前插值公式</strong>：在节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span> 上，令 <span class="arithmatex">\(x = x_0 + th\)</span>（<span class="arithmatex">\(t \in \mathbb{R}\)</span>），则</p>
+<div class="arithmatex">\[
+N_n(x_0 + th) = f_0 + \frac{t}{1!}\Delta f_0 + \frac{t(t-1)}{2!}\Delta^2 f_0 + \dots + \frac{t(t-1)\cdots(t-n+1)}{n!}\Delta^n f_0 = \sum_{k=0}^{n} \binom{t}{k} \Delta^k f_0.
+\]</div>
+</li>
+<li>
+<p><strong>Newton 向后插值公式</strong>：在节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span> 上（按 <span class="arithmatex">\(x_n, x_{n-1}, \dots, x_0\)</span> 逆序排列），令 <span class="arithmatex">\(x = x_n + th\)</span>（<span class="arithmatex">\(t \in \mathbb{R}\)</span>），则系数为<strong>升阶乘</strong></p>
+<div class="arithmatex">\[
+N_n(x_n + th) = f_n + \frac{t}{1!}\nabla f_n + \frac{t(t+1)}{2!}\nabla^2 f_n + \dots + \frac{t(t+1)\cdots(t+n-1)}{n!}\nabla^n f_n = \sum_{k=0}^{n} \binom{t+k-1}{k} \nabla^k f_n.
+\]</div>
+</li>
+</ol>
+<p>证明见 4.5 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.6（Hermite 插值公式与两点三次余项定理）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a,b]\)</span> 为 <span class="arithmatex">\(n+1\)</span> 个互异节点，函数 <span class="arithmatex">\(f\)</span> 在各节点处的 <span class="arithmatex">\(f(x_k)\)</span> 与 <span class="arithmatex">\(f'(x_k)\)</span> 均已给定。</p>
+<ol>
+<li>
+<p><strong>存在唯一性与显式公式</strong>：满足定义 2.5 条件的插值多项式 <span class="arithmatex">\(H_{2n+1} \in \mathcal{P}_{2n+1}\)</span> 存在且唯一，并可表示为</p>
+<div class="arithmatex">\[
+H_{2n+1}(x) = \sum_{k=0}^{n} f(x_k)\,\alpha_k(x) + \sum_{k=0}^{n} f'(x_k)\,\beta_k(x),
+\]</div>
+<p>其中基函数由 Lagrange 基函数 <span class="arithmatex">\(\ell_k(x)\)</span> 构造为</p>
+<div class="arithmatex">\[
+\alpha_k(x) = \bigl[1 - 2\ell'_k(x_k)(x - x_k)\bigr]\ell_k^2(x), \qquad \beta_k(x) = (x - x_k)\ell_k^2(x).
+\]</div>
+</li>
+<li>
+<p><strong>两点三次 Hermite 插值余项</strong>：取 <span class="arithmatex">\(n = 1\)</span>（节点 <span class="arithmatex">\(x_0, x_1 \in [a,b]\)</span> 且 <span class="arithmatex">\(x_0 \ne x_1\)</span>）。若 <span class="arithmatex">\(f \in C^3[a,b]\)</span> 且 <span class="arithmatex">\(f^{(4)}(x)\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内处处存在，则对任意 <span class="arithmatex">\(x \in [a,b]\)</span>，存在与 <span class="arithmatex">\(x\)</span> 有关的 <span class="arithmatex">\(\xi \in (a,b)\)</span>，使得</p>
+<div class="arithmatex">\[
+R_3(x) = f(x) - H_3(x) = \frac{f^{(4)}(\xi)}{4!}(x - x_0)^2(x - x_1)^2.
+\]</div>
+</li>
+</ol>
+<p>证明见 4.6 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.7（样条空间的维数公式）</p>
+<p>设 <span class="arithmatex">\(\Delta \colon a = x_0 &lt; x_1 &lt; \dots &lt; x_n = b\)</span> 为区间 <span class="arithmatex">\([a,b]\)</span> 的剖分，整数 <span class="arithmatex">\(k \ge 1\)</span>，重指标 <span class="arithmatex">\(M = (m_1, \dots, m_{n-1})\)</span> 满足 <span class="arithmatex">\(1 \le m_i \le k+1\)</span>。则样条空间 <span class="arithmatex">\(\mathrm{Sp}(k; M; \Delta)\)</span> 是实有限维向量空间，其维数为</p>
+<div class="arithmatex">\[
+\dim \mathrm{Sp}(k; M; \Delta) = n(k+1) - \sum_{i=1}^{n-1}(k - m_i + 1) = k + 1 + \sum_{i=1}^{n-1} m_i.
+\]</div>
+<p>特别地，若各内节点的连续性约束个数统一记为 <span class="arithmatex">\(m_c = k - m_i + 1\)</span>（即 <span class="arithmatex">\(s \in C^{m_c - 1}[a,b]\)</span>，记为 <span class="arithmatex">\(\mathrm{Sp}(k; m_c - 1; \Delta)\)</span>），则维数为 <span class="arithmatex">\(n(k+1) - (n-1)m_c\)</span>。</p>
+<p>对常见的三种低次样条空间：</p>
+<ul>
+<li>分段线性连续空间 <span class="arithmatex">\(\mathrm{Sp}(1; \Delta)\)</span>（<span class="arithmatex">\(k=1, m_c=1\)</span>）：<span class="arithmatex">\(\dim = 2n - (n-1) = n+1\)</span>；</li>
+<li>分段三次 Hermite 空间 <span class="arithmatex">\(\mathrm{Sp}(3; 1; \Delta)\)</span>（<span class="arithmatex">\(k=3, m_c=2\)</span>）：<span class="arithmatex">\(\dim = 4n - 2(n-1) = 2n+2\)</span>；</li>
+<li>三次样条空间 <span class="arithmatex">\(\mathrm{Sp}(3; \Delta)\)</span>（<span class="arithmatex">\(k=3, m_c=3\)</span>）：<span class="arithmatex">\(\dim = 4n - 3(n-1) = n+3\)</span>，配合 <span class="arithmatex">\(n+1\)</span> 个插值条件与 I/II/III 型中的任一类（2 个）附加端点条件（III 型中 <span class="arithmatex">\(f_0 = f_n\)</span> 给出 <span class="arithmatex">\(n\)</span> 个独立插值条件及 <span class="arithmatex">\(S'(x_0)=S'(x_n), S''(x_0)=S''(x_n)\)</span> 与 <span class="arithmatex">\(S(x_0)=S(x_n)\)</span> 共 3 个周期约束），总独立约束数恰为 <span class="arithmatex">\(n+3\)</span>。</li>
+</ul>
+<p>证明见 4.7 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.8（分段三次 Hermite 插值一致误差界）</p>
+<p>设剖分 <span class="arithmatex">\(\Delta \colon a = x_0 &lt; x_1 &lt; \dots &lt; x_n = b\)</span>，步长 <span class="arithmatex">\(h_i = x_i - x_{i-1}\)</span>，最大步长 <span class="arithmatex">\(h = \max_{1\le i\le n} h_i\)</span>。若 <span class="arithmatex">\(f \in C^4[a,b]\)</span>，且 <span class="arithmatex">\(H \in \mathrm{Sp}(3; 1; \Delta)\)</span> 为满足 <span class="arithmatex">\(H(x_i) = f(x_i)\)</span>、<span class="arithmatex">\(H'(x_i) = f'(x_i)\)</span>（<span class="arithmatex">\(i=0,1,\dots,n\)</span>）的唯一分段三次 Hermite 插值函数，则对任意 <span class="arithmatex">\(x \in [a,b]\)</span>，有</p>
+<div class="arithmatex">\[
+\lvert f(x) - H(x) \rvert \le \frac{h^4}{384} \max_{t \in [a,b]} \lvert f^{(4)}(t) \rvert.
+\]</div>
+<p>证明见 4.8 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.9（I 型三次样条的最小曲率与最佳逼近性质）</p>
+<p>设剖分 <span class="arithmatex">\(\Delta \colon a = x_0 &lt; x_1 &lt; \dots &lt; x_n = b\)</span>，函数 <span class="arithmatex">\(f \in C^2[a,b]\)</span>，<span class="arithmatex">\(S \in \mathrm{Sp}(3;\Delta)\)</span> 为满足 I 型边界条件 <span class="arithmatex">\(S(x_i) = f(x_i)\)</span>（<span class="arithmatex">\(i=0,\dots,n\)</span>）及 <span class="arithmatex">\(S'(x_0) = f'(x_0)\)</span>、<span class="arithmatex">\(S'(x_n) = f'(x_n)\)</span> 的三次插值样条。则：</p>
+<ol>
+<li>
+<p><strong>最小曲率（Holladay）性质</strong>：对任意满足同样插值与端点导数条件（即 <span class="arithmatex">\(g(x_i) = f(x_i)\)</span>，<span class="arithmatex">\(i=0,\dots,n\)</span>；<span class="arithmatex">\(g'(x_0) = f'(x_0)\)</span>，<span class="arithmatex">\(g'(x_n) = f'(x_n)\)</span>）的函数 <span class="arithmatex">\(g \in C^2[a,b]\)</span>，有正交性</p>
+<div class="arithmatex">\[
+\int_a^b S''(x)\bigl(g''(x) - S''(x)\bigr)\,dx = 0,
+\]</div>
+<p>从而</p>
+<div class="arithmatex">\[
+\int_a^b [S''(x)]^2\,dx \le \int_a^b [g''(x)]^2\,dx,
+\]</div>
+<p>且等号成立当且仅当 <span class="arithmatex">\(g(x) \equiv S(x)\)</span>；特别地，取 <span class="arithmatex">\(g = f\)</span> 得</p>
+<div class="arithmatex">\[
+\int_a^b [f''(x) - S''(x)]^2\,dx = \int_a^b [f''(x)]^2\,dx - \int_a^b [S''(x)]^2\,dx.
+\]</div>
+</li>
+<li>
+<p><strong>二阶导数 <span class="arithmatex">\(L^2\)</span> 最佳逼近性质</strong>：对任意 <span class="arithmatex">\(g \in \mathrm{Sp}(3;\Delta)\)</span>（无需假设 <span class="arithmatex">\(g\)</span> 满足插值条件），有</p>
+<div class="arithmatex">\[
+\int_a^b \bigl(f''(x) - S''(x)\bigr) g''(x)\,dx = 0,
+\]</div>
+<p>从而</p>
+<div class="arithmatex">\[
+\int_a^b [f''(x) - S''(x)]^2\,dx \le \int_a^b [f''(x) - g''(x)]^2\,dx,
+\]</div>
+<p>且等号成立当且仅当 <span class="arithmatex">\(g - S \in \mathcal{P}_1\)</span>。</p>
+</li>
+</ol>
+<p>证明见 4.9 节。</p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-lagrange-21">4.1 Lagrange 插值存在唯一性与基函数表示的证明（定理 2.1）</h3>
+<p><strong>存在性</strong>：按定义 2.2 构造 <span class="arithmatex">\(L_n(x) = \sum_{k=0}^n y_k \ell_k(x)\)</span>。每个 <span class="arithmatex">\(\ell_k(x)\)</span> 是 <span class="arithmatex">\(n\)</span> 个一次因式 <span class="arithmatex">\(\frac{x-x_j}{x_k-x_j}\)</span>（<span class="arithmatex">\(j \ne k\)</span>）的乘积（因节点互异，分母均非零），故 <span class="arithmatex">\(\ell_k \in \mathcal{P}_n\)</span>。线性组合仍在 <span class="arithmatex">\(\mathcal{P}_n\)</span> 中，所以 <span class="arithmatex">\(L_n \in \mathcal{P}_n\)</span>。对任意 <span class="arithmatex">\(i \in \{0, 1, \dots, n\}\)</span>，代入 Kronecker 性质 <span class="arithmatex">\(\ell_k(x_i) = \delta_{ki}\)</span> 得</p>
+<div class="arithmatex">\[
+L_n(x_i) = \sum_{k=0}^n y_k \delta_{ki} = y_i.
+\]</div>
+<p>因此 <span class="arithmatex">\(L_n(x)\)</span> 满足全部插值条件。</p>
+<p><strong>唯一性</strong>：假设 <span class="arithmatex">\(p, q \in \mathcal{P}_n\)</span> 均满足 <span class="arithmatex">\(p(x_i) = q(x_i) = y_i\)</span>（<span class="arithmatex">\(i=0,1,\dots,n\)</span>）。令 <span class="arithmatex">\(d(x) = p(x) - q(x)\)</span>，则 <span class="arithmatex">\(d \in \mathcal{P}_n\)</span> 且 <span class="arithmatex">\(d(x_0) = d(x_1) = \dots = d(x_n) = 0\)</span>。由于 <span class="arithmatex">\(x_0, \dots, x_n\)</span> 为 <span class="arithmatex">\(n+1\)</span> 个互异零点，而代数基本定理保证任何非零的次数不超过 <span class="arithmatex">\(n\)</span> 的多项式至多有 <span class="arithmatex">\(n\)</span> 个根，因此必有 <span class="arithmatex">\(d(x) \equiv 0\)</span>，即 <span class="arithmatex">\(p(x) \equiv q(x)\)</span>。</p>
+<p>（注：也可从线性代数视角理解——设 <span class="arithmatex">\(p(x) = \sum_{j=0}^n c_j x^j\)</span>，插值条件对应系数矩阵为 Vandermonde 阵 <span class="arithmatex">\(V\)</span>，因节点互异，<span class="arithmatex">\(\det V = \prod_{0\le i &lt; j \le n}(x_j - x_i) \ne 0\)</span>，同样给出存在唯一性。基函数构造法更直接给出显式表达式。）</p>
+<h3 id="42-lagrange-22">4.2 Lagrange 插值余项定理的证明（定理 2.2）</h3>
+<p>首先检验端点/节点情形：若 <span class="arithmatex">\(x = x_k\)</span>（某个 <span class="arithmatex">\(k \in \{0,\dots,n\}\)</span>），则 <span class="arithmatex">\(L_n(x_k) = f(x_k)\)</span> 且 <span class="arithmatex">\(\omega_{n+1}(x_k) = 0\)</span>，余项等式左右两边同为 <span class="arithmatex">\(0\)</span>，任意选取 <span class="arithmatex">\(\xi \in (a,b)\)</span> 均成立。</p>
+<p>现固定任意 <span class="arithmatex">\(x \in [a,b] \setminus \{x_0, \dots, x_n\}\)</span>。此时 <span class="arithmatex">\(\omega_{n+1}(x) \ne 0\)</span>，可定义实常数</p>
+<div class="arithmatex">\[
+K = \frac{f(x) - L_n(x)}{\omega_{n+1}(x)},
+\]</div>
+<p>并构造辅助函数</p>
+<div class="arithmatex">\[
+F(t) = f(t) - L_n(t) - K\,\omega_{n+1}(t), \qquad t \in [a,b].
+\]</div>
+<p>验证零点与光滑性条件：</p>
+<ul>
+<li><strong>零点计数</strong>：对 <span class="arithmatex">\(k = 0, 1, \dots, n\)</span>，有 <span class="arithmatex">\(F(x_k) = f(x_k) - L_n(x_k) - K\cdot 0 = 0\)</span>；对 <span class="arithmatex">\(t = x\)</span>，由 <span class="arithmatex">\(K\)</span> 的定义有 <span class="arithmatex">\(F(x) = f(x) - L_n(x) - (f(x) - L_n(x)) = 0\)</span>。由于 <span class="arithmatex">\(x \notin \{x_0, \dots, x_n\}\)</span>，故 <span class="arithmatex">\(F(t)\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 内至少有 <span class="arithmatex">\(n+2\)</span> 个<strong>互异</strong>零点（设为 <span class="arithmatex">\(a \le z_0 &lt; z_1 &lt; \dots &lt; z_{n+1} \le b\)</span>）。</li>
+<li><strong>正则性与 Rolle 定理逐步应用</strong>：因 <span class="arithmatex">\(f \in C^n[a,b]\)</span> 且 <span class="arithmatex">\(L_n, \omega_{n+1}\)</span> 均为多项式，故 <span class="arithmatex">\(F \in C^n[a,b]\)</span>；又因 <span class="arithmatex">\(f^{(n+1)}\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内存在，故 <span class="arithmatex">\(F^{(n+1)}\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内存在。</li>
+<li>第 <span class="arithmatex">\(1\)</span> 次：在每个闭区间 <span class="arithmatex">\([z_{j-1}, z_j]\)</span>（<span class="arithmatex">\(j=1,\dots,n+1\)</span>）上，<span class="arithmatex">\(F\)</span> 连续、在开区间内可导且两端点值为 <span class="arithmatex">\(0\)</span>（用到 <span class="arithmatex">\(f \in C^n[a,b]\)</span> 且 <span class="arithmatex">\(n \ge 0\)</span>），由 Rolle 定理得 <span class="arithmatex">\(F'\)</span> 在各开区间 <span class="arithmatex">\((z_{j-1}, z_j)\)</span> 内至少有一个零点，合计至少 <span class="arithmatex">\(n+1\)</span> 个互异零点，全部位于 <span class="arithmatex">\((a,b)\)</span> 内。</li>
+<li>第 <span class="arithmatex">\(2\)</span> 至第 <span class="arithmatex">\(n\)</span> 次：每次对 <span class="arithmatex">\(F^{(r)}\)</span>（<span class="arithmatex">\(r=1,\dots,n-1\)</span>）在相邻零点构成的闭区间上使用 Rolle 定理（用到 <span class="arithmatex">\(f \in C^n[a,b]\)</span> 保证 <span class="arithmatex">\(F^{(r)}\)</span> 闭区间连续、开区间可导），每求导一次至少保留前一步零点个数减 <span class="arithmatex">\(1\)</span> 个互异零点。故第 <span class="arithmatex">\(n\)</span> 次后，<span class="arithmatex">\(F^{(n)}\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内至少有 <span class="arithmatex">\(2\)</span> 个互异零点 <span class="arithmatex">\(\eta_1 &lt; \eta_2\)</span>。</li>
+<li>第 <span class="arithmatex">\(n+1\)</span> 次：在 <span class="arithmatex">\([\eta_1, \eta_2] \subset (a,b)\)</span> 上，<span class="arithmatex">\(F^{(n)}\)</span> 连续（因 <span class="arithmatex">\(f \in C^n[a,b]\)</span>）且在 <span class="arithmatex">\((\eta_1, \eta_2)\)</span> 内可导（此处<strong>恰用到 <span class="arithmatex">\(f^{(n+1)}\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 存在</strong>），由 Rolle 定理存在 <span class="arithmatex">\(\xi \in (\eta_1, \eta_2) \subset (a,b)\)</span> 使得 <span class="arithmatex">\(F^{(n+1)}(\xi) = 0\)</span>。</li>
+</ul>
+<p>计算 <span class="arithmatex">\(F^{(n+1)}(\xi)\)</span>：因 <span class="arithmatex">\(L_n \in \mathcal{P}_n\)</span>，故 <span class="arithmatex">\(L_n^{(n+1)} \equiv 0\)</span>；因 <span class="arithmatex">\(\omega_{n+1}(t) = t^{n+1} + (\text{次数}\le n\text{ 的项})\)</span>，故 <span class="arithmatex">\(\omega_{n+1}^{(n+1)}(t) \equiv (n+1)!\)</span>。代入得</p>
+<div class="arithmatex">\[
+0 = F^{(n+1)}(\xi) = f^{(n+1)}(\xi) - K\,(n+1)!,
+\]</div>
+<p>解出 <span class="arithmatex">\(K = \frac{f^{(n+1)}(\xi)}{(n+1)!}\)</span> 并代回 <span class="arithmatex">\(K\)</span> 的定义式，即得</p>
+<div class="arithmatex">\[
+f(x) - L_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\,\omega_{n+1}(x).
+\]</div>
+<p>（若仅关注节点构成的最小闭区间，在 <span class="arithmatex">\([a',b'] = [\min\{x, x_0,\dots,x_n\}, \max\{x, x_0,\dots,x_n\}]\)</span> 上执行同一论证，可得更紧的定位 <span class="arithmatex">\(\xi \in (a', b') \subseteq (a,b)\)</span>。）</p>
+<h3 id="43-neville-23">4.3 Neville 线性递推公式的证明（定理 2.3）</h3>
+<p>对节点跨度 <span class="arithmatex">\(k \in \{0, 1, \dots, n\}\)</span> 施行数学归纳法，证明递推式右端定义的多项式确实等于 <span class="arithmatex">\(x_i, x_{i+1}, \dots, x_{i+k}\)</span> 上的唯一 Lagrange 插值多项式 <span class="arithmatex">\(P_{i, \dots, i+k}(x)\)</span>。</p>
+<ul>
+<li><strong>基础步（<span class="arithmatex">\(k=0\)</span>）</strong>：仅含单个节点 <span class="arithmatex">\(x_i\)</span>，常数多项式 <span class="arithmatex">\(P_i(x) = f(x_i) \in \mathcal{P}_0\)</span> 满足 <span class="arithmatex">\(P_i(x_i) = f(x_i)\)</span>，由定理 2.1 的唯一性知其确为 <span class="arithmatex">\(0\)</span> 次插值多项式。</li>
+<li><strong>归纳假设</strong>：设对 <span class="arithmatex">\(k-1\)</span>（<span class="arithmatex">\(k \ge 1\)</span>），任意连续 <span class="arithmatex">\(k\)</span> 个节点上的 <span class="arithmatex">\(P_{j, \dots, j+k-1}(x) \in \mathcal{P}_{k-1}\)</span> 均为对应节点上的插值多项式。</li>
+<li>
+<p><strong>归纳步</strong>：固定 <span class="arithmatex">\(i\)</span>（<span class="arithmatex">\(0 \le i \le n-k\)</span>），记递推公式右端为</p>
+<div class="arithmatex">\[
+Q(x) = \frac{(x - x_i) P_{i+1, \dots, i+k}(x) - (x - x_{i+k}) P_{i, \dots, i+k-1}(x)}{x_{i+k} - x_i}.
+\]</div>
+<p>因节点互异，分母 <span class="arithmatex">\(x_{i+k} - x_i \ne 0\)</span>。由归纳假设，<span class="arithmatex">\(P_{i+1,\dots,i+k}, P_{i,\dots,i+k-1} \in \mathcal{P}_{k-1}\)</span>，各自乘以一次多项式后次数不超过 <span class="arithmatex">\(k\)</span>，故 <span class="arithmatex">\(Q \in \mathcal{P}_k\)</span>。下面逐点验证插值条件：</p>
+<ol>
+<li>
+<p>当 <span class="arithmatex">\(x = x_i\)</span> 时，第一项含因子 <span class="arithmatex">\((x_i - x_i) = 0\)</span>，由归纳假设 <span class="arithmatex">\(P_{i,\dots,i+k-1}(x_i) = f(x_i)\)</span>，故</p>
+<div class="arithmatex">\[
+Q(x_i) = \frac{0 - (x_i - x_{i+k}) f(x_i)}{x_{i+k} - x_i} = f(x_i);
+\]</div>
+</li>
+<li>
+<p>当 <span class="arithmatex">\(x = x_{i+k}\)</span> 时，第二项含因子 <span class="arithmatex">\((x_{i+k} - x_{i+k}) = 0\)</span>，由归纳假设 <span class="arithmatex">\(P_{i+1,\dots,i+k}(x_{i+k}) = f(x_{i+k})\)</span>，故</p>
+<div class="arithmatex">\[
+Q(x_{i+k}) = \frac{(x_{i+k} - x_i) f(x_{i+k}) - 0}{x_{i+k} - x_i} = f(x_{i+k});
+\]</div>
+</li>
+<li>
+<p>对任意中间节点 <span class="arithmatex">\(x_m\)</span>（<span class="arithmatex">\(i+1 \le m \le i+k-1\)</span>），<span class="arithmatex">\(x_m\)</span> 同时属于 <span class="arithmatex">\(\{x_{i+1},\dots,x_{i+k}\}\)</span> 与 <span class="arithmatex">\(\{x_i,\dots,x_{i+k-1}\}\)</span>。由归纳假设，<span class="arithmatex">\(P_{i+1,\dots,i+k}(x_m) = P_{i,\dots,i+k-1}(x_m) = f(x_m)\)</span>，代入得</p>
+<div class="arithmatex">\[
+Q(x_m) = \frac{[(x_m - x_i) - (x_m - x_{i+k})]\,f(x_m)}{x_{i+k} - x_i} = \frac{(x_{i+k} - x_i)\,f(x_m)}{x_{i+k} - x_i} = f(x_m).
+\]</div>
+</li>
+</ol>
+<p>因此 <span class="arithmatex">\(Q \in \mathcal{P}_k\)</span> 满足全部 <span class="arithmatex">\(k+1\)</span> 个节点 <span class="arithmatex">\(x_i, \dots, x_{i+k}\)</span> 上的插值条件。由定理 2.1 的唯一性，<span class="arithmatex">\(Q(x) \equiv P_{i,\dots,i+k}(x)\)</span>。</p>
+</li>
+</ul>
+<p>由数学归纳法，对一切 <span class="arithmatex">\(k = 0, 1, \dots, n\)</span> 结论成立；取 <span class="arithmatex">\(i=0, k=n\)</span> 即得 <span class="arithmatex">\(P_{0,\dots,n}(x) \equiv L_n(x)\)</span>。</p>
+<p><strong>计算结构说明</strong>：Neville 算法在固定求值点 <span class="arithmatex">\(x\)</span> 处按列填表，无需预先显式构造基函数，也便于在误差未达标时直接追加新节点 <span class="arithmatex">\(x_{n+1}\)</span> 而复用已有计算。</p>
+<h3 id="44-newton-24">4.4 差商性质与 Newton 插值公式的证明（定理 2.4）</h3>
+<p>我们按<strong>首项系数联系 → Lagrange 系数展开 → 对称性与线性性 → Newton 公式与余项 → 导数关系</strong>的逻辑依次证明。</p>
+<p><strong>第 1 步（差商等于插值多项式的首项系数）</strong>：对 <span class="arithmatex">\(k \ge 0\)</span> 用数学归纳法证明：<span class="arithmatex">\(f[x_0, \dots, x_k]\)</span> 等于 <span class="arithmatex">\(P_{0,\dots,k}(x) \in \mathcal{P}_k\)</span> 中 <span class="arithmatex">\(x^k\)</span> 的系数（若实际次数低于 <span class="arithmatex">\(k\)</span>，则 <span class="arithmatex">\(x^k\)</span> 系数为 <span class="arithmatex">\(0\)</span>）。</p>
+<ul>
+<li>当 <span class="arithmatex">\(k=0\)</span> 时，<span class="arithmatex">\(P_0(x) = f(x_0) = f[x_0]\)</span>，常数项即 <span class="arithmatex">\(x^0\)</span> 系数，命题成立。</li>
+<li>
+<p>假设对任意 <span class="arithmatex">\(k\)</span> 个互异节点命题成立。对 <span class="arithmatex">\(k+1\)</span> 个互异节点 <span class="arithmatex">\(x_0, \dots, x_k\)</span>，由定理 2.3 的 Neville 递推式</p>
+<div class="arithmatex">\[
+P_{0,\dots,k}(x) = \frac{(x - x_0) P_{1,\dots,k}(x) - (x - x_k) P_{0,\dots,k-1}(x)}{x_k - x_0}.
+\]</div>
+<p>比较等式两边 <span class="arithmatex">\(x^k\)</span> 的系数：<span class="arithmatex">\((x-x_0)P_{1,\dots,k}(x)\)</span> 中 <span class="arithmatex">\(x^k\)</span> 的系数恰为 <span class="arithmatex">\(P_{1,\dots,k}(x)\)</span> 中 <span class="arithmatex">\(x^{k-1}\)</span> 的系数（由归纳假设为 <span class="arithmatex">\(f[x_1,\dots,x_k]\)</span>），<span class="arithmatex">\((x-x_k)P_{0,\dots,k-1}(x)\)</span> 中 <span class="arithmatex">\(x^k\)</span> 的系数恰为 <span class="arithmatex">\(P_{0,\dots,k-1}(x)\)</span> 中 <span class="arithmatex">\(x^{k-1}\)</span> 的系数（由归纳假设为 <span class="arithmatex">\(f[x_0,\dots,x_{k-1}]\)</span>）。故 <span class="arithmatex">\(P_{0,\dots,k}(x)\)</span> 的 <span class="arithmatex">\(x^k\)</span> 系数为</p>
+<div class="arithmatex">\[
+\frac{f[x_1, \dots, x_k] - f[x_0, \dots, x_{k-1}]}{x_k - x_0} = f[x_0, x_1, \dots, x_k].
+\]</div>
+</li>
+</ul>
+<p><strong>第 2 步（Lagrange 系数展开，性质 2）</strong>：由定理 2.1，同一多项式 <span class="arithmatex">\(P_{0,\dots,k}(x)\)</span> 又可写为 Lagrange 形式</p>
+<div class="arithmatex">\[
+L_k(x) = \sum_{i=0}^{k} f(x_i)\,\frac{\omega_{k+1}(x)}{(x - x_i)\omega'_{k+1}(x_i)}.
+\]</div>
+<p>对每个 <span class="arithmatex">\(i\)</span>，<span class="arithmatex">\(\frac{\omega_{k+1}(x)}{x - x_i} = \prod_{j\ne i}(x - x_j)\)</span> 是首 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(k\)</span> 次多项式，故 <span class="arithmatex">\(L_k(x)\)</span> 中 <span class="arithmatex">\(x^k\)</span> 的系数为 <span class="arithmatex">\(\sum_{i=0}^k \frac{f(x_i)}{\omega'_{k+1}(x_i)}\)</span>。对比第 1 步的结果，立得</p>
+<div class="arithmatex">\[
+f[x_0, x_1, \dots, x_k] = \sum_{i=0}^{k} \frac{f(x_i)}{\omega'_{k+1}(x_i)}.
+\]</div>
+<p><strong>第 3 步（线性性与对称性，性质 1 与 3）</strong>：在 Lagrange 系数展开式右端，节点函数值 <span class="arithmatex">\(f(x_i)\)</span> 以线性方式出现，将 <span class="arithmatex">\(f\)</span> 换为 <span class="arithmatex">\(\alpha f + \beta g\)</span> 后按求和拆分即得线性性：</p>
+<div class="arithmatex">\[
+(\alpha f + \beta g)[x_0, \dots, x_k] = \alpha f[x_0, \dots, x_k] + \beta g[x_0, \dots, x_k].
+\]</div>
+<p>同时，对任意排列 <span class="arithmatex">\((i_0, \dots, i_k)\)</span>，节点多项式 <span class="arithmatex">\(\omega_{k+1}(x) = \prod_{j=0}^k (x - x_j)\)</span> 及各导数值 <span class="arithmatex">\(\omega'_{k+1}(x_i)\)</span> 均保持不变，求和号又与指标顺序无关，故</p>
+<div class="arithmatex">\[
+f[x_{i_0}, x_{i_1}, \dots, x_{i_k}] = f[x_0, x_1, \dots, x_k].
+\]</div>
+<p>（另一种直观验证：排列后的节点组确定的唯一插值多项式相同，因此其 <span class="arithmatex">\(x^k\)</span> 系数必相同。）</p>
+<p><strong>第 4 步（Newton 插值公式与余项，性质 5）</strong>：对任意 <span class="arithmatex">\(k \in \{1, \dots, n\}\)</span>，考虑差值多项式 <span class="arithmatex">\(P_{0,\dots,k}(x) - P_{0,\dots,k-1}(x) \in \mathcal{P}_k\)</span>。它在 <span class="arithmatex">\(x_0, \dots, x_{k-1}\)</span> 这 <span class="arithmatex">\(k\)</span> 个互异节点处均取值为 <span class="arithmatex">\(0\)</span>（因为两部分在这些点上都等于 <span class="arithmatex">\(f(x_j)\)</span>），故必可被 <span class="arithmatex">\(\omega_k(x) = \prod_{j=0}^{k-1}(x - x_j)\)</span> 整除，即存在常数 <span class="arithmatex">\(c_k\)</span> 使得</p>
+<div class="arithmatex">\[
+P_{0,\dots,k}(x) - P_{0,\dots,k-1}(x) = c_k \prod_{j=0}^{k-1}(x - x_j).
+\]</div>
+<p>比较两边 <span class="arithmatex">\(x^k\)</span> 的系数：因 <span class="arithmatex">\(\deg P_{0,\dots,k-1} \le k-1\)</span>，左端 <span class="arithmatex">\(x^k\)</span> 系数就是 <span class="arithmatex">\(P_{0,\dots,k}\)</span> 的 <span class="arithmatex">\(x^k\)</span> 系数，由第 1 步等于 <span class="arithmatex">\(f[x_0, \dots, x_k]\)</span>；右端 <span class="arithmatex">\(x^k\)</span> 系数为 <span class="arithmatex">\(c_k\)</span>。于是 <span class="arithmatex">\(c_k = f[x_0, \dots, x_k]\)</span>。将 <span class="arithmatex">\(k = 1, \dots, n\)</span> 的等式裂项相加，并加上 <span class="arithmatex">\(P_0(x) = f[x_0]\)</span>，得</p>
+<div class="arithmatex">\[
+N_n(x) = P_{0,\dots,n}(x) = f[x_0] + \sum_{k=1}^{n} f[x_0, \dots, x_k]\prod_{j=0}^{k-1}(x - x_j).
+\]</div>
+<p>为推导余项：若 <span class="arithmatex">\(x = x_i\)</span>，两边均为 <span class="arithmatex">\(0\)</span>；若 <span class="arithmatex">\(x \in [a,b] \setminus \{x_0, \dots, x_n\}\)</span>，将 <span class="arithmatex">\(x\)</span> 视为第 <span class="arithmatex">\(n+2\)</span> 个插值节点，对节点组 <span class="arithmatex">\((x_0, \dots, x_n, x)\)</span> 应用刚刚建立的递推增量等式并在该点 <span class="arithmatex">\(x\)</span> 处求值：</p>
+<div class="arithmatex">\[
+f(x) - N_n(x) = P_{0,\dots,n,x}(x) - P_{0,\dots,n}(x) = f[x_0, \dots, x_n, x]\prod_{j=0}^{n}(x - x_j).
+\]</div>
+<p>再由对称性（性质 3）得 <span class="arithmatex">\(f[x_0, \dots, x_n, x] = f[x, x_0, \dots, x_n]\)</span>，故 <span class="arithmatex">\(R_n(x) = f[x, x_0, \dots, x_n]\,\omega_{n+1}(x)\)</span>。</p>
+<p><strong>第 5 步（差商与导数的关系，性质 4）</strong>：记 <span class="arithmatex">\([a_k, b_k] = [\min_{0\le i\le k} x_i, \max_{0\le i\le k} x_i]\)</span>。把 <span class="arithmatex">\(x_0, \dots, x_{k-1}\)</span> 视作插值节点组，在 <span class="arithmatex">\([a_k, b_k]\)</span> 上对函数 <span class="arithmatex">\(f\)</span> 运用定理 2.2（Lagrange 插值余项定理，恰用到 <span class="arithmatex">\(f \in C^{k-1}[a_k, b_k]\)</span> 且 <span class="arithmatex">\(f^{(k)}\)</span> 在 <span class="arithmatex">\((a_k, b_k)\)</span> 存在），并在点 <span class="arithmatex">\(x = x_k \in [a_k, b_k] \setminus \{x_0, \dots, x_{k-1}\}\)</span> 处求值：存在 <span class="arithmatex">\(\xi \in (a_k, b_k)\)</span> 使得</p>
+<div class="arithmatex">\[
+f(x_k) - N_{k-1}(x_k) = \frac{f^{(k)}(\xi)}{k!}\,\omega_k(x_k).
+\]</div>
+<p>另一方面，由第 4 步的 Newton 余项式，在 <span class="arithmatex">\(x = x_k\)</span> 处有</p>
+<div class="arithmatex">\[
+f(x_k) - N_{k-1}(x_k) = f[x_k, x_0, \dots, x_{k-1}]\,\omega_k(x_k).
+\]</div>
+<p>因 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x_0, \dots, x_{k-1}\)</span> 互异，<span class="arithmatex">\(\omega_k(x_k) \ne 0\)</span>，两边同除以 <span class="arithmatex">\(\omega_k(x_k)\)</span> 并运用对称性，即得</p>
+<div class="arithmatex">\[
+f[x_0, x_1, \dots, x_k] = \frac{f^{(k)}(\xi)}{k!}, \qquad \xi \in (a_k, b_k).
+\]</div>
+<p><strong>重节点差商的导数性质</strong>：若进一步 <span class="arithmatex">\(f \in C^k[a_k, b_k]\)</span>，令节点 <span class="arithmatex">\(x_0, \dots, x_k\)</span> 全部趋于某点 <span class="arithmatex">\(x\)</span>，由 <span class="arithmatex">\(\xi\)</span> 被夹在 <span class="arithmatex">\(\min x_i\)</span> 与 <span class="arithmatex">\(\max x_i\)</span> 之间及 <span class="arithmatex">\(f^{(k)}\)</span> 的连续性，取极限即得 <span class="arithmatex">\(f[x,\dots,x] = f^{(k)}(x)/k!\)</span>。另外，由定义 2.3 中相邻差商关系及对称性，对任意互异节点 <span class="arithmatex">\(x_0,\dots,x_m\)</span> 及 <span class="arithmatex">\(y \ne x\)</span>（均不同于 <span class="arithmatex">\(x_0,\dots,x_m\)</span>），有</p>
+<div class="arithmatex">\[
+f[x_0, \dots, x_m, x, y] = \frac{f[x_0, \dots, x_m, y] - f[x_0, \dots, x_m, x]}{y - x}.
+\]</div>
+<p>由 Lagrange 展开式，<span class="arithmatex">\(f[x_0,\dots,x_m,t] = \frac{f(t)}{\prod_{j=0}^m(t-x_j)} + \sum_{i=0}^m \frac{f(x_i)}{(x_i-t)\prod_{j\ne i}(x_i-x_j)}\)</span>，故只要 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 处可导，该函数在 <span class="arithmatex">\(t=x\)</span> 处也可导，令 <span class="arithmatex">\(y \to x\)</span> 即得 <span class="arithmatex">\(f[x_0, \dots, x_m, x, x] = \frac{d}{dx}f[x_0,\dots,x_m,x]\)</span>。</p>
+<h3 id="45-newton-25">4.5 等距节点差分、多项式高阶差分与 Newton 向前/向后插值的证明（定理 2.5）</h3>
+<p><strong>第 1 步（差分与差商关系）</strong>：对阶数 <span class="arithmatex">\(k \ge 0\)</span> 使用数学归纳法。</p>
+<ul>
+<li>
+<p><strong>向前情形</strong>：<span class="arithmatex">\(k = 0\)</span> 时，<span class="arithmatex">\(f[x_j] = f_j = \frac{\Delta^0 f_j}{0!\,h^0}\)</span>，成立。假设对 <span class="arithmatex">\(k-1\)</span> 阶及任意指标 <span class="arithmatex">\(j\)</span> 成立，则由定义 2.3、<span class="arithmatex">\(x_{j+k} - x_j = kh\)</span> 及归纳假设，</p>
+<div class="arithmatex">\[
+f[x_j, \dots, x_{j+k}] = \frac{f[x_{j+1}, \dots, x_{j+k}] - f[x_j, \dots, x_{j+k-1}]}{x_{j+k} - x_j} = \frac{\frac{\Delta^{k-1} f_{j+1}}{(k-1)!\,h^{k-1}} - \frac{\Delta^{k-1} f_j}{(k-1)!\,h^{k-1}}}{kh} = \frac{\Delta^k f_j}{k!\,h^k}.
+\]</div>
+</li>
+<li>
+<p><strong>向后情形</strong>：<span class="arithmatex">\(k = 0\)</span> 时，<span class="arithmatex">\(f[x_j] = f_j = \frac{\nabla^0 f_j}{0!\,h^0}\)</span>，成立。假设对 <span class="arithmatex">\(k-1\)</span> 阶成立，先由差商对称性得 <span class="arithmatex">\(f[x_j, \dots, x_{j-k}] = f[x_{j-k}, \dots, x_j]\)</span>，再用递推定义与 <span class="arithmatex">\(x_j - x_{j-k} = kh\)</span>：</p>
+<div class="arithmatex">\[
+f[x_j, \dots, x_{j-k}] = \frac{f[x_{j-k+1}, \dots, x_j] - f[x_{j-k}, \dots, x_{j-1}]}{x_j - x_{j-k}} = \frac{\frac{\nabla^{k-1} f_j}{(k-1)!\,h^{k-1}} - \frac{\nabla^{k-1} f_{j-1}}{(k-1)!\,h^{k-1}}}{kh} = \frac{\nabla^k f_j}{k!\,h^k}.
+\]</div>
+</li>
+<li>
+<p><strong>中心差分与向前/向后差分的对应</strong>：由定义 2.4 直接验证可知 <span class="arithmatex">\(\delta f_{j+1/2} = f_{j+1} - f_j = \Delta f_j = \nabla f_{j+1}\)</span>；按归纳法，<span class="arithmatex">\(\delta^k f_{j+k/2} = \Delta^k f_j = \nabla^k f_{j+k}\)</span>（对任意整数 <span class="arithmatex">\(k \ge 0\)</span> 与 <span class="arithmatex">\(j\)</span> 均成立：基步已验，归纳步 <span class="arithmatex">\(\delta^k f_{j+k/2} = \delta^{k-1} f_{j+(k+1)/2} - \delta^{k-1} f_{j+(k-1)/2} = \Delta^{k-1} f_{j+1} - \Delta^{k-1} f_j = \Delta^k f_j\)</span>）。</p>
+</li>
+</ul>
+<p><strong>第 2 步（多项式高阶差商与差分性质）</strong>：设 <span class="arithmatex">\(p(x) = a_n x^n + \dots + a_0\)</span>（<span class="arithmatex">\(a_n \ne 0\)</span>）。因 <span class="arithmatex">\(p \in C^\infty(\mathbb{R})\)</span>，对任意互异节点组及任意 <span class="arithmatex">\(k \ge 1\)</span>，由定理 2.4 第 4 项存在 <span class="arithmatex">\(\xi\)</span> 使得 <span class="arithmatex">\(p[x_0, \dots, x_k] = p^{(k)}(\xi)/k!\)</span>。</p>
+<ul>
+<li>当 <span class="arithmatex">\(k = n\)</span> 时，<span class="arithmatex">\(p^{(n)}(x) \equiv a_n\,n!\)</span>，故 <span class="arithmatex">\(p[x_0, \dots, x_n] = a_n\)</span>（常数，与节点选取无关）；</li>
+<li>当 <span class="arithmatex">\(k &gt; n\)</span> 时，<span class="arithmatex">\(p^{(k)}(x) \equiv 0\)</span>，故 <span class="arithmatex">\(p[x_0, \dots, x_k] = 0\)</span>。</li>
+</ul>
+<p>代入第 1 步换算关系（及 <span class="arithmatex">\(\delta^k p_{j+k/2} = \Delta^k p_j\)</span>），立得在等距节点上：</p>
+<div class="arithmatex">\[
+\Delta^n p_j = \nabla^n p_j = \delta^n p_{j+n/2} = n!\,h^n\,p[x_j, \dots, x_{j+n}] = a_n\,n!\,h^n,
+\]</div>
+<p>而对一切 <span class="arithmatex">\(k &gt; n\)</span>，<span class="arithmatex">\(\Delta^k p_j = \nabla^k p_j = \delta^k p_{j+k/2} = 0\)</span>。特别地，当 <span class="arithmatex">\(h = 1\)</span> 时，<span class="arithmatex">\(n\)</span> 阶差分常数为 <span class="arithmatex">\(a_n\,n!\)</span>。</p>
+<p><strong>第 3 步（Newton 向前插值公式）</strong>：在定理 2.4 的 Newton 插值公式中，令 <span class="arithmatex">\(x = x_0 + th\)</span>。因 <span class="arithmatex">\(x_m = x_0 + mh\)</span>，有 <span class="arithmatex">\(x - x_m = (t - m)h\)</span>，从而</p>
+<div class="arithmatex">\[
+\prod_{m=0}^{k-1}(x - x_m) = t(t-1)\cdots(t-k+1)\,h^k.
+\]</div>
+<p>结合第 1 步 <span class="arithmatex">\(f[x_0, \dots, x_k] = \frac{\Delta^k f_0}{k!\,h^k}\)</span>，<span class="arithmatex">\(h^k\)</span> 分子分母约去，逐项相加即得</p>
+<div class="arithmatex">\[
+N_n(x_0 + th) = f_0 + \sum_{k=1}^{n} \frac{t(t-1)\cdots(t-k+1)}{k!}\,\Delta^k f_0 = \sum_{k=0}^{n} \binom{t}{k} \Delta^k f_0.
+\]</div>
+<p><strong>第 4 步（Newton 向后插值公式）</strong>：将同一组节点 <span class="arithmatex">\(x_0, \dots, x_n\)</span> 按<strong>逆序</strong> <span class="arithmatex">\(x_n, x_{n-1}, \dots, x_0\)</span> 排列，由定理 2.1 的唯一性，插值多项式 <span class="arithmatex">\(N_n(x)\)</span> 不变；按逆序写出 Newton 插值公式：</p>
+<div class="arithmatex">\[
+N_n(x) = f[x_n] + \sum_{k=1}^{n} f[x_n, x_{n-1}, \dots, x_{n-k}] \prod_{m=0}^{k-1} (x - x_{n-m}).
+\]</div>
+<p>现令 <span class="arithmatex">\(x = x_n + th\)</span>。因为 <span class="arithmatex">\(x_{n-m} = x_n - mh\)</span>，所以每项差值为</p>
+<div class="arithmatex">\[
+x - x_{n-m} = (x_n + th) - (x_n - mh) = (t + m)\,h \qquad (m = 0, 1, \dots, k-1).
+\]</div>
+<p>注意此处出现的是<strong>加号</strong> <span class="arithmatex">\((t + m)\)</span> 而非减号 <span class="arithmatex">\((t - m)\)</span>！连乘得到<strong>升阶乘</strong></p>
+<div class="arithmatex">\[
+\prod_{m=0}^{k-1} (x - x_{n-m}) = t(t+1)\cdots(t+k-1)\,h^k.
+\]</div>
+<p>再代入第 1 步的向后关系 <span class="arithmatex">\(f[x_n, x_{n-1}, \dots, x_{n-k}] = \frac{\nabla^k f_n}{k!\,h^k}\)</span>，<span class="arithmatex">\(h^k\)</span> 精确消去，得</p>
+<div class="arithmatex">\[
+N_n(x_n + th) = f_n + \frac{t}{1!}\nabla f_n + \frac{t(t+1)}{2!}\nabla^2 f_n + \dots + \frac{t(t+1)\cdots(t+n-1)}{n!}\nabla^n f_n = \sum_{k=0}^{n} \binom{t+k-1}{k}\nabla^k f_n.
+\]</div>
+<p><strong>快速自检</strong>：当 <span class="arithmatex">\(x = x_{n-1}\)</span> 即 <span class="arithmatex">\(t = -1\)</span> 时，<span class="arithmatex">\(k=0,1\)</span> 两项之和为 <span class="arithmatex">\(f_n + (-1)(f_n - f_{n-1}) = f_{n-1}\)</span>，而所有 <span class="arithmatex">\(k \ge 2\)</span> 项均含因子 <span class="arithmatex">\((t + 1) = 0\)</span> 而自动归零；若误写成降阶乘 <span class="arithmatex">\(t(t-1)\cdots(t-k+1)\)</span>，在 <span class="arithmatex">\(t=-1\)</span> 处 <span class="arithmatex">\(k=2\)</span> 项为 <span class="arithmatex">\(\frac{(-1)(-2)}{2}\nabla^2 f_n = \nabla^2 f_n \ne 0\)</span>，明显违背插值条件。</p>
+<h3 id="46-hermite-26">4.6 Hermite 插值公式与两点三次余项的证明（定理 2.6）</h3>
+<p><strong>第 1 步（存在性与基函数验证）</strong>：记 <span class="arithmatex">\(\alpha_k(x) = [1 - 2\ell'_k(x_k)(x - x_k)]\ell_k^2(x)\)</span> 与 <span class="arithmatex">\(\beta_k(x) = (x - x_k)\ell_k^2(x)\)</span>。因 <span class="arithmatex">\(\deg \ell_k = n\)</span>，故 <span class="arithmatex">\(\deg \ell_k^2 = 2n\)</span>，从而 <span class="arithmatex">\(\alpha_k, \beta_k \in \mathcal{P}_{2n+1}\)</span>。利用 <span class="arithmatex">\(\ell_k(x_j) = \delta_{kj}\)</span>，逐项验证函数值与一阶导数值：</p>
+<ol>
+<li><strong>函数值</strong>：<ul>
+<li>对 <span class="arithmatex">\(\alpha_k\)</span>：<span class="arithmatex">\(\alpha_k(x_k) = [1 - 0]\cdot 1^2 = 1\)</span>；对 <span class="arithmatex">\(j \ne k\)</span>，因 <span class="arithmatex">\(\ell_k(x_j) = 0\)</span>，故 <span class="arithmatex">\(\alpha_k(x_j) = 0\)</span>。即 <span class="arithmatex">\(\alpha_k(x_j) = \delta_{kj}\)</span>。</li>
+<li>对 <span class="arithmatex">\(\beta_k\)</span>：<span class="arithmatex">\(\beta_k(x_k) = 0 \cdot 1^2 = 0\)</span>；对 <span class="arithmatex">\(j \ne k\)</span>，因 <span class="arithmatex">\(\ell_k(x_j) = 0\)</span>，故 <span class="arithmatex">\(\beta_k(x_j) = 0\)</span>。即 <span class="arithmatex">\(\beta_k(x_j) = 0\)</span>。</li>
+</ul>
+</li>
+<li>
+<p><strong>一阶导数值</strong>：分别对 <span class="arithmatex">\(\alpha_k, \beta_k\)</span> 使用乘积法则求导：</p>
+<div class="arithmatex">\[
+\alpha'_k(x) = -2\ell'_k(x_k)\ell_k^2(x) + \bigl[1 - 2\ell'_k(x_k)(x - x_k)\bigr]\cdot 2\ell_k(x)\ell'_k(x),
+\]</div>
+<div class="arithmatex">\[
+\beta'_k(x) = \ell_k^2(x) + 2(x - x_k)\ell_k(x)\ell'_k(x).
+\]</div>
+<ul>
+<li>当 <span class="arithmatex">\(j \ne k\)</span> 时，每项均含因子 <span class="arithmatex">\(\ell_k(x_j) = 0\)</span>，故 <span class="arithmatex">\(\alpha'_k(x_j) = 0\)</span>、<span class="arithmatex">\(\beta'_k(x_j) = 0\)</span>。</li>
+<li>
+<p>当 <span class="arithmatex">\(j = k\)</span> 时，代入 <span class="arithmatex">\(\ell_k(x_k) = 1\)</span> 及 <span class="arithmatex">\(x_k - x_k = 0\)</span>：</p>
+<div class="arithmatex">\[
+\alpha'_k(x_k) = -2\ell'_k(x_k)\cdot 1 + 1\cdot 2\cdot 1\cdot \ell'_k(x_k) = 0, \qquad \beta'_k(x_k) = 1^2 + 0 = 1.
+\]</div>
+</li>
+</ul>
+<p>即 <span class="arithmatex">\(\alpha'_k(x_j) = 0\)</span>、<span class="arithmatex">\(\beta'_k(x_j) = \delta_{kj}\)</span>。</p>
+</li>
+</ol>
+<p>因此 <span class="arithmatex">\(H_{2n+1}(x) = \sum_{k=0}^n [f(x_k)\alpha_k(x) + f'(x_k)\beta_k(x)] \in \mathcal{P}_{2n+1}\)</span> 满足所有 <span class="arithmatex">\(2n+2\)</span> 个 Hermite 插值条件。</p>
+<p><strong>第 2 步（唯一性）</strong>：设 <span class="arithmatex">\(p, q \in \mathcal{P}_{2n+1}\)</span> 均满足定义 2.5 的插值条件，令 <span class="arithmatex">\(d(x) = p(x) - q(x) \in \mathcal{P}_{2n+1}\)</span>。则对每个 <span class="arithmatex">\(k = 0, \dots, n\)</span>，有 <span class="arithmatex">\(d(x_k) = 0\)</span> 且 <span class="arithmatex">\(d'(x_k) = 0\)</span>，即每个 <span class="arithmatex">\(x_k\)</span> 至少为 <span class="arithmatex">\(d(x)\)</span> 的二重根。因 <span class="arithmatex">\(n+1\)</span> 个节点互异，<span class="arithmatex">\(d(x)\)</span> 可被 <span class="arithmatex">\(\prod_{k=0}^n (x - x_k)^2 = \omega_{n+1}^2(x)\)</span> 整除。但 <span class="arithmatex">\(\deg \omega_{n+1}^2 = 2n+2 &gt; 2n+1 \ge \deg d\)</span>，故必有 <span class="arithmatex">\(d(x) \equiv 0\)</span>，即 <span class="arithmatex">\(p(x) \equiv q(x)\)</span>。</p>
+<p><strong>两点三次情形的特化</strong>：取 <span class="arithmatex">\(n=1\)</span>，此时 <span class="arithmatex">\(\ell_0(x) = \frac{x-x_1}{x_0-x_1}\)</span>，<span class="arithmatex">\(\ell_1(x) = \frac{x-x_0}{x_1-x_0}\)</span>，<span class="arithmatex">\(\ell'_0(x_0) = \frac{1}{x_0-x_1}\)</span>，<span class="arithmatex">\(\ell'_1(x_1) = \frac{1}{x_1-x_0}\)</span>，于是</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\alpha_0(x) &amp;= \left(1 + 2\frac{x - x_0}{x_1 - x_0}\right)\left(\frac{x - x_1}{x_0 - x_1}\right)^2, &amp; \beta_0(x) &amp;= (x - x_0)\left(\frac{x - x_1}{x_0 - x_1}\right)^2, \\
+\alpha_1(x) &amp;= \left(1 + 2\frac{x - x_1}{x_0 - x_1}\right)\left(\frac{x - x_0}{x_1 - x_0}\right)^2, &amp; \beta_1(x) &amp;= (x - x_1)\left(\frac{x - x_0}{x_1 - x_0}\right)^2.
+\end{aligned}
+\]</div>
+<p>此外，利用定义 2.3 的重节点差商，也可把 <span class="arithmatex">\(H_3(x)\)</span> 等价写成 Newton 重节点形式：</p>
+<div class="arithmatex">\[
+H_3(x) = f[x_0] + f[x_0, x_0](x - x_0) + f[x_0, x_0, x_1](x - x_0)^2 + f[x_0, x_0, x_1, x_1](x - x_0)^2(x - x_1),
+\]</div>
+<p>其中 <span class="arithmatex">\(f[x_0, x_0] = f'(x_0)\)</span>，<span class="arithmatex">\(f[x_0, x_1, x_1]\)</span> 中 <span class="arithmatex">\(f[x_1, x_1] = f'(x_1)\)</span>。验算其满足 <span class="arithmatex">\(H_3(x_0)=f(x_0)\)</span>、<span class="arithmatex">\(H_3'(x_0)=f'(x_0)\)</span> 及 <span class="arithmatex">\(H_3(x_1)=f(x_1)\)</span>、<span class="arithmatex">\(H_3'(x_1)=f'(x_1)\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(H_3(x_1) = f(x_0) + f'(x_0)(x_1-x_0) + \bigl(f[x_0,x_1]-f'(x_0)\bigr)(x_1-x_0) + 0 = f(x_0) + f[x_0,x_1](x_1-x_0) = f(x_1)\)</span>；</li>
+<li><span class="arithmatex">\(H_3'(x_1) = f'(x_0) + 2f[x_0,x_0,x_1](x_1-x_0) + f[x_0,x_0,x_1,x_1](x_1-x_0)^2\)</span>，而 <span class="arithmatex">\(f[x_0,x_0,x_1,x_1](x_1-x_0) = f[x_0,x_1,x_1] - f[x_0,x_0,x_1]\)</span>，故 <span class="arithmatex">\(H_3'(x_1) = f'(x_0) + \bigl(f[x_0,x_0,x_1] + f[x_0,x_1,x_1]\bigr)(x_1-x_0) = f'(x_0) + \bigl(f[x_0,x_1]-f'(x_0)\bigr) + \bigl(f'(x_1)-f[x_0,x_1]\bigr) = f'(x_1)\)</span>。</li>
+</ul>
+<p><strong>第 3 步（两点三次 Hermite 余项的证明）</strong>：若 <span class="arithmatex">\(x = x_0\)</span> 或 <span class="arithmatex">\(x = x_1\)</span>，等式左右两边均为 <span class="arithmatex">\(0\)</span>，成立。现固定 <span class="arithmatex">\(x \in [a,b] \setminus \{x_0, x_1\}\)</span>（不妨设 <span class="arithmatex">\(x_0 &lt; x_1\)</span>），定义</p>
+<div class="arithmatex">\[
+K = \frac{f(x) - H_3(x)}{(x - x_0)^2(x - x_1)^2}, \qquad F(t) = f(t) - H_3(t) - K(t - x_0)^2(t - x_1)^2.
+\]</div>
+<p>逐步清点互异零点（不依赖重根口算）：</p>
+<ol>
+<li><span class="arithmatex">\(F(x_0) = F(x_1) = F(x) = 0\)</span>，这是 <span class="arithmatex">\([a,b]\)</span> 中 <span class="arithmatex">\(3\)</span> 个互异零点。因 <span class="arithmatex">\(f \in C^3[a,b]\)</span>，<span class="arithmatex">\(F \in C^3[a,b]\)</span>，对这 <span class="arithmatex">\(3\)</span> 个点形成的 <span class="arithmatex">\(2\)</span> 个闭区间分别使用 Rolle 定理，得到 <span class="arithmatex">\(F'\)</span> 的 <span class="arithmatex">\(2\)</span> 个互异零点 <span class="arithmatex">\(c_1, c_2\)</span>，它们均严格位于相邻节点之间（故 <span class="arithmatex">\(c_1, c_2 \notin \{x_0, x_1\}\)</span>）。</li>
+<li>又直接求导得 <span class="arithmatex">\(F'(x_0) = f'(x_0) - H'_3(x_0) - 0 = 0\)</span>，<span class="arithmatex">\(F'(x_1) = f'(x_1) - H'_3(x_1) - 0 = 0\)</span>。与 <span class="arithmatex">\(c_1, c_2\)</span> 合并，<span class="arithmatex">\(F'\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上至少有 <span class="arithmatex">\(4\)</span> 个<strong>互异</strong>零点（<span class="arithmatex">\(x_0, x_1, c_1, c_2\)</span>）。</li>
+<li>依次对 <span class="arithmatex">\(F', F''\)</span> 使用 Rolle 定理（用到 <span class="arithmatex">\(f \in C^3[a,b]\)</span>）：<span class="arithmatex">\(F''\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内至少有 <span class="arithmatex">\(3\)</span> 个互异零点，<span class="arithmatex">\(F'''\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内至少有 <span class="arithmatex">\(2\)</span> 个互异零点。</li>
+<li>最后对 <span class="arithmatex">\(F'''\)</span> 在这两个零点构成的闭区间（已包含于 <span class="arithmatex">\((a,b)\)</span> 内）上使用 Rolle 定理（此处<strong>恰用到 <span class="arithmatex">\(f^{(4)}\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内存在</strong>），存在 <span class="arithmatex">\(\xi \in (a,b)\)</span> 使得 <span class="arithmatex">\(F^{(4)}(\xi) = 0\)</span>。</li>
+</ol>
+<p>因 <span class="arithmatex">\(H_3 \in \mathcal{P}_3 \implies H_3^{(4)} \equiv 0\)</span>，且 <span class="arithmatex">\((t-x_0)^2(t-x_1)^2 = t^4 + (\text{低次项}) \implies \frac{d^4}{dt^4}[(t-x_0)^2(t-x_1)^2] = 4!\)</span>，故</p>
+<div class="arithmatex">\[
+0 = F^{(4)}(\xi) = f^{(4)}(\xi) - K\cdot 4! \implies K = \frac{f^{(4)}(\xi)}{4!},
+\]</div>
+<p>代回即得 <span class="arithmatex">\(f(x) - H_3(x) = \frac{f^{(4)}(\xi)}{4!}(x - x_0)^2(x - x_1)^2\)</span>。</p>
+<p><strong>与第四章 Gauss 求积余项的衔接</strong>：完全相同的 Rolle 论证可推广到一般 <span class="arithmatex">\(n+1\)</span> 个互异节点：若 <span class="arithmatex">\(f \in C^{2n+1}[a,b]\)</span> 且 <span class="arithmatex">\(f^{(2n+2)}\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 存在，则 <span class="arithmatex">\(H_{2n+1}\)</span> 的余项为</p>
+<div class="arithmatex">\[
+f(x) - H_{2n+1}(x) = \frac{f^{(2n+2)}(\xi(x))}{(2n+2)!}\,\omega_{n+1}^2(x).
+\]</div>
+<p>在第四章构造 <span class="arithmatex">\(n\)</span> 点带权 Gauss 求积公式 <span class="arithmatex">\(\int_a^b \rho(x)f(x)\,dx \approx \sum_{k=1}^n A_k f(x_k)\)</span>（权函数 <span class="arithmatex">\(\rho(x) \ge 0\)</span>）时，正是对这 <span class="arithmatex">\(n\)</span> 个 Gauss 节点做 <span class="arithmatex">\(2n-1\)</span> 次 Hermite 插值 <span class="arithmatex">\(H_{2n-1}\)</span>——由于求积公式对 <span class="arithmatex">\(\mathcal{P}_{2n-1}\)</span> 精确且 <span class="arithmatex">\(\int_a^b \rho(x)\beta_k(x)\,dx = 0\)</span>，求积误差化为 <span class="arithmatex">\(\int_a^b \rho(x)\frac{f^{(2n)}(\xi(x))}{(2n)!}\omega_n^2(x)\,dx\)</span>；因为 <span class="arithmatex">\(\rho(x)\omega_n^2(x) \ge 0\)</span> 不变号，应用积分第一中值定理即可得到第四章的 Gauss 求积余项 <span class="arithmatex">\(\frac{f^{(2n)}(\eta)}{(2n)!}\int_a^b \rho(x)\omega_n^2(x)\,dx\)</span>。</p>
+<h3 id="47-27">4.7 样条空间维数公式的证明（定理 2.7）</h3>
+<p>仅靠“分段自由度总数减去约束个数”不足以排除约束方程可能线性相关，下面利用<strong>截断幂基（truncated power basis）</strong>严格给出 <span class="arithmatex">\(\mathrm{Sp}(k; M; \Delta)\)</span> 的一组基并计数。</p>
+<p>对整数 <span class="arithmatex">\(r \ge 0\)</span> 与实数 <span class="arithmatex">\(t\)</span>，定义截断幂函数</p>
+<div class="arithmatex">\[
+(x - t)_+^r = \begin{cases}
+(x - t)^r, &amp; x \ge t, \\
+0, &amp; x &lt; t.
+\end{cases}
+\]</div>
+<p>（当 <span class="arithmatex">\(r = 0\)</span> 时约定 <span class="arithmatex">\(0^0 = 1\)</span>，使 <span class="arithmatex">\((x-t)_+^0\)</span> 在 <span class="arithmatex">\(x=t\)</span> 处右连续。）考虑函数族 <span class="arithmatex">\(\mathcal{B}\)</span>，它由以下两部分组成：</p>
+<ul>
+<li>单项式：<span class="arithmatex">\(1, x, x^2, \dots, x^k\)</span>（共 <span class="arithmatex">\(k+1\)</span> 个）；</li>
+<li>对每个内节点 <span class="arithmatex">\(x_i\)</span>（<span class="arithmatex">\(i = 1, \dots, n-1\)</span>），截断幂函数 <span class="arithmatex">\((x - x_i)_+^r\)</span>，其中 <span class="arithmatex">\(r\)</span> 取遍 <span class="arithmatex">\(k - m_i + 1, \dots, k\)</span>（共 <span class="arithmatex">\(m_i\)</span> 个）。</li>
+</ul>
+<p><span class="arithmatex">\(\mathcal{B}\)</span> 的元素总数为</p>
+<div class="arithmatex">\[
+(k + 1) + \sum_{i=1}^{n-1} m_i = (k+1) + \sum_{i=1}^{n-1}\bigl[(k+1) - (k - m_i + 1)\bigr] = n(k+1) - \sum_{i=1}^{n-1}(k - m_i + 1).
+\]</div>
+<p><strong>第 1 步（<span class="arithmatex">\(\mathcal{B} \subset \mathrm{Sp}(k; M; \Delta)\)</span>）</strong>：单项式 <span class="arithmatex">\(x^j\)</span>（<span class="arithmatex">\(0 \le j \le k\)</span>）在 <span class="arithmatex">\([a,b]\)</span> 上属于 <span class="arithmatex">\(C^\infty\)</span> 且在每个 <span class="arithmatex">\(e_l\)</span> 上属于 <span class="arithmatex">\(\mathcal{P}_k\)</span>。对任意 <span class="arithmatex">\(i \in \{1,\dots,n-1\}\)</span> 与 <span class="arithmatex">\(r \in \{k - m_i + 1, \dots, k\}\)</span>：<span class="arithmatex">\((x-x_i)_+^r\)</span> 在 <span class="arithmatex">\(e_l\)</span> 上为 <span class="arithmatex">\(0\)</span>（<span class="arithmatex">\(l \le i\)</span>）或 <span class="arithmatex">\((x-x_i)^r \in \mathcal{P}_k\)</span>（<span class="arithmatex">\(l \ge i+1\)</span>）；在 <span class="arithmatex">\(x_j\)</span>（<span class="arithmatex">\(j \ne i\)</span>）附近无穷次可微；在 <span class="arithmatex">\(x_i\)</span> 处，若 <span class="arithmatex">\(r \ge 1\)</span>，其 <span class="arithmatex">\(0, 1, \dots, r-1\)</span> 阶左右导数全为 <span class="arithmatex">\(0\)</span>，故属于 <span class="arithmatex">\(C^{r-1}(x_i) \subseteq C^{k-m_i}(x_i)\)</span>（因 <span class="arithmatex">\(r - 1 \ge k - m_i\)</span>）；若 <span class="arithmatex">\(m_i = k+1\)</span> 且 <span class="arithmatex">\(r=0\)</span>，该节点不要求连续性。故 <span class="arithmatex">\(\mathcal{B} \subset \mathrm{Sp}(k; M; \Delta)\)</span>。</p>
+<p><strong>第 2 步（张成性）</strong>：任取 <span class="arithmatex">\(s \in \mathrm{Sp}(k; M; \Delta)\)</span>，记 <span class="arithmatex">\(s_l = s\rvert_{e_l} \in \mathcal{P}_k\)</span>（<span class="arithmatex">\(l=1,\dots,n\)</span>）。首先将 <span class="arithmatex">\(s_1\)</span> 写为 <span class="arithmatex">\(s_1(x) = \sum_{r=0}^k c_r x^r\)</span>。对每个内节点 <span class="arithmatex">\(x_i\)</span>（<span class="arithmatex">\(i=1,\dots,n-1\)</span>），将多项式 <span class="arithmatex">\(s_{i+1}(x) - s_i(x) \in \mathcal{P}_k\)</span> 在 <span class="arithmatex">\(x_i\)</span> 处作 Taylor 展开：</p>
+<div class="arithmatex">\[
+s_{i+1}(x) - s_i(x) = \sum_{r=0}^{k} \frac{s_{i+1}^{(r)}(x_i) - s_i^{(r)}(x_i)}{r!}(x - x_i)^r.
+\]</div>
+<p>因 <span class="arithmatex">\(s \in C^{k-m_i}(x_i)\)</span>，所有满足 <span class="arithmatex">\(0 \le r \le k - m_i\)</span> 的系数均为 <span class="arithmatex">\(0\)</span>（当 <span class="arithmatex">\(m_i = k+1\)</span> 时无此消去）。记 <span class="arithmatex">\(d_{i,r} = \frac{s_{i+1}^{(r)}(x_i) - s_i^{(r)}(x_i)}{r!}\)</span>，则对任意 <span class="arithmatex">\(l \in \{1, \dots, n\}\)</span> 及 <span class="arithmatex">\(x \in e_l\)</span>（若某节点 <span class="arithmatex">\(m_i = k+1\)</span> 导致分段跳跃，按半开区间 <span class="arithmatex">\([x_{l-1}, x_l)\)</span> 并在 <span class="arithmatex">\(x_n\)</span> 取闭），裂项相加 <span class="arithmatex">\(s_l = s_1 + \sum_{i=1}^{l-1}(s_{i+1} - s_i)\)</span> 即得</p>
+<div class="arithmatex">\[
+s(x) = \sum_{r=0}^{k} c_r x^r + \sum_{i=1}^{n-1}\sum_{r=k-m_i+1}^{k} d_{i,r}(x - x_i)_+^r.
+\]</div>
+<p>故 <span class="arithmatex">\(\mathrm{span}(\mathcal{B}) = \mathrm{Sp}(k; M; \Delta)\)</span>。</p>
+<p><strong>第 3 步（线性无关性）</strong>：设某线性组合恒为零：</p>
+<div class="arithmatex">\[
+\sum_{r=0}^{k} c_r x^r + \sum_{i=1}^{n-1}\sum_{r=k-m_i+1}^{k} d_{i,r}(x - x_i)_+^r \equiv 0.
+\]</div>
+<ul>
+<li>在开区间 <span class="arithmatex">\((x_0, x_1)\)</span> 上，所有 <span class="arithmatex">\((x - x_i)_+^r\)</span> 均为 <span class="arithmatex">\(0\)</span>，于是 <span class="arithmatex">\(\sum_{r=0}^k c_r x^r = 0\)</span> 在 <span class="arithmatex">\((x_0, x_1)\)</span> 上恒成立。非零多项式只有有限个根，故 <span class="arithmatex">\(c_0 = c_1 = \dots = c_k = 0\)</span>。</li>
+<li>
+<p>按 <span class="arithmatex">\(i = 1, 2, \dots, n-1\)</span> 归纳：假设已证 <span class="arithmatex">\(d_{p,r} = 0\)</span>（对一切 <span class="arithmatex">\(p &lt; i\)</span> 及对应 <span class="arithmatex">\(r\)</span>）。在开区间 <span class="arithmatex">\((x_i, x_{i+1})\)</span> 上，编号 <span class="arithmatex">\(p &gt; i\)</span> 的截断幂项仍全为 <span class="arithmatex">\(0\)</span>，故等式化简为</p>
+<div class="arithmatex">\[
+\sum_{r=k-m_i+1}^{k} d_{i,r}(x - x_i)^r = 0, \qquad x \in (x_i, x_{i+1}).
+\]</div>
+<p>此多项式在非退化开区间上恒为零，故其全部系数 <span class="arithmatex">\(d_{i,r} = 0\)</span>（<span class="arithmatex">\(r = k-m_i+1, \dots, k\)</span>）。</p>
+</li>
+</ul>
+<p>由归纳法，全部系数必为 <span class="arithmatex">\(0\)</span>，从而 <span class="arithmatex">\(\mathcal{B}\)</span> 线性无关，构成 <span class="arithmatex">\(\mathrm{Sp}(k; M; \Delta)\)</span> 的一组基。其维数即 <span class="arithmatex">\(\lvert \mathcal{B}\rvert = n(k+1) - \sum_{i=1}^{n-1}(k - m_i + 1) = k+1+\sum_{i=1}^{n-1}m_i\)</span>。</p>
+<p>当内节点连续性约束个数统一为 <span class="arithmatex">\(m_c = k - m_i + 1\)</span> 时，求和化为 <span class="arithmatex">\((n-1)m_c\)</span>，即得 <span class="arithmatex">\(n(k+1) - (n-1)m_c\)</span>。三次样条 <span class="arithmatex">\(\mathrm{Sp}(3;\Delta)\)</span> 对应 <span class="arithmatex">\(k=3, m_c=3\)</span>，故 <span class="arithmatex">\(\dim \mathrm{Sp}(3;\Delta) = 4n - 3(n-1) = n+3\)</span>。（关于配合 I/II/III 型边界条件后解的存在唯一性，将在 4.11 节通过系数矩阵严格对角占优严格证明。）</p>
+<h3 id="48-hermite-28">4.8 分段三次 Hermite 插值一致误差界的证明（定理 2.8）</h3>
+<p>在每个子区间 <span class="arithmatex">\(e_i = [x_{i-1}, x_i]\)</span>（<span class="arithmatex">\(i = 1, \dots, n\)</span>）上，<span class="arithmatex">\(H\rvert_{e_i} \in \mathcal{P}_3\)</span> 满足 <span class="arithmatex">\(H(x_{i-1}) = f(x_{i-1})\)</span>、<span class="arithmatex">\(H(x_i) = f(x_i)\)</span>、<span class="arithmatex">\(H'(x_{i-1}) = f'(x_{i-1})\)</span>、<span class="arithmatex">\(H'(x_i) = f'(x_i)\)</span>，即 <span class="arithmatex">\(H\rvert_{e_i}\)</span> 是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(e_i\)</span> 上的唯一两点三次 Hermite 插值多项式（由定理 2.6）。若将 <span class="arithmatex">\(s = \frac{x - x_{i-1}}{h_i} \in [0,1]\)</span>，利用参考函数 <span class="arithmatex">\(\phi_0(s) = (1+2s)(1-s)^2\)</span>、<span class="arithmatex">\(\phi_1(s) = s(1-s)^2\)</span>，局部显式表达式为</p>
+<div class="arithmatex">\[
+H(x) = f(x_{i-1})\phi_0(s) + f(x_i)\phi_0(1-s) + h_i f'(x_{i-1})\phi_1(s) - h_i f'(x_i)\phi_1(1-s), \qquad x \in e_i.
+\]</div>
+<p>由 <span class="arithmatex">\(f \in C^4[a,b]\)</span>，在每个 <span class="arithmatex">\(e_i\)</span> 上应用定理 2.6 第 2 项：对任意 <span class="arithmatex">\(x \in e_i\)</span>，存在 <span class="arithmatex">\(\xi_i \in (x_{i-1}, x_i)\)</span> 使得</p>
+<div class="arithmatex">\[
+f(x) - H(x) = \frac{f^{(4)}(\xi_i)}{4!}(x - x_{i-1})^2(x - x_i)^2.
+\]</div>
+<p>两端取绝对值（<strong>务必对 <span class="arithmatex">\(f^{(4)}(\xi_i)\)</span> 加绝对值</strong>，因 <span class="arithmatex">\(f^{(4)}(\xi_i)\)</span> 可正可负）：</p>
+<div class="arithmatex">\[
+\lvert f(x) - H(x) \rvert = \frac{\lvert f^{(4)}(\xi_i) \rvert}{24}\,(x - x_{i-1})^2(x_i - x)^2.
+\]</div>
+<p>下面精确求非负函数 <span class="arithmatex">\(g(x) = (x - x_{i-1})^2(x_i - x)^2\)</span> 在 <span class="arithmatex">\([x_{i-1}, x_i]\)</span> 上的最大值。由算术-几何平均不等式（因 <span class="arithmatex">\(x - x_{i-1} \ge 0\)</span>，<span class="arithmatex">\(x_i - x \ge 0\)</span>）：</p>
+<div class="arithmatex">\[
+(x - x_{i-1})(x_i - x) \le \left(\frac{(x - x_{i-1}) + (x_i - x)}{2}\right)^2 = \left(\frac{h_i}{2}\right)^2 = \frac{h_i^2}{4},
+\]</div>
+<p>且当且仅当 <span class="arithmatex">\(x = \frac{x_{i-1} + x_i}{2}\)</span> 时取等号。两端平方得</p>
+<div class="arithmatex">\[
+\max_{x \in e_i}\,(x - x_{i-1})^2(x - x_i)^2 = \left(\frac{h_i^2}{4}\right)^2 = \frac{h_i^4}{16}.
+\]</div>
+<p>代入绝对值不等式，并利用 <span class="arithmatex">\(h_i \le h\)</span>、<span class="arithmatex">\(24 \times 16 = 384\)</span> 及 <span class="arithmatex">\(\lvert f^{(4)}(\xi_i) \rvert \le \max_{t \in [a,b]} \lvert f^{(4)}(t) \rvert\)</span>，得</p>
+<div class="arithmatex">\[
+\lvert f(x) - H(x) \rvert \le \frac{h_i^4}{24 \times 16}\max_{t \in e_i}\lvert f^{(4)}(t) \rvert \le \frac{h^4}{384}\max_{t \in [a,b]}\lvert f^{(4)}(t) \rvert.
+\]</div>
+<p>因右端不依赖于子区间下标 <span class="arithmatex">\(i\)</span> 及点 <span class="arithmatex">\(x\)</span>，该上界对一切 <span class="arithmatex">\(x \in [a,b]\)</span> 一致成立。</p>
+<p>（对比附注：分段线性插值 <span class="arithmatex">\(s \in \mathrm{Sp}(1;\Delta)\)</span> 若 <span class="arithmatex">\(f \in C^2[a,b]\)</span>，在 <span class="arithmatex">\(e_i\)</span> 上由定理 2.2 得 <span class="arithmatex">\(\lvert f(x) - s(x) \rvert = \frac{\lvert f''(\xi_i)\rvert}{2}(x - x_{i-1})(x_i - x) \le \frac{h^2}{8}\max_{t \in [a,b]}\lvert f''(t)\rvert\)</span>，仅具 <span class="arithmatex">\(O(h^2)\)</span> 阶收敛；而分段三次 Hermite 具 <span class="arithmatex">\(O(h^4)\)</span> 阶一致收敛，但需要额外提供各节点导数值 <span class="arithmatex">\(f'(x_i)\)</span>。）</p>
+<h3 id="49-i-29">4.9 I 型三次样条最小曲率与最佳逼近性质的证明（定理 2.9）</h3>
+<p><strong>第 1 步（证明性质 1：最小曲率）</strong>：任取 <span class="arithmatex">\(g \in C^2[a,b]\)</span> 满足 <span class="arithmatex">\(g(x_i) = f(x_i)\)</span>（<span class="arithmatex">\(i=0,\dots,n\)</span>）及 <span class="arithmatex">\(g'(x_0) = f'(x_0)\)</span>、<span class="arithmatex">\(g'(x_n) = f'(x_n)\)</span>。令 <span class="arithmatex">\(w(x) = g(x) - S(x)\)</span>，则 <span class="arithmatex">\(w \in C^2[a,b]\)</span> 且满足</p>
+<div class="arithmatex">\[
+w(x_i) = 0 \quad (i = 0, 1, \dots, n), \qquad w'(x_0) = w'(x_n) = 0.
+\]</div>
+<p>将目标积分按剖分 <span class="arithmatex">\(\Delta\)</span> 拆成 <span class="arithmatex">\(n\)</span> 段，并在每段上做一次分部积分（因 <span class="arithmatex">\(S\rvert_{e_i} \in \mathcal{P}_3\)</span>，故 <span class="arithmatex">\(S''\)</span> 在 <span class="arithmatex">\(e_i\)</span> 上光滑，<span class="arithmatex">\(w' \in C^1[e_i]\)</span>）：</p>
+<div class="arithmatex">\[
+\int_a^b S''(x)\,w''(x)\,dx = \sum_{i=1}^{n} \int_{x_{i-1}}^{x_i} S''(x)\,w''(x)\,dx = \sum_{i=1}^{n} \Bigl[ S''(x)\,w'(x) \Bigr]_{x_{i-1}}^{x_i} - \sum_{i=1}^{n} \int_{x_{i-1}}^{x_i} S'''(x)\,w'(x)\,dx.
+\]</div>
+<p>分别处理这两项：</p>
+<ul>
+<li>
+<p><strong>第一项（裂项相消）</strong>：因 <span class="arithmatex">\(S \in C^2[a,b]\)</span> 且 <span class="arithmatex">\(w \in C^1[a,b]\)</span>，乘积 <span class="arithmatex">\(S''(x)w'(x)\)</span> 在每个内节点 <span class="arithmatex">\(x_1, \dots, x_{n-1}\)</span> 处连续，故相邻两段的端点值一正一负精确抵消，只剩两端点：</p>
+<div class="arithmatex">\[
+\sum_{i=1}^{n} \Bigl[ S''(x)\,w'(x) \Bigr]_{x_{i-1}}^{x_i} = S''(x_n)\,w'(x_n) - S''(x_0)\,w'(x_0) = 0,
+\]</div>
+<p>其中最后一步<strong>用到了 I 型边界条件</strong> <span class="arithmatex">\(w'(x_0) = w'(x_n) = 0\)</span>。
+- <strong>第二项（分段常值三阶导）</strong>：在每个子区间 <span class="arithmatex">\(e_i\)</span> 上，<span class="arithmatex">\(S\rvert_{e_i}\)</span> 为三次多项式，故 <span class="arithmatex">\(S'''(x)\rvert_{e_i} \equiv c_i\)</span> 为常数，可以提到积分号外：</p>
+<div class="arithmatex">\[
+\sum_{i=1}^{n} \int_{x_{i-1}}^{x_i} S'''(x)\,w'(x)\,dx = \sum_{i=1}^{n} c_i \int_{x_{i-1}}^{x_i} w'(x)\,dx = \sum_{i=1}^{n} c_i \bigl[w(x_i) - w(x_{i-1})\bigr] = 0,
+\]</div>
+<p>其中最后一步用到了插值条件 <span class="arithmatex">\(w(x_i) = 0\)</span>（<span class="arithmatex">\(i = 0, \dots, n\)</span>）。</p>
+</li>
+</ul>
+<p>两项均为 <span class="arithmatex">\(0\)</span>，于是正交性成立：</p>
+<div class="arithmatex">\[
+\int_a^b S''(x)\bigl(g''(x) - S''(x)\bigr)\,dx = 0.
+\]</div>
+<p>将 <span class="arithmatex">\(g'' = S'' + (g'' - S'')\)</span> 平方展开并利用上述正交性：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\int_a^b [g''(x)]^2\,dx &amp;= \int_a^b [S''(x)]^2\,dx + 2\int_a^b S''(x)\bigl(g''(x) - S''(x)\bigr)\,dx + \int_a^b [g''(x) - S''(x)]^2\,dx \\
+&amp;= \int_a^b [S''(x)]^2\,dx + \int_a^b [g''(x) - S''(x)]^2\,dx.
+\end{aligned}
+\]</div>
+<p>由于 <span class="arithmatex">\(\int_a^b [g''(x) - S''(x)]^2\,dx \ge 0\)</span>，立即得到 <span class="arithmatex">\(\int_a^b [S''(x)]^2\,dx \le \int_a^b [g''(x)]^2\,dx\)</span>。</p>
+<p>等号成立当且仅当 <span class="arithmatex">\(\int_a^b [g''(x) - S''(x)]^2\,dx = 0\)</span>；因 <span class="arithmatex">\(g'' - S'' \in C[a,b]\)</span>，这等价于 <span class="arithmatex">\(w''(x) = g''(x) - S''(x) \equiv 0\)</span>，故 <span class="arithmatex">\(w(x) = \alpha x + \beta\)</span> 为一次函数。由 <span class="arithmatex">\(w(x_0) = w(x_n) = 0\)</span>（且 <span class="arithmatex">\(x_0 &lt; x_n\)</span>）必有 <span class="arithmatex">\(\alpha = \beta = 0\)</span>，即 <span class="arithmatex">\(g(x) \equiv S(x)\)</span>。</p>
+<p>特别地，取 <span class="arithmatex">\(g = f\)</span>（<span class="arithmatex">\(f\)</span> 自身当然满足插值与端点导数条件），移项即得</p>
+<div class="arithmatex">\[
+\int_a^b [f''(x) - S''(x)]^2\,dx = \int_a^b [f''(x)]^2\,dx - \int_a^b [S''(x)]^2\,dx.
+\]</div>
+<p>（注：同一分部积分还说明，若改为自然边界条件 <span class="arithmatex">\(S''(x_0)=S''(x_n)=0\)</span> 或周期边界条件 <span class="arithmatex">\(S''(x_0)=S''(x_n)\)</span> 且 <span class="arithmatex">\(w'(x_0)=w'(x_n)\)</span>，端点项 <span class="arithmatex">\(S''(x_n)w'(x_n)-S''(x_0)w'(x_0)\)</span> 同样为零，故自然样条在无需指定端点一阶导数的更宽函数类中也具有最小曲率性质。）</p>
+<p><strong>第 2 步（证明性质 2：对任意 <span class="arithmatex">\(g \in \mathrm{Sp}(3;\Delta)\)</span> 的最佳逼近）</strong>：记误差 <span class="arithmatex">\(e(x) = f(x) - S(x)\)</span>，它满足 <span class="arithmatex">\(e \in C^2[a,b]\)</span>、<span class="arithmatex">\(e(x_i) = 0\)</span>（<span class="arithmatex">\(i=0,\dots,n\)</span>）且 <span class="arithmatex">\(e'(x_0) = e'(x_n) = 0\)</span>。任取 <span class="arithmatex">\(g \in \mathrm{Sp}(3;\Delta)\)</span>，分段做一次分部积分：</p>
+<div class="arithmatex">\[
+\int_a^b e''(x)\,g''(x)\,dx = \sum_{i=1}^{n}\Bigl[e'(x)\,g''(x)\Bigr]_{x_{i-1}}^{x_i} - \sum_{i=1}^{n} \int_{x_{i-1}}^{x_i} e'(x)\,g'''(x)\,dx.
+\]</div>
+<p>因 <span class="arithmatex">\(g \in C^2[a,b]\)</span>、<span class="arithmatex">\(e \in C^1[a,b]\)</span>，内节点项相消，端点项为 <span class="arithmatex">\(e'(x_n)g''(x_n) - e'(x_0)g''(x_0) = 0\)</span>；因 <span class="arithmatex">\(g\rvert_{e_i} \in \mathcal{P}_3\)</span>，故 <span class="arithmatex">\(g'''\rvert_{e_i} \equiv \gamma_i\)</span> 为常数，积分项为 <span class="arithmatex">\(-\sum_{i=1}^n \gamma_i [e(x_i) - e(x_{i-1})] = 0\)</span>。因此对任意 <span class="arithmatex">\(g \in \mathrm{Sp}(3;\Delta)\)</span>，</p>
+<div class="arithmatex">\[
+\int_a^b \bigl(f''(x) - S''(x)\bigr)\,g''(x)\,dx = 0.
+\]</div>
+<p>于是对任意 <span class="arithmatex">\(g \in \mathrm{Sp}(3;\Delta)\)</span>，因 <span class="arithmatex">\(S - g \in \mathrm{Sp}(3;\Delta)\)</span>，可将 <span class="arithmatex">\(f'' - g'' = (f'' - S'') + (S'' - g'')\)</span> 展开并利用上述正交性：</p>
+<div class="arithmatex">\[
+\int_a^b [f''(x) - g''(x)]^2\,dx = \int_a^b [f''(x) - S''(x)]^2\,dx + \int_a^b [S''(x) - g''(x)]^2\,dx \ge \int_a^b [f''(x) - S''(x)]^2\,dx.
+\]</div>
+<p>等号成立当且仅当 <span class="arithmatex">\(S''(x) - g''(x) \equiv 0\)</span>（因 <span class="arithmatex">\(S'' - g'' \in C[a,b]\)</span>），等价于 <span class="arithmatex">\(g - S \in \mathcal{P}_1\)</span>。（这也赋予了 I 型样条清晰的几何意义：在二阶导数的 <span class="arithmatex">\(L^2\)</span> 半范意义下，<span class="arithmatex">\(S\)</span> 是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathrm{Sp}(3;\Delta)\)</span> 上的正交投影。）</p>
+<h3 id="410-runge">4.10 Runge 现象与高次等距插值的发散机制</h3>
+<p>考虑光滑且解析的 <strong>Runge 函数</strong></p>
+<div class="arithmatex">\[
+f(x) = \frac{1}{1 + 25x^2}, \qquad x \in [-1, 1],
+\]</div>
+<p>在区间 <span class="arithmatex">\([-1,1]\)</span> 上取等距节点 <span class="arithmatex">\(x_k = -1 + \frac{2k}{n}\)</span>（<span class="arithmatex">\(k = 0, 1, \dots, n\)</span>），构造 <span class="arithmatex">\(n\)</span> 次 Lagrange 插值多项式 <span class="arithmatex">\(L_n(x)\)</span>。直觉上或许认为 <span class="arithmatex">\(n \to \infty\)</span> 时 <span class="arithmatex">\(L_n\)</span> 应一致收敛于 <span class="arithmatex">\(f\)</span>，但实际结果恰恰相反，下表展示了不同次数下的最大误差数值结果：</p>
+<table>
+<thead>
+<tr>
+<th>插值次数 <span class="arithmatex">\(n\)</span></th>
+<th>最大误差 <span class="arithmatex">\(\max_{x \in [-1,1]} \lvert f(x) - L_n(x) \rvert\)</span></th>
+<th>误差特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(6\)</span></td>
+<td><span class="arithmatex">\(0.6169\)</span></td>
+<td>端点附近开始出现明显偏离</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10\)</span></td>
+<td><span class="arithmatex">\(1.9156\)</span></td>
+<td>误差超过函数最大值 <span class="arithmatex">\(1\)</span>，两端剧烈震荡</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(14\)</span></td>
+<td><span class="arithmatex">\(7.1949\)</span></td>
+<td>振荡幅度随 <span class="arithmatex">\(n\)</span> 迅速放大</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(20\)</span></td>
+<td><span class="arithmatex">\(59.8223\)</span></td>
+<td>接近端点 <span class="arithmatex">\(\pm 1\)</span> 处严重发散</td>
+</tr>
+</tbody>
+</table>
+<p><strong>机制分析</strong>（结合定理 2.2 的余项公式 <span class="arithmatex">\(R_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x)\)</span>）：</p>
+<ol>
+<li><strong>节点多项式分布不均</strong>：对等距节点，<span class="arithmatex">\(\lvert \omega_{n+1}(x) \rvert\)</span> 在区间中央很小，但在靠近两端 <span class="arithmatex">\(\pm 1\)</span> 的区域急剧增大，呈波峰向边界指数增长的形态。</li>
+<li><strong>高阶导数增长过快</strong>：<span class="arithmatex">\(f(z) = \frac{1}{1 + 25z^2}\)</span> 在复平面上的极点位于 <span class="arithmatex">\(z = \pm \frac{i}{5}\)</span>，距实轴很近。由 Cauchy 积分公式可知 <span class="arithmatex">\(\frac{f^{(n+1)}(x)}{(n+1)!}\)</span> 随 <span class="arithmatex">\(n\)</span> 按指数 <span class="arithmatex">\(5^{n+1}\)</span> 级别增长，导致靠近端点处两者乘积 <span class="arithmatex">\(\limsup_{n\to\infty} \lvert R_n(x) \rvert = +\infty\)</span>。更精确的势理论分析给出临界阈值 <span class="arithmatex">\(x_c \approx 0.7267\)</span>：仅在 <span class="arithmatex">\(\lvert x \rvert &lt; x_c\)</span> 内 <span class="arithmatex">\(L_n(x) \to f(x)\)</span>，而在 <span class="arithmatex">\(x_c &lt; \lvert x \rvert \le 1\)</span> 上插值序列发散。</li>
+</ol>
+<p>这一现象表明，避免高次振荡有两条经典途径：</p>
+<ul>
+<li><strong>优化插值节点分布</strong>：保持全局多项式，但改用两端密集、中间稀疏的节点（如第三章将证明使 <span class="arithmatex">\(\max_{\lvert x \rvert \le 1}\lvert \omega_{n+1}(x)\rvert\)</span> 达到极小值 <span class="arithmatex">\(2^{-n}\)</span> 的 Chebyshev 多项式零点）；</li>
+<li><strong>固定次数、加密剖分</strong>：保持每段多项式为低次（如一次或三次），通过减小最大步长 <span class="arithmatex">\(h\)</span> 实现一致收敛，这正是分段三次 Hermite 插值（定理 2.8）与三次样条插值（4.11 节）的出发点。</li>
+</ul>
+<h3 id="411">4.11 三次样条插值的三弯矩法与系数矩阵非奇异性</h3>
+<p>给定剖分 <span class="arithmatex">\(\Delta \colon a = x_0 &lt; x_1 &lt; \dots &lt; x_n = b\)</span>、节点值 <span class="arithmatex">\(f_i = f(x_i)\)</span> 及步长 <span class="arithmatex">\(h_i = x_i - x_{i-1}\)</span>（<span class="arithmatex">\(i = 1, \dots, n\)</span>），欲求 <span class="arithmatex">\(S \in \mathrm{Sp}(3;\Delta)\)</span>。如果直接对每段设 <span class="arithmatex">\(4\)</span> 个多项式系数，共需联立 <span class="arithmatex">\(4n\)</span> 个方程。<strong>三弯矩法（three-moment method）</strong>以各节点二阶导数值（弯矩）</p>
+<div class="arithmatex">\[
+M_i = S''(x_i), \qquad i = 0, 1, \dots, n
+\]</div>
+<p>为未知量，把未知数个数从 <span class="arithmatex">\(4n\)</span> 压减到 <span class="arithmatex">\(n+1\)</span>，且方程组呈三对角结构。</p>
+<p><strong>第 1 步（由弯矩 <span class="arithmatex">\(M_i\)</span> 反推分段三次式 <span class="arithmatex">\(S_i(x)\)</span>）</strong>：在每个子区间 <span class="arithmatex">\(e_i = [x_{i-1}, x_i]\)</span> 上，<span class="arithmatex">\(S_i(x) = S\rvert_{e_i} \in \mathcal{P}_3\)</span>，故其二阶导数 <span class="arithmatex">\(S_i''(x)\)</span> 是一次线性函数，且在两端点取值 <span class="arithmatex">\(M_{i-1}\)</span> 与 <span class="arithmatex">\(M_i\)</span>。由线性插值公式，</p>
+<div class="arithmatex">\[
+S_i''(x) = M_{i-1}\,\frac{x_i - x}{h_i} + M_i\,\frac{x - x_{i-1}}{h_i}, \qquad x \in [x_{i-1}, x_i].
+\]</div>
+<p>对 <span class="arithmatex">\(x\)</span> 连续积分两次，引入两个积分常数 <span class="arithmatex">\(A_i, B_i\)</span>：</p>
+<div class="arithmatex">\[
+S_i(x) = M_{i-1}\,\frac{(x_i - x)^3}{6h_i} + M_i\,\frac{(x - x_{i-1})^3}{6h_i} + A_i(x_i - x) + B_i(x - x_{i-1}).
+\]</div>
+<p>代入插值条件 <span class="arithmatex">\(S_i(x_{i-1}) = f_{i-1}\)</span> 与 <span class="arithmatex">\(S_i(x_i) = f_i\)</span>：</p>
+<div class="arithmatex">\[
+\frac{M_{i-1} h_i^2}{6} + A_i h_i = f_{i-1} \implies A_i = \frac{f_{i-1}}{h_i} - \frac{M_{i-1} h_i}{6},
+\]</div>
+<div class="arithmatex">\[
+\frac{M_i h_i^2}{6} + B_i h_i = f_i \implies B_i = \frac{f_i}{h_i} - \frac{M_i h_i}{6}.
+\]</div>
+<p>代回得到用弯矩表达的分段三次样条通式（此时函数值连续与二阶导连续均已自动满足）：</p>
+<div class="arithmatex">\[
+S_i(x) = M_{i-1}\frac{(x_i - x)^3}{6h_i} + M_i\frac{(x - x_{i-1})^3}{6h_i} + \left(f_{i-1} - \frac{M_{i-1} h_i^2}{6}\right)\frac{x_i - x}{h_i} + \left(f_i - \frac{M_i h_i^2}{6}\right)\frac{x - x_{i-1}}{h_i}.
+\]</div>
+<p><strong>第 2 步（由内节点一阶导数连续导出三弯矩方程）</strong>：对 <span class="arithmatex">\(S_i(x)\)</span> 求一阶导数：</p>
+<div class="arithmatex">\[
+S_i'(x) = -M_{i-1}\frac{(x_i - x)^2}{2h_i} + M_i\frac{(x - x_{i-1})^2}{2h_i} + \frac{f_i - f_{i-1}}{h_i} - \frac{h_i}{6}(M_i - M_{i-1}).
+\]</div>
+<p>分别计算区间 <span class="arithmatex">\(e_i\)</span> 右端点与区间 <span class="arithmatex">\(e_{i+1}\)</span> 左端点的单侧导数：</p>
+<div class="arithmatex">\[
+S_i'(x_i^-) = \frac{h_i}{2}M_i + \frac{f_i - f_{i-1}}{h_i} - \frac{h_i}{6}(M_i - M_{i-1}) = \frac{h_i}{6}M_{i-1} + \frac{h_i}{3}M_i + \frac{f_i - f_{i-1}}{h_i},
+\]</div>
+<div class="arithmatex">\[
+S_{i+1}'(x_i^+) = -\frac{h_{i+1}}{2}M_i + \frac{f_{i+1} - f_i}{h_{i+1}} - \frac{h_{i+1}}{6}(M_{i+1} - M_i) = -\frac{h_{i+1}}{3}M_i - \frac{h_{i+1}}{6}M_{i+1} + \frac{f_{i+1} - f_i}{h_{i+1}}.
+\]</div>
+<p>令 <span class="arithmatex">\(S_i'(x_i^-) = S_{i+1}'(x_i^+)\)</span>（<span class="arithmatex">\(i = 1, 2, \dots, n-1\)</span>），移项整理：</p>
+<div class="arithmatex">\[
+\frac{h_i}{6}M_{i-1} + \frac{h_i + h_{i+1}}{3}M_i + \frac{h_{i+1}}{6}M_{i+1} = \frac{f_{i+1} - f_i}{h_{i+1}} - \frac{f_i - f_{i-1}}{h_i}.
+\]</div>
+<p>两边同乘 <span class="arithmatex">\(\frac{6}{h_i + h_{i+1}}\)</span>，并定义</p>
+<div class="arithmatex">\[
+\mu_i = \frac{h_i}{h_i + h_{i+1}}, \qquad \lambda_i = \frac{h_{i+1}}{h_i + h_{i+1}} = 1 - \mu_i, \qquad d_i = \frac{6}{h_i + h_{i+1}}\left(\frac{f_{i+1} - f_i}{h_{i+1}} - \frac{f_i - f_{i-1}}{h_i}\right) = 6f[x_{i-1}, x_i, x_{i+1}],
+\]</div>
+<p>即得 <span class="arithmatex">\(n-1\)</span> 个<strong>内节点三弯矩方程</strong>：</p>
+<div class="arithmatex">\[
+\mu_i M_{i-1} + 2 M_i + \lambda_i M_{i+1} = d_i, \qquad i = 1, 2, \dots, n-1.
+\]</div>
+<p><strong>第 3 步（三类边界条件对应的补充方程）</strong>：</p>
+<ol>
+<li>
+<p><strong>I 型边界条件（<span class="arithmatex">\(S'(x_0) = f_0'\)</span>，<span class="arithmatex">\(S'(x_n) = f_n'\)</span>）</strong>：</p>
+<ul>
+<li>
+<p>在 <span class="arithmatex">\(x_0\)</span> 处令 <span class="arithmatex">\(S_1'(x_0^+) = f_0'\)</span>，即 <span class="arithmatex">\(-\frac{h_1}{3}M_0 - \frac{h_1}{6}M_1 + \frac{f_1 - f_0}{h_1} = f_0'\)</span>，同乘 <span class="arithmatex">\(-\frac{6}{h_1}\)</span> 得</p>
+<div class="arithmatex">\[
+2M_0 + M_1 = \frac{6}{h_1}\left(\frac{f_1 - f_0}{h_1} - f_0'\right) = 6f[x_0, x_0, x_1] =: d_0;
+\]</div>
+</li>
+<li>
+<p>在 <span class="arithmatex">\(x_n\)</span> 处令 <span class="arithmatex">\(S_n'(x_n^-) = f_n'\)</span>，即 <span class="arithmatex">\(\frac{h_n}{6}M_{n-1} + \frac{h_n}{3}M_n + \frac{f_n - f_{n-1}}{h_n} = f_n'\)</span>，同乘 <span class="arithmatex">\(\frac{6}{h_n}\)</span> 得</p>
+<div class="arithmatex">\[
+M_{n-1} + 2M_n = \frac{6}{h_n}\left(f_n' - \frac{f_n - f_{n-1}}{h_n}\right) = 6f[x_{n-1}, x_n, x_n] =: d_n.
+\]</div>
+</li>
+</ul>
+<p>联立得 <span class="arithmatex">\((n+1)\times(n+1)\)</span> 三对角方程组（矩阵记为 <span class="arithmatex">\(A_{\mathrm{I}}\)</span>）：</p>
+<div class="arithmatex">\[
+\begin{pmatrix}
+2 &amp; 1 &amp; 0 &amp; \cdots &amp; 0 \\
+\mu_1 &amp; 2 &amp; \lambda_1 &amp; \cdots &amp; 0 \\
+&amp; \ddots &amp; \ddots &amp; \ddots &amp; \\
+0 &amp; \cdots &amp; \mu_{n-1} &amp; 2 &amp; \lambda_{n-1} \\
+0 &amp; \cdots &amp; 0 &amp; 1 &amp; 2
+\end{pmatrix}
+\begin{pmatrix} M_0 \\ M_1 \\ \vdots \\ M_{n-1} \\ M_n \end{pmatrix}
+=
+\begin{pmatrix} d_0 \\ d_1 \\ \vdots \\ d_{n-1} \\ d_n \end{pmatrix}.
+\]</div>
+</li>
+<li>
+<p><strong>II 型边界条件（<span class="arithmatex">\(S''(x_0) = f_0''\)</span>，<span class="arithmatex">\(S''(x_n) = f_n''\)</span>）</strong>：直接有 <span class="arithmatex">\(M_0 = f_0''\)</span>，<span class="arithmatex">\(M_n = f_n''\)</span>（自然样条取 <span class="arithmatex">\(f_0'' = f_n'' = 0\)</span>）。将其代入 <span class="arithmatex">\(i=1\)</span> 与 <span class="arithmatex">\(i=n-1\)</span> 的方程，化为 <span class="arithmatex">\((n-1)\times(n-1)\)</span> 三对角方程组：</p>
+<div class="arithmatex">\[
+\begin{pmatrix}
+2 &amp; \lambda_1 &amp; 0 &amp; \cdots &amp; 0 \\
+\mu_2 &amp; 2 &amp; \lambda_2 &amp; \cdots &amp; 0 \\
+&amp; \ddots &amp; \ddots &amp; \ddots &amp; \\
+0 &amp; \cdots &amp; \mu_{n-2} &amp; 2 &amp; \lambda_{n-2} \\
+0 &amp; \cdots &amp; 0 &amp; \mu_{n-1} &amp; 2
+\end{pmatrix}
+\begin{pmatrix} M_1 \\ M_2 \\ \vdots \\ M_{n-2} \\ M_{n-1} \end{pmatrix}
+=
+\begin{pmatrix} d_1 - \mu_1 f_0'' \\ d_2 \\ \vdots \\ d_{n-2} \\ d_{n-1} - \lambda_{n-1} f_n'' \end{pmatrix}.
+\]</div>
+</li>
+<li>
+<p><strong>III 型周期边界条件（<span class="arithmatex">\(f_0 = f_n\)</span>，<span class="arithmatex">\(M_0 = M_n\)</span>，<span class="arithmatex">\(S'(x_0) = S'(x_n)\)</span>）</strong>：未知量为 <span class="arithmatex">\((M_1, \dots, M_n)\)</span>（用 <span class="arithmatex">\(M_n\)</span> 替换 <span class="arithmatex">\(i=1\)</span> 方程中的 <span class="arithmatex">\(M_0\)</span>）。由 <span class="arithmatex">\(S_n'(x_n^-) = S_1'(x_0^+)\)</span> 得</p>
+<div class="arithmatex">\[
+\frac{h_n}{6}M_{n-1} + \frac{h_n}{3}M_n + \frac{f_n - f_{n-1}}{h_n} = -\frac{h_1}{3}M_n - \frac{h_1}{6}M_1 + \frac{f_1 - f_0}{h_1},
+\]</div>
+<p>移项并同乘 <span class="arithmatex">\(\frac{6}{h_n + h_1}\)</span> 得第 <span class="arithmatex">\(n\)</span> 个方程</p>
+<div class="arithmatex">\[
+\lambda_n M_1 + \mu_n M_{n-1} + 2M_n = d_n,
+\]</div>
+<p>其中 <span class="arithmatex">\(\mu_n = \frac{h_n}{h_n + h_1}\)</span>，<span class="arithmatex">\(\lambda_n = \frac{h_1}{h_n + h_1} = 1 - \mu_n\)</span>，<span class="arithmatex">\(d_n = \frac{6}{h_n + h_1}\left(\frac{f_1 - f_0}{h_1} - \frac{f_n - f_{n-1}}{h_n}\right)\)</span>。该方程组矩阵为<strong>循环三对角阵</strong>（右上角元素为 <span class="arithmatex">\(\mu_1\)</span>，左下角元素为 <span class="arithmatex">\(\lambda_n\)</span>）。</p>
+</li>
+</ol>
+<p><strong>第 4 步（严格对角占优与解的存在唯一性证明）</strong>：因为所有步长 <span class="arithmatex">\(h_i &gt; 0\)</span>，故对一切内节点指标 <span class="arithmatex">\(i\)</span> 均有 <span class="arithmatex">\(\mu_i &gt; 0\)</span>、<span class="arithmatex">\(\lambda_i &gt; 0\)</span> 且 <span class="arithmatex">\(\mu_i + \lambda_i = 1\)</span>。逐行检查绝对值关系：</p>
+<ul>
+<li><strong>I 型矩阵 <span class="arithmatex">\(A_{\mathrm{I}}\)</span></strong>：第 <span class="arithmatex">\(0\)</span> 行 <span class="arithmatex">\(\lvert 2 \rvert = 2 &gt; 1 = \lvert 1 \rvert\)</span>；第 <span class="arithmatex">\(i\)</span> 行（<span class="arithmatex">\(1 \le i \le n-1\)</span>）<span class="arithmatex">\(\lvert 2 \rvert = 2 &gt; 1 = \lvert \mu_i \rvert + \lvert \lambda_i \rvert\)</span>；第 <span class="arithmatex">\(n\)</span> 行 <span class="arithmatex">\(\lvert 2 \rvert = 2 &gt; 1 = \lvert 1 \rvert\)</span>。每行严格对角占优。</li>
+<li><strong>II 型矩阵</strong>（<span class="arithmatex">\(n \ge 2\)</span>）：第 <span class="arithmatex">\(1\)</span> 行 <span class="arithmatex">\(\lvert 2 \rvert &gt; \lambda_1\)</span>（若 <span class="arithmatex">\(n=2\)</span> 则非对角元和为 <span class="arithmatex">\(0\)</span>，仍有 <span class="arithmatex">\(2 &gt; 0\)</span>）；中间行 <span class="arithmatex">\(\lvert 2 \rvert &gt; \mu_i + \lambda_i = 1\)</span>；第 <span class="arithmatex">\(n-1\)</span> 行 <span class="arithmatex">\(\lvert 2 \rvert &gt; \mu_{n-1}\)</span>。每行严格对角占优。</li>
+<li><strong>III 型循环三对角矩阵</strong>：第 <span class="arithmatex">\(1\)</span> 至 <span class="arithmatex">\(n-1\)</span> 行非对角元绝对值之和为 <span class="arithmatex">\(\mu_i + \lambda_i = 1 &lt; 2\)</span>；第 <span class="arithmatex">\(n\)</span> 行非对角元绝对值之和为 <span class="arithmatex">\(\mu_n + \lambda_n = 1 &lt; 2\)</span>（即使 <span class="arithmatex">\(n=2\)</span> 时 <span class="arithmatex">\(M_1\)</span> 项合并系数仍为 <span class="arithmatex">\(\mu_2 + \lambda_2 = 1 &lt; 2\)</span>）。每行严格对角占优。</li>
+</ul>
+<p><strong>由严格对角占优推出非奇异性</strong>（自包含证明）：设矩阵 <span class="arithmatex">\(A = (a_{ij})\)</span> 按行严格对角占优，即 <span class="arithmatex">\(\lvert a_{ii} \rvert &gt; \sum_{j \ne i}\lvert a_{ij}\rvert\)</span> 对一切行 <span class="arithmatex">\(i\)</span> 成立。假设存在非零向量 <span class="arithmatex">\(v\)</span> 使得 <span class="arithmatex">\(Av = 0\)</span>。取使 <span class="arithmatex">\(\lvert v_p \rvert = \max_j \lvert v_j \rvert &gt; 0\)</span> 的下标 <span class="arithmatex">\(p\)</span>，从第 <span class="arithmatex">\(p\)</span> 行方程 <span class="arithmatex">\(a_{pp}v_p = -\sum_{j \ne p} a_{pj} v_j\)</span> 取绝对值并用三角不等式：</p>
+<div class="arithmatex">\[
+\lvert a_{pp} \rvert \lvert v_p \rvert \le \sum_{j \ne p} \lvert a_{pj} \rvert \lvert v_j \rvert \le \left(\sum_{j \ne p} \lvert a_{pj} \rvert\right)\lvert v_p \rvert.
+\]</div>
+<p>两边除以 <span class="arithmatex">\(\lvert v_p \rvert &gt; 0\)</span> 得 <span class="arithmatex">\(\lvert a_{pp} \rvert \le \sum_{j \ne p} \lvert a_{pj} \rvert\)</span>，与严格对角占优矛盾。故 <span class="arithmatex">\(A\)</span> 非奇异，三类边界条件下的三弯矩方程组均存在<strong>唯一解</strong>，从而相应的三次插值样条 <span class="arithmatex">\(S \in \mathrm{Sp}(3;\Delta)\)</span> 存在且唯一。</p>
+<p>在数值求解上，I 型与 II 型方程组为严格对角占优的三对角线性方程组，利用第五章讨论的三对角追赶法（Thomas 算法）可在 <span class="arithmatex">\(O(n)\)</span> 次算术运算内无须选主元稳定求得全部 <span class="arithmatex">\(M_i\)</span>。</p>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 2.1 · 差商计算、Newton 插值与两点三次 Hermite 插值</p>
+<p><strong>题目</strong></p>
+<ol>
+<li>设 <span class="arithmatex">\(f(x) = 3x^4 + 1\)</span>，求差商 <span class="arithmatex">\(f[30, 31]\)</span> 与 <span class="arithmatex">\(f[30, 31, 32, 33, 34]\)</span>。</li>
+<li>已知函数 <span class="arithmatex">\(g(x)\)</span> 在节点 <span class="arithmatex">\(x = -1, 2, 3\)</span> 处的函数值分别为 <span class="arithmatex">\(2, 1, 2\)</span>，用差商表构造其 Newton 二次插值多项式 <span class="arithmatex">\(N_2(x)\)</span> 并化为最简多项式。</li>
+<li>已知某函数在 <span class="arithmatex">\(x_0 = 0\)</span>、<span class="arithmatex">\(x_1 = 1\)</span> 处满足 <span class="arithmatex">\(f(0) = 0\)</span>、<span class="arithmatex">\(f(1) = 1\)</span>、<span class="arithmatex">\(f'(0) = 0\)</span>、<span class="arithmatex">\(f'(1) = 3\)</span>，分别用两点三次 Hermite 基函数与重节点差商构造 <span class="arithmatex">\(H_3(x)\)</span>，并验证其与 <span class="arithmatex">\(x^3\)</span> 完全一致。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第 (1) 问先按定义 2.3 直接展开求 <span class="arithmatex">\(f[30, 31]\)</span>，对四阶差商同时使用定理 2.5（多项式 <span class="arithmatex">\(n\)</span> 阶差商等于首项系数 <span class="arithmatex">\(a_n\)</span>）和差分表逐层验算两种视角核对；第 (2) 问列出三节点差商表，代入定理 2.4 的 Newton 形式后展开合并；第 (3) 问分别套用定理 2.6 的基函数公式与重节点差商表，化简后逐条件核验。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>(1) 计算 <span class="arithmatex">\(f[30, 31]\)</span> 与 <span class="arithmatex">\(f[30, 31, 32, 33, 34]\)</span></strong></p>
+<ul>
+<li>
+<p>直接计算 <span class="arithmatex">\(f[30, 31]\)</span>：</p>
+<div class="arithmatex">\[
+f(30) = 3\cdot 30^4 + 1 = 3\cdot 810000 + 1 = 2430001,
+\]</div>
+<div class="arithmatex">\[
+f(31) = 3\cdot 31^4 + 1 = 3\cdot 923521 + 1 = 2770564,
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+f[30, 31] = \frac{f(31) - f(30)}{31 - 30} = 2770564 - 2430001 = 340563.
+\]</div>
+<p>（交叉核对：用平方差因式分解 <span class="arithmatex">\(3(31^4 - 30^4) = 3(31-30)(31+30)(31^2+30^2) = 3\cdot 1\cdot 61\cdot 1861 = 183\cdot 1861 = 340563\)</span>。）</p>
+</li>
+<li>
+<p>定理 2.5 视角求 <span class="arithmatex">\(f[30, 31, 32, 33, 34]\)</span>：<span class="arithmatex">\(f(x) = 3x^4 + 1\)</span> 是次数 <span class="arithmatex">\(n = 4\)</span>、首项系数 <span class="arithmatex">\(a_4 = 3\)</span> 的多项式，节点个数为 <span class="arithmatex">\(5 = n + 1\)</span>，由定理 2.5 第 2 项立即得</p>
+<div class="arithmatex">\[
+f[30, 31, 32, 33, 34] = a_4 = 3.
+\]</div>
+</li>
+</ul>
+<p><strong>(2) 构造 Newton 二次插值多项式 <span class="arithmatex">\(N_2(x)\)</span></strong></p>
+<p>列出节点 <span class="arithmatex">\((x_0, x_1, x_2) = (-1, 2, 3)\)</span> 的差商表：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(x_i\)</span></th>
+<th>零阶 <span class="arithmatex">\(g[x_i]\)</span></th>
+<th>一阶差商</th>
+<th>二阶差商</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(\dfrac{1 - 2}{2 - (-1)} = -\dfrac{1}{3}\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(3\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(\dfrac{2 - 1}{3 - 2} = 1\)</span></td>
+<td><span class="arithmatex">\(\dfrac{1 - (-1/3)}{3 - (-1)} = \dfrac{4/3}{4} = \dfrac{1}{3}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>读取表上对角线元素 <span class="arithmatex">\(g[-1] = 2\)</span>、<span class="arithmatex">\(g[-1, 2] = -\frac{1}{3}\)</span>、<span class="arithmatex">\(g[-1, 2, 3] = \frac{1}{3}\)</span>，代入定理 2.4 的 Newton 插值公式：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+N_2(x) &amp;= 2 - \frac{1}{3}(x + 1) + \frac{1}{3}(x + 1)(x - 2) \\
+&amp;= 2 - \frac{1}{3}(x + 1) + \frac{1}{3}(x^2 - x - 2) \\
+&amp;= \frac{1}{3}x^2 - \frac{2}{3}x + \left(2 - \frac{1}{3} - \frac{2}{3}\right) \\
+&amp;= \frac{1}{3}x^2 - \frac{2}{3}x + 1.
+\end{aligned}
+\]</div>
+<p><strong>(3) 两种方法构造两点三次 Hermite 插值 <span class="arithmatex">\(H_3(x)\)</span></strong></p>
+<ul>
+<li>
+<p><strong>方法一（Hermite 基函数法）</strong>：这里 <span class="arithmatex">\(x_0 = 0, x_1 = 1\)</span>，故 <span class="arithmatex">\(x_1 - x_0 = 1\)</span>、<span class="arithmatex">\(x_0 - x_1 = -1\)</span>。由定理 2.6（及 4.6 节特化公式）：</p>
+<div class="arithmatex">\[
+\alpha_0(x) = (1 + 2x)(1 - x)^2, \qquad \alpha_1(x) = (1 + 2(1 - x))x^2 = (3 - 2x)x^2,
+\]</div>
+<div class="arithmatex">\[
+\beta_0(x) = x(1 - x)^2, \qquad \beta_1(x) = (x - 1)x^2.
+\]</div>
+<p>代入 <span class="arithmatex">\(f(0) = 0, f(1) = 1, f'(0) = 0, f'(1) = 3\)</span>：</p>
+<div class="arithmatex">\[
+H_3(x) = 0\cdot \alpha_0(x) + 1\cdot (3 - 2x)x^2 + 0\cdot \beta_0(x) + 3\cdot (x - 1)x^2 = (3x^2 - 2x^3) + (3x^3 - 3x^2) = x^3.
+\]</div>
+</li>
+<li>
+<p><strong>方法二（重节点差商表法）</strong>：将节点列为 <span class="arithmatex">\(0, 0, 1, 1\)</span>：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(x_i\)</span></th>
+<th><span class="arithmatex">\(f\)</span></th>
+<th>一阶差商</th>
+<th>二阶差商</th>
+<th>三阶差商</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(f'(0) = 0\)</span></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(\dfrac{1 - 0}{1 - 0} = 1\)</span></td>
+<td><span class="arithmatex">\(\dfrac{1 - 0}{1 - 0} = 1\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(f'(1) = 3\)</span></td>
+<td><span class="arithmatex">\(\dfrac{3 - 1}{1 - 0} = 2\)</span></td>
+<td><span class="arithmatex">\(\dfrac{2 - 1}{1 - 0} = 1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>读取上对角线：<span class="arithmatex">\(f[0] = 0\)</span>、<span class="arithmatex">\(f[0,0] = 0\)</span>、<span class="arithmatex">\(f[0,0,1] = 1\)</span>、<span class="arithmatex">\(f[0,0,1,1] = 1\)</span>，得</p>
+<div class="arithmatex">\[
+H_3(x) = 0 + 0\cdot x + 1\cdot x^2 + 1\cdot x^2(x - 1) = x^2 + x^3 - x^2 = x^3.
+\]</div>
+</li>
+</ul>
+<p><strong>结果</strong></p>
+<ol>
+<li><span class="arithmatex">\(f[30, 31] = 340563\)</span>，<span class="arithmatex">\(f[30, 31, 32, 33, 34] = 3\)</span>；</li>
+<li><span class="arithmatex">\(N_2(x) = \dfrac{1}{3}x^2 - \dfrac{2}{3}x + 1\)</span>；</li>
+<li>两种方法均得 <span class="arithmatex">\(H_3(x) = x^3\)</span>。</li>
+</ol>
+<p><strong>验证</strong></p>
+<ol>
+<li>
+<p><strong>用向前差分表直接验算 (1)</strong>：等距步长 <span class="arithmatex">\(h = 1\)</span>，逐个算得</p>
+<div class="arithmatex">\[
+f(30)=2430001,\quad f(31)=2770564,\quad f(32)=3145729,\quad f(33)=3557764,\quad f(34)=4009009.
+\]</div>
+<ul>
+<li>一阶向前差分：<span class="arithmatex">\(\Delta f = [340563,\ 375165,\ 412035,\ 451245]\)</span>；</li>
+<li>二阶向前差分：<span class="arithmatex">\(\Delta^2 f = [34602,\ 36870,\ 39210]\)</span>；</li>
+<li>三阶向前差分：<span class="arithmatex">\(\Delta^3 f = [2268,\ 2340]\)</span>；</li>
+<li>四阶向前差分：<span class="arithmatex">\(\Delta^4 f(30) = 2340 - 2268 = 72\)</span>。</li>
+</ul>
+<p>代入定理 2.5 第 1 项：<span class="arithmatex">\(f[30,31,32,33,34] = \frac{\Delta^4 f(30)}{4!\cdot 1^4} = \frac{72}{24} = 3\)</span>，与理论值完全吻合。</p>
+</li>
+<li>
+<p><strong>逐点代入验算 (2)</strong>：</p>
+<ul>
+<li><span class="arithmatex">\(N_2(-1) = \frac{1}{3}(1) - \frac{2}{3}(-1) + 1 = \frac{1+2}{3} + 1 = 2\)</span>；</li>
+<li><span class="arithmatex">\(N_2(2) = \frac{1}{3}(4) - \frac{2}{3}(2) + 1 = 0 + 1 = 1\)</span>；</li>
+<li><span class="arithmatex">\(N_2(3) = \frac{1}{3}(9) - \frac{2}{3}(3) + 1 = 3 - 2 + 1 = 2\)</span>。
+全部与已知函数值精确相等。</li>
+</ul>
+</li>
+<li><strong>逐条件与余项验算 (3)</strong>：对 <span class="arithmatex">\(H_3(x) = x^3\)</span>，<span class="arithmatex">\(H_3(0)=0\)</span>、<span class="arithmatex">\(H_3(1)=1\)</span>、<span class="arithmatex">\(H'_3(0)=0\)</span>、<span class="arithmatex">\(H'_3(1)=3\cdot 1^2 = 3\)</span>；若原函数为 <span class="arithmatex">\(f(x) = x^3\)</span>，因 <span class="arithmatex">\(f^{(4)} \equiv 0\)</span>，定理 2.6 的余项公式给出 <span class="arithmatex">\(R_3(x) \equiv 0\)</span>，印证 <span class="arithmatex">\(H_3(x) \equiv x^3\)</span>。</li>
+</ol>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.2 · 三弯矩法求分段三次样条</p>
+<p><strong>题目</strong></p>
+<p>在区间 <span class="arithmatex">\([0, 2]\)</span> 上取节点 <span class="arithmatex">\(x_0 = 0, x_1 = 1, x_2 = 2\)</span>，给定函数值 <span class="arithmatex">\(f(0) = 0\)</span>、<span class="arithmatex">\(f(1) = 1\)</span>、<span class="arithmatex">\(f(2) = 0\)</span>。在 II 型自然边界条件 <span class="arithmatex">\(M_0 = M_2 = 0\)</span> 下，用三弯矩法求自然三次插值样条 <span class="arithmatex">\(S(x)\)</span>（给出两段三次多项式 <span class="arithmatex">\(S_1(x), S_2(x)\)</span>）。</p>
+<p><strong>思路</strong></p>
+<p>先确定步长 <span class="arithmatex">\(h_1, h_2\)</span> 及内节点系数 <span class="arithmatex">\(\mu_1, \lambda_1, d_1\)</span>，将自然边界条件 <span class="arithmatex">\(M_0 = M_2 = 0\)</span> 代入唯一的内节点三弯矩方程求解 <span class="arithmatex">\(M_1\)</span>；随后把 <span class="arithmatex">\(M_0, M_1, M_2\)</span> 代入 4.11 节的分段三次样条通式化简得 <span class="arithmatex">\(S_1(x), S_2(x)\)</span>，最后全面验证函数值、一阶/二阶导数连续性与边界条件。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（计算步长与三弯矩方程系数）</strong>：这里 <span class="arithmatex">\(n = 2\)</span>，子区间为 <span class="arithmatex">\(e_1 = [0, 1]\)</span>、<span class="arithmatex">\(e_2 = [1, 2]\)</span>，故 <span class="arithmatex">\(h_1 = 1\)</span>、<span class="arithmatex">\(h_2 = 1\)</span>。内节点仅 <span class="arithmatex">\(i = 1\)</span>：</p>
+<div class="arithmatex">\[
+\mu_1 = \frac{h_1}{h_1 + h_2} = \frac{1}{2}, \qquad \lambda_1 = \frac{h_2}{h_1 + h_2} = \frac{1}{2},
+\]</div>
+<div class="arithmatex">\[
+d_1 = \frac{6}{h_1 + h_2}\left(\frac{f_2 - f_1}{h_2} - \frac{f_1 - f_0}{h_1}\right) = \frac{6}{2}\left(\frac{0 - 1}{1} - \frac{1 - 0}{1}\right) = 3(-1 - 1) = -6.
+\]</div>
+<p>（交叉核对：<span class="arithmatex">\(d_1 = 6f[0, 1, 2] = 6\cdot \frac{-1 - 1}{2 - 0} = -6\)</span>。）</p>
+<p><strong>第 2 步（求解弯矩 <span class="arithmatex">\(M_1\)</span>）</strong>：唯一的内节点三弯矩方程为</p>
+<div class="arithmatex">\[
+\frac{1}{2}M_0 + 2M_1 + \frac{1}{2}M_2 = -6.
+\]</div>
+<p>代入自然边界条件 <span class="arithmatex">\(M_0 = 0\)</span>、<span class="arithmatex">\(M_2 = 0\)</span>，得 <span class="arithmatex">\(2M_1 = -6\)</span>，解得</p>
+<div class="arithmatex">\[
+M_1 = -3.
+\]</div>
+<p><strong>第 3 步（写出两段三次多项式 <span class="arithmatex">\(S_1(x), S_2(x)\)</span>）</strong>：代入 4.11 节的样条通式</p>
+<div class="arithmatex">\[
+S_i(x) = M_{i-1}\frac{(x_i - x)^3}{6h_i} + M_i\frac{(x - x_{i-1})^3}{6h_i} + \left(f_{i-1} - \frac{M_{i-1} h_i^2}{6}\right)\frac{x_i - x}{h_i} + \left(f_i - \frac{M_i h_i^2}{6}\right)\frac{x - x_{i-1}}{h_i}
+\]</div>
+<ul>
+<li>
+<p>在 <span class="arithmatex">\(e_1 = [0, 1]\)</span> 上（<span class="arithmatex">\(M_0 = 0, M_1 = -3, f_0 = 0, f_1 = 1, h_1 = 1\)</span>）：</p>
+<div class="arithmatex">\[
+S_1(x) = 0 + (-3)\frac{x^3}{6} + 0 + \left(1 - \frac{-3}{6}\right)x = -\frac{1}{2}x^3 + \frac{3}{2}x.
+\]</div>
+</li>
+<li>
+<p>在 <span class="arithmatex">\(e_2 = [1, 2]\)</span> 上（<span class="arithmatex">\(M_1 = -3, M_2 = 0, f_1 = 1, f_2 = 0, h_2 = 1\)</span>）：</p>
+<div class="arithmatex">\[
+S_2(x) = (-3)\frac{(2 - x)^3}{6} + 0 + \left(1 - \frac{-3}{6}\right)(2 - x) + 0 = -\frac{1}{2}(2 - x)^3 + \frac{3}{2}(2 - x).
+\]</div>
+<p>展开 <span class="arithmatex">\((2 - x)^3 = 8 - 12x + 6x^2 - x^3\)</span> 并整理成标准降幂形式（及在 <span class="arithmatex">\(x=1\)</span> 处展开形式）：</p>
+<div class="arithmatex">\[
+S_2(x) = \frac{1}{2}x^3 - 3x^2 + \frac{9}{2}x - 1 = \frac{1}{2}(x - 1)^3 - \frac{3}{2}(x - 1)^2 + 1.
+\]</div>
+</li>
+</ul>
+<p><strong>结果</strong></p>
+<p>所求自然三次插值样条为</p>
+<div class="arithmatex">\[
+S(x) = \begin{cases}
+-\dfrac{1}{2}x^3 + \dfrac{3}{2}x, &amp; x \in [0, 1], \\
+\dfrac{1}{2}x^3 - 3x^2 + \dfrac{9}{2}x - 1, &amp; x \in [1, 2].
+\end{cases}
+\]</div>
+<p><strong>验证</strong></p>
+<p>逐项计算函数值、一阶导数与二阶导数（先求导：<span class="arithmatex">\(S_1'(x) = -\frac{3}{2}x^2 + \frac{3}{2}\)</span>，<span class="arithmatex">\(S_1''(x) = -3x\)</span>；<span class="arithmatex">\(S_2'(x) = \frac{3}{2}x^2 - 6x + \frac{9}{2}\)</span>，<span class="arithmatex">\(S_2''(x) = 3x - 6\)</span>）：</p>
+<ol>
+<li><strong>插值条件</strong>：<span class="arithmatex">\(S_1(0) = 0 = f(0)\)</span>；<span class="arithmatex">\(S_1(1) = -\frac{1}{2} + \frac{3}{2} = 1 = f(1)\)</span>；<span class="arithmatex">\(S_2(1) = \frac{1}{2} - 3 + \frac{9}{2} - 1 = 1 = f(1)\)</span>；<span class="arithmatex">\(S_2(2) = 4 - 12 + 9 - 1 = 0 = f(2)\)</span>。</li>
+<li><strong>内节点 <span class="arithmatex">\(C^1\)</span> 连续性</strong>：<span class="arithmatex">\(S_1'(1^-) = -\frac{3}{2} + \frac{3}{2} = 0\)</span>，<span class="arithmatex">\(S_2'(1^+) = \frac{3}{2} - 6 + \frac{9}{2} = 0\)</span>，左右相等且符合数据关于 <span class="arithmatex">\(x=1\)</span> 对称必有极值点驻点的几何直觉。</li>
+<li><strong>内节点 <span class="arithmatex">\(C^2\)</span> 连续性</strong>：<span class="arithmatex">\(S_1''(1^-) = -3\)</span>，<span class="arithmatex">\(S_2''(1^+) = 3 - 6 = -3\)</span>，均等于 <span class="arithmatex">\(M_1 = -3\)</span>。</li>
+<li><strong>自然边界条件</strong>：<span class="arithmatex">\(S_1''(0) = 0\)</span>，<span class="arithmatex">\(S_2''(2) = 6 - 6 = 0\)</span>。</li>
+<li><strong>对称性与内部数值核对</strong>：因数据关于 <span class="arithmatex">\(x=1\)</span> 对称，应有 <span class="arithmatex">\(S_2(x) = S_1(2-x)\)</span>，核对 <span class="arithmatex">\(S_1(1/2) = -\frac{1}{16} + \frac{3}{4} = \frac{11}{16}\)</span>，<span class="arithmatex">\(S_2(3/2) = \frac{27}{16} - \frac{27}{4} + \frac{27}{4} - 1 = \frac{11}{16}\)</span>，完全一致。</li>
+</ol>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见易错点</h3>
+<details class="note">
+<summary>卡点一：Newton 向后插值公式的系数误写成降阶乘</summary>
+<p>在等距节点 <span class="arithmatex">\(x_k = x_0 + kh\)</span> 上，<strong>向前</strong>插值（<span class="arithmatex">\(x = x_0 + th\)</span>）确实是降阶乘 <span class="arithmatex">\(\frac{t(t-1)\cdots(t-k+1)}{k!}\Delta^k f_0\)</span>；但<strong>向后</strong>插值令 <span class="arithmatex">\(x = x_n + th\)</span> 时，因为 <span class="arithmatex">\(x - x_{n-m} = (x_n + th) - (x_n - mh) = (t + m)h\)</span>，各因子为 <span class="arithmatex">\(t, t+1, \dots, t+k-1\)</span>，必须写成<strong>升阶乘</strong></p>
+<div class="arithmatex">\[
+N_n(x_n + th) = f_n + \frac{t}{1!}\nabla f_n + \frac{t(t+1)}{2!}\nabla^2 f_n + \dots + \frac{t(t+1)\cdots(t+n-1)}{n!}\nabla^n f_n.
+\]</div>
+<p>最快捷的防错检验是代 <span class="arithmatex">\(t = -1\)</span>（对应节点 <span class="arithmatex">\(x_{n-1}\)</span>）与 <span class="arithmatex">\(t = -2\)</span>（对应节点 <span class="arithmatex">\(x_{n-2}\)</span>）：只有升阶乘才能使 <span class="arithmatex">\(k \ge 2\)</span>（或 <span class="arithmatex">\(k \ge 3\)</span>）的项自动全部归零，从而精确还原 <span class="arithmatex">\(f_{n-1}\)</span> 与 <span class="arithmatex">\(f_{n-2}\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：分段三次 Hermite 误差上界漏写绝对值符号</summary>
+<p>误差表达式 <span class="arithmatex">\(f(x) - H(x) = \frac{f^{(4)}(\xi_i)}{4!}(x - x_{i-1})^2(x - x_i)^2\)</span> 中的导数值 <span class="arithmatex">\(f^{(4)}(\xi_i)\)</span> 完全可能为负数（例如 <span class="arithmatex">\(f(x) = -x^4\)</span> 时 <span class="arithmatex">\(f^{(4)} \equiv -24 &lt; 0\)</span>）。若取上界时写成 <span class="arithmatex">\(\frac{h^4}{384}\max f^{(4)}(\xi_i)\)</span> 而不加绝对值，得到的不等式甚至会出现右边为负、左边非负的荒谬错误。正确的写法必须是</p>
+<div class="arithmatex">\[
+\lvert f(x) - H(x) \rvert \le \frac{h^4}{384} \max_{t \in [a,b]} \lvert f^{(4)}(t) \rvert.
+\]</div>
+</details>
+<details class="note">
+<summary>卡点三：三弯矩法边界行方程的符号与倍数搞反</summary>
+<p>内节点方程经乘以 <span class="arithmatex">\(\frac{6}{h_i + h_{i+1}}\)</span> 后，对角元为 <span class="arithmatex">\(2\)</span>、两旁为 <span class="arithmatex">\(\mu_i\)</span> 与 <span class="arithmatex">\(\lambda_i\)</span>，右端项为 <span class="arithmatex">\(d_i = 6f[x_{i-1}, x_i, x_{i+1}]\)</span>。推导 I 型边界行时最容易出错的是左端点 <span class="arithmatex">\(x_0\)</span> 的符号：</p>
+<div class="arithmatex">\[
+S_1'(x_0^+) = -\frac{h_1}{3}M_0 - \frac{h_1}{6}M_1 + \frac{f_1 - f_0}{h_1} = f_0',
+\]</div>
+<p>必须乘以 <span class="arithmatex">\(-\frac{6}{h_1}\)</span> 才能使左端成为 <span class="arithmatex">\(2M_0 + M_1\)</span>，右端成为 <span class="arithmatex">\(\frac{6}{h_1}\bigl(\frac{f_1-f_0}{h_1} - f_0'\bigr) = 6f[x_0, x_0, x_1]\)</span>；而右端点 <span class="arithmatex">\(x_n\)</span> 的方程乘以 <span class="arithmatex">\(+\frac{6}{h_n}\)</span>，右端为 <span class="arithmatex">\(\frac{6}{h_n}\bigl(f_n' - \frac{f_n-f_{n-1}}{h_n}\bigr) = 6f[x_{n-1}, x_n, x_n]\)</span>。统一记成 <span class="arithmatex">\(d_0 = 6f[x_0, x_0, x_1]\)</span>、<span class="arithmatex">\(d_i = 6f[x_{i-1}, x_i, x_{i+1}]\)</span>、<span class="arithmatex">\(d_n = 6f[x_{n-1}, x_n, x_n]\)</span> 既防错又直观——因为当 <span class="arithmatex">\(f\)</span> 为二次多项式 <span class="arithmatex">\(ax^2 + bx + c\)</span> 时，所有二阶差商恒等于 <span class="arithmatex">\(a\)</span>，故右端项全为 <span class="arithmatex">\(6a\)</span>，代入常向量 <span class="arithmatex">\(M_i \equiv 2a\)</span> 立刻校验 <span class="arithmatex">\(2(2a) + (2a) = 6a\)</span> 与 <span class="arithmatex">\(\mu_i(2a)+2(2a)+\lambda_i(2a)=6a\)</span>！</p>
+</details>
+<details class="note">
+<summary>卡点四：多项式 <span class="arithmatex">\(n\)</span> 阶差商与 <span class="arithmatex">\(n\)</span> 阶差分的常数混用</summary>
+<p>对于 <span class="arithmatex">\(p(x) = a_n x^n + \dots + a_0\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(n\)</span> 阶<strong>差商</strong>是 <span class="arithmatex">\(p[x_0, \dots, x_n] = a_n\)</span>（不含 <span class="arithmatex">\(n!\)</span> 与 <span class="arithmatex">\(h^n\)</span>）；</li>
+<li>等距步长 <span class="arithmatex">\(h\)</span> 下的 <span class="arithmatex">\(n\)</span> 阶<strong>差分</strong>是 <span class="arithmatex">\(\Delta^n p_j = \nabla^n p_j = \delta^n p_{j+n/2} = a_n\,n!\,h^n\)</span>（仅当 <span class="arithmatex">\(h=1\)</span> 时才简化为 <span class="arithmatex">\(a_n\,n!\)</span>）。</li>
+</ul>
+<p>用最简单的二次函数 <span class="arithmatex">\(p(x) = x^2\)</span>（<span class="arithmatex">\(a_2 = 1\)</span>）与 <span class="arithmatex">\(h = 2\)</span> 核对一次：在 <span class="arithmatex">\(x = 0, 2, 4\)</span> 上 <span class="arithmatex">\(p = 0, 4, 16\)</span>，则 <span class="arithmatex">\(\Delta p = 4, 12\)</span>，<span class="arithmatex">\(\Delta^2 p_0 = 8 = 1 \cdot 2! \cdot 2^2\)</span>，而 <span class="arithmatex">\(p[0, 2, 4] = \frac{8}{2!\cdot 2^2} = 1 = a_2\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第二章核心结论速览</p>
+<ol>
+<li><strong>多项式插值的统一视角</strong>：给定 <span class="arithmatex">\(n+1\)</span> 个互异节点，<span class="arithmatex">\(\mathcal{P}_n\)</span> 中的插值多项式存在且唯一（定理 2.1）。Lagrange 形式利于理论分析与基函数性质推导，Neville 递推利于固定求值点逐级升阶（定理 2.3），Newton 形式借助差商易于增节点复用（定理 2.4），等距节点通过差分转化为 Newton 向前/向后公式（定理 2.5，注意向后系数为升阶乘）。</li>
+<li><strong>插值余项与重节点推广</strong>：Lagrange 余项为 <span class="arithmatex">\(\frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x)\)</span>（定理 2.2）；Hermite 插值唯一确定 <span class="arithmatex">\(H_{2n+1} \in \mathcal{P}_{2n+1}\)</span>，两点三次余项为 <span class="arithmatex">\(\frac{f^{(4)}(\xi)}{4!}(x-x_0)^2(x-x_1)^2\)</span>（定理 2.6），是第四章 Gauss 求积余项的直接工具。</li>
+<li><strong>从全局高次走向分段低次</strong>：Runge 现象揭示等距高次插值在端点附近未必收敛。除在第三章优化节点（Chebyshev 零点）外，分段低次插值以固定次数换取稳健收敛——分段三次 Hermite 在 <span class="arithmatex">\(C^4[a,b]\)</span> 上具一致误差界 <span class="arithmatex">\(\frac{h^4}{384}\max_{t\in[a,b]}\lvert f^{(4)}(t)\rvert\)</span>（定理 2.8）。</li>
+<li><strong>三次样条与三弯矩法</strong>：样条空间 <span class="arithmatex">\(\mathrm{Sp}(k; M; \Delta)\)</span> 维数为 <span class="arithmatex">\(n(k+1) - \sum_{i=1}^{n-1}(k-m_i+1)\)</span>（定理 2.7），<span class="arithmatex">\(\mathrm{Sp}(3;\Delta)\)</span> 维数为 <span class="arithmatex">\(n+3\)</span>。三弯矩法将 I/II/III 型三次样条问题化为严格对角占优的（循环）三对角方程组，保证解存在唯一并可由第五章的追赶法高效求解；I 型三次样条在所有满足同条件的 <span class="arithmatex">\(C^2\)</span> 函数中使弯曲能量 <span class="arithmatex">\(\int_a^b [g''(x)]^2\,dx\)</span> 达到最小，且在 <span class="arithmatex">\(L^2\)</span> 二阶导半范意义下是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathrm{Sp}(3;\Delta)\)</span> 中的最佳逼近（定理 2.9）。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-na-ch1-floating-point-error.html"><span class="pager-label">← 上一章</span><span class="pager-title">第一章 引论、浮点表示与误差分析</span></a><a class="pager-item next" href="2027-01-02-na-ch3-best-approximation.html"><span class="pager-label">下一章 →</span><span class="pager-title">第三章 最佳逼近、正交多项式与最小二乘法</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-lagrange-21">4.1 Lagrange 插值存在唯一性与基函数表示的证明（定理 2.1）</a></li>
+<li><a href="#42-lagrange-22">4.2 Lagrange 插值余项定理的证明（定理 2.2）</a></li>
+<li><a href="#43-neville-23">4.3 Neville 线性递推公式的证明（定理 2.3）</a></li>
+<li><a href="#44-newton-24">4.4 差商性质与 Newton 插值公式的证明（定理 2.4）</a></li>
+<li><a href="#45-newton-25">4.5 等距节点差分、多项式高阶差分与 Newton 向前/向后插值的证明（定理 2.5）</a></li>
+<li><a href="#46-hermite-26">4.6 Hermite 插值公式与两点三次余项的证明（定理 2.6）</a></li>
+<li><a href="#47-27">4.7 样条空间维数公式的证明（定理 2.7）</a></li>
+<li><a href="#48-hermite-28">4.8 分段三次 Hermite 插值一致误差界的证明（定理 2.8）</a></li>
+<li><a href="#49-i-29">4.9 I 型三次样条最小曲率与最佳逼近性质的证明（定理 2.9）</a></li>
+<li><a href="#410-runge">4.10 Runge 现象与高次等距插值的发散机制</a></li>
+<li><a href="#411">4.11 三次样条插值的三弯矩法与系数矩阵非奇异性</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见易错点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

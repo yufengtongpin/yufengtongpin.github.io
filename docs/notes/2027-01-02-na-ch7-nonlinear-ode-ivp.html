@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第七章 非线性方程求根与常微分方程数值解法 · 与风同频</title>
+<meta name="description" content="证明不动点迭代全局压缩收敛与局部 p 阶收敛充要条件，系统推导 Newton 法、重根加速、Newton 下山法与割线法的收敛理论，并建立常微分方程初值问题 Euler/梯形/改进 Euler 单步法的局部与全局截断误差分析。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shuzhifenxi.html">数值分析</a><span class="rail-meta">7 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a></li><li><a href="2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a></li><li><a href="2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a></li><li><a href="2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a></li><li><a href="2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></li><li><a href="2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a></li><li class="current"><a href="2027-01-02-na-ch7-nonlinear-ode-ivp.html" aria-current="page">第七章 非线性方程求根与常微分方程数值解法</a></li><li class="rail-full"><a href="2027-01-02-na-full-book.html">数值分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shuzhifenxi.html">数值分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数值分析</span>
+      <h1 class="note-title">第七章 非线性方程求根与常微分方程数值解法</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 18607 字</span>
+        <span class="dot">·</span>
+        <span>预计 53 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=不动点迭代">不动点迭代</a><a class="tag tag-click" href="../search.html?tag=压缩映射">压缩映射</a><a class="tag tag-click" href="../search.html?tag=Newton法">Newton法</a><a class="tag tag-click" href="../search.html?tag=重根加速">重根加速</a><a class="tag tag-click" href="../search.html?tag=Newton下山法">Newton下山法</a><a class="tag tag-click" href="../search.html?tag=割线法">割线法</a><a class="tag tag-click" href="../search.html?tag=Euler方法">Euler方法</a><a class="tag tag-click" href="../search.html?tag=梯形公式">梯形公式</a><a class="tag tag-click" href="../search.html?tag=截断误差">截断误差</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-na-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>科学计算中还有两类无法一般性地依靠代数求根公式或初等积分完成的核心问题：<strong>一维非线性方程求根（root-finding for nonlinear equations）</strong>与<strong>常微分方程初值问题（initial value problem, IVP）数值求解</strong>。两者在结构上共享同一条主线——用局部低阶近似把连续或隐式问题转化为可递推执行的离散迭代过程，并用严格的误差估计回答两个关键问题：<strong>何时收敛</strong>，以及<strong>收敛有多快</strong>。</p>
+<ol>
+<li>
+<p><strong>非线性方程求根问题</strong>：给定区间 <span class="arithmatex">\([a,b]\)</span> 上的连续（或光滑）实函数 <span class="arithmatex">\(f(x)\)</span>，求 <span class="arithmatex">\(x^*\in[a,b]\)</span> 使得</p>
+<div class="arithmatex">\[f(x^*) = 0.\]</div>
+<p>一般无法写出精确闭式解，只能构造序列 <span class="arithmatex">\(\{x_k\}_{k=0}^\infty\)</span> 逐步逼近 <span class="arithmatex">\(x^*\)</span>。若将方程等价改写为不动点形式 <span class="arithmatex">\(x=\varphi(x)\)</span>，就得到不动点迭代的统一框架；选取不同的迭代函数 <span class="arithmatex">\(\varphi\)</span>，便派生出 Newton 法、修正 Newton 法、重根加速格式与割线法等。</p>
+</li>
+<li>
+<p><strong>常微分方程初值问题</strong>：给定连续函数 <span class="arithmatex">\(f\colon [a,b]\times\mathbb{R}\to\mathbb{R}\)</span> 与初值 <span class="arithmatex">\((x_0,y_0)\)</span>（通常取 <span class="arithmatex">\(x_0=a\)</span>），求 <span class="arithmatex">\(y(x)\)</span> 使得</p>
+<div class="arithmatex">\[\begin{cases} y'(x) = f(x, y(x)), &amp; x\in[a,b], \\ y(x_0) = y_0. \end{cases}\]</div>
+<p>在等距网格 <span class="arithmatex">\(x_n = x_0 + nh\)</span>（<span class="arithmatex">\(n=0,1,\dots,N\)</span>，步长 <span class="arithmatex">\(h&gt;0\)</span>）上，单步法仅利用节点 <span class="arithmatex">\(x_n\)</span> 处的近似值 <span class="arithmatex">\(y_n\)</span> 推进计算下一步的 <span class="arithmatex">\(y_{n+1}\approx y(x_{n+1})\)</span>。核心任务是分析单步推进引入的<strong>局部截断误差（local truncation error）</strong>如何随 <span class="arithmatex">\(h\)</span> 衰减，以及在多步累积后<strong>全局截断误差（global truncation error）</strong>如何受控。</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>核心方程或格式</th>
+<th>关键假设与判别量</th>
+<th>主要结论定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不动点全局收敛</td>
+<td><span class="arithmatex">\(x_{k+1}=\varphi(x_k)\)</span></td>
+<td>自映射 <span class="arithmatex">\(\varphi([a,b])\subseteq[a,b]\)</span>，Lipschitz 常数 <span class="arithmatex">\(L\in(0,1)\)</span></td>
+<td>定理 7.1</td>
+</tr>
+<tr>
+<td>不动点局部与高阶收敛</td>
+<td><span class="arithmatex">\(x_{k+1}=\varphi(x_k)\)</span></td>
+<td><span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span>；前 <span class="arithmatex">\(p-1\)</span> 阶导数为 <span class="arithmatex">\(0\)</span> 且 <span class="arithmatex">\(\varphi^{(p)}(x^*)\ne 0\)</span></td>
+<td>定理 7.2</td>
+</tr>
+<tr>
+<td>单根快速求根</td>
+<td>Newton 法 <span class="arithmatex">\(x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}\)</span></td>
+<td>局部：<span class="arithmatex">\(f\in C^2,\ f'(x^*)\ne 0\)</span>；全局：Fourier 符号条件</td>
+<td>定理 7.3、定理 7.4</td>
+</tr>
+<tr>
+<td>固定斜率与重根求根</td>
+<td>修正 Newton 法、重根 <span class="arithmatex">\(m\)</span> 加速、<span class="arithmatex">\(u=f/f'\)</span></td>
+<td>单根近处斜率冻结；重数 <span class="arithmatex">\(m\ge 2\)</span> 处标准法降阶为线性</td>
+<td>定理 7.5</td>
+</tr>
+<tr>
+<td>初值远离根的稳健化</td>
+<td>Newton 下山法（因子 <span class="arithmatex">\(\lambda_k\in(0,1]\)</span>）</td>
+<td>非奇异点处沿 Newton 方向严格减小 <span class="arithmatex">\(\lvert f(x)\rvert\)</span></td>
+<td>定理 7.6</td>
+</tr>
+<tr>
+<td>免导数超线性求根</td>
+<td>割线法（两点线性插值求零点）</td>
+<td><span class="arithmatex">\(f\in C^2,\ f'(x^*)\ne 0,\ f''(x^*)\ne 0\)</span>，收敛阶 <span class="arithmatex">\(\frac{1+\sqrt{5}}{2}\)</span></td>
+<td>定理 7.7</td>
+</tr>
+<tr>
+<td>ODE 单步法局部精度</td>
+<td>显/隐式 Euler、梯形、改进 Euler</td>
+<td>精确解充分光滑，按 Taylor 展开比较 <span class="arithmatex">\(R_n\)</span> 的主阶</td>
+<td>定理 7.8</td>
+</tr>
+<tr>
+<td>ODE 数值解全局收敛</td>
+<td>显式 Euler 法 <span class="arithmatex">\(y_{n+1}=y_n+hf(x_n,y_n)\)</span></td>
+<td><span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 满足 Lipschitz 常数 <span class="arithmatex">\(L\)</span>，<span class="arithmatex">\(y\in C^2[a,b]\)</span></td>
+<td>定理 7.9</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.1（不动点、不动点迭代与收敛阶）</p>
+<p>设函数 <span class="arithmatex">\(\varphi\)</span> 定义在集合 <span class="arithmatex">\(D\subseteq\mathbb{R}\)</span> 上。若 <span class="arithmatex">\(x^*\in D\)</span> 满足 <span class="arithmatex">\(\varphi(x^*)=x^*\)</span>，则称 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(\varphi\)</span> 的<strong>不动点（fixed point）</strong>。给定初值 <span class="arithmatex">\(x_0\in D\)</span>，由递推关系</p>
+<div class="arithmatex">\[x_{k+1} = \varphi(x_k), \qquad k = 0, 1, 2, \dots\]</div>
+<p>生成的序列 <span class="arithmatex">\(\{x_k\}\)</span> 称为<strong>不动点迭代（fixed-point iteration）</strong>（亦称 Picard 迭代或简单迭代），<span class="arithmatex">\(\varphi\)</span> 称为<strong>迭代函数（iteration function）</strong>。</p>
+<p>设 <span class="arithmatex">\(x_k\to x^*\)</span>（<span class="arithmatex">\(k\to\infty\)</span>），记误差为 <span class="arithmatex">\(e_k = x_k - x^*\)</span>。假设 <span class="arithmatex">\(e_k\ne 0\)</span> 对所有充分大的 <span class="arithmatex">\(k\)</span> 成立。若存在实数 <span class="arithmatex">\(p\ge 1\)</span> 与常数 <span class="arithmatex">\(C\in(0,\infty)\)</span>，使得</p>
+<div class="arithmatex">\[\lim_{k\to\infty} \frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p} = C,\]</div>
+<p>则称迭代序列 <span class="arithmatex">\(\{x_k\}\)</span> 具有<strong>（精确）<span class="arithmatex">\(p\)</span> 阶收敛（convergence of order <span class="arithmatex">\(p\)</span>）</strong>，称 <span class="arithmatex">\(C\)</span> 为<strong>渐近误差常数（asymptotic error constant）</strong>；若仅存在 <span class="arithmatex">\(C&gt;0\)</span> 使 <span class="arithmatex">\(\limsup_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p}\le C\)</span>（或存在 <span class="arithmatex">\(q&gt;p\)</span> 使 <span class="arithmatex">\(\lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p}=0\)</span>），则称序列<strong>至少 <span class="arithmatex">\(p\)</span> 阶收敛</strong>。特别地：</p>
+<ol>
+<li><span class="arithmatex">\(p=1\)</span> 且 <span class="arithmatex">\(C\in(0,1)\)</span> 时称为<strong>线性收敛（linear convergence）</strong>，<span class="arithmatex">\(C\)</span> 亦称收敛因子；</li>
+<li><span class="arithmatex">\(p=1\)</span> 且 <span class="arithmatex">\(\lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert}=0\)</span>，或 <span class="arithmatex">\(p&gt;1\)</span> 时称为<strong>超线性收敛（superlinear convergence）</strong>；</li>
+<li><span class="arithmatex">\(p=2\)</span> 时称为<strong>二阶收敛</strong>（或平方收敛，quadratic convergence），<span class="arithmatex">\(p=3\)</span> 时称为<strong>三阶收敛</strong>。</li>
+</ol>
+<p>若带符号的比值 <span class="arithmatex">\(\lim_{k\to\infty}\frac{e_{k+1}}{e_k^p} = c\)</span> 存在且非零，则序列精确 <span class="arithmatex">\(p\)</span> 阶收敛，渐近误差常数 <span class="arithmatex">\(C=\lvert c\rvert\)</span>，且 <span class="arithmatex">\(c\)</span> 的符号同时刻画误差是否单侧保持或交替变号。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.2（Newton 迭代法与修正 Newton 法）</p>
+<p>设 <span class="arithmatex">\(f\)</span> 在根 <span class="arithmatex">\(x^*\)</span> 所在邻域内可微。</p>
+<ol>
+<li>
+<p><strong>标准 Newton 迭代法（Newton's method）</strong>：用曲线 <span class="arithmatex">\(y=f(x)\)</span> 在 <span class="arithmatex">\((x_k,f(x_k))\)</span> 处的切线零点作为下一步近似，迭代格式为</p>
+<div class="arithmatex">\[x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}, \qquad k = 0, 1, 2, \dots\]</div>
+<p>其中要求每步 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>。其对应的迭代函数为 <span class="arithmatex">\(\varphi_N(x)=x-\frac{f(x)}{f'(x)}\)</span>。</p>
+</li>
+<li>
+<p><strong>固定斜率修正 Newton 法</strong>：为避免每步重新计算导数，用初值处斜率 <span class="arithmatex">\(f'(x_0)\ne 0\)</span> 替代 <span class="arithmatex">\(f'(x_k)\)</span>，得到</p>
+<div class="arithmatex">\[x_{k+1} = x_k - \frac{f(x_k)}{f'(x_0)}, \qquad k = 0, 1, 2, \dots\]</div>
+</li>
+<li>
+<p><strong>重根修正 Newton 法</strong>：若 <span class="arithmatex">\(x^*\)</span> 是 <span class="arithmatex">\(f(x)=0\)</span> 的 <span class="arithmatex">\(m\)</span> 重根（<span class="arithmatex">\(m\ge 2\)</span>，即在 <span class="arithmatex">\(x^*\)</span> 邻域内可写为 <span class="arithmatex">\(f(x)=(x-x^*)^m g(x)\)</span>，其中 <span class="arithmatex">\(g\)</span> 连续且 <span class="arithmatex">\(g(x^*)\ne 0\)</span>）：</p>
+<ul>
+<li>
+<p>当重数 <span class="arithmatex">\(m\)</span> 已知时，定义加速格式</p>
+<div class="arithmatex">\[x_{k+1} = x_k - m\frac{f(x_k)}{f'(x_k)}, \qquad k = 0, 1, 2, \dots\]</div>
+</li>
+<li>
+<p>当重数 <span class="arithmatex">\(m\)</span> 未知时，引入辅助函数 <span class="arithmatex">\(u(x) = \frac{f(x)}{f'(x)}\)</span>，并对 <span class="arithmatex">\(u(x)=0\)</span> 施加标准 Newton 法。由于 <span class="arithmatex">\(u'(x) = \frac{[f'(x)]^2 - f(x)f''(x)}{[f'(x)]^2}\)</span>，该格式写作</p>
+<div class="arithmatex">\[x_{k+1} = x_k - \frac{u(x_k)}{u'(x_k)} = x_k - \frac{f(x_k)f'(x_k)}{[f'(x_k)]^2 - f(x_k)f''(x_k)}, \qquad k = 0, 1, 2, \dots\]</div>
+</li>
+</ul>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.3（Newton 下山法与割线法）</p>
+<ol>
+<li>
+<p><strong>Newton 下山法（damped Newton's method）</strong>：为扩大 Newton 法的收敛域并防止迭代初期大幅振荡，在 Newton 方向 <span class="arithmatex">\(d_k = -\frac{f(x_k)}{f'(x_k)}\)</span>（要求 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>）上引入<strong>下山因子（damping factor）</strong> <span class="arithmatex">\(\lambda_k\in(0,1]\)</span>，迭代格式为</p>
+<div class="arithmatex">\[x_{k+1} = x_k - \lambda_k \frac{f(x_k)}{f'(x_k)}, \qquad k = 0, 1, 2, \dots\]</div>
+<p>其中 <span class="arithmatex">\(\lambda_k\)</span> 必须满足严格下降条件</p>
+<div class="arithmatex">\[\lvert f(x_{k+1})\rvert &lt; \lvert f(x_k)\rvert.\]</div>
+<p>标准选取规则为：每步从 <span class="arithmatex">\(\lambda = 1\)</span> 开始检验上述不等式；若不满足，则令 <span class="arithmatex">\(\lambda \leftarrow \lambda/2\)</span> 重复折半，直至首次满足严格下降条件后取 <span class="arithmatex">\(\lambda_k = \lambda\)</span>。将 <span class="arithmatex">\(\lambda_k\)</span> 限制在 <span class="arithmatex">\((0,1]\)</span> 而非允许 <span class="arithmatex">\(\lambda_k&gt;1\)</span>，既保证在局部直接接纳满步 <span class="arithmatex">\(\lambda_k=1\)</span> 以维持二阶收敛，也避免过冲破坏稳定性。</p>
+</li>
+<li>
+<p><strong>割线法（secant method）</strong>：为避开导数计算，用过 <span class="arithmatex">\((x_{k-1},f(x_{k-1}))\)</span> 与 <span class="arithmatex">\((x_k,f(x_k))\)</span> 的割线零点代替切线零点（等价于用一阶差商 <span class="arithmatex">\(f[x_{k-1},x_k]=\frac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}\)</span> 代替 <span class="arithmatex">\(f'(x_k)\)</span>）。给定两个互异初值 <span class="arithmatex">\(x_0, x_1\)</span>，迭代格式为</p>
+<div class="arithmatex">\[x_{k+1} = x_k - \frac{f(x_k)(x_k - x_{k-1})}{f(x_k) - f(x_{k-1})}, \qquad k = 1, 2, \dots\]</div>
+<p>要求每步 <span class="arithmatex">\(f(x_k)\ne f(x_{k-1})\)</span>。</p>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.4（常微分方程初值问题的单步法）</p>
+<p>考虑初值问题 <span class="arithmatex">\(y'(x)=f(x,y)\)</span>，<span class="arithmatex">\(y(x_0)=y_0\)</span>，在等距节点 <span class="arithmatex">\(x_n=x_0+nh\)</span>（<span class="arithmatex">\(h&gt;0\)</span>）上用 <span class="arithmatex">\(y_n\)</span> 逼近精确解 <span class="arithmatex">\(y(x_n)\)</span>。若计算 <span class="arithmatex">\(y_{n+1}\)</span> 仅依赖前一步的 <span class="arithmatex">\((x_n,y_n)\)</span> 及步长 <span class="arithmatex">\(h\)</span>，形如</p>
+<div class="arithmatex">\[y_{n+1} = y_n + h\Phi(x_n, y_n, h),\]</div>
+<p>则称为<strong>显式单步法（explicit one-step method）</strong>，其中 <span class="arithmatex">\(\Phi\)</span> 称为增量函数；若右端增量函数还包含未知量 <span class="arithmatex">\(y_{n+1}\)</span>，形如 <span class="arithmatex">\(y_{n+1}=y_n+h\Psi(x_n,y_n,y_{n+1},h)\)</span>，则称为<strong>隐式单步法（implicit one-step method）</strong>。本章讨论四种基本单步格式：</p>
+<ol>
+<li>
+<p><strong>显式 Euler 法（向前 Euler 法，explicit/forward Euler method）</strong>：</p>
+<div class="arithmatex">\[y_{n+1} = y_n + h f(x_n, y_n).\]</div>
+</li>
+<li>
+<p><strong>隐式 Euler 法（向后 Euler 法，implicit/backward Euler method）</strong>：</p>
+<div class="arithmatex">\[y_{n+1} = y_n + h f(x_{n+1}, y_{n+1}).\]</div>
+</li>
+<li>
+<p><strong>梯形公式（trapezoidal method）</strong>（隐式）：</p>
+<div class="arithmatex">\[y_{n+1} = y_n + \frac{h}{2}\bigl[f(x_n, y_n) + f(x_{n+1}, y_{n+1})\bigr].\]</div>
+</li>
+<li>
+<p><strong>改进 Euler 法（预测-校正格式，improved Euler / Heun's predictor-corrector method）</strong>（显式）：</p>
+<div class="arithmatex">\[\begin{cases} \tilde{y}_{n+1} = y_n + h f(x_n, y_n) &amp; \text{（预测步）}, \\ y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n, y_n) + f(x_{n+1}, \tilde{y}_{n+1})\bigr] &amp; \text{（校正步）}. \end{cases}\]</div>
+</li>
+</ol>
+<p>隐式单步法在非线性 <span class="arithmatex">\(f\)</span> 情形下每步需解一个关于未知数 <span class="arithmatex">\(y_{n+1}\)</span> 的代数方程（例如用不动点迭代或 Newton 法求解），而改进 Euler 法用一次显式 Euler 预测值 <span class="arithmatex">\(\tilde{y}_{n+1}\)</span> 替代梯形公式右端的 <span class="arithmatex">\(y_{n+1}\)</span>，从而将格式化为完全显式。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 7.5（局部截断误差、方法阶数与全局截断误差）</p>
+<p>假设从精确初值 <span class="arithmatex">\(y_n = y(x_n)\)</span> 出发执行一步单步法（记该步所得结果为 <span class="arithmatex">\(\hat{y}_{n+1}\)</span>，其中隐式格式在足够小的 <span class="arithmatex">\(h\)</span> 下由隐式方程确定唯一局部解 <span class="arithmatex">\(\hat{y}_{n+1}\)</span>）。定义该步的<strong>局部截断误差（local truncation error，亦称单步局部误差）</strong>为</p>
+<div class="arithmatex">\[R_n = y(x_{n+1}) - \hat{y}_{n+1}.\]</div>
+<p>具体地，对显式格式有 <span class="arithmatex">\(R_n = y(x_{n+1}) - y(x_n) - h\Phi(x_n, y(x_n), h)\)</span>；对隐式格式，若将精确解直接代入离散方程右边，其<strong>残差型局部截断误差</strong>定义为</p>
+<div class="arithmatex">\[\widetilde{R}_n = y(x_{n+1}) - y(x_n) - h\Psi\bigl(x_n, y(x_n), y(x_{n+1}), h\bigr).\]</div>
+<p>（在本章定理 7.8 中将严格证明，对隐式 Euler 与梯形公式而言，<span class="arithmatex">\(\widetilde{R}_n\)</span> 与 <span class="arithmatex">\(R_n\)</span> 的主部完全一致。）</p>
+<p>若对充分光滑的精确解 <span class="arithmatex">\(y(x)\)</span>，有 <span class="arithmatex">\(R_n = O(h^{p+1})\)</span>（<span class="arithmatex">\(h\to 0\)</span>）且一般情形下不为 <span class="arithmatex">\(O(h^{p+2})\)</span>，则称该单步法具有 <strong><span class="arithmatex">\(p\)</span> 阶局部精度</strong>（或称为 <strong><span class="arithmatex">\(p\)</span> 阶方法</strong>）。需要特别区分：若将局部截断误差除以步长 <span class="arithmatex">\(h\)</span> 记为 <span class="arithmatex">\(T_n = R_n / h\)</span>，则 <span class="arithmatex">\(p\)</span> 阶方法对应 <span class="arithmatex">\(T_n = O(h^p)\)</span>；本章统一采用未除以 <span class="arithmatex">\(h\)</span> 的定义 <span class="arithmatex">\(R_n\)</span>。</p>
+<p>实际计算从 <span class="arithmatex">\(y_0=y(x_0)\)</span> 起递推产生序列 <span class="arithmatex">\(\{y_n\}\)</span>，定义第 <span class="arithmatex">\(n\)</span> 个节点处的<strong>全局截断误差（global truncation error）</strong>为</p>
+<div class="arithmatex">\[e_n = y(x_n) - y_n, \qquad n = 0, 1, \dots, N.\]</div>
+<p>若对任意固定终点 <span class="arithmatex">\(b\)</span>，当 <span class="arithmatex">\(h\to 0\)</span> 时有 <span class="arithmatex">\(\max_{0\le n\le N}\lvert e_n\rvert \to 0\)</span>，则称该单步法<strong>收敛</strong>；若 <span class="arithmatex">\(\max_{0\le n\le N}\lvert e_n\rvert = O(h^p)\)</span>，则称其具有 <strong><span class="arithmatex">\(p\)</span> 阶全局收敛性</strong>。</p>
+</div>
+<p><strong>统一记号说明</strong>：本章中 <span class="arithmatex">\(x^*\)</span> 专指方程的根或迭代函数的不动点，<span class="arithmatex">\(\varphi(x)\)</span> 专指迭代函数，<span class="arithmatex">\(e_k=x_k-x^*\)</span> 表示求根迭代误差，而 <span class="arithmatex">\(e_n=y(x_n)-y_n\)</span> 表示常微分方程离散解的全局误差（两者通过上下文及下标 <span class="arithmatex">\(k\)</span> 与 <span class="arithmatex">\(n\)</span> 明确区分）；<span class="arithmatex">\(\lambda_k\in(0,1]\)</span> 专指 Newton 下山法的下山因子；<span class="arithmatex">\(f_y=\frac{\partial f}{\partial y}\)</span> 表示二元函数关于第二个自变量的偏导数。</p>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.1（压缩映射与不动点迭代全局收敛及误差估计）</p>
+<p>设 <span class="arithmatex">\(\varphi\in C[a,b]\)</span>，且满足以下两个条件：</p>
+<ol>
+<li><strong>自映射条件</strong>：对任意 <span class="arithmatex">\(x\in[a,b]\)</span>，有 <span class="arithmatex">\(\varphi(x)\in[a,b]\)</span>（即 <span class="arithmatex">\(\varphi([a,b])\subseteq[a,b]\)</span>）；</li>
+<li>
+<p><strong>压缩条件（Lipschitz 条件）</strong>：存在常数 <span class="arithmatex">\(L\in(0,1)\)</span>，使得对任意 <span class="arithmatex">\(x,y\in[a,b]\)</span>，</p>
+<div class="arithmatex">\[\lvert \varphi(x) - \varphi(y)\rvert \le L \lvert x - y\rvert.\]</div>
+</li>
+</ol>
+<p>则有如下结论：</p>
+<ul>
+<li><span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 内存在<strong>唯一</strong>不动点 <span class="arithmatex">\(x^*\in[a,b]\)</span>；</li>
+<li>对任意初值 <span class="arithmatex">\(x_0\in[a,b]\)</span>，不动点迭代 <span class="arithmatex">\(x_{k+1}=\varphi(x_k)\)</span> 生成的序列全部留在 <span class="arithmatex">\([a,b]\)</span> 内并收敛于 <span class="arithmatex">\(x^*\)</span>；</li>
+<li>
+<p>对任意 <span class="arithmatex">\(k\ge 1\)</span>，成立<strong>事前误差估计（a priori bound）</strong>与<strong>事后误差估计（a posteriori bound）</strong>：</p>
+<div class="arithmatex">\[\lvert x_k - x^*\rvert \le \frac{L^k}{1-L}\lvert x_1 - x_0\rvert, \qquad \lvert x_k - x^*\rvert \le \frac{L}{1-L}\lvert x_k - x_{k-1}\rvert.\]</div>
+</li>
+</ul>
+<p>（注：若进一步有 <span class="arithmatex">\(\varphi\in C^1[a,b]\)</span> 且 <span class="arithmatex">\(\max_{x\in[a,b]}\lvert\varphi'(x)\rvert \le L &lt; 1\)</span>，则由 Lagrange 中值定理自动满足压缩条件。）证明见 §4.1 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.2（不动点迭代局部收敛性与 <span class="arithmatex">\(p\)</span> 阶收敛充要条件）</p>
+<p>设 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(\varphi\)</span> 的不动点（<span class="arithmatex">\(\varphi(x^*)=x^*\)</span>），且存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使在邻域 <span class="arithmatex">\(U(x^*,\delta)=(x^*-\delta,x^*+\delta)\)</span> 内满足下列光滑性条件。</p>
+<ol>
+<li><strong>局部收敛判据</strong>：若 <span class="arithmatex">\(\varphi\in C^1(U(x^*,\delta))\)</span> 且 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert &lt; 1\)</span>，则存在 <span class="arithmatex">\(\delta_0\in(0,\delta]\)</span>，使得对任意初值 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\)</span>，不动点迭代序列均停留在 <span class="arithmatex">\(U(x^*,\delta_0)\)</span> 内并收敛于 <span class="arithmatex">\(x^*\)</span>。</li>
+<li>
+<p><strong><span class="arithmatex">\(p\)</span> 阶收敛导数充要条件</strong>：设整数 <span class="arithmatex">\(p\ge 1\)</span>，<span class="arithmatex">\(\varphi\in C^p(U(x^*,\delta))\)</span>。则</p>
+<div class="arithmatex">\[\varphi'(x^*) = \varphi''(x^*) = \cdots = \varphi^{(p-1)}(x^*) = 0 \quad\text{且}\quad \varphi^{(p)}(x^*)\ne 0\]</div>
+<p>（当 <span class="arithmatex">\(p=1\)</span> 时仅要求 <span class="arithmatex">\(\varphi'(x^*)\ne 0\)</span>，且为保证收敛附加 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span>）<strong>当且仅当</strong>在收敛且误差不提前为零的前提下，不动点迭代是精确 <span class="arithmatex">\(p\)</span> 阶收敛的（更精确地说：充分性保证对所有充分靠近 <span class="arithmatex">\(x^*\)</span> 且满足 <span class="arithmatex">\(x_k\ne x^*\)</span> 的初值均精确 <span class="arithmatex">\(p\)</span> 阶收敛；必要性只需存在一条满足 <span class="arithmatex">\(x_k\to x^*\)</span> 且 <span class="arithmatex">\(x_k\ne x^*\)</span> 的迭代序列精确 <span class="arithmatex">\(p\)</span> 阶收敛）。此时有</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^p} = \frac{\varphi^{(p)}(x^*)}{p!}, \qquad C = \lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p} = \frac{\lvert \varphi^{(p)}(x^*)\rvert}{p!} &gt; 0.\]</div>
+</li>
+</ol>
+<p>证明见 §4.2 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.3（Newton 法单根局部二阶收敛定理）</p>
+<p>设 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f(x)=0\)</span> 的<strong>单根</strong>（即 <span class="arithmatex">\(f(x^*)=0\)</span> 且 <span class="arithmatex">\(f'(x^*)\ne 0\)</span>），并设 <span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span>（<span class="arithmatex">\(\delta&gt;0\)</span>）。则存在 <span class="arithmatex">\(\delta_0\in(0,\delta]\)</span>，使得对任意初值 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\)</span>，Newton 迭代 <span class="arithmatex">\(x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}\)</span> 良定（每步 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>）、始终留在 <span class="arithmatex">\(U(x^*,\delta_0)\)</span> 内并收敛于 <span class="arithmatex">\(x^*\)</span>，且满足</p>
+<div class="arithmatex">\[\lim_{k\to\infty} \frac{e_{k+1}}{e_k^2} = \frac{f''(x^*)}{2f'(x^*)}.\]</div>
+<p>从而当 <span class="arithmatex">\(f''(x^*)\ne 0\)</span> 时，Newton 法在 <span class="arithmatex">\(x^*\)</span> 附近精确二阶收敛，渐近误差常数为 <span class="arithmatex">\(\left\lvert\frac{f''(x^*)}{2f'(x^*)}\right\rvert\)</span>；当 <span class="arithmatex">\(f''(x^*)=0\)</span> 时，Newton 法<strong>至少</strong>二阶收敛（若进一步 <span class="arithmatex">\(f\in C^3(U(x^*,\delta))\)</span>，则至少三阶收敛）。证明见 §4.3 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.4（Fourier 全局单调收敛充分条件）</p>
+<p>设 <span class="arithmatex">\(f\in C^2[a,b]\)</span>，且满足以下条件：</p>
+<ol>
+<li><strong>端点异号</strong>：<span class="arithmatex">\(f(a)f(b) &lt; 0\)</span>；</li>
+<li><strong>一、二阶导数不变号且非零</strong>：对所有 <span class="arithmatex">\(x\in[a,b]\)</span>，有 <span class="arithmatex">\(f'(x)\ne 0\)</span> 且 <span class="arithmatex">\(f''(x)\ne 0\)</span>（由连续性，<span class="arithmatex">\(f'\)</span> 与 <span class="arithmatex">\(f''\)</span> 各自在 <span class="arithmatex">\([a,b]\)</span> 上严格保号）；</li>
+<li><strong>初值匹配条件（Fourier 条件）</strong>：初值 <span class="arithmatex">\(x_0\in[a,b]\)</span> 满足 <span class="arithmatex">\(f(x_0)f''(x_0) &gt; 0\)</span>。</li>
+</ol>
+<p>则方程 <span class="arithmatex">\(f(x)=0\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内存在唯一实根 <span class="arithmatex">\(x^*\)</span>，且自 <span class="arithmatex">\(x_0\)</span> 出发的 Newton 迭代序列 <span class="arithmatex">\(\{x_k\}\)</span> 全部落在 <span class="arithmatex">\([a,b]\)</span> 内，严格单调收敛于 <span class="arithmatex">\(x^*\)</span>，并达到至少二阶收敛（因 <span class="arithmatex">\(f''(x^*)\ne 0\)</span>，实为精确二阶收敛）。证明见 §4.4 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.5（修正 Newton 法与重根收敛性分析）</p>
+<p>设 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f(x)=0\)</span> 的实根，且 <span class="arithmatex">\(f\)</span> 在邻域 <span class="arithmatex">\(U(x^*,\delta)\)</span> 内充分光滑。</p>
+<ol>
+<li>
+<p><strong>固定斜率修正 Newton 法</strong>：设 <span class="arithmatex">\(x^*\)</span> 为单根，<span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span>，<span class="arithmatex">\(f'(x^*)\ne 0\)</span>。若 <span class="arithmatex">\(x_0\in U(x^*,\delta)\)</span> 充分接近 <span class="arithmatex">\(x^*\)</span>，则固定斜率格式 <span class="arithmatex">\(x_{k+1}=x_k-\frac{f(x_k)}{f'(x_0)}\)</span> 局部收敛于 <span class="arithmatex">\(x^*\)</span>，且满足</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k} = 1 - \frac{f'(x^*)}{f'(x_0)}.\]</div>
+<p>特别地，当 <span class="arithmatex">\(f''(x^*)\ne 0\)</span> 且 <span class="arithmatex">\(x_0\ne x^*\)</span> 充分接近 <span class="arithmatex">\(x^*\)</span> 时，有 <span class="arithmatex">\(0&lt;\left\lvert 1-\frac{f'(x^*)}{f'(x_0)}\right\rvert&lt;1\)</span>，格式精确线性收敛。</p>
+</li>
+<li>
+<p><strong>标准 Newton 法在重根处的降阶</strong>：设 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f\)</span> 的 <span class="arithmatex">\(m\)</span> 重根（<span class="arithmatex">\(m\ge 2\)</span>），即在 <span class="arithmatex">\(U(x^*,\delta)\)</span> 内有 <span class="arithmatex">\(f(x)=(x-x^*)^m g(x)\)</span>，其中 <span class="arithmatex">\(g\in C^1(U(x^*,\delta))\)</span> 且 <span class="arithmatex">\(g(x^*)\ne 0\)</span>（等价于 <span class="arithmatex">\(f\in C^{m+1}\)</span> 邻域内且 <span class="arithmatex">\(f(x^*)=\cdots=f^{(m-1)}(x^*)=0,\ f^{(m)}(x^*)\ne 0\)</span>）。则对充分接近 <span class="arithmatex">\(x^*\)</span> 且 <span class="arithmatex">\(x_0\ne x^*\)</span> 的初值，标准 Newton 法局部线性收敛于 <span class="arithmatex">\(x^*\)</span>，其渐近收敛因子为</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k} = 1 - \frac{1}{m} \in \left[\frac{1}{2}, 1\right).\]</div>
+</li>
+<li>
+<p><strong>重根加速恢复二阶收敛</strong>：在 (2) 的记号下：</p>
+<ul>
+<li>
+<p>若重数 <span class="arithmatex">\(m\)</span> 已知且 <span class="arithmatex">\(g\in C^1(U(x^*,\delta))\)</span>、<span class="arithmatex">\(g(x^*)\ne 0\)</span>，则修正格式 <span class="arithmatex">\(x_{k+1}=x_k-m\frac{f(x_k)}{f'(x_k)}\)</span> 对充分接近 <span class="arithmatex">\(x^*\)</span> 的初值局部至少二阶收敛，且</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^2} = \frac{g'(x^*)}{mg(x^*)}.\]</div>
+</li>
+<li>
+<p>若重数 <span class="arithmatex">\(m\)</span> 未知且 <span class="arithmatex">\(g\in C^3(U(x^*,\delta))\)</span>、<span class="arithmatex">\(g(x^*)\ne 0\)</span>，则定义 <span class="arithmatex">\(u(x)=\frac{f(x)}{f'(x)}\)</span> 并对其施加 Newton 法（<span class="arithmatex">\(x_{k+1}=x_k-\frac{u(x_k)}{u'(x_k)}\)</span>）在 <span class="arithmatex">\(x^*\)</span> 邻域内可连续延拓且局部至少二阶收敛，满足</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^2} = -\frac{g'(x^*)}{mg(x^*)}.\]</div>
+</li>
+</ul>
+</li>
+</ol>
+<p>证明见 §4.5 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.6（Newton 下山法的局部下降性与满步恢复）</p>
+<ol>
+<li>
+<p><strong>任意非奇异点处的有限折半下降性</strong>：设 <span class="arithmatex">\(x_k\in\mathbb{R}\)</span> 满足 <span class="arithmatex">\(f(x_k)\ne 0\)</span>，<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_k\)</span> 处可微且 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>。则存在 <span class="arithmatex">\(\bar{\lambda}\in(0,1]\)</span>，使得对所有 <span class="arithmatex">\(\lambda\in(0,\bar{\lambda}]\)</span>，均有</p>
+<div class="arithmatex">\[\left\lvert f\!\left(x_k - \lambda\frac{f(x_k)}{f'(x_k)}\right)\right\rvert &lt; \lvert f(x_k)\rvert.\]</div>
+<p>因此，从 <span class="arithmatex">\(\lambda=1\)</span> 开始折半 <span class="arithmatex">\(\lambda\leftarrow \lambda/2\)</span> 的搜索过程必在有限步内终止，并得到满足严格下降条件的 <span class="arithmatex">\(\lambda_k\in(0,1]\)</span>。</p>
+</li>
+<li>
+<p><strong>单根邻域内自动接纳 <span class="arithmatex">\(\lambda_k=1\)</span></strong>：若 <span class="arithmatex">\(x^*\)</span> 为单根，<span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span> 且 <span class="arithmatex">\(f'(x^*)\ne 0\)</span>，则存在 <span class="arithmatex">\(\delta_1\in(0,\delta]\)</span>，使得对任意 <span class="arithmatex">\(x_k\in U(x^*,\delta_1)\setminus\{x^*\}\)</span>，取满步 <span class="arithmatex">\(\lambda_k=1\)</span> 即满足 <span class="arithmatex">\(\lvert f(x_{k+1})\rvert &lt; \lvert f(x_k)\rvert\)</span>。于是迭代序列进入 <span class="arithmatex">\(U(x^*,\delta_1)\)</span> 后自动退化为标准 Newton 法，从而完整保留局部二阶收敛性。</p>
+</li>
+</ol>
+<p>证明见 §4.6 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.7（割线法的超线性收敛阶）</p>
+<p>设 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f(x)=0\)</span> 的单根，且 <span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span> 满足 <span class="arithmatex">\(f'(x^*)\ne 0\)</span> 与 <span class="arithmatex">\(f''(x^*)\ne 0\)</span>。则存在 <span class="arithmatex">\(\delta_0\in(0,\delta]\)</span>，使得对任意两个互异初值 <span class="arithmatex">\(x_0,x_1\in U(x^*,\delta_0)\)</span>（假设迭代不提前恰好命中 <span class="arithmatex">\(x^*\)</span>，即 <span class="arithmatex">\(e_k\ne 0\)</span> 对所有 <span class="arithmatex">\(k\)</span> 成立），割线法序列 <span class="arithmatex">\(\{x_k\}\)</span> 良定、始终停留在 <span class="arithmatex">\(U(x^*,\delta_0)\)</span> 内并收敛于 <span class="arithmatex">\(x^*\)</span>，且满足误差递推关系</p>
+<div class="arithmatex">\[e_{k+1} = \frac{f''(\eta_k)}{2f'(\xi_k)} e_k e_{k-1},\]</div>
+<p>其中 <span class="arithmatex">\(\xi_k\)</span> 介于 <span class="arithmatex">\(x_{k-1},x_k\)</span> 之间，<span class="arithmatex">\(\eta_k\)</span> 位于包含 <span class="arithmatex">\(x^*,x_{k-1},x_k\)</span> 的最小闭区间内。进而，割线法的精确收敛阶为黄金分割数</p>
+<div class="arithmatex">\[\alpha = \frac{1+\sqrt{5}}{2} \approx 1.618,\]</div>
+<p>且渐近误差常数满足</p>
+<div class="arithmatex">\[\lim_{k\to\infty} \frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^\alpha} = \left\lvert \frac{f''(x^*)}{2f'(x^*)}\right\rvert^{1/\alpha} = \left\lvert \frac{f''(x^*)}{2f'(x^*)}\right\rvert^{\alpha-1}.\]</div>
+<p>证明见 §4.7 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.8（常微分方程单步法的局部截断误差阶数）</p>
+<p>设初值问题 <span class="arithmatex">\(y'(x)=f(x,y),\ y(x_0)=y_0\)</span> 的精确解 <span class="arithmatex">\(y(x)\)</span> 在所考察节点 <span class="arithmatex">\(x_n\)</span> 附近充分光滑，且 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\((x_n,y(x_n))\)</span> 的邻域内足够光滑（使隐式步在充分小的 <span class="arithmatex">\(h\)</span> 下局部唯一可解，具体光滑阶数见证明）。则当 <span class="arithmatex">\(h\to 0\)</span> 时，定义 7.4 中的四种单步法满足如下局部截断误差展开：</p>
+<ol>
+<li><strong>显式 Euler 法</strong>（1 阶）：<span class="arithmatex">\(R_n = \dfrac{h^2}{2}y''(x_n) + O(h^3)\)</span>；</li>
+<li><strong>隐式 Euler 法</strong>（1 阶）：<span class="arithmatex">\(R_n = -\dfrac{h^2}{2}y''(x_n) + O(h^3)\)</span>（且残差型 <span class="arithmatex">\(\widetilde{R}_n = -\dfrac{h^2}{2}y''(x_n)+O(h^3)\)</span>）；</li>
+<li><strong>梯形公式</strong>（2 阶）：<span class="arithmatex">\(R_n = -\dfrac{h^3}{12}y'''(x_n) + O(h^4)\)</span>（且残差型 <span class="arithmatex">\(\widetilde{R}_n = -\dfrac{h^3}{12}y'''(x_n)+O(h^4)\)</span>）；</li>
+<li>
+<p><strong>改进 Euler 法</strong>（预测-校正，2 阶）：</p>
+<div class="arithmatex">\[R_n = \left(-\frac{1}{12}y'''(x_n) + \frac{1}{4}f_y\bigl(x_n,y(x_n)\bigr)y''(x_n)\right)h^3 + O(h^4) = O(h^3).\]</div>
+</li>
+</ol>
+<p>证明见 §4.8 节。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 7.9（Lipschitz 条件下显式 Euler 法的全局截断误差与收敛性）</p>
+<p>考虑初值问题 <span class="arithmatex">\(y'(x)=f(x,y),\ y(x_0)=y_0\)</span>（<span class="arithmatex">\(x\in[a,b]\)</span>，<span class="arithmatex">\(x_0=a\)</span>）。假设：</p>
+<ol>
+<li>
+<p><span class="arithmatex">\(f(x,y)\)</span> 在带状区域 <span class="arithmatex">\(D=[a,b]\times\mathbb{R}\)</span> 上连续，且关于 <span class="arithmatex">\(y\)</span> 满足统一 Lipschitz 条件：存在常数 <span class="arithmatex">\(L&gt;0\)</span>，使得对任意 <span class="arithmatex">\(x\in[a,b]\)</span> 与 <span class="arithmatex">\(y_1,y_2\in\mathbb{R}\)</span>，</p>
+<div class="arithmatex">\[\lvert f(x, y_1) - f(x, y_2)\rvert \le L\lvert y_1 - y_2\rvert;\]</div>
+</li>
+<li>
+<p>精确解 <span class="arithmatex">\(y\in C^2[a,b]\)</span>，记 <span class="arithmatex">\(M_2 = \max_{x\in[a,b]}\lvert y''(x)\rvert\)</span>。</p>
+</li>
+</ol>
+<p>取等距步长 <span class="arithmatex">\(h&gt;0\)</span>，网格节点 <span class="arithmatex">\(x_n=x_0+nh\in[a,b]\)</span>（<span class="arithmatex">\(n=0,1,\dots,N\)</span>），从精确初值 <span class="arithmatex">\(y_0=y(x_0)\)</span> 出发执行显式 Euler 法 <span class="arithmatex">\(y_{n+1}=y_n+hf(x_n,y_n)\)</span>。则全局截断误差 <span class="arithmatex">\(e_n=y(x_n)-y_n\)</span> 满足</p>
+<div class="arithmatex">\[\lvert e_n\rvert \le \frac{M_2 h}{2L}\bigl(e^{L(x_n-x_0)} - 1\bigr) \le \frac{M_2 h}{2L}\bigl(e^{L(b-a)} - 1\bigr), \qquad n = 0, 1, \dots, N.\]</div>
+<p>从而当 <span class="arithmatex">\(h\to 0\)</span> 时，显式 Euler 法在 <span class="arithmatex">\([a,b]\)</span> 上以 <span class="arithmatex">\(O(h)\)</span> 阶一致收敛于精确解 <span class="arithmatex">\(y(x)\)</span>。（若 <span class="arithmatex">\(L=0\)</span>，则误差界退化为 <span class="arithmatex">\(\lvert e_n\rvert \le \frac{M_2 h}{2}(x_n-x_0)\)</span>。）证明见 §4.9 节。</p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-71">4.1 压缩映射全局收敛与误差估计的证明（定理 7.1）</h3>
+<p><strong>第 1 步（存在性）</strong>。若 <span class="arithmatex">\(\varphi(a)=a\)</span> 或 <span class="arithmatex">\(\varphi(b)=b\)</span>，则已存在不动点。否则，由自映射条件 <span class="arithmatex">\(\varphi([a,b])\subseteq[a,b]\)</span> 知 <span class="arithmatex">\(\varphi(a)&gt;a\)</span> 且 <span class="arithmatex">\(\varphi(b)&lt;b\)</span>。令辅助函数 <span class="arithmatex">\(g(x)=\varphi(x)-x\)</span>，由 <span class="arithmatex">\(\varphi\in C[a,b]\)</span> 知 <span class="arithmatex">\(g\in C[a,b]\)</span>，且</p>
+<div class="arithmatex">\[g(a) = \varphi(a) - a &gt; 0, \qquad g(b) = \varphi(b) - b &lt; 0.\]</div>
+<p>由闭区间上连续函数的介值定理（零点存在定理），存在 <span class="arithmatex">\(x^*\in(a,b)\)</span> 使 <span class="arithmatex">\(g(x^*)=0\)</span>，即 <span class="arithmatex">\(\varphi(x^*)=x^*\)</span>。</p>
+<p><strong>第 2 步（唯一性）</strong>。假设 <span class="arithmatex">\(x^*, y^*\in[a,b]\)</span> 均为 <span class="arithmatex">\(\varphi\)</span> 的不动点，即 <span class="arithmatex">\(\varphi(x^*)=x^*\)</span>、<span class="arithmatex">\(\varphi(y^*)=y^*\)</span>。由压缩条件，</p>
+<div class="arithmatex">\[\lvert x^* - y^*\rvert = \lvert \varphi(x^*) - \varphi(y^*)\rvert \le L\lvert x^* - y^*\rvert,\]</div>
+<p>移项得 <span class="arithmatex">\((1-L)\lvert x^*-y^*\rvert \le 0\)</span>。由于 <span class="arithmatex">\(L\in(0,1)\)</span> 有 <span class="arithmatex">\(1-L&gt;0\)</span>，故 <span class="arithmatex">\(\lvert x^*-y^*\rvert=0\)</span>，即 <span class="arithmatex">\(x^*=y^*\)</span>。</p>
+<p><strong>第 3 步（良定性与相邻步压缩）</strong>。对任意 <span class="arithmatex">\(x_0\in[a,b]\)</span>，由自映射条件与数学归纳法可知 <span class="arithmatex">\(x_k\in[a,b]\)</span> 对所有 <span class="arithmatex">\(k\ge 0\)</span> 成立。再由压缩条件，对任意 <span class="arithmatex">\(k\ge 1\)</span> 有</p>
+<div class="arithmatex">\[\lvert x_{k+1} - x_k\rvert = \lvert \varphi(x_k) - \varphi(x_{k-1})\rvert \le L\lvert x_k - x_{k-1}\rvert.\]</div>
+<p>反复递推 <span class="arithmatex">\(k\)</span> 次得</p>
+<div class="arithmatex">\[\lvert x_{k+1} - x_k\rvert \le L^k \lvert x_1 - x_0\rvert, \qquad k = 0, 1, 2, \dots\]</div>
+<p><strong>第 4 步（收敛性与误差估计）</strong>。先直接利用唯一不动点 <span class="arithmatex">\(x^*\)</span> 进行误差衰减估计：</p>
+<div class="arithmatex">\[\lvert x_k - x^*\rvert = \lvert \varphi(x_{k-1}) - \varphi(x^*)\rvert \le L\lvert x_{k-1} - x^*\rvert \le \cdots \le L^k\lvert x_0 - x^*\rvert.\]</div>
+<p>由于 <span class="arithmatex">\(0&lt;L&lt;1\)</span>，当 <span class="arithmatex">\(k\to\infty\)</span> 时 <span class="arithmatex">\(L^k\to 0\)</span>，故 <span class="arithmatex">\(\lim_{k\to\infty} x_k = x^*\)</span>。</p>
+<p>下面推导事前与事后误差估计。对任意正整数 <span class="arithmatex">\(m&gt;k\ge 0\)</span>，由三角不等式与相邻步压缩：</p>
+<div class="arithmatex">\[\lvert x_m - x_k\rvert \le \sum_{j=k}^{m-1} \lvert x_{j+1} - x_j\rvert \le \sum_{j=k}^{m-1} L^{j-k}\lvert x_{k+1} - x_k\rvert = \frac{1 - L^{m-k}}{1 - L}\lvert x_{k+1} - x_k\rvert &lt; \frac{1}{1-L}\lvert x_{k+1} - x_k\rvert.\]</div>
+<p>令 <span class="arithmatex">\(m\to\infty\)</span>，利用 <span class="arithmatex">\(x_m\to x^*\)</span> 及绝对值函数的连续性，取极限得</p>
+<div class="arithmatex">\[\lvert x_k - x^*\rvert \le \frac{1}{1-L}\lvert x_{k+1} - x_k\rvert.\]</div>
+<ul>
+<li>
+<p>将 <span class="arithmatex">\(\lvert x_{k+1}-x_k\rvert \le L^k\lvert x_1-x_0\rvert\)</span> 代入上式，立即得到<strong>事前误差估计</strong>：</p>
+<div class="arithmatex">\[\lvert x_k - x^*\rvert \le \frac{L^k}{1-L}\lvert x_1 - x_0\rvert.\]</div>
+</li>
+<li>
+<p>将 <span class="arithmatex">\(\lvert x_{k+1}-x_k\rvert \le L\lvert x_k-x_{k-1}\rvert\)</span>（<span class="arithmatex">\(k\ge 1\)</span>）代入上式，立即得到<strong>事后误差估计</strong>：</p>
+<div class="arithmatex">\[\lvert x_k - x^*\rvert \le \frac{L}{1-L}\lvert x_k - x_{k-1}\rvert.\]</div>
+</li>
+</ul>
+<p>最后验证注记中的 <span class="arithmatex">\(C^1\)</span> 充分条件：若 <span class="arithmatex">\(\varphi\in C^1[a,b]\)</span> 且 <span class="arithmatex">\(\max_{x\in[a,b]}\lvert\varphi'(x)\rvert\le L&lt;1\)</span>，对任意 <span class="arithmatex">\(x,y\in[a,b]\)</span>（不妨 <span class="arithmatex">\(x\ne y\)</span>），由 Lagrange 中值定理存在 <span class="arithmatex">\(\xi\)</span> 介于 <span class="arithmatex">\(x,y\)</span> 之间使 <span class="arithmatex">\(\varphi(x)-\varphi(y)=\varphi'(\xi)(x-y)\)</span>，故 <span class="arithmatex">\(\lvert\varphi(x)-\varphi(y)\rvert=\lvert\varphi'(\xi)\rvert\lvert x-y\rvert\le L\lvert x-y\rvert\)</span>。定理 7.1 证毕。</p>
+<hr />
+<h3 id="42-p-72">4.2 不动点局部收敛性与 <span class="arithmatex">\(p\)</span> 阶收敛充要条件的证明（定理 7.2）</h3>
+<h4 id="1_1">(1) 局部收敛性的证明</h4>
+<p>由于 <span class="arithmatex">\(\varphi\in C^1(U(x^*,\delta))\)</span> 且 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span>，取 <span class="arithmatex">\(L = \frac{1+\lvert\varphi'(x^*)\rvert}{2}\in(\lvert\varphi'(x^*)\rvert, 1)\)</span>。根据 <span class="arithmatex">\(\varphi'\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处的连续性，存在 <span class="arithmatex">\(\delta_0\in(0,\delta)\)</span>，使得对所有 <span class="arithmatex">\(x\in I=[x^*-\delta_0, x^*+\delta_0]\subset U(x^*,\delta)\)</span>，均有</p>
+<div class="arithmatex">\[\lvert \varphi'(x)\rvert \le L &lt; 1.\]</div>
+<p>验证自映射条件：对任意 <span class="arithmatex">\(x\in I\)</span>，由 Lagrange 中值定理存在 <span class="arithmatex">\(\xi\)</span> 介于 <span class="arithmatex">\(x\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间（故 <span class="arithmatex">\(\xi\in I\)</span>），使得</p>
+<div class="arithmatex">\[\lvert \varphi(x) - x^*\rvert = \lvert \varphi(x) - \varphi(x^*)\rvert = \lvert \varphi'(\xi)\rvert \lvert x - x^*\rvert \le L\lvert x - x^*\rvert \le L\delta_0 &lt; \delta_0.\]</div>
+<p>因此 <span class="arithmatex">\(\varphi(x)\in I\)</span>，即 <span class="arithmatex">\(\varphi(I)\subseteq I\)</span>。再结合 <span class="arithmatex">\(\max_{x\in I}\lvert\varphi'(x)\rvert\le L&lt;1\)</span>，对闭区间 <span class="arithmatex">\(I\)</span> 应用定理 7.1 即知，对任意初值 <span class="arithmatex">\(x_0\in I\)</span>（特别地 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\)</span>），迭代序列始终留在 <span class="arithmatex">\(I\)</span> 内并收敛于 <span class="arithmatex">\(x^*\)</span>。</p>
+<h4 id="2-p">(2) <span class="arithmatex">\(p\)</span> 阶收敛导数充要条件的证明</h4>
+<p><strong>充分性</strong>：设 <span class="arithmatex">\(\varphi\in C^p(U(x^*,\delta))\)</span>，<span class="arithmatex">\(\varphi(x^*)=x^*\)</span>，且 <span class="arithmatex">\(\varphi'(x^*)=\cdots=\varphi^{(p-1)}(x^*)=0\)</span>，<span class="arithmatex">\(\varphi^{(p)}(x^*)\ne 0\)</span>（当 <span class="arithmatex">\(p=1\)</span> 时附加 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span>）。</p>
+<ul>
+<li>当 <span class="arithmatex">\(p=1\)</span> 时，由 (1) 知存在 <span class="arithmatex">\(\delta_0&gt;0\)</span> 使所有 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\)</span> 生成的序列收敛于 <span class="arithmatex">\(x^*\)</span>；当 <span class="arithmatex">\(p\ge 2\)</span> 时，因 <span class="arithmatex">\(\varphi'(x^*)=0&lt;1\)</span>，同样由 (1) 知在某邻域 <span class="arithmatex">\(U(x^*,\delta_0)\)</span> 内序列收敛于 <span class="arithmatex">\(x^*\)</span>。</li>
+</ul>
+<p>对任意 <span class="arithmatex">\(k\ge 0\)</span>，由于 <span class="arithmatex">\(x_k\in U(x^*,\delta_0)\)</span>，将 <span class="arithmatex">\(\varphi(x_k)\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处作带 Lagrange 余项的 <span class="arithmatex">\(p\)</span> 阶 Taylor 展开：</p>
+<div class="arithmatex">\[x_{k+1} = \varphi(x_k) = \varphi(x^*) + \sum_{j=1}^{p-1}\frac{\varphi^{(j)}(x^*)}{j!}(x_k - x^*)^j + \frac{\varphi^{(p)}(\xi_k)}{p!}(x_k - x^*)^p,\]</div>
+<p>其中 <span class="arithmatex">\(\xi_k\)</span> 严格介于 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间（当 <span class="arithmatex">\(x_k\ne x^*\)</span> 时）。因为 <span class="arithmatex">\(\varphi(x^*)=x^*\)</span> 且 <span class="arithmatex">\(1\le j\le p-1\)</span> 时 <span class="arithmatex">\(\varphi^{(j)}(x^*)=0\)</span>（当 <span class="arithmatex">\(p=1\)</span> 时该求和为空），上式化简为</p>
+<div class="arithmatex">\[e_{k+1} = \frac{\varphi^{(p)}(\xi_k)}{p!} e_k^p.\]</div>
+<p>在 <span class="arithmatex">\(e_k\ne 0\)</span> 的前提下两边同除以 <span class="arithmatex">\(e_k^p\)</span>：</p>
+<div class="arithmatex">\[\frac{e_{k+1}}{e_k^p} = \frac{\varphi^{(p)}(\xi_k)}{p!}.\]</div>
+<p>因为 <span class="arithmatex">\(x_k\to x^*\)</span> 且 <span class="arithmatex">\(\xi_k\)</span> 介于 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间，由夹逼准则知 <span class="arithmatex">\(\xi_k\to x^*\)</span>。再利用 <span class="arithmatex">\(\varphi^{(p)}\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处的连续性，得</p>
+<div class="arithmatex">\[\lim_{k\to\infty} \frac{e_{k+1}}{e_k^p} = \frac{\varphi^{(p)}(x^*)}{p!} \ne 0.\]</div>
+<p>取绝对值即得 <span class="arithmatex">\(\lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p} = \frac{\lvert\varphi^{(p)}(x^*)\rvert}{p!} = C &gt; 0\)</span>，故序列精确 <span class="arithmatex">\(p\)</span> 阶收敛。</p>
+<p><strong>必要性</strong>：假设 <span class="arithmatex">\(\varphi\in C^p(U(x^*,\delta))\)</span>，<span class="arithmatex">\(\varphi(x^*)=x^*\)</span>，且存在迭代序列 <span class="arithmatex">\(\{x_k\}\)</span> 满足 <span class="arithmatex">\(x_k\to x^*\)</span>、<span class="arithmatex">\(e_k\ne 0\)</span>（对充分大的 <span class="arithmatex">\(k\)</span>）以及精确 <span class="arithmatex">\(p\)</span> 阶收敛条件</p>
+<div class="arithmatex">\[\lim_{k\to\infty} \frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p} = C \in (0, \infty).\]</div>
+<p>对充分大的 <span class="arithmatex">\(k\)</span>，有 <span class="arithmatex">\(x_k\in U(x^*,\delta)\)</span>，同样作带 Lagrange 余项的 <span class="arithmatex">\(p\)</span> 阶 Taylor 展开：</p>
+<div class="arithmatex">\[e_{k+1} = \sum_{j=1}^{p-1}\frac{\varphi^{(j)}(x^*)}{j!}e_k^j + \frac{\varphi^{(p)}(\xi_k)}{p!}e_k^p,\]</div>
+<p>其中 <span class="arithmatex">\(\xi_k\)</span> 介于 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间。</p>
+<p>先用反证法证明 <span class="arithmatex">\(\varphi'(x^*)=\cdots=\varphi^{(p-1)}(x^*)=0\)</span>（当 <span class="arithmatex">\(p=1\)</span> 时此步空成立）。若不然，设 <span class="arithmatex">\(q\in\{1,2,\dots,p-1\}\)</span> 是使得 <span class="arithmatex">\(\varphi^{(q)}(x^*)\ne 0\)</span> 的<strong>最小</strong>正整数。则 <span class="arithmatex">\(1\le j&lt;q\)</span> 的各项系数均为 <span class="arithmatex">\(0\)</span>，展开式两边同除以 <span class="arithmatex">\(e_k^q\)</span> 得</p>
+<div class="arithmatex">\[\frac{e_{k+1}}{e_k^q} = \frac{\varphi^{(q)}(x^*)}{q!} + \sum_{j=q+1}^{p-1}\frac{\varphi^{(j)}(x^*)}{j!}e_k^{j-q} + \frac{\varphi^{(p)}(\xi_k)}{p!}e_k^{p-q}.\]</div>
+<p>当 <span class="arithmatex">\(k\to\infty\)</span> 时，<span class="arithmatex">\(e_k\to 0\)</span> 且 <span class="arithmatex">\(\xi_k\to x^*\)</span>；由于 <span class="arithmatex">\(\varphi^{(p)}\)</span> 连续，<span class="arithmatex">\(\varphi^{(p)}(\xi_k)\to\varphi^{(p)}(x^*)\)</span> 有界，故后两项趋于 <span class="arithmatex">\(0\)</span>，从而</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^q} = \frac{\lvert\varphi^{(q)}(x^*)\rvert}{q!} &gt; 0.\]</div>
+<p>但是 <span class="arithmatex">\(p - q \ge 1\)</span> 且 <span class="arithmatex">\(\lvert e_k\rvert\to 0\)</span>，于是</p>
+<div class="arithmatex">\[\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p} = \frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^q} \cdot \frac{1}{\lvert e_k\rvert^{p-q}} \longrightarrow +\infty \qquad (k\to\infty),\]</div>
+<p>与极限等于有限数 <span class="arithmatex">\(C\)</span> 矛盾！因此必有 <span class="arithmatex">\(\varphi'(x^*)=\varphi''(x^*)=\cdots=\varphi^{(p-1)}(x^*)=0\)</span>。</p>
+<p>代回 Taylor 展开式即得 <span class="arithmatex">\(\frac{e_{k+1}}{e_k^p} = \frac{\varphi^{(p)}(\xi_k)}{p!}\)</span>。令 <span class="arithmatex">\(k\to\infty\)</span>，由 <span class="arithmatex">\(\xi_k\to x^*\)</span> 及 <span class="arithmatex">\(\varphi^{(p)}\)</span> 连续性得</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^p} = \frac{\varphi^{(p)}(x^*)}{p!}, \qquad \frac{\lvert\varphi^{(p)}(x^*)\rvert}{p!} = \lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^p} = C &gt; 0.\]</div>
+<p>因此 <span class="arithmatex">\(\varphi^{(p)}(x^*)\ne 0\)</span>。当 <span class="arithmatex">\(p=1\)</span> 时，由于序列收敛要求 <span class="arithmatex">\(\lvert e_{k+1}\rvert/\lvert e_k\rvert\)</span> 的极限不超过 <span class="arithmatex">\(1\)</span>，在精确线性收敛的定义下必有 <span class="arithmatex">\(C=\lvert\varphi'(x^*)\rvert\in(0,1)\)</span>。定理 7.2 证毕。</p>
+<hr />
+<h3 id="43-newton-73">4.3 Newton 法单根局部二阶收敛性的证明（定理 7.3）</h3>
+<p><strong>第 1 步（迭代函数的良定性与光滑性）</strong>。Newton 法的迭代函数为 <span class="arithmatex">\(\varphi_N(x) = x - \frac{f(x)}{f'(x)}\)</span>。由于 <span class="arithmatex">\(f'(x^*)\ne 0\)</span> 且 <span class="arithmatex">\(f'\in C^1(U(x^*,\delta))\)</span> 连续，存在 <span class="arithmatex">\(\delta_1\in(0,\delta]\)</span>，使得对所有 <span class="arithmatex">\(x\in U(x^*,\delta_1)\)</span> 均有 <span class="arithmatex">\(f'(x)\ne 0\)</span>。于是 <span class="arithmatex">\(\varphi_N\)</span> 在 <span class="arithmatex">\(U(x^*,\delta_1)\)</span> 上良定，且因为 <span class="arithmatex">\(f\in C^2\)</span>、<span class="arithmatex">\(f'\in C^1\)</span> 且分母非零，有 <span class="arithmatex">\(\varphi_N\in C^1(U(x^*,\delta_1))\)</span>。</p>
+<p><strong>第 2 步（计算 <span class="arithmatex">\(\varphi_N(x^*)\)</span> 与 <span class="arithmatex">\(\varphi_N'(x^*)\)</span>）</strong>。直接代入 <span class="arithmatex">\(f(x^*)=0\)</span> 与 <span class="arithmatex">\(f'(x^*)\ne 0\)</span>，得</p>
+<div class="arithmatex">\[\varphi_N(x^*) = x^* - \frac{f(x^*)}{f'(x^*)} = x^*,\]</div>
+<p>即 <span class="arithmatex">\(x^*\)</span> 是 <span class="arithmatex">\(\varphi_N\)</span> 的不动点。对 <span class="arithmatex">\(\varphi_N(x)\)</span> 用商的求导法则：</p>
+<div class="arithmatex">\[\varphi_N'(x) = 1 - \frac{[f'(x)]^2 - f(x)f''(x)}{[f'(x)]^2} = \frac{f(x)f''(x)}{[f'(x)]^2}.\]</div>
+<p>在 <span class="arithmatex">\(x=x^*\)</span> 处代入 <span class="arithmatex">\(f(x^*)=0\)</span>，立即得到</p>
+<div class="arithmatex">\[\varphi_N'(x^*) = \frac{f(x^*)f''(x^*)}{[f'(x^*)]^2} = 0.\]</div>
+<p><strong>第 3 步（局部收敛性与二阶误差表达式）</strong>。因为 <span class="arithmatex">\(\varphi_N\in C^1(U(x^*,\delta_1))\)</span> 且 <span class="arithmatex">\(\lvert\varphi_N'(x^*)\rvert = 0 &lt; 1\)</span>，由定理 7.2(1) 知存在 <span class="arithmatex">\(\delta_0\in(0,\delta_1]\)</span>，使得对任意初值 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\)</span>，Newton 序列始终停留在 <span class="arithmatex">\(U(x^*,\delta_0)\)</span> 内（从而每步 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>）并收敛于 <span class="arithmatex">\(x^*\)</span>。</p>
+<p>为求精确的二阶渐近误差常数（注意到此处仅假设 <span class="arithmatex">\(f\in C^2\)</span>，故 <span class="arithmatex">\(\varphi_N\)</span> 仅能保证 <span class="arithmatex">\(C^1\)</span>，不能直接套用要求 <span class="arithmatex">\(\varphi_N\in C^2\)</span> 的定理 7.2(2)），我们直接对 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_k\)</span> 处作带 Lagrange 余项的二阶 Taylor 展开：</p>
+<div class="arithmatex">\[0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{f''(\xi_k)}{2}(x^* - x_k)^2,\]</div>
+<p>其中 <span class="arithmatex">\(\xi_k\)</span> 介于 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间。由于 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>，两边同除以 <span class="arithmatex">\(f'(x_k)\)</span> 并整理得</p>
+<div class="arithmatex">\[x_k - \frac{f(x_k)}{f'(x_k)} - x^* = \frac{f''(\xi_k)}{2f'(x_k)}(x_k - x^*)^2,\]</div>
+<p>即</p>
+<div class="arithmatex">\[e_{k+1} = \frac{f''(\xi_k)}{2f'(x_k)} e_k^2.\]</div>
+<p>（这一推导同时说明了为什么仅需 <span class="arithmatex">\(f\in C^2\)</span> 就能得到二阶收敛，而不必假设 <span class="arithmatex">\(f\in C^3\)</span>。）当 <span class="arithmatex">\(k\to\infty\)</span> 时，由 <span class="arithmatex">\(x_k\to x^*\)</span> 与夹逼准则知 <span class="arithmatex">\(\xi_k\to x^*\)</span>；再利用 <span class="arithmatex">\(f', f''\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处的连续性与 <span class="arithmatex">\(f'(x^*)\ne 0\)</span>，得（假设 <span class="arithmatex">\(e_k\ne 0\)</span>）：</p>
+<div class="arithmatex">\[\lim_{k\to\infty} \frac{e_{k+1}}{e_k^2} = \lim_{k\to\infty} \frac{f''(\xi_k)}{2f'(x_k)} = \frac{f''(x^*)}{2f'(x^*)}.\]</div>
+<ul>
+<li>若 <span class="arithmatex">\(f''(x^*)\ne 0\)</span>，则该极限非零，故 Newton 法精确二阶收敛，渐近误差常数为 <span class="arithmatex">\(\left\lvert\frac{f''(x^*)}{2f'(x^*)}\right\rvert\)</span>。</li>
+<li>
+<p>若 <span class="arithmatex">\(f''(x^*)=0\)</span>，则 <span class="arithmatex">\(\lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^2}=0\)</span>，故至少二阶收敛。进一步，若 <span class="arithmatex">\(f\in C^3(U(x^*,\delta))\)</span>，则 <span class="arithmatex">\(\varphi_N\in C^2(U(x^*,\delta_1))\)</span>，由 <span class="arithmatex">\(\varphi_N'(x)=\frac{f(x)f''(x)}{[f'(x)]^2}\)</span> 求导得</p>
+<div class="arithmatex">\[\varphi_N''(x^*) = \frac{f'(x^*)f''(x^*) + f(x^*)f'''(x^*)}{[f'(x^*)]^2} - \frac{2f(x^*)[f''(x^*)]^2}{[f'(x^*)]^3} = \frac{f''(x^*)}{f'(x^*)} = 0.\]</div>
+<p>再将 <span class="arithmatex">\(f(x^*)=f(x_k)+f'(x_k)(-e_k)+\frac{1}{2}f''(x_k)e_k^2-\frac{1}{6}f'''(\zeta_k)e_k^3\)</span>（结合 <span class="arithmatex">\(f''(x_k)=f''(x^*)+f'''(\tilde\zeta_k)e_k=f'''(\tilde\zeta_k)e_k\)</span>）代入得 <span class="arithmatex">\(e_{k+1}=O(e_k^3)\)</span>，即至少三阶收敛（此时 <span class="arithmatex">\(\varphi_N'''(x^*)=\frac{f'''(x^*)}{f'(x^*)}\)</span>）。定理 7.3 证毕。</p>
+</li>
+</ul>
+<hr />
+<h3 id="44-fourier-74">4.4 Fourier 全局单调收敛充分条件的证明（定理 7.4）</h3>
+<p><strong>第 1 步（根的存在唯一性）</strong>。因为 <span class="arithmatex">\(f\in C^2[a,b]\)</span> 且 <span class="arithmatex">\(f(a)f(b)&lt;0\)</span>，由闭区间连续函数的零点存在定理，存在 <span class="arithmatex">\(x^*\in(a,b)\)</span> 使 <span class="arithmatex">\(f(x^*)=0\)</span>。又 <span class="arithmatex">\(f'(x)\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上恒非零且连续，故 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上严格单调，因此根 <span class="arithmatex">\(x^*\in(a,b)\)</span> 唯一。</p>
+<p><strong>第 2 步（确定四种符号组合下的位置关系）</strong>。由于 <span class="arithmatex">\(f', f''\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上均连续且恒非零，各自具有固定符号，记 <span class="arithmatex">\(s_1 = \mathrm{sgn}(f'(x))\in\{+1,-1\}\)</span>，<span class="arithmatex">\(s_2 = \mathrm{sgn}(f''(x))\in\{+1,-1\}\)</span>（对所有 <span class="arithmatex">\(x\in[a,b]\)</span> 为常数）。</p>
+<p>对任意满足 <span class="arithmatex">\(x\in[a,b]\)</span> 且 <span class="arithmatex">\(f(x)f''(x)&gt;0\)</span> 的点，有 <span class="arithmatex">\(\mathrm{sgn}(f(x))=s_2\)</span>（特别地 <span class="arithmatex">\(f(x)\ne 0\)</span>，故 <span class="arithmatex">\(x\ne x^*\)</span>）。另一方面，由 Lagrange 中值定理，存在 <span class="arithmatex">\(\zeta\)</span> 介于 <span class="arithmatex">\(x\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间使</p>
+<div class="arithmatex">\[f(x) = f(x) - f(x^*) = f'(\zeta)(x - x^*),\]</div>
+<p>因此</p>
+<div class="arithmatex">\[\mathrm{sgn}(x - x^*) = \mathrm{sgn}(f(x))\cdot\mathrm{sgn}(f'(\zeta)) = s_1 s_2.\]</div>
+<p><strong>第 3 步（归纳证明保号性、边界不越界与单调性）</strong>。我们用数学归纳法对所有 <span class="arithmatex">\(k\ge 0\)</span> 证明以下断言：</p>
+<div class="arithmatex">\[(\mathrm{P}_k)\colon \quad x_k\in[a,b], \qquad f(x_k)f''(x_k) &gt; 0, \qquad \mathrm{sgn}(x_k - x^*) = s_1 s_2.\]</div>
+<p>（注：若某步恰好出现 <span class="arithmatex">\(f(x_k)=0\)</span>，则已精确命中根 <span class="arithmatex">\(x^*\)</span>，无需继续；以下证得在所有情况下均严格有 <span class="arithmatex">\(f(x_k)f''(x_k)&gt;0\)</span>。）</p>
+<ul>
+<li><strong>归纳奠基（<span class="arithmatex">\(k=0\)</span>）</strong>：由题设，<span class="arithmatex">\(x_0\in[a,b]\)</span> 且 <span class="arithmatex">\(f(x_0)f''(x_0)&gt;0\)</span>，再由第 2 步即得 <span class="arithmatex">\(\mathrm{sgn}(x_0-x^*)=s_1 s_2\)</span>，故 <span class="arithmatex">\((\mathrm{P}_0)\)</span> 成立。</li>
+<li>
+<p><strong>归纳递推（假设 <span class="arithmatex">\((\mathrm{P}_k)\)</span> 成立，证 <span class="arithmatex">\((\mathrm{P}_{k+1})\)</span> 并证 <span class="arithmatex">\(x_{k+1}\)</span> 严格位于 <span class="arithmatex">\(x^*\)</span> 与 <span class="arithmatex">\(x_k\)</span> 之间）</strong>：
+    因 <span class="arithmatex">\(x_k\in[a,b]\)</span>，有 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>，故 <span class="arithmatex">\(x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}\)</span> 良定。</p>
+<ol>
+<li>
+<p><strong>比较 <span class="arithmatex">\(x_{k+1}\)</span> 与 <span class="arithmatex">\(x_k\)</span></strong>：</p>
+<div class="arithmatex">\[x_{k+1} - x_k = -\frac{f(x_k)}{f'(x_k)} \implies \mathrm{sgn}(x_{k+1} - x_k) = -\mathrm{sgn}(f(x_k))\mathrm{sgn}(f'(x_k)) = -s_1 s_2.\]</div>
+<p>由于 <span class="arithmatex">\(x_k\ne x^*\)</span>，故 <span class="arithmatex">\(x_{k+1}\ne x_k\)</span>。
+    2. <strong>比较 <span class="arithmatex">\(x_{k+1}\)</span> 与 <span class="arithmatex">\(x^*\)</span></strong>：将 <span class="arithmatex">\(f(x^*)\)</span> 在 <span class="arithmatex">\(x_k\)</span> 处作二阶 Taylor 展开：</p>
+<div class="arithmatex">\[0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{f''(\xi_k)}{2}(x^* - x_k)^2,\]</div>
+<p>其中 <span class="arithmatex">\(\xi_k\)</span> 严格介于 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间（从而 <span class="arithmatex">\(\xi_k\in(a,b)\)</span>）。移项并除以 <span class="arithmatex">\(f'(x_k)\)</span> 得</p>
+<div class="arithmatex">\[x_{k+1} - x^* = \frac{f''(\xi_k)}{2f'(x_k)}(x_k - x^*)^2.\]</div>
+<p>因为 <span class="arithmatex">\((x_k-x^*)^2&gt;0\)</span>，且 <span class="arithmatex">\(f''(\xi_k)\)</span>、<span class="arithmatex">\(f'(x_k)\)</span> 符号分别为 <span class="arithmatex">\(s_2, s_1\)</span>，故</p>
+<div class="arithmatex">\[\mathrm{sgn}(x_{k+1} - x^*) = s_1 s_2.\]</div>
+</li>
+<li>
+<p><strong>推出 <span class="arithmatex">\(x_{k+1}\)</span> 严格介于 <span class="arithmatex">\(x^*\)</span> 与 <span class="arithmatex">\(x_k\)</span> 之间并落在 <span class="arithmatex">\((a,b)\)</span> 内</strong>：</p>
+<ul>
+<li>若 <span class="arithmatex">\(s_1 s_2 = +1\)</span>，则 <span class="arithmatex">\(x_{k+1} - x^* &gt; 0\)</span> 且 <span class="arithmatex">\(x_{k+1} - x_k &lt; 0\)</span>，故 <span class="arithmatex">\(a &lt; x^* &lt; x_{k+1} &lt; x_k \le b\)</span>；</li>
+<li>若 <span class="arithmatex">\(s_1 s_2 = -1\)</span>，则 <span class="arithmatex">\(x_{k+1} - x^* &lt; 0\)</span> 且 <span class="arithmatex">\(x_{k+1} - x_k &gt; 0\)</span>，故 <span class="arithmatex">\(a \le x_k &lt; x_{k+1} &lt; x^* &lt; b\)</span>。
+两种情形下均有 <span class="arithmatex">\(x_{k+1}\in(a,b)\subset[a,b]\)</span>，且每步严格靠近 <span class="arithmatex">\(x^*\)</span>。</li>
+</ul>
+</li>
+<li><strong>验证 <span class="arithmatex">\(f(x_{k+1})f''(x_{k+1})&gt;0\)</span></strong>：由于 <span class="arithmatex">\(x_{k+1}\in(a,b)\)</span> 且 <span class="arithmatex">\(\mathrm{sgn}(x_{k+1}-x^*)=s_1 s_2\)</span>，由 Lagrange 中值定理 <span class="arithmatex">\(f(x_{k+1}) = f'(\tilde\zeta_k)(x_{k+1}-x^*)\)</span>（<span class="arithmatex">\(\tilde\zeta_k\in(a,b)\)</span>），故 <span class="arithmatex">\(\mathrm{sgn}(f(x_{k+1})) = s_1\cdot(s_1 s_2) = s_2 = \mathrm{sgn}(f''(x_{k+1}))\)</span>，即 <span class="arithmatex">\(f(x_{k+1})f''(x_{k+1})&gt;0\)</span>。
+（亦可直接展开 <span class="arithmatex">\(f(x_{k+1}) = f(x_k)+f'(x_k)(x_{k+1}-x_k)+\frac{1}{2}f''(\eta_k)(x_{k+1}-x_k)^2 = \frac{1}{2}f''(\eta_k)(x_{k+1}-x_k)^2\)</span>，直接得到 <span class="arithmatex">\(f(x_{k+1})\)</span> 与 <span class="arithmatex">\(f''\)</span> 同号。）</li>
+</ol>
+</li>
+</ul>
+<p>归纳完成。下表汇总了四种符号组合下的完整几何情形：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(f'\)</span> 符号 <span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(f''\)</span> 符号 <span class="arithmatex">\(s_2\)</span></th>
+<th>凸性与单调性</th>
+<th>Fourier 初值条件</th>
+<th>初值所在子区间</th>
+<th>序列单调趋势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(+\)</span></td>
+<td><span class="arithmatex">\(+\)</span></td>
+<td>严格递增、下凸</td>
+<td><span class="arithmatex">\(f(x_0)&gt;0\)</span></td>
+<td><span class="arithmatex">\(x_0\in(x^*,b]\)</span></td>
+<td>严格递减收敛于 <span class="arithmatex">\(x^*\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(+\)</span></td>
+<td><span class="arithmatex">\(-\)</span></td>
+<td>严格递增、上凸</td>
+<td><span class="arithmatex">\(f(x_0)&lt;0\)</span></td>
+<td><span class="arithmatex">\(x_0\in[a,x^*)\)</span></td>
+<td>严格递增收敛于 <span class="arithmatex">\(x^*\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(-\)</span></td>
+<td><span class="arithmatex">\(+\)</span></td>
+<td>严格递减、下凸</td>
+<td><span class="arithmatex">\(f(x_0)&gt;0\)</span></td>
+<td><span class="arithmatex">\(x_0\in[a,x^*)\)</span></td>
+<td>严格递增收敛于 <span class="arithmatex">\(x^*\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(-\)</span></td>
+<td><span class="arithmatex">\(-\)</span></td>
+<td>严格递减、上凸</td>
+<td><span class="arithmatex">\(f(x_0)&lt;0\)</span></td>
+<td><span class="arithmatex">\(x_0\in(x^*,b]\)</span></td>
+<td>严格递减收敛于 <span class="arithmatex">\(x^*\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>第 4 步（收敛极限与二阶收敛）</strong>。由第 3 步，序列 <span class="arithmatex">\(\{x_k\}\)</span> 严格单调且有界（始终介于 <span class="arithmatex">\(x_0\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间）。由单调有界准则，极限 <span class="arithmatex">\(\bar{x} = \lim_{k\to\infty} x_k\)</span> 存在，且 <span class="arithmatex">\(\bar{x}\in[a,b]\)</span>。在递推式 <span class="arithmatex">\(x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}\)</span> 两边令 <span class="arithmatex">\(k\to\infty\)</span>，利用 <span class="arithmatex">\(f, f'\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上的连续性及 <span class="arithmatex">\(f'(\bar{x})\ne 0\)</span>，得</p>
+<div class="arithmatex">\[\bar{x} = \bar{x} - \frac{f(\bar{x})}{f'(\bar{x})} \implies f(\bar{x}) = 0.\]</div>
+<p>由第 1 步根的唯一性，必有 <span class="arithmatex">\(\bar{x} = x^*\)</span>。最后，因 <span class="arithmatex">\(f\in C^2[a,b]\)</span>、<span class="arithmatex">\(x^*\in(a,b)\)</span>、<span class="arithmatex">\(f'(x^*)\ne 0\)</span> 且 <span class="arithmatex">\(f''(x^*)\ne 0\)</span>，由定理 7.3 知序列精确二阶收敛于 <span class="arithmatex">\(x^*\)</span>。定理 7.4 证毕。</p>
+<hr />
+<h3 id="45-newton-75">4.5 修正 Newton 法与重根加速的证明（定理 7.5）</h3>
+<h4 id="1-newton">(1) 固定斜率修正 Newton 法</h4>
+<p>固定初值 <span class="arithmatex">\(x_0\)</span>（要求 <span class="arithmatex">\(f'(x_0)\ne 0\)</span>），将格式写为不动点迭代 <span class="arithmatex">\(x_{k+1} = \psi(x_k)\)</span>，其中</p>
+<div class="arithmatex">\[\psi(x) = x - \frac{f(x)}{f'(x_0)}.\]</div>
+<p>因为 <span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span> 且 <span class="arithmatex">\(f'(x_0)\ne 0\)</span> 为常数，有 <span class="arithmatex">\(\psi\in C^2(U(x^*,\delta))\)</span>，<span class="arithmatex">\(\psi(x^*) = x^* - \frac{f(x^*)}{f'(x_0)} = x^*\)</span>，且导数为</p>
+<div class="arithmatex">\[\psi'(x) = 1 - \frac{f'(x)}{f'(x_0)}, \qquad \psi'(x^*) = 1 - \frac{f'(x^*)}{f'(x_0)}.\]</div>
+<p>由 <span class="arithmatex">\(f'(x^*)\ne 0\)</span> 与 <span class="arithmatex">\(f'\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处的连续性，只要 <span class="arithmatex">\(x_0\)</span> 足够接近 <span class="arithmatex">\(x^*\)</span>，就能保证 <span class="arithmatex">\(f'(x_0)\ne 0\)</span> 且</p>
+<div class="arithmatex">\[\lvert \psi'(x^*)\rvert = \left\lvert 1 - \frac{f'(x^*)}{f'(x_0)}\right\rvert &lt; 1.\]</div>
+<p>进一步，由定理 7.2(1) 需谨慎检查自映射邻域是否包含 <span class="arithmatex">\(x_0\)</span> 自身（避免固定 <span class="arithmatex">\(x_0\)</span> 变化引起邻域缩小）！具体地，取 <span class="arithmatex">\(r&gt;0\)</span> 使对所有 <span class="arithmatex">\(x\in[x^*-r,x^*+r]\subset U(x^*,\delta)\)</span> 有 <span class="arithmatex">\(\lvert f'(x)\rvert\ge m_1&gt;0\)</span> 且 <span class="arithmatex">\(\lvert f'(x)-f'(x^*)\rvert\le \frac{m_1}{4}\)</span>。再取 <span class="arithmatex">\(x_0\in[x^*-r,x^*+r]\)</span>，则对任意 <span class="arithmatex">\(x\in[x^*-r,x^*+r]\)</span>：</p>
+<div class="arithmatex">\[\lvert \psi'(x)\rvert = \frac{\lvert f'(x_0) - f'(x)\rvert}{\lvert f'(x_0)\rvert} \le \frac{\lvert f'(x_0)-f'(x^*)\rvert + \lvert f'(x^*)-f'(x)\rvert}{m_1} \le \frac{m_1/4 + m_1/4}{m_1} = \frac{1}{2} &lt; 1.\]</div>
+<p>于是由中值定理，<span class="arithmatex">\(\lvert \psi(x)-x^*\rvert\le\frac{1}{2}\lvert x-x^*\rvert\le\frac{r}{2}&lt;r\)</span>，故 <span class="arithmatex">\([x^*-r,x^*+r]\)</span> 是 <span class="arithmatex">\(\psi\)</span> 的压缩不变区间！由定理 7.1，从 <span class="arithmatex">\(x_0\)</span> 出发的序列必定收敛于 <span class="arithmatex">\(x^*\)</span>。</p>
+<p>再由 <span class="arithmatex">\(0 = f(x^*) = f(x_k) - f'(x_k)e_k + \frac{1}{2}f''(\xi_k)e_k^2\)</span>（或直接由 <span class="arithmatex">\(\psi(x_k) - \psi(x^*) = \psi'(\zeta_k)(x_k-x^*)\)</span>，其中 <span class="arithmatex">\(\zeta_k\)</span> 介于 <span class="arithmatex">\(x_k\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间），得</p>
+<div class="arithmatex">\[\frac{e_{k+1}}{e_k} = \psi'(\zeta_k) = 1 - \frac{f'(\zeta_k)}{f'(x_0)} \longrightarrow 1 - \frac{f'(x^*)}{f'(x_0)} \qquad (k\to\infty).\]</div>
+<p>若 <span class="arithmatex">\(f''(x^*)\ne 0\)</span>，则 <span class="arithmatex">\(f'\)</span> 在 <span class="arithmatex">\(x^*\)</span> 的某去心邻域内严格单调，故对充分靠近 <span class="arithmatex">\(x^*\)</span> 且 <span class="arithmatex">\(x_0\ne x^*\)</span> 的初值有 <span class="arithmatex">\(f'(x_0)\ne f'(x^*)\)</span>，从而 <span class="arithmatex">\(0&lt;\left\lvert 1-\frac{f'(x^*)}{f'(x_0)}\right\rvert&lt;1\)</span>，序列精确线性收敛。</p>
+<h4 id="2-newton-m">(2) 标准 Newton 法在 <span class="arithmatex">\(m\)</span> 重根处的降阶</h4>
+<p>设 <span class="arithmatex">\(f(x)=(x-x^*)^m g(x)\)</span>（<span class="arithmatex">\(m\ge 2\)</span>），<span class="arithmatex">\(g\in C^1(U(x^*,\delta))\)</span>，<span class="arithmatex">\(g(x^*)\ne 0\)</span>。对 <span class="arithmatex">\(x\in U(x^*,\delta)\)</span> 求导得</p>
+<div class="arithmatex">\[f'(x) = m(x-x^*)^{m-1}g(x) + (x-x^*)^m g'(x) = (x-x^*)^{m-1}\bigl[mg(x) + (x-x^*)g'(x)\bigr].\]</div>
+<p>由于 <span class="arithmatex">\(g, g'\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处连续且 <span class="arithmatex">\(mg(x^*)\ne 0\)</span>，存在 <span class="arithmatex">\(\delta_1\in(0,\delta]\)</span>，使得对所有 <span class="arithmatex">\(x\in U(x^*,\delta_1)\)</span> 均有 <span class="arithmatex">\(mg(x)+(x-x^*)g'(x)\ne 0\)</span>（从而在去心邻域 <span class="arithmatex">\(U(x^*,\delta_1)\setminus\{x^*\}\)</span> 内 <span class="arithmatex">\(f'(x)\ne 0\)</span>）。此时对 <span class="arithmatex">\(x\ne x^*\)</span>，公因子 <span class="arithmatex">\((x-x^*)^{m-1}\)</span> 可以约去：</p>
+<div class="arithmatex">\[\frac{f(x)}{f'(x)} = \frac{(x-x^*)g(x)}{mg(x) + (x-x^*)g'(x)}.\]</div>
+<p>于是标准 Newton 迭代函数可写作</p>
+<div class="arithmatex">\[\varphi_N(x) = x - \frac{(x-x^*)g(x)}{mg(x) + (x-x^*)g'(x)}, \qquad x\in U(x^*,\delta_1).\]</div>
+<p>注意到分母在 <span class="arithmatex">\(x^*\)</span> 处等于 <span class="arithmatex">\(mg(x^*)\ne 0\)</span>，且在 <span class="arithmatex">\(x=x^*\)</span> 处上式右端补充定义为 <span class="arithmatex">\(\varphi_N(x^*)=x^*\)</span>，即得连续延拓的函数 <span class="arithmatex">\(\varphi_N\)</span>。计算其在 <span class="arithmatex">\(x^*\)</span> 处的误差比值：</p>
+<div class="arithmatex">\[\frac{\varphi_N(x) - x^*}{x - x^*} = 1 - \frac{g(x)}{mg(x) + (x-x^*)g'(x)} = \frac{(m-1)g(x) + (x-x^*)g'(x)}{mg(x) + (x-x^*)g'(x)}.\]</div>
+<p>令 <span class="arithmatex">\(x\to x^*\)</span>，利用 <span class="arithmatex">\(g, g'\)</span> 的连续性与 <span class="arithmatex">\(g(x^*)\ne 0\)</span>，得</p>
+<div class="arithmatex">\[\varphi_N'(x^*) = \lim_{x\to x^*}\frac{\varphi_N(x)-x^*}{x-x^*} = \frac{(m-1)g(x^*)}{mg(x^*)} = 1 - \frac{1}{m}.\]</div>
+<p>因 <span class="arithmatex">\(m\ge 2\)</span>，有 <span class="arithmatex">\(L_0 = 1-\frac{1}{m}\in\bigl[\frac{1}{2}, 1\bigr)\)</span>。取 <span class="arithmatex">\(L = \frac{1+L_0}{2}\in(L_0, 1)\)</span>，由上述商式在 <span class="arithmatex">\(x^*\)</span> 处的连续性，存在 <span class="arithmatex">\(\delta_0\in(0,\delta_1]\)</span>，使得对所有 <span class="arithmatex">\(x\in U(x^*,\delta_0)\)</span> 均有</p>
+<div class="arithmatex">\[\lvert \varphi_N(x) - x^*\rvert \le L\lvert x - x^*\rvert.\]</div>
+<p>因此对任意 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\setminus\{x^*\}\)</span>，按归纳法有 <span class="arithmatex">\(x_k\in U(x^*,\delta_0)\)</span> 且 <span class="arithmatex">\(\lvert e_k\rvert\le L^k\lvert e_0\rvert\to 0\)</span>（从而 <span class="arithmatex">\(x_k\to x^*\)</span>）。若未提前精确命中 <span class="arithmatex">\(x^*\)</span>（事实上，进一步收缩 <span class="arithmatex">\(\delta_0\)</span> 可保证 <span class="arithmatex">\(\frac{\varphi_N(x)-x^*}{x-x^*}\)</span> 接近 <span class="arithmatex">\(1-\frac{1}{m}&gt;0\)</span>，从而保持严格非零且不改变符号），则</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k} = \lim_{k\to\infty}\frac{(m-1)g(x_k) + e_k g'(x_k)}{mg(x_k) + e_k g'(x_k)} = 1 - \frac{1}{m} \in \left[\frac{1}{2}, 1\right).\]</div>
+<p>这证明了标准 Newton 法在 <span class="arithmatex">\(m\)</span> 重根处仅线性收敛，收敛因子为 <span class="arithmatex">\(1-\frac{1}{m}\)</span>。（注：若以 <span class="arithmatex">\(f\in C^{m+1}\)</span> 表述，则由带积分余项的 Taylor 展开可写出 <span class="arithmatex">\(f(x)=(x-x^*)^m g(x)\)</span> 且 <span class="arithmatex">\(g\in C^1\)</span>，其中 <span class="arithmatex">\(g(x^*)=\frac{f^{(m)}(x^*)}{m!}\ne 0\)</span>，<span class="arithmatex">\(g'(x^*)=\frac{f^{(m+1)}(x^*)}{(m+1)!}\)</span>.)</p>
+<h4 id="3_1">(3) 两种重根加速格式恢复二阶收敛</h4>
+<p><strong>情形 A（已知重数 <span class="arithmatex">\(m\)</span>）</strong>：记 <span class="arithmatex">\(\varphi_m(x) = x - m\frac{f(x)}{f'(x)}\)</span>。沿用 (2) 中的因式分解 <span class="arithmatex">\(f(x)=(x-x^*)^m g(x)\)</span>（<span class="arithmatex">\(g\in C^1(U(x^*,\delta)),\ g(x^*)\ne 0\)</span>），在去心邻域 <span class="arithmatex">\(U(x^*,\delta_1)\setminus\{x^*\}\)</span> 内约去 <span class="arithmatex">\((x-x^*)^{m-1}\)</span> 并通分：</p>
+<div class="arithmatex">\[\varphi_m(x) - x^* = (x - x^*) - \frac{m(x-x^*)g(x)}{mg(x) + (x-x^*)g'(x)} = \frac{(x-x^*)\bigl[mg(x) + (x-x^*)g'(x) - mg(x)\bigr]}{mg(x) + (x-x^*)g'(x)} = \frac{g'(x)}{mg(x) + (x-x^*)g'(x)}(x - x^*)^2.\]</div>
+<p>这一恒等式极其干净！补充定义 <span class="arithmatex">\(\varphi_m(x^*)=x^*\)</span>。记系数函数 <span class="arithmatex">\(h(x) = \frac{g'(x)}{mg(x)+(x-x^*)g'(x)}\)</span>，它在 <span class="arithmatex">\(U(x^*,\delta_1)\)</span> 上连续，故有界：在闭邻域 <span class="arithmatex">\([x^*-\delta_2, x^*+\delta_2]\subset U(x^*,\delta_1)\)</span> 上设 <span class="arithmatex">\(M = \max\lvert h(x)\rvert &lt; \infty\)</span>。再取 <span class="arithmatex">\(\delta_0\in(0,\delta_2]\)</span> 使 <span class="arithmatex">\(M\delta_0 &lt; 1\)</span>，则对任意 <span class="arithmatex">\(x\in U(x^*,\delta_0)\)</span>：</p>
+<div class="arithmatex">\[\lvert \varphi_m(x) - x^*\rvert = \lvert h(x)\rvert \lvert x - x^*\rvert^2 \le (M\delta_0)\lvert x - x^*\rvert &lt; \lvert x - x^*\rvert.\]</div>
+<p>于是对任意 <span class="arithmatex">\(x_0\in U(x^*,\delta_0)\)</span>，序列留在 <span class="arithmatex">\(U(x^*,\delta_0)\)</span> 内且满足 <span class="arithmatex">\(\lvert e_k\rvert\le (M\delta_0)^k\lvert e_0\rvert\to 0\)</span>。若 <span class="arithmatex">\(e_k\ne 0\)</span>，由 <span class="arithmatex">\(e_{k+1}=h(x_k)e_k^2\)</span> 与 <span class="arithmatex">\(h\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处的连续性立即得</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^2} = h(x^*) = \frac{g'(x^*)}{mg(x^*)} = \frac{f^{(m+1)}(x^*)}{m(m+1)f^{(m)}(x^*)}.\]</div>
+<p>故格式至少二阶收敛（当 <span class="arithmatex">\(g'(x^*)\ne 0\)</span> 时精确二阶收敛）。</p>
+<p><strong>情形 B（未知重数 <span class="arithmatex">\(m\)</span>）</strong>：令 <span class="arithmatex">\(u(x) = \frac{f(x)}{f'(x)}\)</span>。利用 <span class="arithmatex">\(f(x)=(x-x^*)^m g(x)\)</span>，在 <span class="arithmatex">\(x\ne x^*\)</span> 处约去 <span class="arithmatex">\((x-x^*)^{m-1}\)</span> 并补充定义 <span class="arithmatex">\(u(x^*)=0\)</span>，得</p>
+<div class="arithmatex">\[u(x) = \frac{(x-x^*)g(x)}{mg(x) + (x-x^*)g'(x)}, \qquad x\in U(x^*,\delta_1).\]</div>
+<p>由于假设 <span class="arithmatex">\(g\in C^3(U(x^*,\delta))\)</span> 且在 <span class="arithmatex">\(U(x^*,\delta_1)\)</span> 上分母 <span class="arithmatex">\(mg(x)+(x-x^*)g'(x)\ne 0\)</span>，分子分母均属于 <span class="arithmatex">\(C^2(U(x^*,\delta_1))\)</span>，故 <span class="arithmatex">\(u\in C^2(U(x^*,\delta_1))\)</span>！计算 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处的值及一、二阶导数：</p>
+<ul>
+<li><span class="arithmatex">\(u(x^*) = 0\)</span>，即 <span class="arithmatex">\(x^*\)</span> 是 <span class="arithmatex">\(u(x)=0\)</span> 的根；</li>
+<li><span class="arithmatex">\(u'(x^*) = \lim_{x\to x^*}\frac{u(x)-0}{x-x^*} = \lim_{x\to x^*}\frac{g(x)}{mg(x)+(x-x^*)g'(x)} = \frac{1}{m} \ne 0\)</span>，即 <span class="arithmatex">\(x^*\)</span> 是 <span class="arithmatex">\(u(x)=0\)</span> 的<strong>单根</strong>！</li>
+<li>
+<p>为计算 <span class="arithmatex">\(u''(x^*)\)</span>，将 <span class="arithmatex">\(g(x)=g(x^*)+g'(x^*)e+O(e^2)\)</span> 与 <span class="arithmatex">\(g'(x)=g'(x^*)+O(e)\)</span>（<span class="arithmatex">\(e=x-x^*\)</span>）代入 <span class="arithmatex">\(u(x)\)</span>：</p>
+<div class="arithmatex">\[\begin{aligned} u(x) &amp;= \frac{e}{m}\cdot\frac{g(x^*) + g'(x^*)e + O(e^2)}{g(x^*) + \frac{m+1}{m}g'(x^*)e + O(e^2)} = \frac{e}{m}\cdot\frac{1 + \frac{g'(x^*)}{g(x^*)}e + O(e^2)}{1 + \frac{m+1}{m}\frac{g'(x^*)}{g(x^*)}e + O(e^2)} \\ &amp;= \frac{e}{m}\left(1 - \frac{g'(x^*)}{mg(x^*)}e + O(e^2)\right) = \frac{1}{m}e - \frac{g'(x^*)}{m^2 g(x^*)}e^2 + O(e^3). \end{aligned}\]</div>
+<p>对比 Taylor 展开 <span class="arithmatex">\(u(x) = u(x^*)+u'(x^*)e+\frac{1}{2}u''(x^*)e^2+o(e^2)\)</span>，得 <span class="arithmatex">\(u''(x^*) = -\frac{2g'(x^*)}{m^2 g(x^*)}\)</span>。</p>
+</li>
+</ul>
+<p>因此，<span class="arithmatex">\(u(x)=0\)</span> 在 <span class="arithmatex">\(x^*\)</span> 邻域内完全满足定理 7.3 的全部条件（<span class="arithmatex">\(u\in C^2\)</span>、<span class="arithmatex">\(u(x^*)=0\)</span>、<span class="arithmatex">\(u'(x^*)=\frac{1}{m}\ne 0\)</span>）。对 <span class="arithmatex">\(u(x)=0\)</span> 施加标准 Newton 法，所得迭代格式在某邻域内局部至少二阶收敛，且</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^2} = \frac{u''(x^*)}{2u'(x^*)} = \frac{-2g'(x^*)/(m^2 g(x^*))}{2/m} = -\frac{g'(x^*)}{mg(x^*)}.\]</div>
+<p>定理 7.5 证毕。</p>
+<hr />
+<h3 id="46-newton-76">4.6 Newton 下山法局部下降性的证明（定理 7.6）</h3>
+<h4 id="1_2">(1) 任意非奇异点处的有限折半下降性</h4>
+<p>设 <span class="arithmatex">\(f(x_k)\ne 0\)</span> 且 <span class="arithmatex">\(f'(x_k)\ne 0\)</span>。令 Newton 步 <span class="arithmatex">\(d_k = -\frac{f(x_k)}{f'(x_k)}\)</span>，并构造辅助实值函数</p>
+<div class="arithmatex">\[F(\lambda) = \bigl[f(x_k + \lambda d_k)\bigr]^2, \qquad \lambda\in[0,1].\]</div>
+<p>由于非负实数的平方严格单调递增，<span class="arithmatex">\(\lvert f(x_k+\lambda d_k)\rvert &lt; \lvert f(x_k)\rvert\)</span> 等价于 <span class="arithmatex">\(F(\lambda) &lt; F(0)\)</span>。由于 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_k\)</span> 处可微，按链式法则 <span class="arithmatex">\(F\)</span> 在 <span class="arithmatex">\(\lambda=0\)</span> 处可微（右导数），且</p>
+<div class="arithmatex">\[F'(0) = 2f(x_k)\cdot f'(x_k)d_k = 2f(x_k)\cdot f'(x_k)\left(-\frac{f(x_k)}{f'(x_k)}\right) = -2\bigl[f(x_k)\bigr]^2 &lt; 0.\]</div>
+<p>由导数定义 <span class="arithmatex">\(\lim_{\lambda\to 0^+}\frac{F(\lambda)-F(0)}{\lambda} = F'(0) &lt; 0\)</span>。取 <span class="arithmatex">\(\varepsilon = -F'(0)/2 = [f(x_k)]^2 &gt; 0\)</span>，则存在 <span class="arithmatex">\(\bar{\lambda}\in(0,1]\)</span>，使得对所有 <span class="arithmatex">\(\lambda\in(0,\bar{\lambda}]\)</span> 均有</p>
+<div class="arithmatex">\[\frac{F(\lambda) - F(0)}{\lambda} &lt; F'(0) + \varepsilon = -\bigl[f(x_k)\bigr]^2 &lt; 0.\]</div>
+<p>乘以 <span class="arithmatex">\(\lambda&gt;0\)</span> 得 <span class="arithmatex">\(F(\lambda) &lt; F(0)\)</span>，即 <span class="arithmatex">\(\lvert f(x_k+\lambda d_k)\rvert &lt; \lvert f(x_k)\rvert\)</span>。由于折半序列 <span class="arithmatex">\(2^{-j}\to 0\)</span>（<span class="arithmatex">\(j\to\infty\)</span>），必存在最小非负整数 <span class="arithmatex">\(j_0\)</span> 使 <span class="arithmatex">\(2^{-j_0}\le \bar{\lambda}\)</span>，故折半搜索必在有限步内成功终止，得到 <span class="arithmatex">\(\lambda_k = 2^{-j_0}\in(0,1]\)</span>。</p>
+<h4 id="2-lambda_k1">(2) 单根邻域内自动接纳 <span class="arithmatex">\(\lambda_k=1\)</span></h4>
+<p>设 <span class="arithmatex">\(x^*\)</span> 为单根，<span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span> 且 <span class="arithmatex">\(f'(x^*)\ne 0\)</span>。由定理 7.3 知存在 <span class="arithmatex">\(\delta_0\in(0,\delta]\)</span>，使对任意 <span class="arithmatex">\(x_k\in U(x^*,\delta_0)\)</span>，满步点 <span class="arithmatex">\(\tilde{x}_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}\in U(x^*,\delta_0)\)</span>，且满足</p>
+<div class="arithmatex">\[\tilde{x}_{k+1} - x^* = \frac{f''(\xi_k)}{2f'(x_k)}(x_k - x^*)^2,\]</div>
+<p>其中 <span class="arithmatex">\(\xi_k\in U(x^*,\delta_0)\)</span>。</p>
+<p>缩小邻域至闭区间 <span class="arithmatex">\(I=[x^*-\delta_2, x^*+\delta_2]\subset U(x^*,\delta_0)\)</span>，设</p>
+<div class="arithmatex">\[m_1 = \min_{x\in I}\lvert f'(x)\rvert &gt; 0, \qquad M_1 = \max_{x\in I}\lvert f'(x)\rvert, \qquad M_2 = \max_{x\in I}\lvert f''(x)\rvert.\]</div>
+<p>对任意 <span class="arithmatex">\(x_k\in I\setminus\{x^*\}\)</span>，一方面由 Lagrange 中值定理（<span class="arithmatex">\(f(x^*)=0\)</span>）有</p>
+<div class="arithmatex">\[\lvert f(x_k)\rvert = \lvert f(x_k) - f(x^*)\rvert = \lvert f'(\zeta_k)\rvert \lvert x_k - x^*\rvert \ge m_1 \lvert x_k - x^*\rvert;\]</div>
+<p>另一方面，由 Lagrange 中值定理存在 <span class="arithmatex">\(\tilde\zeta_k\)</span> 介于 <span class="arithmatex">\(\tilde{x}_{k+1}\)</span> 与 <span class="arithmatex">\(x^*\)</span> 之间使 <span class="arithmatex">\(f(\tilde{x}_{k+1})-f(x^*)=f'(\tilde\zeta_k)(\tilde{x}_{k+1}-x^*)\)</span>（并结合 <span class="arithmatex">\(\tilde{x}_{k+1}\in U(x^*,\delta_0)\)</span>，必要时取 <span class="arithmatex">\(I\)</span> 上满足 <span class="arithmatex">\(M_2\delta_2/(2m_1)&lt;1\)</span> 使 <span class="arithmatex">\(\tilde{x}_{k+1}\in I\)</span>），于是有</p>
+<div class="arithmatex">\[\lvert f(\tilde{x}_{k+1})\rvert = \lvert f(\tilde{x}_{k+1}) - f(x^*)\rvert \le M_1 \lvert \tilde{x}_{k+1} - x^*\rvert \le \frac{M_1 M_2}{2m_1} \lvert x_k - x^*\rvert^2.\]</div>
+<p>比较两式，可得</p>
+<div class="arithmatex">\[\frac{\lvert f(\tilde{x}_{k+1})\rvert}{\lvert f(x_k)\rvert} \le \frac{M_1 M_2}{2m_1^2}\lvert x_k - x^*\rvert.\]</div>
+<p>选取 <span class="arithmatex">\(\delta_1\in(0,\delta_2]\)</span> 使得 <span class="arithmatex">\(\frac{M_1 M_2}{2m_1^2}\delta_1 &lt; 1\)</span>（同时 <span class="arithmatex">\(\frac{M_2}{2m_1}\delta_1 &lt; 1\)</span>）。则对任意 <span class="arithmatex">\(x_k\in U(x^*,\delta_1)\setminus\{x^*\}\)</span>，均有 <span class="arithmatex">\(\lvert f(\tilde{x}_{k+1})\rvert &lt; \lvert f(x_k)\rvert\)</span>。按照“从 <span class="arithmatex">\(\lambda=1\)</span> 开始检验”的规则，算法必然直接接受 <span class="arithmatex">\(\lambda_k=1\)</span>（即 <span class="arithmatex">\(x_{k+1}=\tilde{x}_{k+1}\)</span>），此后始终留在 <span class="arithmatex">\(U(x^*,\delta_1)\)</span> 内并按标准 Newton 法二阶收敛。</p>
+<p><strong>补充说明（为何限制 <span class="arithmatex">\(\lambda_k\in(0,1]\)</span>）</strong>：若允许 <span class="arithmatex">\(\lambda_k&gt;1\)</span>，在单根附近由 <span class="arithmatex">\(f(x_k)=f'(x^*)e_k+O(e_k^2)\)</span> 与 <span class="arithmatex">\(f'(x_k)=f'(x^*)+O(e_k)\)</span> 得</p>
+<div class="arithmatex">\[e_{k+1} = e_k - \lambda_k\frac{f(x_k)}{f'(x_k)} = (1 - \lambda_k)e_k + O(e_k^2).\]</div>
+<p>只要 <span class="arithmatex">\(\lambda_k\)</span> 不趋于 <span class="arithmatex">\(1\)</span>，一阶项 <span class="arithmatex">\((1-\lambda_k)e_k\)</span> 就无法消去，收敛立刻从二阶退化为线性（若 <span class="arithmatex">\(\lambda_k&gt;2\)</span> 甚至发散）。因此将下山因子限制在 <span class="arithmatex">\((0,1]\)</span> 并优先试探 <span class="arithmatex">\(\lambda=1\)</span>，兼顾了全局下降性与局部二阶收敛速度。定理 7.6 证毕。</p>
+<hr />
+<h3 id="47-77">4.7 割线法超线性收敛阶的证明（定理 7.7）</h3>
+<p><strong>第 1 步（推导两步误差递推关系）</strong>。设某一步 <span class="arithmatex">\(x_{k-1}, x_k\in U(x^*,\delta)\)</span> 互异且 <span class="arithmatex">\(f(x_k)\ne f(x_{k-1})\)</span>。构造过 <span class="arithmatex">\((x_{k-1}, f(x_{k-1}))\)</span> 与 <span class="arithmatex">\((x_k, f(x_k))\)</span> 的一次插值多项式</p>
+<div class="arithmatex">\[p_1(x) = f(x_k) + f[x_{k-1}, x_k](x - x_k),\]</div>
+<p>其中一阶差商 <span class="arithmatex">\(f[x_{k-1}, x_k] = \frac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}\)</span>。由割线法定义可知 <span class="arithmatex">\(p_1(x_{k+1})=0\)</span>。另一方面，由 Lagrange 中值定理，存在 <span class="arithmatex">\(\xi_k\)</span> 介于 <span class="arithmatex">\(x_{k-1}\)</span> 与 <span class="arithmatex">\(x_k\)</span> 之间使 <span class="arithmatex">\(f[x_{k-1}, x_k] = f'(\xi_k)\)</span>。因此</p>
+<div class="arithmatex">\[-p_1(x^*) = p_1(x_{k+1}) - p_1(x^*) = f'(\xi_k)(x_{k+1} - x^*) = f'(\xi_k) e_{k+1}.\]</div>
+<p>再由一次插值余项公式（因为 <span class="arithmatex">\(f\in C^2(U(x^*,\delta))\)</span>），在 <span class="arithmatex">\(x=x^*\)</span> 处存在 <span class="arithmatex">\(\eta_k\)</span> 位于包含 <span class="arithmatex">\(x^*, x_{k-1}, x_k\)</span> 的最小闭区间内，使得</p>
+<div class="arithmatex">\[-p_1(x^*) = f(x^*) - p_1(x^*) = \frac{f''(\eta_k)}{2}(x^* - x_{k-1})(x^* - x_k) = \frac{f''(\eta_k)}{2} e_k e_{k-1}.\]</div>
+<p>联立上述两式并在 <span class="arithmatex">\(f'(\xi_k)\ne 0\)</span> 下除以 <span class="arithmatex">\(f'(\xi_k)\)</span>，得到精确的误差递推关系：</p>
+<div class="arithmatex">\[e_{k+1} = \frac{f''(\eta_k)}{2f'(\xi_k)} e_k e_{k-1}.\]</div>
+<p><strong>第 2 步（局部良定性与收敛性）</strong>。因 <span class="arithmatex">\(f'(x^*)\ne 0\)</span> 且 <span class="arithmatex">\(f', f''\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处连续，存在闭邻域 <span class="arithmatex">\(I=[x^*-\delta_0, x^*+\delta_0]\subset U(x^*,\delta)\)</span>，使得 <span class="arithmatex">\(m_1 = \min_{x\in I}\lvert f'(x)\rvert &gt; 0\)</span> 且 <span class="arithmatex">\(M_2 = \max_{x\in I}\lvert f''(x)\rvert &lt; \infty\)</span>。记 <span class="arithmatex">\(K = \frac{M_2}{2m_1} &gt; 0\)</span>（因 <span class="arithmatex">\(f''(x^*)\ne 0\)</span>）。进一步缩小 <span class="arithmatex">\(\delta_0&gt;0\)</span>，使得</p>
+<div class="arithmatex">\[q := K\delta_0 \in (0, 1).\]</div>
+<p>任取互异初值 <span class="arithmatex">\(x_0, x_1\in I\)</span>（且假设 <span class="arithmatex">\(e_k\ne 0\)</span> 对所有 <span class="arithmatex">\(k\ge 0\)</span> 成立）。定义 Fibonacci 数列 <span class="arithmatex">\(F_0=1, F_1=1, F_{k+1}=F_k+F_{k-1}\)</span>（<span class="arithmatex">\(k\ge 1\)</span>）。用数学归纳法证明对所有 <span class="arithmatex">\(k\ge 0\)</span> 有：</p>
+<div class="arithmatex">\[x_k\in I, \qquad K\lvert e_k\rvert \le q^{F_k}, \qquad \text{且对 } k\ge 1 \text{ 有 } x_k\ne x_{k-1}.\]</div>
+<ul>
+<li><strong>奠基（<span class="arithmatex">\(k=0,1\)</span>）</strong>：<span class="arithmatex">\(x_0,x_1\in I\)</span> 且互异，故 <span class="arithmatex">\(K\lvert e_0\rvert\le K\delta_0 = q = q^{F_0}\)</span>，<span class="arithmatex">\(K\lvert e_1\rvert\le K\delta_0 = q = q^{F_1}\)</span>。</li>
+<li>
+<p><strong>递推</strong>：假设到 <span class="arithmatex">\(k\)</span> 成立。因 <span class="arithmatex">\(x_{k-1},x_k\in I\)</span> 互异且 <span class="arithmatex">\(f'\)</span> 在 <span class="arithmatex">\(I\)</span> 上恒非零，故 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(I\)</span> 上严格单调，从而 <span class="arithmatex">\(f(x_k)\ne f(x_{k-1})\)</span>（<span class="arithmatex">\(x_{k+1}\)</span> 良定）且 <span class="arithmatex">\(\xi_k, \eta_k\in I\)</span>。由第 1 步误差递推式，</p>
+<div class="arithmatex">\[K\lvert e_{k+1}\rvert = K\left\lvert\frac{f''(\eta_k)}{2f'(\xi_k)}\right\rvert \lvert e_k\rvert \lvert e_{k-1}\rvert \le K\cdot K\lvert e_k\rvert \lvert e_{k-1}\rvert = (K\lvert e_k\rvert)(K\lvert e_{k-1}\rvert) \le q^{F_k+F_{k-1}} = q^{F_{k+1}}.\]</div>
+<p>因为 <span class="arithmatex">\(F_{k+1}\ge 2\)</span> 且 <span class="arithmatex">\(q\in(0,1)\)</span>，有 <span class="arithmatex">\(\lvert e_{k+1}\rvert\le K^{-1}q^{F_{k+1}}\le K^{-1}q = \delta_0\)</span>，故 <span class="arithmatex">\(x_{k+1}\in I\)</span>。此外，若 <span class="arithmatex">\(x_{k+1}=x_k\)</span>，则由 <span class="arithmatex">\(x_{k+1}=x_k-\frac{f(x_k)}{f[x_{k-1},x_k]}\)</span> 推出 <span class="arithmatex">\(f(x_k)=0\)</span>，结合 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(I\)</span> 上严格单调知 <span class="arithmatex">\(x_k=x^*\)</span>，与 <span class="arithmatex">\(e_k\ne 0\)</span> 矛盾！故 <span class="arithmatex">\(x_{k+1}\ne x_k\)</span>。</p>
+</li>
+</ul>
+<p>由于 <span class="arithmatex">\(F_k\to+\infty\)</span> 且 <span class="arithmatex">\(0&lt;q&lt;1\)</span>，有 <span class="arithmatex">\(\lvert e_k\rvert\le K^{-1}q^{F_k}\to 0\)</span>，即 <span class="arithmatex">\(x_k\to x^*\)</span>。</p>
+<p><strong>第 3 步（严格证明黄金分割收敛阶 <span class="arithmatex">\(\alpha=\frac{1+\sqrt{5}}{2}\)</span> 与渐近误差常数）</strong>。记</p>
+<div class="arithmatex">\[M_k = \frac{f''(\eta_k)}{2f'(\xi_k)}, \qquad M^* = \frac{f''(x^*)}{2f'(x^*)} \ne 0.\]</div>
+<p>因 <span class="arithmatex">\(\xi_k\to x^*\)</span>、<span class="arithmatex">\(\eta_k\to x^*\)</span>（由夹逼准则）以及 <span class="arithmatex">\(f', f''\)</span> 连续，有 <span class="arithmatex">\(\lim_{k\to\infty}\lvert M_k\rvert = \lvert M^*\rvert &gt; 0\)</span>。同时不妨缩小 <span class="arithmatex">\(\delta_0\)</span> 使 <span class="arithmatex">\(f''(x)\ne 0\)</span> 在 <span class="arithmatex">\(I\)</span> 上成立，从而 <span class="arithmatex">\(\lvert M_k\rvert &gt; 0\)</span> 对所有 <span class="arithmatex">\(k\ge 1\)</span> 成立。</p>
+<p>令 <span class="arithmatex">\(\alpha = \frac{1+\sqrt{5}}{2}\)</span> 为方程 <span class="arithmatex">\(\alpha^2 - \alpha - 1 = 0\)</span> 的正根。注意 <span class="arithmatex">\(\alpha\)</span> 满足以下两个代数恒等式：</p>
+<div class="arithmatex">\[1 - \alpha = -\frac{1}{\alpha}, \qquad \frac{\alpha - 1}{\alpha} - 1 = -\frac{1}{\alpha} = -(\alpha - 1).\]</div>
+<p>（核验：由 <span class="arithmatex">\(\alpha^2=\alpha+1\)</span> 两边除以 <span class="arithmatex">\(\alpha\)</span> 得 <span class="arithmatex">\(\alpha-1=\frac{1}{\alpha}\)</span>，第一式即成；再将其代入 <span class="arithmatex">\(\frac{\alpha-1}{\alpha}-1 = \frac{-1}{\alpha}=-(\alpha-1)\)</span>，第二式即成。）</p>
+<p>由 <span class="arithmatex">\(\lvert e_{k+1}\rvert = \lvert M_k\rvert \lvert e_k\rvert \lvert e_{k-1}\rvert\)</span>，两边除以 <span class="arithmatex">\(\lvert e_k\rvert^\alpha\)</span> 并利用 <span class="arithmatex">\(1-\alpha = -1/\alpha\)</span>：</p>
+<div class="arithmatex">\[\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^\alpha} = \lvert M_k\rvert \lvert e_k\rvert^{1-\alpha} \lvert e_{k-1}\rvert = \lvert M_k\rvert \left(\frac{\lvert e_k\rvert}{\lvert e_{k-1}\rvert^\alpha}\right)^{-1/\alpha}.\]</div>
+<p>（核验右端指数：<span class="arithmatex">\(\lvert e_k\rvert\)</span> 的指数为 <span class="arithmatex">\(-1/\alpha=1-\alpha\)</span>；<span class="arithmatex">\(\lvert e_{k-1}\rvert\)</span> 的指数为 <span class="arithmatex">\((-\alpha)(-1/\alpha)=+1\)</span>，完全一致！）</p>
+<p>对上式取自然对数，并定义偏差序列</p>
+<div class="arithmatex">\[s_k = \ln\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^\alpha} - (\alpha - 1)\ln\lvert M^*\rvert, \qquad \varepsilon_k = \ln\frac{\lvert M_k\rvert}{\lvert M^*\rvert}.\]</div>
+<p>代入得：</p>
+<div class="arithmatex">\[\begin{aligned} s_k &amp;= -\frac{1}{\alpha}\ln\frac{\lvert e_k\rvert}{\lvert e_{k-1}\rvert^\alpha} + \ln\lvert M_k\rvert - (\alpha - 1)\ln\lvert M^*\rvert \\ &amp;= -\frac{1}{\alpha}\Bigl[s_{k-1} + (\alpha - 1)\ln\lvert M^*\rvert\Bigr] + \bigl(\varepsilon_k + \ln\lvert M^*\rvert\bigr) - (\alpha - 1)\ln\lvert M^*\rvert \\ &amp;= -\frac{1}{\alpha}s_{k-1} + \varepsilon_k + \left(-\frac{\alpha-1}{\alpha} + 1 - (\alpha - 1)\right)\ln\lvert M^*\rvert. \end{aligned}\]</div>
+<p>因为 <span class="arithmatex">\(-\frac{\alpha-1}{\alpha} + 1 = \frac{1}{\alpha} = \alpha - 1\)</span>，括号中的系数精确等于 <span class="arithmatex">\(0\)</span>！于是得到极其简洁的一阶线性压缩递推：</p>
+<div class="arithmatex">\[s_k = -\frac{1}{\alpha}s_{k-1} + \varepsilon_k, \qquad k = 2, 3, \dots\]</div>
+<p>记 <span class="arithmatex">\(\theta = \frac{1}{\alpha} = \frac{\sqrt{5}-1}{2}\in(0,1)\)</span>。由于 <span class="arithmatex">\(\lvert M_k\rvert\to\lvert M^*\rvert&gt;0\)</span>，有 <span class="arithmatex">\(\varepsilon_k\to 0\)</span>。对任意给定 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，存在 <span class="arithmatex">\(N_0\ge 2\)</span> 使对所有 <span class="arithmatex">\(k&gt;N_0\)</span> 有 <span class="arithmatex">\(\lvert\varepsilon_k\rvert \le \frac{1-\theta}{2}\varepsilon\)</span>。于是由三角不等式反复递推（对任意 <span class="arithmatex">\(m\ge 1\)</span>）：</p>
+<div class="arithmatex">\[\begin{aligned} \lvert s_{N_0+m}\rvert &amp;\le \theta\lvert s_{N_0+m-1}\rvert + \lvert\varepsilon_{N_0+m}\rvert \\ &amp;\le \theta^m\lvert s_{N_0}\rvert + \sum_{j=0}^{m-1}\theta^j \cdot \frac{1-\theta}{2}\varepsilon \\ &amp;&lt; \theta^m\lvert s_{N_0}\rvert + \frac{\varepsilon}{2}. \end{aligned}\]</div>
+<p>由于 <span class="arithmatex">\(0&lt;\theta&lt;1\)</span>，存在 <span class="arithmatex">\(M_0\)</span> 使 <span class="arithmatex">\(m&gt;M_0\)</span> 时 <span class="arithmatex">\(\theta^m\lvert s_{N_0}\rvert &lt; \frac{\varepsilon}{2}\)</span>，从而 <span class="arithmatex">\(\lvert s_{N_0+m}\rvert &lt; \varepsilon\)</span>。故 <span class="arithmatex">\(\lim_{k\to\infty} s_k = 0\)</span>，即</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\ln\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^\alpha} = (\alpha - 1)\ln\lvert M^*\rvert = \frac{1}{\alpha}\ln\lvert M^*\rvert.\]</div>
+<p>取指数即得</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{\lvert e_{k+1}\rvert}{\lvert e_k\rvert^\alpha} = \lvert M^*\rvert^{\alpha - 1} = \left\lvert\frac{f''(x^*)}{2f'(x^*)}\right\rvert^{1/\alpha} \in (0, \infty).\]</div>
+<p>这同时严格证明了收敛阶恰好为 <span class="arithmatex">\(\alpha = \frac{1+\sqrt{5}}{2}\approx 1.618\)</span> 以及渐近误差常数的闭式值。定理 7.7 证毕。</p>
+<hr />
+<h3 id="48-78">4.8 常微分方程单步法局部截断误差阶的证明（定理 7.8）</h3>
+<p>由于精确解满足微分方程 <span class="arithmatex">\(y'(x) = f(x, y(x))\)</span>，先写出 <span class="arithmatex">\(y(x_{n+1})\)</span> 与 <span class="arithmatex">\(y'(x_{n+1})\)</span> 在 <span class="arithmatex">\(x_n\)</span> 处的 Taylor 展开（下文假设精确解 <span class="arithmatex">\(y(x)\)</span> 至少属于 <span class="arithmatex">\(C^4\)</span> 邻域；显式 Euler 仅需 <span class="arithmatex">\(C^3\)</span>，改进 Euler 仅需 <span class="arithmatex">\(y\in C^3\)</span> 且 <span class="arithmatex">\(f\in C^2\)</span>）：</p>
+<div class="arithmatex">\[\begin{aligned} y(x_{n+1}) - y(x_n) &amp;= h y'(x_n) + \frac{h^2}{2}y''(x_n) + \frac{h^3}{6}y'''(x_n) + O(h^4), \\ y'(x_{n+1}) &amp;= y'(x_n) + h y''(x_n) + \frac{h^2}{2}y'''(x_n) + O(h^3). \end{aligned}\]</div>
+<h4 id="1-euler">(1) 显式 Euler 法</h4>
+<p>从 <span class="arithmatex">\(y_n=y(x_n)\)</span> 出发，<span class="arithmatex">\(\hat{y}_{n+1} = y(x_n) + h f(x_n, y(x_n)) = y(x_n) + h y'(x_n)\)</span>。故</p>
+<div class="arithmatex">\[R_n = y(x_{n+1}) - \hat{y}_{n+1} = \bigl[y(x_{n+1}) - y(x_n)\bigr] - h y'(x_n) = \frac{h^2}{2}y''(x_n) + O(h^3).\]</div>
+<p>（若仅要求 <span class="arithmatex">\(y\in C^2\)</span>，则由带 Lagrange 余项的 Taylor 公式有 <span class="arithmatex">\(R_n = \frac{h^2}{2}y''(\xi_n)\)</span>，其中 <span class="arithmatex">\(\xi_n\in(x_n,x_{n+1})\)</span>。）</p>
+<h4 id="2-euler">(2) 隐式 Euler 法</h4>
+<p>先计算残差型局部截断误差 <span class="arithmatex">\(\widetilde{R}_n\)</span>。因 <span class="arithmatex">\(f(x_{n+1}, y(x_{n+1})) = y'(x_{n+1})\)</span>，代入展开式得</p>
+<div class="arithmatex">\[\begin{aligned} \widetilde{R}_n &amp;= \bigl[y(x_{n+1}) - y(x_n)\bigr] - h y'(x_{n+1}) \\ &amp;= \left(h y'(x_n) + \frac{h^2}{2}y''(x_n) + \frac{h^3}{6}y'''(x_n) + O(h^4)\right) - \left(h y'(x_n) + h^2 y''(x_n) + \frac{h^3}{2}y'''(x_n) + O(h^4)\right) \\ &amp;= -\frac{h^2}{2}y''(x_n) - \frac{h^3}{3}y'''(x_n) + O(h^4) = -\frac{h^2}{2}y''(x_n) + O(h^3). \end{aligned}\]</div>
+<p>再联系单步误差 <span class="arithmatex">\(R_n = y(x_{n+1}) - \hat{y}_{n+1}\)</span>，其中 <span class="arithmatex">\(\hat{y}_{n+1}\)</span> 满足 <span class="arithmatex">\(\hat{y}_{n+1} = y(x_n) + h f(x_{n+1}, \hat{y}_{n+1})\)</span>。假设 <span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 在局部满足 Lipschitz 常数 <span class="arithmatex">\(L\)</span>（当 <span class="arithmatex">\(hL &lt; 1\)</span> 时由定理 7.1 保证不动点映射 <span class="arithmatex">\(z\mapsto y(x_n)+hf(x_{n+1},z)\)</span> 有唯一解 <span class="arithmatex">\(\hat{y}_{n+1}\)</span>）。两式相减：</p>
+<div class="arithmatex">\[R_n = y(x_{n+1}) - \hat{y}_{n+1} = \widetilde{R}_n + h\bigl[f(x_{n+1}, y(x_{n+1})) - f(x_{n+1}, \hat{y}_{n+1})\bigr].\]</div>
+<p>由 Lipschitz 条件知 <span class="arithmatex">\(\bigl\lvert h[f(x_{n+1},y(x_{n+1}))-f(x_{n+1},\hat{y}_{n+1})]\bigr\rvert \le hL\lvert R_n\rvert\)</span>，故</p>
+<div class="arithmatex">\[(1 - hL)\lvert R_n\rvert \le \lvert \widetilde{R}_n\rvert \implies \lvert R_n\rvert \le \frac{\lvert\widetilde{R}_n\rvert}{1 - hL} = O(h^2),\]</div>
+<p>回代即得</p>
+<div class="arithmatex">\[R_n = \widetilde{R}_n + O(h\cdot h^2) = \widetilde{R}_n + O(h^3) = -\frac{h^2}{2}y''(x_n) + O(h^3).\]</div>
+<p>因此 <span class="arithmatex">\(R_n\)</span> 与 <span class="arithmatex">\(\widetilde{R}_n\)</span> 的主部完全相同，隐式 Euler 法为 1 阶方法，其主局部误差与显式 Euler 法大小相等、符号相反。</p>
+<h4 id="3_2">(3) 梯形公式</h4>
+<p>先算残差型局部截断误差 <span class="arithmatex">\(\widetilde{R}_n\)</span>：</p>
+<div class="arithmatex">\[\begin{aligned} \frac{h}{2}\bigl[f(x_n,y(x_n)) + f(x_{n+1},y(x_{n+1}))\bigr] &amp;= \frac{h}{2}\bigl[y'(x_n) + y'(x_{n+1})\bigr] \\ &amp;= \frac{h}{2}\left(2y'(x_n) + h y''(x_n) + \frac{h^2}{2}y'''(x_n) + O(h^3)\right) \\ &amp;= h y'(x_n) + \frac{h^2}{2}y''(x_n) + \frac{h^3}{4}y'''(x_n) + O(h^4). \end{aligned}\]</div>
+<p>与 <span class="arithmatex">\(y(x_{n+1})-y(x_n)\)</span> 相减（注意 <span class="arithmatex">\(h\)</span> 阶与 <span class="arithmatex">\(h^2\)</span> 阶项恰好完全抵消）：</p>
+<div class="arithmatex">\[\widetilde{R}_n = \left(\frac{1}{6} - \frac{1}{4}\right)h^3 y'''(x_n) + O(h^4) = -\frac{h^3}{12}y'''(x_n) + O(h^4).\]</div>
+<p>（这与区间 <span class="arithmatex">\([x_n,x_{n+1}]\)</span> 上单区间梯形求积公式的误差 <span class="arithmatex">\(-\frac{h^3}{12}g''(\xi_n)\)</span> 取 <span class="arithmatex">\(g=y'\)</span> 所得结果完全一致。）仿照隐式 Euler 法的残差与单步误差对比：在 <span class="arithmatex">\(f\)</span> 关于 <span class="arithmatex">\(y\)</span> 满足局部 Lipschitz 条件且 <span class="arithmatex">\(\frac{hL}{2}&lt;1\)</span> 时，由</p>
+<div class="arithmatex">\[R_n = \widetilde{R}_n + \frac{h}{2}\bigl[f(x_{n+1}, y(x_{n+1})) - f(x_{n+1}, \hat{y}_{n+1})\bigr]\]</div>
+<p>得 <span class="arithmatex">\(\lvert R_n\rvert \le \frac{\lvert\widetilde{R}_n\rvert}{1 - hL/2} = O(h^3)\)</span>，回代即知 <span class="arithmatex">\(R_n = \widetilde{R}_n + O(h^4) = -\frac{h^3}{12}y'''(x_n) + O(h^4)\)</span>。故梯形公式为 2 阶方法。</p>
+<h4 id="4-euler-">(4) 改进 Euler 法（预测-校正）</h4>
+<p>从 <span class="arithmatex">\(y_n = y(x_n)\)</span> 出发，先展开预测步 <span class="arithmatex">\(\tilde{y}_{n+1}\)</span>：</p>
+<div class="arithmatex">\[\tilde{y}_{n+1} = y(x_n) + h y'(x_n) = y(x_{n+1}) - \frac{h^2}{2}y''(x_n) + O(h^3).\]</div>
+<p>假设 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\((x_n, y(x_n))\)</span> 邻域内为 <span class="arithmatex">\(C^2\)</span>。将 <span class="arithmatex">\(f(x_{n+1}, \tilde{y}_{n+1})\)</span> 关于第二个变量在 <span class="arithmatex">\(y(x_{n+1})\)</span> 处作二阶 Taylor 展开：</p>
+<div class="arithmatex">\[\begin{aligned} f(x_{n+1}, \tilde{y}_{n+1}) &amp;= f(x_{n+1}, y(x_{n+1})) + f_y(x_{n+1}, y(x_{n+1}))\bigl[\tilde{y}_{n+1} - y(x_{n+1})\bigr] + O\bigl([\tilde{y}_{n+1} - y(x_{n+1})]^2\bigr) \\ &amp;= y'(x_{n+1}) + f_y(x_{n+1}, y(x_{n+1}))\left(-\frac{h^2}{2}y''(x_n) + O(h^3)\right) + O(h^4). \end{aligned}\]</div>
+<p>由 <span class="arithmatex">\(f_y\)</span> 的连续性（实际上 <span class="arithmatex">\(f_y\in C^1\)</span>），有 <span class="arithmatex">\(f_y(x_{n+1}, y(x_{n+1})) = f_y(x_n, y(x_n)) + O(h)\)</span>，故上式化为</p>
+<div class="arithmatex">\[f(x_{n+1}, \tilde{y}_{n+1}) = y'(x_{n+1}) - \frac{h^2}{2}f_y\bigl(x_n, y(x_n)\bigr)y''(x_n) + O(h^3).\]</div>
+<p>代入校正步，得</p>
+<div class="arithmatex">\[\begin{aligned} \hat{y}_{n+1} - y(x_n) &amp;= \frac{h}{2}\bigl[y'(x_n) + f(x_{n+1}, \tilde{y}_{n+1})\bigr] \\ &amp;= \frac{h}{2}\bigl[y'(x_n) + y'(x_{n+1})\bigr] - \frac{h^3}{4}f_y\bigl(x_n, y(x_n)\bigr)y''(x_n) + O(h^4). \end{aligned}\]</div>
+<p>最后利用 (3) 中已证得的 <span class="arithmatex">\(y(x_{n+1}) - y(x_n) - \frac{h}{2}[y'(x_n)+y'(x_{n+1})] = -\frac{h^3}{12}y'''(x_n) + O(h^4)\)</span>，直接相减即得</p>
+<div class="arithmatex">\[R_n = y(x_{n+1}) - \hat{y}_{n+1} = \left(-\frac{1}{12}y'''(x_n) + \frac{1}{4}f_y\bigl(x_n, y(x_n)\bigr)y''(x_n)\right)h^3 + O(h^4) = O(h^3).\]</div>
+<p>（注：若对 <span class="arithmatex">\(f(x_n+h, y_n+hf_n)\)</span> 直接作二元 Taylor 展开，也能得到等价表达，而与梯形公式误差作差能一眼看出多出的 <span class="arithmatex">\(+\frac{1}{4}f_y y'' h^3\)</span> 恰来自预测值 <span class="arithmatex">\(\tilde{y}_{n+1}\)</span> 自身携带的 <span class="arithmatex">\(-\frac{h^2}{2}y''\)</span> 误差。）故改进 Euler 法为 2 阶方法。定理 7.8 证毕。</p>
+<hr />
+<h3 id="49-euler-79">4.9 显式 Euler 法全局截断误差与收敛性的证明（定理 7.9）</h3>
+<p><strong>第 1 步（建立单步误差递推不等式）</strong>。因 <span class="arithmatex">\(y\in C^2[a,b]\)</span>，对任意 <span class="arithmatex">\(0\le n\le N-1\)</span>，在 <span class="arithmatex">\([x_n, x_{n+1}]\)</span> 上作带 Lagrange 余项的一阶 Taylor 展开：</p>
+<div class="arithmatex">\[y(x_{n+1}) = y(x_n) + h y'(x_n) + \frac{h^2}{2}y''(\xi_n) = y(x_n) + h f(x_n, y(x_n)) + \frac{h^2}{2}y''(\xi_n),\]</div>
+<p>其中 <span class="arithmatex">\(\xi_n\in(x_n, x_{n+1})\)</span>。另一方面，显式 Euler 法的数值解满足</p>
+<div class="arithmatex">\[y_{n+1} = y_n + h f(x_n, y_n).\]</div>
+<p>两式相减并记 <span class="arithmatex">\(e_n = y(x_n) - y_n\)</span>：</p>
+<div class="arithmatex">\[e_{n+1} = e_n + h\bigl[f(x_n, y(x_n)) - f(x_n, y_n)\bigr] + \frac{h^2}{2}y''(\xi_n).\]</div>
+<p>两边取绝对值，依次使用三角不等式、Lipschitz 条件 <span class="arithmatex">\(\lvert f(x_n,y(x_n))-f(x_n,y_n)\rvert \le L\lvert e_n\rvert\)</span> 与上界 <span class="arithmatex">\(\lvert y''(\xi_n)\rvert \le M_2\)</span>，得到</p>
+<div class="arithmatex">\[\lvert e_{n+1}\rvert \le \lvert e_n\rvert + hL\lvert e_n\rvert + \frac{M_2 h^2}{2} = (1 + hL)\lvert e_n\rvert + \frac{M_2 h^2}{2}, \qquad n = 0, 1, \dots, N-1.\]</div>
+<p><strong>第 2 步（离散 Grönwall 递推求和）</strong>。记 <span class="arithmatex">\(C_0 = \frac{M_2 h^2}{2}\)</span>，<span class="arithmatex">\(q = 1 + hL &gt; 1\)</span>。我们用数学归纳法证明对所有 <span class="arithmatex">\(0\le n\le N\)</span> 有</p>
+<div class="arithmatex">\[\lvert e_n\rvert \le C_0 \frac{q^n - 1}{q - 1}.\]</div>
+<ul>
+<li><strong>奠基（<span class="arithmatex">\(n=0\)</span>）</strong>：因 <span class="arithmatex">\(y_0=y(x_0)\)</span>，有 <span class="arithmatex">\(\lvert e_0\rvert = 0 = C_0\frac{q^0-1}{q-1}\)</span>，成立。</li>
+<li>
+<p><strong>递推</strong>：假设对 <span class="arithmatex">\(n\)</span> 成立，代入第 1 步不等式得</p>
+<div class="arithmatex">\[\lvert e_{n+1}\rvert \le q\lvert e_n\rvert + C_0 \le C_0\frac{q^{n+1} - q}{q - 1} + C_0 = C_0\frac{q^{n+1} - q + q - 1}{q - 1} = C_0\frac{q^{n+1} - 1}{q - 1}.\]</div>
+<p>归纳完成。</p>
+</li>
+</ul>
+<p><strong>第 3 步（用指数函数放缩并得出收敛阶）</strong>。将 <span class="arithmatex">\(C_0=\frac{M_2 h^2}{2}\)</span> 与 <span class="arithmatex">\(q-1 = hL\)</span> 代入上式：</p>
+<div class="arithmatex">\[\lvert e_n\rvert \le \frac{M_2 h^2}{2}\cdot\frac{(1+hL)^n - 1}{hL} = \frac{M_2 h}{2L}\bigl[(1+hL)^n - 1\bigr].\]</div>
+<p>利用初等不等式 <span class="arithmatex">\(1 + t \le e^t\)</span>（对一切实数 <span class="arithmatex">\(t\)</span> 成立，取 <span class="arithmatex">\(t = hL &gt; 0\)</span>；因为 <span class="arithmatex">\(g(t)=e^t-1-t\)</span> 满足 <span class="arithmatex">\(g(0)=0\)</span>、<span class="arithmatex">\(g'(t)=e^t-1\)</span> 在 <span class="arithmatex">\(t&gt;0\)</span> 时严格为正，故 <span class="arithmatex">\(e^t\ge 1+t\)</span>），两边取 <span class="arithmatex">\(n\)</span> 次方得</p>
+<div class="arithmatex">\[(1 + hL)^n \le e^{nhL} = e^{L(x_n - x_0)}.\]</div>
+<p>（注意到 <span class="arithmatex">\(x_n - x_0 = nh\)</span>。）因此</p>
+<div class="arithmatex">\[\lvert e_n\rvert \le \frac{M_2 h}{2L}\bigl(e^{L(x_n - x_0)} - 1\bigr) \le \frac{M_2 h}{2L}\bigl(e^{L(b - a)} - 1\bigr), \qquad n = 0, 1, \dots, N.\]</div>
+<p>由于右端因子 <span class="arithmatex">\(\frac{M_2}{2L}(e^{L(b-a)}-1)\)</span> 是与 <span class="arithmatex">\(h\)</span> 及 <span class="arithmatex">\(n\)</span> 均无关的常数，故</p>
+<div class="arithmatex">\[\max_{0\le n\le N}\lvert e_n\rvert = O(h) \longrightarrow 0 \qquad (h\to 0).\]</div>
+<p>特别地，若 <span class="arithmatex">\(L=0\)</span>（即 <span class="arithmatex">\(f\)</span> 与 <span class="arithmatex">\(y\)</span> 无关，退化为数值积分），递推式变为 <span class="arithmatex">\(\lvert e_{n+1}\rvert \le \lvert e_n\rvert + \frac{M_2 h^2}{2}\)</span>，直接累加得 <span class="arithmatex">\(\lvert e_n\rvert \le n\frac{M_2 h^2}{2} = \frac{M_2 h}{2}(x_n - x_0)\)</span>，这恰好是 <span class="arithmatex">\(\lim_{L\to 0^+}\frac{M_2 h}{2L}(e^{L(x_n-x_0)}-1)\)</span> 的极限。定理 7.9 证毕。</p>
+<hr />
+<h3 id="410-newton">4.10 拓展：开方 Newton 迭代的全局收敛性</h3>
+<p>求正数 <span class="arithmatex">\(a&gt;0\)</span> 的平方根 <span class="arithmatex">\(\sqrt{a}\)</span> 等价于求 <span class="arithmatex">\(f(x)=x^2-a=0\)</span> 的正根，对应的 Newton 迭代格式（亦称 Heron 算法）为</p>
+<div class="arithmatex">\[x_{k+1} = \frac{1}{2}\left(x_k + \frac{a}{x_k}\right), \qquad k = 0, 1, 2, \dots\]</div>
+<p>该格式不仅满足定理 7.3 的局部二阶收敛性，而且具有<strong>无需检查 Fourier 初值条件的大范围全局收敛性</strong>：对<strong>任意</strong>正初值 <span class="arithmatex">\(x_0 &gt; 0\)</span>，序列从 <span class="arithmatex">\(x_1\)</span> 起单调递减并二阶收敛于 <span class="arithmatex">\(\sqrt{a}\)</span>。推导如下：</p>
+<ol>
+<li>
+<p><strong>正性与下界（<span class="arithmatex">\(k\ge 1\)</span>）</strong>：由 <span class="arithmatex">\(x_0&gt;0\)</span> 归纳可知每步 <span class="arithmatex">\(x_k&gt;0\)</span>。再由均值不等式（AM–GM 不等式），对所有 <span class="arithmatex">\(k\ge 0\)</span> 有</p>
+<div class="arithmatex">\[x_{k+1} = \frac{1}{2}\left(x_k + \frac{a}{x_k}\right) \ge \sqrt{x_k \cdot \frac{a}{x_k}} = \sqrt{a},\]</div>
+<p>故 <span class="arithmatex">\(x_k \ge \sqrt{a}\)</span> 对所有 <span class="arithmatex">\(k\ge 1\)</span> 成立（当且仅当 <span class="arithmatex">\(x_{k-1}=\sqrt{a}\)</span> 时取等号）。
+2. <strong>单调递减（<span class="arithmatex">\(k\ge 1\)</span>）</strong>：对所有 <span class="arithmatex">\(k\ge 1\)</span>，由于 <span class="arithmatex">\(x_k^2 \ge a\)</span> 且 <span class="arithmatex">\(x_k &gt; 0\)</span>，</p>
+<div class="arithmatex">\[x_{k+1} - x_k = \frac{a - x_k^2}{2x_k} \le 0,\]</div>
+<p>故 <span class="arithmatex">\(x_{k+1}\le x_k\)</span>（只要 <span class="arithmatex">\(x_k\ne\sqrt{a}\)</span> 即严格递减）。
+3. <strong>收敛与二次误差恒等式</strong>：由单调有界准则，极限 <span class="arithmatex">\(x^* = \lim_{k\to\infty} x_k\)</span> 存在且 <span class="arithmatex">\(x^*\ge\sqrt{a}&gt;0\)</span>。在递推式两边取极限得 <span class="arithmatex">\(x^*=\frac{1}{2}(x^*+a/x^*)\)</span>，解得 <span class="arithmatex">\((x^*)^2=a\)</span>，结合 <span class="arithmatex">\(x^*&gt;0\)</span> 得 <span class="arithmatex">\(x^*=\sqrt{a}\)</span>。误差满足精确恒等式</p>
+<div class="arithmatex">\[e_{k+1} = x_{k+1} - \sqrt{a} = \frac{x_k^2 - 2\sqrt{a}x_k + a}{2x_k} = \frac{(x_k - \sqrt{a})^2}{2x_k} = \frac{e_k^2}{2x_k},\]</div>
+<p>从而 <span class="arithmatex">\(\lim_{k\to\infty}\frac{e_{k+1}}{e_k^2} = \frac{1}{2\sqrt{a}}\)</span>，全局收敛且局部精确二阶收敛。</p>
+</li>
+</ol>
+<p>（若 <span class="arithmatex">\(x_0&lt;0\)</span>，由奇函数对称性 <span class="arithmatex">\(x_{k+1}(-x_0)=-x_{k+1}(x_0)\)</span> 知序列自 <span class="arithmatex">\(x_1\)</span> 起单调递增收敛于 <span class="arithmatex">\(-\sqrt{a}\)</span>。）</p>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 7.1 · 平方根的复合 Newton 迭代与三阶收敛设计</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(a&gt;0\)</span>，求 <span class="arithmatex">\(x^*=\sqrt{a}\)</span> 可分别对等价方程 <span class="arithmatex">\(f_1(x) = x^2 - a = 0\)</span> 与 <span class="arithmatex">\(f_2(x) = 1 - \frac{a}{x^2} = 0\)</span> 使用标准 Newton 法。</p>
+<ol>
+<li>分别导出对应的迭代函数 <span class="arithmatex">\(\varphi_1(x)\)</span> 与 <span class="arithmatex">\(\varphi_2(x)\)</span>；</li>
+<li>分别计算两者的二阶渐近误差比 <span class="arithmatex">\(\lim_{k\to\infty}\frac{e_{k+1}}{e_k^2}\)</span>（其中 <span class="arithmatex">\(e_k = x_k - \sqrt{a}\)</span>）；</li>
+<li>构造加权复合格式 <span class="arithmatex">\(\varphi(x) = c_1\varphi_1(x) + c_2\varphi_2(x)\)</span>，确定常数 <span class="arithmatex">\(c_1, c_2\)</span> 使其在 <span class="arithmatex">\(\sqrt{a}\)</span> 附近达到精确三阶收敛，并验证 <span class="arithmatex">\(c_1+c_2=1\)</span>、<span class="arithmatex">\(\varphi''(\sqrt{a})=0\)</span> 及 <span class="arithmatex">\(\varphi'''(\sqrt{a})\ne 0\)</span>，同时写出其三阶渐近误差比；</li>
+<li>取 <span class="arithmatex">\(a=2\)</span>、<span class="arithmatex">\(x_0 = 1.5\)</span>，分别用 <span class="arithmatex">\(\varphi_1, \varphi_2, \varphi\)</span> 计算两步近似值（第 1 步和第 2 步），并与 <span class="arithmatex">\(\sqrt{2}\approx 1.4142135623730950\)</span> 逐项对比误差量级。</li>
+</ol>
+<p><strong>思路</strong>：第 (1)(2) 问直接应用 Newton 迭代公式与定理 7.3（也可计算 <span class="arithmatex">\(\varphi_i''(\sqrt{a})/2\)</span> 互相核对）；第 (3) 问由定理 7.2(2) 的三阶充要条件 <span class="arithmatex">\(\varphi(\sqrt{a})=\sqrt{a}\)</span>、<span class="arithmatex">\(\varphi'(\sqrt{a})=\varphi''(\sqrt{a})=0\)</span>、<span class="arithmatex">\(\varphi'''(\sqrt{a})\ne 0\)</span> 联立求解 <span class="arithmatex">\(c_1, c_2\)</span>；第 (4) 问全程保留精确有理分数进行演算，再转换为小数比较误差衰减阶数。</p>
+<p><strong>关键步骤</strong>：</p>
+<ul>
+<li>
+<ul>
+<li>
+<p>对 <span class="arithmatex">\(f_1(x)=x^2-a\)</span>，有 <span class="arithmatex">\(f_1'(x)=2x\)</span>，故</p>
+<div class="arithmatex">\[\varphi_1(x) = x - \frac{x^2 - a}{2x} = \frac{1}{2}\left(x + \frac{a}{x}\right).\]</div>
+</li>
+</ul>
+<p><strong>第 1 步（导出 <span class="arithmatex">\(\varphi_1, \varphi_2\)</span>）</strong>：</p>
+<ul>
+<li>
+<p>对 <span class="arithmatex">\(f_2(x)=1-\frac{a}{x^2}\)</span>，有 <span class="arithmatex">\(f_2'(x)=\frac{2a}{x^3}\)</span>，故</p>
+<div class="arithmatex">\[\varphi_2(x) = x - \frac{1 - a/x^2}{2a/x^3} = x - \frac{x^3 - ax}{2a} = \frac{3}{2}x - \frac{x^3}{2a}.\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>第 2 步（计算二阶渐近误差比）</strong>：
+    由定理 7.3（均在 <span class="arithmatex">\(x^*=\sqrt{a}\)</span> 邻域内满足 <span class="arithmatex">\(C^2\)</span> 且一阶导数非零）：</p>
+<ul>
+<li>
+<p><span class="arithmatex">\(f_1'(\sqrt{a}) = 2\sqrt{a}\)</span>，<span class="arithmatex">\(f_1''(x) = 2\)</span>，故</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}^{(1)}}{\bigl(e_k^{(1)}\bigr)^2} = \frac{f_1''(\sqrt{a})}{2f_1'(\sqrt{a})} = \frac{2}{2\cdot 2\sqrt{a}} = \frac{1}{2\sqrt{a}}.\]</div>
+</li>
+<li>
+<p><span class="arithmatex">\(f_2'(\sqrt{a}) = \frac{2a}{a^{3/2}} = \frac{2}{\sqrt{a}}\)</span>，<span class="arithmatex">\(f_2''(x) = -\frac{6a}{x^4}\)</span>，从而 <span class="arithmatex">\(f_2''(\sqrt{a}) = -\frac{6}{a}\)</span>，故</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}^{(2)}}{\bigl(e_k^{(2)}\bigr)^2} = \frac{f_2''(\sqrt{a})}{2f_2'(\sqrt{a})} = \frac{-6/a}{2\cdot 2/\sqrt{a}} = -\frac{3}{2\sqrt{a}}.\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>第 3 步（加权复合三阶格式设计）</strong>：
+    分别求 <span class="arithmatex">\(\varphi_1, \varphi_2\)</span> 在 <span class="arithmatex">\((0,+\infty)\)</span> 上的前三阶导数并在 <span class="arithmatex">\(x=\sqrt{a}\)</span> 处求值：</p>
+<div class="arithmatex">\[\begin{aligned} \varphi_1'(x) &amp;= \frac{1}{2}\left(1 - \frac{a}{x^2}\right) \implies \varphi_1'(\sqrt{a}) = 0, \\ \varphi_1''(x) &amp;= \frac{a}{x^3} \implies \varphi_1''(\sqrt{a}) = \frac{1}{\sqrt{a}}, \\ \varphi_1'''(x) &amp;= -\frac{3a}{x^4} \implies \varphi_1'''(\sqrt{a}) = -\frac{3}{a}; \end{aligned}\]</div>
+<div class="arithmatex">\[\begin{aligned} \varphi_2'(x) &amp;= \frac{3}{2} - \frac{3x^2}{2a} \implies \varphi_2'(\sqrt{a}) = 0, \\ \varphi_2''(x) &amp;= -\frac{3x}{a} \implies \varphi_2''(\sqrt{a}) = -\frac{3}{\sqrt{a}}, \\ \varphi_2'''(x) &amp;= -\frac{3}{a} \implies \varphi_2'''(\sqrt{a}) = -\frac{3}{a}. \end{aligned}\]</div>
+<p>（注意到 <span class="arithmatex">\(\varphi_1''(\sqrt{a})/2=\frac{1}{2\sqrt{a}}\)</span>、<span class="arithmatex">\(\varphi_2''(\sqrt{a})/2=-\frac{3}{2\sqrt{a}}\)</span>，与第 2 步完全吻合。）</p>
+<p>对 <span class="arithmatex">\(\varphi(x) = c_1\varphi_1(x) + c_2\varphi_2(x)\)</span> 逐项检验定理 7.2(2) 中 <span class="arithmatex">\(p=3\)</span> 的充要条件：
+1. 不动点条件：<span class="arithmatex">\(\varphi(\sqrt{a}) = (c_1 + c_2)\sqrt{a} = \sqrt{a} \implies c_1 + c_2 = 1\)</span>；
+2. 一阶导数：<span class="arithmatex">\(\varphi'(\sqrt{a}) = c_1\cdot 0 + c_2\cdot 0 = 0\)</span>（自动满足）；
+3. 二阶导数：<span class="arithmatex">\(\varphi''(\sqrt{a}) = c_1\cdot\frac{1}{\sqrt{a}} + c_2\cdot\left(-\frac{3}{\sqrt{a}}\right) = \frac{c_1 - 3c_2}{\sqrt{a}} = 0 \implies c_1 = 3c_2\)</span>。</p>
+<p>联立 <span class="arithmatex">\(\begin{cases} c_1 + c_2 = 1, \\ c_1 = 3c_2, \end{cases}\)</span> 解得唯一系数：</p>
+<div class="arithmatex">\[c_1 = \frac{3}{4}, \qquad c_2 = \frac{1}{4}.\]</div>
+<p>此时验算三阶导数：</p>
+<div class="arithmatex">\[\varphi'''(\sqrt{a}) = \frac{3}{4}\left(-\frac{3}{a}\right) + \frac{1}{4}\left(-\frac{3}{a}\right) = -\frac{3}{a} \ne 0.\]</div>
+<p>化简复合迭代函数：</p>
+<div class="arithmatex">\[\varphi(x) = \frac{3}{4}\cdot\frac{1}{2}\left(x + \frac{a}{x}\right) + \frac{1}{4}\left(\frac{3}{2}x - \frac{x^3}{2a}\right) = \frac{3}{4}x + \frac{3a}{8x} - \frac{x^3}{8a}.\]</div>
+<p>由定理 7.2(2)，该格式在 <span class="arithmatex">\(\sqrt{a}\)</span> 邻域内精确三阶收敛，渐近误差比为</p>
+<div class="arithmatex">\[\lim_{k\to\infty}\frac{e_{k+1}}{e_k^3} = \frac{\varphi'''(\sqrt{a})}{3!} = \frac{-3/a}{6} = -\frac{1}{2a}.\]</div>
+</li>
+<li>
+<p><strong>第 4 步（<span class="arithmatex">\(a=2,\ x_0 = \frac{3}{2}\)</span> 数值对比计算）</strong>：
+    初始误差 <span class="arithmatex">\(e_0 = 1.5 - \sqrt{2} \approx 8.5786\times 10^{-2}\)</span>。</p>
+<p><strong>第 1 步（从 <span class="arithmatex">\(x_0 = \frac{3}{2}\)</span> 出发）</strong>：
+- <span class="arithmatex">\(\varphi_1\!\left(\frac{3}{2}\right) = \frac{1}{2}\left(\frac{3}{2} + \frac{4}{3}\right) = \frac{17}{12} \approx 1.4166666667\)</span>，误差 <span class="arithmatex">\(e_1^{(1)} \approx +2.4531\times 10^{-3}\)</span>；
+- <span class="arithmatex">\(\varphi_2\!\left(\frac{3}{2}\right) = \frac{3}{2}\cdot\frac{3}{2} - \frac{27/8}{4} = \frac{9}{4} - \frac{27}{32} = \frac{45}{32} = 1.40625\)</span>，误差 <span class="arithmatex">\(e_1^{(2)} \approx -7.9636\times 10^{-3}\)</span>；
+- <span class="arithmatex">\(\varphi\!\left(\frac{3}{2}\right) = \frac{3}{4}\cdot\frac{17}{12} + \frac{1}{4}\cdot\frac{45}{32} = \frac{17}{16} + \frac{45}{128} = \frac{136 + 45}{128} = \frac{181}{128} = 1.4140625\)</span>，误差 <span class="arithmatex">\(e_1 \approx -1.5106\times 10^{-4}\)</span>。</p>
+<p><strong>第 2 步（各格式从各自第 1 步结果出发）</strong>：</p>
+<ul>
+<li><span class="arithmatex">\(\varphi_1\!\left(\frac{17}{12}\right) = \frac{1}{2}\left(\frac{17}{12} + \frac{24}{17}\right) = \frac{289 + 288}{2\cdot 204} = \frac{577}{408} \approx 1.4142156863\)</span>，误差 <span class="arithmatex">\(e_2^{(1)} \approx +2.1239\times 10^{-6}\)</span>；</li>
+<li><span class="arithmatex">\(\varphi_2\!\left(\frac{45}{32}\right) = \frac{3\cdot 45}{64} - \frac{45^3}{4\cdot 32^3} = \frac{135\cdot 2048 - 91125}{131072} = \frac{185355}{131072} \approx 1.4141464233\)</span>，误差 <span class="arithmatex">\(e_2^{(2)} \approx -6.7139\times 10^{-5}\)</span>；</li>
+<li>
+<p><span class="arithmatex">\(\varphi\!\left(\frac{181}{128}\right)\)</span>：先算 <span class="arithmatex">\(\varphi_1\!\left(\frac{181}{128}\right) = \frac{181^2 + 2\cdot 128^2}{2\cdot 181\cdot 128} = \frac{32761 + 32768}{46336} = \frac{65529}{46336}\)</span>，再算 <span class="arithmatex">\(\varphi_2\!\left(\frac{181}{128}\right) = \frac{3\cdot 181}{256} - \frac{181^3}{4\cdot 128^3} = \frac{543\cdot 32768 - 5929741}{8388608} = \frac{11863283}{8388608}\)</span>，加权得</p>
+<div class="arithmatex">\[\varphi\!\left(\frac{181}{128}\right) = \frac{3}{4}\cdot\frac{65529}{46336} + \frac{1}{4}\cdot\frac{11863283}{8388608} = \frac{8589017039}{6073352192} \approx 1.4142135623739569,\]</div>
+<p>误差 <span class="arithmatex">\(e_2 \approx +8.6187\times 10^{-13}\)</span>。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>结果</strong>：<span class="arithmatex">\(\varphi_1(x)=\frac{1}{2}\bigl(x+\frac{a}{x}\bigr)\)</span>（渐近误差比 <span class="arithmatex">\(\frac{1}{2\sqrt{a}}\)</span>），<span class="arithmatex">\(\varphi_2(x)=\frac{3}{2}x-\frac{x^3}{2a}\)</span>（渐近误差比 <span class="arithmatex">\(-\frac{3}{2\sqrt{a}}\)</span>）；唯一三阶复合权重为 <span class="arithmatex">\(c_1=\frac{3}{4},\ c_2=\frac{1}{4}\)</span>，格式 <span class="arithmatex">\(\varphi(x)=\frac{3}{4}x+\frac{3a}{8x}-\frac{x^3}{8a}\)</span>（渐近误差比 <span class="arithmatex">\(-\frac{1}{2a}\)</span>）。在 <span class="arithmatex">\(a=2, x_0=1.5\)</span> 下，两步误差对比如下：</p>
+<table>
+<thead>
+<tr>
+<th>迭代格式</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th>误差 <span class="arithmatex">\(e_1 = x_1-\sqrt{2}\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th>误差 <span class="arithmatex">\(e_2 = x_2-\sqrt{2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\varphi_1\)</span>（2 阶）</td>
+<td><span class="arithmatex">\(\frac{17}{12}\approx 1.4166666667\)</span></td>
+<td><span class="arithmatex">\(+2.4531\times 10^{-3}\)</span></td>
+<td><span class="arithmatex">\(\frac{577}{408}\approx 1.4142156863\)</span></td>
+<td><span class="arithmatex">\(+2.1239\times 10^{-6}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\varphi_2\)</span>（2 阶）</td>
+<td><span class="arithmatex">\(\frac{45}{32}=1.40625\)</span></td>
+<td><span class="arithmatex">\(-7.9636\times 10^{-3}\)</span></td>
+<td><span class="arithmatex">\(\frac{185355}{131072}\approx 1.4141464233\)</span></td>
+<td><span class="arithmatex">\(-6.7139\times 10^{-5}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\varphi=\frac{3}{4}\varphi_1+\frac{1}{4}\varphi_2\)</span>（3 阶）</td>
+<td><span class="arithmatex">\(\frac{181}{128}=1.4140625\)</span></td>
+<td><span class="arithmatex">\(-1.5106\times 10^{-4}\)</span></td>
+<td><span class="arithmatex">\(\frac{8589017039}{6073352192}\approx 1.4142135623740\)</span></td>
+<td><span class="arithmatex">\(+8.6187\times 10^{-13}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>验证</strong>：将 <span class="arithmatex">\(a=2\)</span> 代入三阶及二阶渐近公式并与实算误差比对：
+- 第 1 步预测值：<span class="arithmatex">\(\frac{e_0^2}{2\sqrt{2}}\approx +2.6019\times 10^{-3}\)</span>（实算 <span class="arithmatex">\(+2.4531\times 10^{-3}\)</span>），<span class="arithmatex">\(-\frac{3e_0^2}{2\sqrt{2}}\approx -7.8057\times 10^{-3}\)</span>（实算 <span class="arithmatex">\(-7.9636\times 10^{-3}\)</span>），<span class="arithmatex">\(-\frac{e_0^3}{4}\approx -1.5783\times 10^{-4}\)</span>（实算 <span class="arithmatex">\(-1.5106\times 10^{-4}\)</span>），量级与符号全部高度吻合；
+- 第 2 步三阶检验：<span class="arithmatex">\(\frac{e_2}{e_1^3} = \frac{8.6187\times 10^{-13}}{(-1.5106\times 10^{-4})^3} \approx -0.25002\)</span>，与理论渐近误差比 <span class="arithmatex">\(-\frac{1}{2a} = -0.25\)</span> 精确吻合到 4 位有效数字！仅需 2 步，<span class="arithmatex">\(\varphi\)</span> 已达到 12 位有效小数，而同为二阶的 <span class="arithmatex">\(\varphi_1, \varphi_2\)</span> 仅分别为 5 位与 4 位。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 7.2 · 常微分方程初值问题单步法对比计算</p>
+<p><strong>题目</strong>：考虑一阶线性常微分方程初值问题</p>
+<div class="arithmatex">\[\begin{cases} y' = -y + x + 1, &amp; x\in[0, 1], \\ y(0) = 1, \end{cases}\]</div>
+<p>其精确解为 <span class="arithmatex">\(y(x) = x + e^{-x}\)</span>。取步长 <span class="arithmatex">\(h = 0.1\)</span>，分别用（1）显式 Euler 法、（2）梯形公式（本题关于 <span class="arithmatex">\(y_{n+1}\)</span> 线性，直接解出显式递推式）以及（3）改进 Euler 法（预测-校正），计算 <span class="arithmatex">\(x_1 = 0.1\)</span> 与 <span class="arithmatex">\(x_2 = 0.2\)</span> 处的数值近似值，并与精确解逐项比较全局误差 <span class="arithmatex">\(e_n = y(x_n) - y_n\)</span>，验证一阶与二阶方法的精度差异。</p>
+<p><strong>思路</strong>：先直接检验 <span class="arithmatex">\(y(x)=x+e^{-x}\)</span> 满足方程与初值；再对三种格式分别写出 <span class="arithmatex">\(h=0.1\)</span> 下的递推式，全部用精确分数算至 <span class="arithmatex">\(n=2\)</span>；最后与精确值 <span class="arithmatex">\(y(0.1), y(0.2)\)</span> 逐项作差，并用定理 7.8 的主局部误差项与定理 7.9 的全局误差界完成检验。</p>
+<p><strong>关键步骤</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（精确值核对）</strong>：
+    令 <span class="arithmatex">\(y(x)=x+e^{-x}\)</span>，则 <span class="arithmatex">\(y'(x)=1-e^{-x}\)</span>，<span class="arithmatex">\(-y+x+1=-(x+e^{-x})+x+1=1-e^{-x}=y'(x)\)</span>，且 <span class="arithmatex">\(y(0)=0+e^0=1\)</span>，验证精确解正确。在 <span class="arithmatex">\(x_1=0.1\)</span>、<span class="arithmatex">\(x_2=0.2\)</span> 处：</p>
+<div class="arithmatex">\[y(0.1) = 0.1 + e^{-0.1} \approx 1.0048374180, \qquad y(0.2) = 0.2 + e^{-0.2} \approx 1.0187307531.\]</div>
+<p>此处记 <span class="arithmatex">\(f(x,y) = -y + x + 1\)</span>，<span class="arithmatex">\(x_0=0, y_0=1, h=0.1\)</span>。</p>
+</li>
+<li>
+<p><strong>第 2 步（显式 Euler 法）</strong>：
+    格式为 <span class="arithmatex">\(y_{n+1} = y_n + h(-y_n + x_n + 1) = (1-h)y_n + h(x_n+1) = 0.9y_n + 0.1(x_n+1)\)</span>。</p>
+<ul>
+<li>
+<p><span class="arithmatex">\(n=0\)</span>：<span class="arithmatex">\(f(0, 1) = -1 + 0 + 1 = 0\)</span>，故</p>
+<div class="arithmatex">\[y_1^{\mathrm{E}} = 1 + 0.1\times 0 = 1.0000000000.\]</div>
+</li>
+<li>
+<p><span class="arithmatex">\(n=1\)</span>：<span class="arithmatex">\(f(0.1, 1) = -1 + 0.1 + 1 = 0.1\)</span>，故</p>
+<div class="arithmatex">\[y_2^{\mathrm{E}} = 1 + 0.1\times 0.1 = 1.0100000000.\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>第 3 步（梯形公式显式化与求解）</strong>：
+    将 <span class="arithmatex">\(f(x,y)=-y+x+1\)</span> 代入梯形公式：</p>
+<div class="arithmatex">\[y_{n+1} = y_n + \frac{h}{2}\bigl[(-y_n + x_n + 1) + (-y_{n+1} + x_{n+1} + 1)\bigr].\]</div>
+<p>移项合并同类项得</p>
+<div class="arithmatex">\[\left(1 + \frac{h}{2}\right)y_{n+1} = \left(1 - \frac{h}{2}\right)y_n + \frac{h}{2}(x_n + x_{n+1} + 2).\]</div>
+<p>代入 <span class="arithmatex">\(h=\frac{1}{10}\)</span>，即 <span class="arithmatex">\(1+\frac{h}{2}=\frac{21}{20}\)</span>，<span class="arithmatex">\(1-\frac{h}{2}=\frac{19}{20}\)</span>，<span class="arithmatex">\(\frac{h}{2}=\frac{1}{20}\)</span>：</p>
+<div class="arithmatex">\[y_{n+1}^{\mathrm{T}} = \frac{19}{21}y_n^{\mathrm{T}} + \frac{1}{21}(x_n + x_{n+1} + 2).\]</div>
+<ul>
+<li>
+<p><span class="arithmatex">\(n=0\)</span>（<span class="arithmatex">\(x_0=0, x_1=\frac{1}{10}\)</span>）：</p>
+<div class="arithmatex">\[y_1^{\mathrm{T}} = \frac{19}{21}\cdot 1 + \frac{1}{21}\cdot\frac{21}{10} = \frac{19}{21} + \frac{1}{10} = \frac{190 + 21}{210} = \frac{211}{210} \approx 1.0047619048.\]</div>
+</li>
+<li>
+<p><span class="arithmatex">\(n=1\)</span>（<span class="arithmatex">\(x_1=\frac{1}{10}, x_2=\frac{2}{10}\)</span>）：</p>
+<div class="arithmatex">\[y_2^{\mathrm{T}} = \frac{19}{21}\cdot\frac{211}{210} + \frac{1}{21}\cdot\frac{23}{10} = \frac{4009}{4410} + \frac{483}{4410} = \frac{4492}{4410} = \frac{2246}{2205} \approx 1.0185941043.\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>第 4 步（改进 Euler 预测-校正格式）</strong>：</p>
+<ul>
+<li>
+<p><span class="arithmatex">\(n=0\)</span>：</p>
+<ul>
+<li>预测步：<span class="arithmatex">\(\tilde{y}_1 = y_0 + hf(0, y_0) = 1 + 0.1\times 0 = 1\)</span>；</li>
+<li>
+<p>校正步：<span class="arithmatex">\(f(0.1, \tilde{y}_1) = -1 + 0.1 + 1 = 0.1\)</span>，故</p>
+<div class="arithmatex">\[y_1^{\mathrm{IE}} = 1 + \frac{0.1}{2}(0 + 0.1) = 1 + 0.005 = 1.0050000000 = \frac{201}{200}.\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><span class="arithmatex">\(n=1\)</span>：</p>
+<ul>
+<li>计算当前斜率：<span class="arithmatex">\(f(0.1, 1.005) = -1.005 + 0.1 + 1 = 0.095\)</span>；</li>
+<li>预测步：<span class="arithmatex">\(\tilde{y}_2 = 1.005 + 0.1\times 0.095 = 1.005 + 0.0095 = 1.0145 = \frac{2029}{2000}\)</span>；</li>
+<li>
+<p>校正步：<span class="arithmatex">\(f(0.2, 1.0145) = -1.0145 + 0.2 + 1 = 0.1855\)</span>，故</p>
+<div class="arithmatex">\[y_2^{\mathrm{IE}} = 1.005 + 0.05\times(0.095 + 0.1855) = 1.005 + 0.05\times 0.2805 = 1.005 + 0.014025 = 1.0190250000 = \frac{40761}{40000}.\]</div>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>结果</strong>：汇总 <span class="arithmatex">\(x_1=0.1\)</span> 与 <span class="arithmatex">\(x_2=0.2\)</span> 处各方法的精确分数、数值解与全局误差 <span class="arithmatex">\(e_n=y(x_n)-y_n\)</span>：</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>精确解 <span class="arithmatex">\(y(x_n)\)</span></th>
+<th>显式 Euler <span class="arithmatex">\(y_n^{\mathrm{E}}\)</span> / 误差 <span class="arithmatex">\(e_n^{\mathrm{E}}\)</span></th>
+<th>梯形公式 <span class="arithmatex">\(y_n^{\mathrm{T}}\)</span> / 误差 <span class="arithmatex">\(e_n^{\mathrm{T}}\)</span></th>
+<th>改进 Euler <span class="arithmatex">\(y_n^{\mathrm{IE}}\)</span> / 误差 <span class="arithmatex">\(e_n^{\mathrm{IE}}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_1=0.1\)</span></td>
+<td><span class="arithmatex">\(1.0048374180\)</span></td>
+<td><span class="arithmatex">\(1\)</span> / <span class="arithmatex">\(+4.8374\times 10^{-3}\)</span></td>
+<td><span class="arithmatex">\(\frac{211}{210}\approx 1.0047619048\)</span> / <span class="arithmatex">\(+7.5513\times 10^{-5}\)</span></td>
+<td><span class="arithmatex">\(1.005\)</span> / <span class="arithmatex">\(-1.6258\times 10^{-4}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_2=0.2\)</span></td>
+<td><span class="arithmatex">\(1.0187307531\)</span></td>
+<td><span class="arithmatex">\(1.01\)</span> / <span class="arithmatex">\(+8.7308\times 10^{-3}\)</span></td>
+<td><span class="arithmatex">\(\frac{2246}{2205}\approx 1.0185941043\)</span> / <span class="arithmatex">\(+1.3665\times 10^{-4}\)</span></td>
+<td><span class="arithmatex">\(1.019025\)</span> / <span class="arithmatex">\(-2.9425\times 10^{-4}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>在仅推进两步后，一阶显式 Euler 法的误差已达 <span class="arithmatex">\(8.73\times 10^{-3}\)</span>，而同为 <span class="arithmatex">\(O(h^2)\)</span> 阶的改进 Euler 法与梯形公式误差分别降至 <span class="arithmatex">\(-2.94\times 10^{-4}\)</span> 与 <span class="arithmatex">\(+1.37\times 10^{-4}\)</span>，精度分别提高约 <strong>30 倍</strong> 与 <strong>64 倍</strong>。</p>
+<p><strong>验证</strong>：逐项核对定理 7.8 的局部截断误差主部与定理 7.9 的全局误差上界（注意本题 <span class="arithmatex">\(y''(x)=e^{-x},\ y'''(x)=-e^{-x},\ f_y=-1\)</span>，故 <span class="arithmatex">\(x_0=0\)</span> 处 <span class="arithmatex">\(y''(0)=1,\ y'''(0)=-1\)</span>）：
+- <strong>显式 Euler 主部</strong>：<span class="arithmatex">\(\frac{h^2}{2}y''(0) = \frac{0.01}{2}\times 1 = +5.0000\times 10^{-3}\)</span>，与实算 <span class="arithmatex">\(R_0^{\mathrm{E}} = +4.8374\times 10^{-3}\)</span> 符号相同、量级高度吻合；
+- <strong>梯形公式主部</strong>：<span class="arithmatex">\(-\frac{h^3}{12}y'''(0) = -\frac{0.001}{12}\times(-1) = +8.3333\times 10^{-5}\)</span>，与实算 <span class="arithmatex">\(R_0^{\mathrm{T}} = +7.5513\times 10^{-5}\)</span> 完全吻合；
+- <strong>改进 Euler 主部</strong>：<span class="arithmatex">\(\bigl(-\frac{1}{12}y'''(0) + \frac{1}{4}f_y y''(0)\bigr)h^3 = \bigl(\frac{1}{12}-\frac{1}{4}\bigr)\times 0.001 = -\frac{1}{6}\times 0.001 = -1.6667\times 10^{-4}\)</span>，与实算 <span class="arithmatex">\(R_0^{\mathrm{IE}} = -1.6258\times 10^{-4}\)</span> 高度吻合（且恰好解释了为什么本题中梯形公式误差绝对值约为改进 Euler 法的一半且两者符号相反！）；
+- <strong>定理 7.9 全局误差界核验</strong>：本题 <span class="arithmatex">\(L=1\)</span>，在 <span class="arithmatex">\([0,0.2]\)</span> 上 <span class="arithmatex">\(M_2 = \max e^{-x} = 1\)</span>。公式 <span class="arithmatex">\(\frac{M_2 h}{2L}(e^{Lx_n}-1) = 0.05(e^{x_n}-1)\)</span> 给出：
+    - <span class="arithmatex">\(x_1=0.1\)</span>：上界 <span class="arithmatex">\(0.05(e^{0.1}-1)\approx 5.2585\times 10^{-3} \ge 4.8374\times 10^{-3} = \lvert e_1^{\mathrm{E}}\rvert\)</span>；
+    - <span class="arithmatex">\(x_2=0.2\)</span>：上界 <span class="arithmatex">\(0.05(e^{0.2}-1)\approx 1.1070\times 10^{-2} \ge 8.7308\times 10^{-3} = \lvert e_2^{\mathrm{E}}\rvert\)</span>。
+    两步均严格成立且相当紧凑。</p>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<details class="note">
+<summary>卡点一：压缩映射忘记验证“自映射条件”，或只查 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span> 就以为全局收敛</summary>
+<p>使用定理 7.1 证明全局收敛时，<strong>自映射条件</strong> <span class="arithmatex">\(\varphi([a,b])\subseteq[a,b]\)</span> 与<strong>压缩条件</strong> <span class="arithmatex">\(\lvert\varphi(x)-\varphi(y)\rvert\le L\lvert x-y\rvert\)</span>（<span class="arithmatex">\(L&lt;1\)</span>）缺一不可。例如 <span class="arithmatex">\(\varphi(x)=\frac{1}{2}x + 1\)</span> 在 <span class="arithmatex">\([0,1]\)</span> 上满足 <span class="arithmatex">\(\lvert\varphi'(x)\rvert=\frac{1}{2}&lt;1\)</span>，但 <span class="arithmatex">\(\varphi([0,1])=[1,\frac{3}{2}]\not\subseteq[0,1]\)</span>，它在 <span class="arithmatex">\([0,1]\)</span> 内根本没有不动点（唯一不动点在 <span class="arithmatex">\(x^*=2\)</span>）。</p>
+<p>反过来，定理 7.2(1) 仅凭 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span> 只能推出<strong>局部</strong>收敛（存在某个足够小的 <span class="arithmatex">\(\delta_0\)</span>），不能保证任意初值 <span class="arithmatex">\(x_0\)</span> 都收敛。此外，验证压缩条件时还须防止 <span class="arithmatex">\(L=1\)</span> 的边界陷阱：若仅 <span class="arithmatex">\(\lvert\varphi'(x)\rvert&lt;1\)</span>（开区间）而无统一上界 <span class="arithmatex">\(L&lt;1\)</span>，如 <span class="arithmatex">\(\varphi(x)=x+e^{-x}\)</span> 甚至在 <span class="arithmatex">\([0,+\infty)\)</span> 上无不动点；在闭区间上连续函数能取到最大值，才可由 <span class="arithmatex">\(\lvert\varphi'(x)\rvert&lt;1\)</span> 自动得到 <span class="arithmatex">\(L=\max_{[a,b]}\lvert\varphi'(x)\rvert&lt;1\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：混淆 Fourier 条件中的 <span class="arithmatex">\(f(x_0)f''(x_0)&gt;0\)</span>，或误判 Newton 法在重根处的收敛阶</summary>
+<p>Fourier 全局单调收敛（定理 7.4）要求的是 <strong><span class="arithmatex">\(f(x_0)\)</span> 与 <span class="arithmatex">\(f''(x_0)\)</span> 同号</strong>（即 <span class="arithmatex">\(f(x_0)f''(x_0)&gt;0\)</span>），绝不是 <span class="arithmatex">\(f(x_0)f'(x_0)&gt;0\)</span>！直观记忆：下凸函数（<span class="arithmatex">\(f''&gt;0\)</span>）若从 <span class="arithmatex">\(f(x_0)&gt;0\)</span> 一侧作切线，切线始终位于曲线下方，故切线零点始终落在 <span class="arithmatex">\(x_0\)</span> 与真根 <span class="arithmatex">\(x^*\)</span> 之间，绝不越界振荡。反例：若从 <span class="arithmatex">\(f(x_0)f''(x_0)&lt;0\)</span> 一侧出发，第一步切线零点就可能冲出区间 <span class="arithmatex">\([a,b]\)</span>（例如对 <span class="arithmatex">\(f(x)=x^3-2x\)</span> 在近根处不当选初值可能发散或跳至其他根）。</p>
+<p>另一高频易错点是以为 Newton 法“永远二阶收敛”：定理 7.3 的二阶收敛<strong>必须</strong>建立在单根条件 <span class="arithmatex">\(f'(x^*)\ne 0\)</span> 之上。遇 <span class="arithmatex">\(m\)</span> 重根（<span class="arithmatex">\(m\ge 2\)</span>）时，标准 Newton 法立即退化为<strong>线性收敛</strong>，收敛因子高达 <span class="arithmatex">\(1-\frac{1}{m}\)</span>（如二重根 <span class="arithmatex">\(0.5\)</span>，三重根 <span class="arithmatex">\(2/3\)</span>，重数越大越慢）。只有改用已知重数格式 <span class="arithmatex">\(x_{k+1}=x_k-m\frac{f(x_k)}{f'(x_k)}\)</span>，或未知重数时对 <span class="arithmatex">\(u(x)=f(x)/f'(x)\)</span> 施用 Newton 法，才能恢复二阶收敛。</p>
+</details>
+<details class="note">
+<summary>卡点三：Newton 下山法把下山因子放宽到 <span class="arithmatex">\(\lambda&gt;1\)</span>，或忽略局部误差 <span class="arithmatex">\(R_n\)</span> 的两种定义差异</summary>
+<p>Newton 下山法中，若允许下山因子 <span class="arithmatex">\(\lambda_k&gt;1\)</span>，虽在远端偶有加速，但在靠近单根时会产生过冲，使 <span class="arithmatex">\(e_{k+1}=(1-\lambda_k)e_k+O(e_k^2)\)</span>，将二阶收敛破坏为线性收敛甚至引起发散。正确规范是严格限制 <span class="arithmatex">\(\lambda_k\in(0,1]\)</span>，并且每步<strong>从 <span class="arithmatex">\(\lambda=1\)</span> 开始检验</strong>，不满足 <span class="arithmatex">\(\lvert f(x_{k+1})\rvert&lt;\lvert f(x_k)\rvert\)</span> 才折半 <span class="arithmatex">\(\lambda\leftarrow \lambda/2\)</span>，这样既确保了任意非奇异点处有限步下降，又在进入单根邻域后自动以 <span class="arithmatex">\(\lambda_k=1\)</span> 恢复二阶收敛（定理 7.6）。</p>
+<p>在常微分方程部分，最易混淆的是“局部截断误差的阶”与“方法的阶”：若局部截断误差定义为未除以 <span class="arithmatex">\(h\)</span> 的 <span class="arithmatex">\(R_n = y(x_{n+1}) - \hat{y}_{n+1}\)</span>，则 <strong><span class="arithmatex">\(p\)</span> 阶方法对应 <span class="arithmatex">\(R_n = O(h^{p+1})\)</span></strong>（例如 1 阶 Euler 法 <span class="arithmatex">\(R_n = \pm\frac{h^2}{2}y''(x_n)+O(h^3)\)</span>，2 阶梯形公式 <span class="arithmatex">\(R_n = -\frac{h^3}{12}y'''(x_n)+O(h^4)\)</span>）；经过约 <span class="arithmatex">\(N=(b-a)/h\)</span> 步累积后，全局误差损失一阶 <span class="arithmatex">\(h\)</span> 因子，恰好变为 <span class="arithmatex">\(O(h^p)\)</span>。若改用除以 <span class="arithmatex">\(h\)</span> 的定义 <span class="arithmatex">\(T_n=R_n/h\)</span>，则 <span class="arithmatex">\(p\)</span> 阶方法对应 <span class="arithmatex">\(T_n=O(h^p)\)</span>。阅读或对比结论时务必先看定义式是否除以了 <span class="arithmatex">\(h\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点四：把隐式格式与改进 Euler 法混为一谈，或算错改进 Euler 法的 <span class="arithmatex">\(R_n\)</span> 主部系数</summary>
+<p>梯形公式 <span class="arithmatex">\(y_{n+1}=y_n+\frac{h}{2}[f(x_n,y_n)+f(x_{n+1},y_{n+1})]\)</span> 是<strong>隐式</strong>的，右端含未知量 <span class="arithmatex">\(y_{n+1}\)</span>；一般非线性 ODE 中无法直接解出 <span class="arithmatex">\(y_{n+1}\)</span>，每步必须附加内层迭代求解。改进 Euler 法虽然形式相近，但它把右端 <span class="arithmatex">\(y_{n+1}\)</span> 替换成了显式 Euler 预测值 <span class="arithmatex">\(\tilde{y}_{n+1}=y_n+hf(x_n,y_n)\)</span>，因此是<strong>完全显式</strong>的二阶方法。</p>
+<p>在局部截断误差主部上，梯形公式纯由单区间梯形求积余项决定，为 <span class="arithmatex">\(-\frac{h^3}{12}y'''(x_n)+O(h^4)\)</span>，<strong>不含</strong> <span class="arithmatex">\(f_y\)</span>；而改进 Euler 法因为预测值 <span class="arithmatex">\(\tilde{y}_{n+1}\)</span> 与精确解 <span class="arithmatex">\(y(x_{n+1})\)</span> 相差 <span class="arithmatex">\(-\frac{h^2}{2}y''(x_n)+O(h^3)\)</span>，在经过 <span class="arithmatex">\(\frac{h}{2}f(x_{n+1},\cdot)\)</span> 放大后会额外注入 <span class="arithmatex">\(+\frac{h^3}{4}f_y(x_n,y(x_n))y''(x_n)\)</span>。因此改进 Euler 法的精度通常并不等同于梯形公式（正如例 7.2 所示，同一问题上两者误差甚至符号相反、大小相差近一倍）。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第七章核心脉络与结论速查</p>
+<p>本章围绕<strong>迭代逼近</strong>建立了非线性方程求根与常微分方程初值问题单步法的统一收敛理论：</p>
+<ol>
+<li><strong>不动点迭代理论</strong>：全局收敛由定理 7.1（自映射 + Lipschitz 常数 <span class="arithmatex">\(L\in(0,1)\)</span>）保证，并给出事前误差 <span class="arithmatex">\(\frac{L^k}{1-L}\lvert x_1-x_0\rvert\)</span> 与事后误差 <span class="arithmatex">\(\frac{L}{1-L}\lvert x_k-x_{k-1}\rvert\)</span>；局部收敛由 <span class="arithmatex">\(\lvert\varphi'(x^*)\rvert&lt;1\)</span> 判定，精确 <span class="arithmatex">\(p\)</span> 阶收敛的充要条件是 <span class="arithmatex">\(\varphi'(x^*)=\cdots=\varphi^{(p-1)}(x^*)=0\)</span> 且 <span class="arithmatex">\(\varphi^{(p)}(x^*)\ne 0\)</span>（定理 7.2），渐近误差常数 <span class="arithmatex">\(C=\lvert\varphi^{(p)}(x^*)\rvert/p!\)</span>。</li>
+<li><strong>Newton 族与割线法</strong>：<ul>
+<li>单根处标准 Newton 法局部二阶收敛，渐近误差比 <span class="arithmatex">\(\frac{f''(x^*)}{2f'(x^*)}\)</span>（定理 7.3）；满足 <span class="arithmatex">\(f',f''\)</span> 不变号非零、<span class="arithmatex">\(f(a)f(b)&lt;0\)</span> 及 Fourier 条件 <span class="arithmatex">\(f(x_0)f''(x_0)&gt;0\)</span> 时全局严格单调收敛（定理 7.4）；开方迭代 <span class="arithmatex">\(x_{k+1}=\frac{1}{2}(x_k+a/x_k)\)</span> 对一切 <span class="arithmatex">\(x_0&gt;0\)</span> 从 <span class="arithmatex">\(x_1\)</span> 起单调递减收敛于 <span class="arithmatex">\(\sqrt{a}\)</span>。</li>
+<li>固定斜率修正 Newton 法局部线性收敛；<span class="arithmatex">\(m\)</span> 重根（<span class="arithmatex">\(m\ge 2\)</span>）处标准 Newton 法仅线性收敛（因子 <span class="arithmatex">\(1-\frac{1}{m}\)</span>），已知 <span class="arithmatex">\(m\)</span> 的 <span class="arithmatex">\(x_{k+1}=x_k-m\frac{f(x_k)}{f'(x_k)}\)</span> 与未知 <span class="arithmatex">\(m\)</span> 的 <span class="arithmatex">\(u=f/f'\)</span> Newton 法均恢复局部二阶收敛（定理 7.5）。</li>
+<li>Newton 下山法限定 <span class="arithmatex">\(\lambda_k\in(0,1]\)</span> 且每步从 <span class="arithmatex">\(\lambda=1\)</span> 折半检验，兼顾任意非奇异点处的有限步严格下降与单根附近的局部二阶收敛（定理 7.6）。</li>
+<li>割线法免除导数计算，单根附近收敛阶为黄金分割数 <span class="arithmatex">\(\alpha=\frac{1+\sqrt{5}}{2}\approx 1.618\)</span>，渐近误差常数 <span class="arithmatex">\(\lvert\frac{f''(x^*)}{2f'(x^*)}\rvert^{1/\alpha}\)</span>（定理 7.7）。</li>
+</ul>
+</li>
+<li><strong>ODE 单步法误差分析</strong>：显式 Euler <span class="arithmatex">\(R_n=\frac{h^2}{2}y''(x_n)+O(h^3)\)</span> 与隐式 Euler <span class="arithmatex">\(R_n=-\frac{h^2}{2}y''(x_n)+O(h^3)\)</span> 均为 1 阶方法；梯形公式 <span class="arithmatex">\(R_n=-\frac{h^3}{12}y'''(x_n)+O(h^4)\)</span> 与改进 Euler 预测-校正 <span class="arithmatex">\(R_n=\bigl(-\frac{1}{12}y'''(x_n)+\frac{1}{4}f_y y''(x_n)\bigr)h^3+O(h^4)\)</span> 均为 2 阶方法（定理 7.8）。在统一 Lipschitz 条件与 <span class="arithmatex">\(y\in C^2[a,b]\)</span> 下，显式 Euler 法的全局截断误差满足 <span class="arithmatex">\(\lvert e_n\rvert\le\frac{M_2 h}{2L}(e^{L(x_n-x_0)}-1)=O(h)\)</span>，故 <span class="arithmatex">\(h\to 0\)</span> 时一致收敛（定理 7.9）。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-na-ch6-iterative-methods-cg.html"><span class="pager-label">← 上一章</span><span class="pager-title">第六章 线性方程组迭代法与共轭梯度法</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-71">4.1 压缩映射全局收敛与误差估计的证明（定理 7.1）</a></li>
+<li><a href="#42-p-72">4.2 不动点局部收敛性与 \(p\) 阶收敛充要条件的证明（定理 7.2）</a></li>
+<li><a href="#43-newton-73">4.3 Newton 法单根局部二阶收敛性的证明（定理 7.3）</a></li>
+<li><a href="#44-fourier-74">4.4 Fourier 全局单调收敛充分条件的证明（定理 7.4）</a></li>
+<li><a href="#45-newton-75">4.5 修正 Newton 法与重根加速的证明（定理 7.5）</a></li>
+<li><a href="#46-newton-76">4.6 Newton 下山法局部下降性的证明（定理 7.6）</a></li>
+<li><a href="#47-77">4.7 割线法超线性收敛阶的证明（定理 7.7）</a></li>
+<li><a href="#48-78">4.8 常微分方程单步法局部截断误差阶的证明（定理 7.8）</a></li>
+<li><a href="#49-euler-79">4.9 显式 Euler 法全局截断误差与收敛性的证明（定理 7.9）</a></li>
+<li><a href="#410-newton">4.10 拓展：开方 Newton 迭代的全局收敛性</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

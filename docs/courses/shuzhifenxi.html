@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数值分析 · 课程库 · 与风同频</title>
+<meta name="description" content="浮点系统与误差传播分析、多项式插值与三次样条、最佳一致逼近与正交多项式及最小二乘法、数值求积与 Gauss 公式、矩阵范数与直接分解法、线性迭代与共轭梯度法、非线性方程求根与常微分方程数值解法。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="active" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page course-page">
+
+  <nav class="breadcrumb">
+    <a href="../index.html">首页</a>
+    <span>/</span>
+    <a href="../courses.html">课程库</a>
+    <span>/</span>
+    <span>数值分析</span>
+  </nav>
+
+  <header class="course-head">
+    <div class="course-head-top">
+      <h1>数值分析</h1>
+      <span class="course-status">已开设</span>
+    </div>
+    <p class="course-en">Numerical Analysis</p>
+    <p class="course-desc">浮点系统与误差传播分析、多项式插值与三次样条、最佳一致逼近与正交多项式及最小二乘法、数值求积与 Gauss 公式、矩阵范数与直接分解法、线性迭代与共轭梯度法、非线性方程求根与常微分方程数值解法。</p>
+    
+    <dl class="kb-stats">
+      <div><dt>章节</dt><dd>7</dd></div>
+      <div><dt>文章</dt><dd>8</dd></div>
+      <div><dt>总字数</dt><dd>206329</dd></div>
+      <div><dt>最近更新</dt><dd class="stat-date">2027-01-02</dd></div>
+    </dl>
+  </header>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>章节目录</h2></div>
+    <ol class="chapter-list"><li><a href="../notes/2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a><span class="ch-meta">约 11316 字 · 32 分钟</span></li><li><a href="../notes/2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a><span class="ch-meta">约 16767 字 · 48 分钟</span></li><li><a href="../notes/2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a><span class="ch-meta">约 17224 字 · 49 分钟</span></li><li><a href="../notes/2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a><span class="ch-meta">约 10931 字 · 31 分钟</span></li><li><a href="../notes/2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a><span class="ch-meta">约 15104 字 · 43 分钟</span></li><li><a href="../notes/2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a><span class="ch-meta">约 13115 字 · 37 分钟</span></li><li><a href="../notes/2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a><span class="ch-meta">约 18607 字 · 53 分钟</span></li><li class="ch-full"><a href="../notes/2027-01-02-na-full-book.html">数值分析 全册通读</a><span class="ch-meta">全册通读版 · 约 103265 字</span><a class="ch-pdf" href="../pdf/2027-01-02-na-full-book.pdf">PDF</a></li></ol>
+  </section>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>各章节文章</h2></div>
+    <div class="note-list"><article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a></h2>
+        <p class="summary">建立进制转换与 t 位 β 进制规格化浮点系统的误差模型，证明有效数字与相对误差限的双向定量关系、多元误差传播与条件数公式，并通过递推积分算例剖析数值稳定性。</p>
+        <div class="card-foot">
+          <span class="stat">约 11316 字 · 32 分钟</span>
+          <span class="tags"><span class="tag">进制转换</span><span class="tag">浮点数</span><span class="tag">误差分析</span><span class="tag">有效数字</span><span class="tag">条件数</span><span class="tag">数值稳定性</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a></h2>
+        <p class="summary">系统建立 Lagrange/Neville、差商与 Newton（含等距向前/向后）、Hermite 插值及其余项理论，分析 Runge 现象与分段三次 Hermite 误差界，并推导三次样条三弯矩法与 I 型样条的最小曲率最佳逼近性质。</p>
+        <div class="card-foot">
+          <span class="stat">约 16767 字 · 48 分钟</span>
+          <span class="tags"><span class="tag">Lagrange插值</span><span class="tag">Neville递推</span><span class="tag">差商</span><span class="tag">Newton插值</span><span class="tag">差分</span><span class="tag">Hermite插值</span><span class="tag">三次样条</span><span class="tag">三弯矩法</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a></h2>
+        <p class="summary">证明 Weierstrass 逼近定理与最佳一致逼近的 Chebyshev 交错定理，推导 Chebyshev 多项式与极小插值余项性质，建立内积空间最佳平方逼近、离散最小二乘法及一般带权正交多项式的三项递推与零点交错理论。</p>
+        <div class="card-foot">
+          <span class="stat">约 17224 字 · 49 分钟</span>
+          <span class="tags"><span class="tag">Weierstrass定理</span><span class="tag">最佳一致逼近</span><span class="tag">Chebyshev交错定理</span><span class="tag">Remez算法</span><span class="tag">Chebyshev多项式</span><span class="tag">最佳平方逼近</span><span class="tag">最小二乘法</span><span class="tag">正交多项式</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a></h2>
+        <p class="summary">建立数值求积的代数精度理论，推导 Newton-Cotes 与复化梯形/Simpson 误差（含 Peano 核与 Euler-Maclaurin 展开）及 Romberg 外推加速，全面证明 Gauss 型求积的正交充要条件、权系数全正稳定性与余项定理，并导出 Gauss-Legendre 与 Gauss-Chebyshev 公式。</p>
+        <div class="card-foot">
+          <span class="stat">约 10931 字 · 31 分钟</span>
+          <span class="tags"><span class="tag">代数精度</span><span class="tag">Newton-Cotes</span><span class="tag">复化梯形</span><span class="tag">复化Simpson</span><span class="tag">Peano核</span><span class="tag">Euler-Maclaurin</span><span class="tag">Romberg外推</span><span class="tag">Gauss求积</span><span class="tag">Gauss-Legendre</span><span class="tag">Gauss-Chebyshev</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></h2>
+        <p class="summary">建立向量与矩阵从属范数、谱半径关系及 Neumann 级数理论，证明 Banach 扰动界、不可约对角占优非奇异性与 M-矩阵基本性质，并推导 Gauss 消去、LU/LDU、Cholesky 与三对角追赶法的存在唯一性及复杂度。</p>
+        <div class="card-foot">
+          <span class="stat">约 15104 字 · 43 分钟</span>
+          <span class="tags"><span class="tag">矩阵范数</span><span class="tag">谱半径</span><span class="tag">Neumann级数</span><span class="tag">条件数</span><span class="tag">对角占优</span><span class="tag">M矩阵</span><span class="tag">Gauss消去</span><span class="tag">LU分解</span><span class="tag">Cholesky分解</span><span class="tag">追赶法</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a></h2>
+        <p class="summary">建立线性定常迭代的收敛充要理论与误差估计，推导 Jacobi、Gauss-Seidel 与 SOR 迭代法及对角占优、对称正定矩阵下的收敛判别定理，揭示一般情形 Jacobi 与 G-S 收敛互不蕴含，并完整证明共轭梯度法的正交性、A-共轭性与有限步终止。</p>
+        <div class="card-foot">
+          <span class="stat">约 13115 字 · 37 分钟</span>
+          <span class="tags"><span class="tag">Jacobi迭代</span><span class="tag">Gauss-Seidel迭代</span><span class="tag">SOR方法</span><span class="tag">谱半径</span><span class="tag">对角占优</span><span class="tag">Ostrowski-Reich定理</span><span class="tag">最速下降法</span><span class="tag">共轭梯度法</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a></h2>
+        <p class="summary">证明不动点迭代全局压缩收敛与局部 p 阶收敛充要条件，系统推导 Newton 法、重根加速、Newton 下山法与割线法的收敛理论，并建立常微分方程初值问题 Euler/梯形/改进 Euler 单步法的局部与全局截断误差分析。</p>
+        <div class="card-foot">
+          <span class="stat">约 18607 字 · 53 分钟</span>
+          <span class="tags"><span class="tag">不动点迭代</span><span class="tag">压缩映射</span><span class="tag">Newton法</span><span class="tag">重根加速</span><span class="tag">Newton下山法</span><span class="tag">割线法</span><span class="tag">Euler方法</span><span class="tag">梯形公式</span><span class="tag">截断误差</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          <span class="mode-badge">通读版</span>
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-na-full-book.html">数值分析 全册通读</a></h2>
+        <p class="summary">数值分析全册七章合并通读：引论与误差分析、插值与三次样条、最佳逼近与正交多项式、数值求积与 Gauss 公式、矩阵范数与直接法、迭代法与共轭梯度法、非线性方程求根与常微分方程数值解法。</p>
+        <div class="card-foot">
+          <span class="stat">约 103265 字 · 295 分钟</span>
+          <span class="tags"><span class="tag">误差分析</span><span class="tag">多项式插值</span><span class="tag">三次样条</span><span class="tag">最佳逼近</span><span class="tag">最小二乘法</span><span class="tag">数值求积</span><span class="tag">Gauss求积</span><span class="tag">矩阵范数</span><span class="tag">线性方程组</span><span class="tag">共轭梯度法</span><span class="tag">Newton法</span><span class="tag">ODE初值问题</span></span>
+        </div>
+      </article></div>
+  </section>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>最近更新记录</h2></div>
+    <ul class="recent-list"><li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a><span class="recent-meta">数值分析 · 2027-01-02 · 约 11316 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a><span class="recent-meta">数值分析 · 2027-01-02 · 约 16767 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a><span class="recent-meta">数值分析 · 2027-01-02 · 约 17224 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a><span class="recent-meta">数值分析 · 2027-01-02 · 约 10931 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a><span class="recent-meta">数值分析 · 2027-01-02 · 约 15104 字</span></li></ul>
+  </section>
+
+  <section class="kb-section">
+    <div class="kb-section-head"><h2>相关知识点</h2></div>
+    <div class="tag-row"><a class="tag tag-click" href="../search.html?tag=误差分析">误差分析<em>2</em></a><a class="tag tag-click" href="../search.html?tag=条件数">条件数<em>2</em></a><a class="tag tag-click" href="../search.html?tag=三次样条">三次样条<em>2</em></a><a class="tag tag-click" href="../search.html?tag=最小二乘法">最小二乘法<em>2</em></a><a class="tag tag-click" href="../search.html?tag=Gauss求积">Gauss求积<em>2</em></a><a class="tag tag-click" href="../search.html?tag=矩阵范数">矩阵范数<em>2</em></a><a class="tag tag-click" href="../search.html?tag=谱半径">谱半径<em>2</em></a><a class="tag tag-click" href="../search.html?tag=对角占优">对角占优<em>2</em></a><a class="tag tag-click" href="../search.html?tag=共轭梯度法">共轭梯度法<em>2</em></a><a class="tag tag-click" href="../search.html?tag=Newton法">Newton法<em>2</em></a><a class="tag tag-click" href="../search.html?tag=进制转换">进制转换<em>1</em></a><a class="tag tag-click" href="../search.html?tag=浮点数">浮点数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=有效数字">有效数字<em>1</em></a><a class="tag tag-click" href="../search.html?tag=数值稳定性">数值稳定性<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Lagrange插值">Lagrange插值<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Neville递推">Neville递推<em>1</em></a><a class="tag tag-click" href="../search.html?tag=差商">差商<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Newton插值">Newton插值<em>1</em></a><a class="tag tag-click" href="../search.html?tag=差分">差分<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Hermite插值">Hermite插值<em>1</em></a><a class="tag tag-click" href="../search.html?tag=三弯矩法">三弯矩法<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Weierstrass定理">Weierstrass定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=最佳一致逼近">最佳一致逼近<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Chebyshev交错定理">Chebyshev交错定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Remez算法">Remez算法<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Chebyshev多项式">Chebyshev多项式<em>1</em></a><a class="tag tag-click" href="../search.html?tag=最佳平方逼近">最佳平方逼近<em>1</em></a><a class="tag tag-click" href="../search.html?tag=正交多项式">正交多项式<em>1</em></a><a class="tag tag-click" href="../search.html?tag=代数精度">代数精度<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Newton-Cotes">Newton-Cotes<em>1</em></a><a class="tag tag-click" href="../search.html?tag=复化梯形">复化梯形<em>1</em></a><a class="tag tag-click" href="../search.html?tag=复化Simpson">复化Simpson<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Peano核">Peano核<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Euler-Maclaurin">Euler-Maclaurin<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Romberg外推">Romberg外推<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Gauss-Legendre">Gauss-Legendre<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Gauss-Chebyshev">Gauss-Chebyshev<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Neumann级数">Neumann级数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=M矩阵">M矩阵<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Gauss消去">Gauss消去<em>1</em></a></div>
+  </section>
+
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

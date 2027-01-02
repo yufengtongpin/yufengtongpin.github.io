@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 最佳逼近、正交多项式与最小二乘法 · 与风同频</title>
+<meta name="description" content="证明 Weierstrass 逼近定理与最佳一致逼近的 Chebyshev 交错定理，推导 Chebyshev 多项式与极小插值余项性质，建立内积空间最佳平方逼近、离散最小二乘法及一般带权正交多项式的三项递推与零点交错理论。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shuzhifenxi.html">数值分析</a><span class="rail-meta">7 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a></li><li><a href="2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a></li><li class="current"><a href="2027-01-02-na-ch3-best-approximation.html" aria-current="page">第三章 最佳逼近、正交多项式与最小二乘法</a></li><li><a href="2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a></li><li><a href="2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></li><li><a href="2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a></li><li><a href="2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a></li><li class="rail-full"><a href="2027-01-02-na-full-book.html">数值分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shuzhifenxi.html">数值分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数值分析</span>
+      <h1 class="note-title">第三章 最佳逼近、正交多项式与最小二乘法</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 17224 字</span>
+        <span class="dot">·</span>
+        <span>预计 49 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=Weierstrass定理">Weierstrass定理</a><a class="tag tag-click" href="../search.html?tag=最佳一致逼近">最佳一致逼近</a><a class="tag tag-click" href="../search.html?tag=Chebyshev交错定理">Chebyshev交错定理</a><a class="tag tag-click" href="../search.html?tag=Remez算法">Remez算法</a><a class="tag tag-click" href="../search.html?tag=Chebyshev多项式">Chebyshev多项式</a><a class="tag tag-click" href="../search.html?tag=最佳平方逼近">最佳平方逼近</a><a class="tag tag-click" href="../search.html?tag=最小二乘法">最小二乘法</a><a class="tag tag-click" href="../search.html?tag=正交多项式">正交多项式</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-na-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>在第二章讨论的多项式插值中，我们要求逼近多项式在若干给定节点处与目标函数 <span class="arithmatex">\(f\)</span> 精确重合。插值虽然便于局部构造，却存在两类固有困难：一是对于高次全局插值，等距节点可能出现剧烈的 Runge 振荡；二是实际计算或实验观测中，我们往往并不要求误差在某些孤立点上严格为零，而是希望<strong>在整体意义下</strong>用低次多项式或其他有限维函数族尽可能接近 <span class="arithmatex">\(f\)</span>。</p>
+<p>函数逼近（function approximation）的核心问题是：给定赋范空间 <span class="arithmatex">\((X,\lVert\cdot\rVert)\)</span>、目标对象 <span class="arithmatex">\(f\in X\)</span> 及有限维逼近子空间 <span class="arithmatex">\(M\subset X\)</span>（通常取次数不超过 <span class="arithmatex">\(n\)</span> 的实代数多项式空间 <span class="arithmatex">\(\mathcal{P}_n\)</span>），寻找 <span class="arithmatex">\(m^*\in M\)</span>，使得逼近误差 <span class="arithmatex">\(\lVert f-m^*\rVert\)</span> 达到最小，即</p>
+<div class="arithmatex">\[
+\lVert f - m^* \rVert = \inf_{m \in M} \lVert f - m \rVert.
+\]</div>
+<p>根据所采用的范数和数据的给出形式，本章的问题分为以下四类：</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>目标空间与已知条件</th>
+<th>衡量误差的范数 / 准则</th>
+<th>核心判别与工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最佳一致逼近（best uniform approximation）</td>
+<td><span class="arithmatex">\(f\in C[a,b]\)</span>，逼近空间 <span class="arithmatex">\(\mathcal{P}_n\)</span></td>
+<td>最大模范数 <span class="arithmatex">\(\lVert g\rVert_\infty = \max_{x\in[a,b]}\lvert g(x)\rvert\)</span></td>
+<td>Weierstrass 存在性、Chebyshev 交错定理、Remez 单点交换算法</td>
+</tr>
+<tr>
+<td>最小零偏差与插值节点极小化</td>
+<td>首 <span class="arithmatex">\(1\)</span> 多项式族 <span class="arithmatex">\(\mathcal{P}_n^{(1)}\)</span> 或插值节点 <span class="arithmatex">\(x_0,\dots,x_n\)</span></td>
+<td><span class="arithmatex">\(\max_{x\in[a,b]}\lvert\omega_{n+1}(x)\rvert\)</span></td>
+<td>Chebyshev 多项式 <span class="arithmatex">\(T_n(x)\)</span>、极小零偏差定理</td>
+</tr>
+<tr>
+<td>连续最佳平方逼近（best square approximation）</td>
+<td><span class="arithmatex">\(f\in L_\rho^2[a,b]\)</span>，权函数 <span class="arithmatex">\(\rho(x)\ge 0\)</span></td>
+<td>加权 <span class="arithmatex">\(L_\rho^2\)</span> 范数 <span class="arithmatex">\(\lVert g\rVert_2 = \left(\int_a^b \rho(x)g^2(x)\,dx\right)^{1/2}\)</span></td>
+<td>正交充要条件、Gram 法方程、广义 Fourier 展开、带权正交多项式</td>
+</tr>
+<tr>
+<td>离散加权最小二乘法（weighted least squares）</td>
+<td>观测数据 <span class="arithmatex">\((x_i,y_i)\)</span> 与正权 <span class="arithmatex">\(w_i&gt;0\)</span>（<span class="arithmatex">\(i=1,\dots,N\)</span>）</td>
+<td>离散加权平方和 <span class="arithmatex">\(\sum_{i=1}^N w_i\lvert y_i - m(x_i)\rvert^2\)</span></td>
+<td>离散内积正交投影、正规（法）方程组</td>
+</tr>
+</tbody>
+</table>
+<p>从几何视角看，最佳一致逼近对应于 <span class="arithmatex">\(C[a,b]\)</span> 中非严格凸范数下的最优逼近，需要借助交错极值点特征刻画；最佳平方逼近与离散最小二乘法均发生在内积空间中，可由正交投影唯一确定，并借助正交多项式将法方程组对角化。</p>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<p>为保持全册记号一致，本节统一本章使用的空间、范数、多项式及内积记号。</p>
+<ul>
+<li><span class="arithmatex">\(\mathcal{P}_n\)</span> 表示实系数、次数不超过 <span class="arithmatex">\(n\)</span> 的代数多项式全体（<span class="arithmatex">\(\dim\mathcal{P}_n = n+1\)</span>）；<span class="arithmatex">\(\mathcal{P}_n^{(1)}\)</span> 表示首项系数为 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(n\)</span> 次实代数多项式全体。</li>
+<li>对 <span class="arithmatex">\(g\in C[a,b]\)</span>，一致范数（Chebyshev 范数）记为 <span class="arithmatex">\(\lVert g\rVert_\infty = \max_{x\in[a,b]}\lvert g(x)\rvert\)</span>。在不引起混淆时，误差函数记为 <span class="arithmatex">\(r(x)=f(x)-p(x)\)</span>。</li>
+<li>对带权函数 <span class="arithmatex">\(\rho(x)\)</span>，要求其在 <span class="arithmatex">\([a,b]\)</span>（允许为无穷区间）上非负、分片连续（或可测可积）、各阶矩 <span class="arithmatex">\(\int_a^b \rho(x)x^k\,dx\)</span>（<span class="arithmatex">\(k\ge 0\)</span>）存在有限，且在任意非退化子区间 <span class="arithmatex">\([c,d]\subset[a,b]\)</span> 上满足 <span class="arithmatex">\(\int_c^d \rho(x)\,dx&gt;0\)</span>（此类 <span class="arithmatex">\(\rho\)</span> 称为<strong>可容许权函数</strong>，admissible weight function）。</li>
+</ul>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.1（最佳一致逼近与最佳逼近距离）</p>
+<p>设 <span class="arithmatex">\(f\in C[a,b]\)</span>，<span class="arithmatex">\(n\)</span> 为非负整数。称</p>
+<div class="arithmatex">\[
+E_n(f) = \inf_{p \in \mathcal{P}_n} \lVert f - p \rVert_\infty = \inf_{p \in \mathcal{P}_n} \max_{a \le x \le b} \lvert f(x) - p(x) \rvert
+\]</div>
+<p>为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathcal{P}_n\)</span> 中的 <span class="arithmatex">\(n\)</span> 次<strong>最佳一致逼近误差</strong>（或距离）。若存在 <span class="arithmatex">\(p_n^*\in\mathcal{P}_n\)</span> 使得</p>
+<div class="arithmatex">\[
+\lVert f - p_n^* \rVert_\infty = E_n(f),
+\]</div>
+<p>则称 <span class="arithmatex">\(p_n^*\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上的 <span class="arithmatex">\(n\)</span> 次<strong>最佳一致逼近多项式</strong>（best uniform approximation polynomial，又称 Chebyshev 逼近多项式）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.2（交错点组 / Chebyshev 偏差点组）</p>
+<p>设 <span class="arithmatex">\(f\in C[a,b]\)</span>，<span class="arithmatex">\(p\in\mathcal{P}_n\)</span>，令误差函数为 <span class="arithmatex">\(r(x) = f(x) - p(x)\)</span>。若存在 <span class="arithmatex">\(k+1\)</span> 个严格递增的点 <span class="arithmatex">\(a \le x_0 &lt; x_1 &lt; \dots &lt; x_k \le b\)</span> 以及符号 <span class="arithmatex">\(\sigma \in \{1,-1\}\)</span>，使得</p>
+<div class="arithmatex">\[
+r(x_i) = f(x_i) - p(x_i) = (-1)^i \sigma \lVert r \rVert_\infty, \qquad i = 0, 1, \dots, k,
+\]</div>
+<p>则称 <span class="arithmatex">\(\{x_0, x_1, \dots, x_k\}\)</span> 为误差函数 <span class="arithmatex">\(r = f - p\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上的一个（含 <span class="arithmatex">\(k+1\)</span> 个点的）<strong>交错点组</strong>（alternation set / equioscillation set），其中每个 <span class="arithmatex">\(x_i\)</span> 称为 <span class="arithmatex">\(r\)</span> 的一个<strong>交错点</strong>（简称 <span class="arithmatex">\((e)\)</span> 点）。</p>
+<p><em>注</em>：交错点组是严格针对<strong>误差函数</strong> <span class="arithmatex">\(r(x)=f(x)-p(x)\)</span> 定义的，而非针对原函数 <span class="arithmatex">\(f(x)\)</span> 或逼近多项式 <span class="arithmatex">\(p(x)\)</span> 本身。要求既有相等的最大绝对误差 <span class="arithmatex">\(\lvert r(x_i)\rvert = \lVert r\rVert_\infty\)</span>，又有相邻点正负号严格交替。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.3（第一类 Chebyshev 多项式）</p>
+<p>对 <span class="arithmatex">\(x\in[-1,1]\)</span>，作一一对应变换 <span class="arithmatex">\(x = \cos\theta\)</span>（<span class="arithmatex">\(\theta\in[0,\pi]\)</span>）。定义 <span class="arithmatex">\(n\)</span> 次<strong>第一类 Chebyshev 多项式</strong>（Chebyshev polynomial of the first kind）为</p>
+<div class="arithmatex">\[
+T_n(x) = \cos(n\theta) = \cos(n\arccos x), \qquad n = 0, 1, 2, \dots.
+\]</div>
+<p>特别地，<span class="arithmatex">\(T_0(x)=1\)</span>，<span class="arithmatex">\(T_1(x)=x\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.4（实内积空间与最佳平方逼近）</p>
+<p>设 <span class="arithmatex">\(X\)</span> 是实线性空间，其上配备实内积 <span class="arithmatex">\((\cdot,\cdot)\)</span> 及诱导范数 <span class="arithmatex">\(\lVert f\rVert = \sqrt{(f,f)}\)</span>。给定 <span class="arithmatex">\(f\in X\)</span> 及非空有限维子空间 <span class="arithmatex">\(M\subset X\)</span>，定义</p>
+<div class="arithmatex">\[
+E(f) = \inf_{m \in M} \lVert f - m \rVert.
+\]</div>
+<p>若存在 <span class="arithmatex">\(m^*\in M\)</span> 使得 <span class="arithmatex">\(\lVert f - m^*\rVert = E(f)\)</span>，则称 <span class="arithmatex">\(m^*\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(M\)</span> 中的<strong>最佳逼近元</strong>（best approximation）。在以下两类重要情形下，统称为<strong>最佳平方逼近</strong>（或<strong>最小二乘逼近</strong>）：</p>
+<ol>
+<li>
+<p><strong>连续带权内积空间</strong> <span class="arithmatex">\(L_\rho^2[a,b]\)</span>（其中 <span class="arithmatex">\(\rho\)</span> 为可容许权函数）：对 <span class="arithmatex">\(f,g\in L_\rho^2[a,b]\)</span>（平方可积函数类，几乎处处相等视为同一元），定义</p>
+<div class="arithmatex">\[
+(f,g) = \int_a^b \rho(x) f(x) g(x)\,dx, \qquad \lVert f \rVert = \left(\int_a^b \rho(x) f^2(x)\,dx\right)^{1/2}.
+\]</div>
+<p>当 <span class="arithmatex">\(\rho(x)\equiv 1\)</span> 时简记为 <span class="arithmatex">\(L^2[a,b]\)</span>。取 <span class="arithmatex">\(M=\mathcal{P}_n\)</span> 所得最佳逼近元 <span class="arithmatex">\(p_n^*\)</span> 称为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(L_\rho^2[a,b]\)</span> 中的 <span class="arithmatex">\(n\)</span> 次<strong>最佳平方逼近多项式</strong>。</p>
+</li>
+<li>
+<p><strong>离散加权最小二乘内积空间</strong> <span class="arithmatex">\(\mathbb{R}^N\)</span>：给定互异节点 <span class="arithmatex">\(x_1,\dots,x_N\)</span>、观测值 <span class="arithmatex">\(y=(y_1,\dots,y_N)^T\in\mathbb{R}^N\)</span> 及正权 <span class="arithmatex">\(w_i&gt;0\)</span>（<span class="arithmatex">\(i=1,\dots,N\)</span>），对 <span class="arithmatex">\(u=(u_1,\dots,u_N)^T,v=(v_1,\dots,v_N)^T\in\mathbb{R}^N\)</span> 定义</p>
+<div class="arithmatex">\[
+(u,v) = \sum_{i=1}^N w_i u_i v_i, \qquad \lVert u \rVert = \left(\sum_{i=1}^N w_i u_i^2\right)^{1/2}.
+\]</div>
+<p>对一组函数 <span class="arithmatex">\(\{\varphi_1,\dots,\varphi_l\}\)</span>（其在点列 <span class="arithmatex">\(\{x_i\}_{i=1}^N\)</span> 上的取值向量 <span class="arithmatex">\(X_j=(\varphi_j(x_1),\dots,\varphi_j(x_N))^T\)</span> 线性无关，故 <span class="arithmatex">\(l\le N\)</span>），令 <span class="arithmatex">\(M=\mathrm{span}\{X_1,\dots,X_l\}\)</span>，则最佳逼近问题等价于求解 <span class="arithmatex">\(c^*=(c_1^*,\dots,c_l^*)^T\in\mathbb{R}^l\)</span> 使得加权残差平方和 <span class="arithmatex">\(\sum_{i=1}^N w_i\bigl(y_i - \sum_{j=1}^l c_j\varphi_j(x_i)\bigr)^2\)</span> 达到最小，称为<strong>离散加权最小二乘逼近</strong>。</p>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.5（带权正交多项式系）</p>
+<p>设 <span class="arithmatex">\(\rho(x)\)</span> 为 <span class="arithmatex">\([a,b]\)</span> 上的可容许权函数，内积为 <span class="arithmatex">\((f,g)=\int_a^b \rho(x)f(x)g(x)\,dx\)</span>。若多项式序列 <span class="arithmatex">\(\{g_k(x)\}_{k=0}^n\)</span>（或无穷序列 <span class="arithmatex">\(\{g_k(x)\}_{k=0}^\infty\)</span>）满足：</p>
+<ol>
+<li><span class="arithmatex">\(\deg g_k = k\)</span>（即 <span class="arithmatex">\(g_k\)</span> 恰好为 <span class="arithmatex">\(k\)</span> 次多项式）；</li>
+<li>
+<p>对任意 <span class="arithmatex">\(0\le i,j\le n\)</span>，</p>
+<div class="arithmatex">\[
+(g_i, g_j) = \int_a^b \rho(x) g_i(x) g_j(x)\,dx = \begin{cases} 0, &amp; i \neq j, \\ &gt; 0, &amp; i = j, \end{cases}
+\]</div>
+</li>
+</ol>
+<p>则称 <span class="arithmatex">\(\{g_k\}\)</span> 为区间 <span class="arithmatex">\([a,b]\)</span> 上关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 的<strong>正交多项式系</strong>（orthogonal polynomial system）。若每个 <span class="arithmatex">\(g_k\)</span> 均为首 <span class="arithmatex">\(1\)</span> 多项式，则专门记为 <span class="arithmatex">\(\{g_k^*(x)\}\)</span>；若每个 <span class="arithmatex">\(g_k\)</span> 满足 <span class="arithmatex">\((g_k,g_k)=1\)</span>，则称为<strong>标准正交多项式系</strong>（orthonormal polynomial system）。</p>
+</div>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<p>本节列出本章全部核心定理。每条定理的完整证明均在 §4 对应小节给出。</p>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.1（Weierstrass 逼近定理）</p>
+<p>设 <span class="arithmatex">\(f\in C[a,b]\)</span>，其中 <span class="arithmatex">\([a,b]\)</span> 为有限闭区间。则对任意 <span class="arithmatex">\(\varepsilon &gt; 0\)</span>，总存在代数多项式 <span class="arithmatex">\(p(x)\)</span>，使得</p>
+<div class="arithmatex">\[
+\max_{a \le x \le b} \lvert f(x) - p(x) \rvert &lt; \varepsilon.
+\]</div>
+<p>等价地，<span class="arithmatex">\(\lim_{n\to\infty} E_n(f) = 0\)</span>。</p>
+<p><em>证明见 §4.1。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.2（de la Vallée-Poussin 定理）</p>
+<p>设 <span class="arithmatex">\(f\in C[a,b]\)</span>，非负整数 <span class="arithmatex">\(n\)</span> 给定。若存在 <span class="arithmatex">\(p\in\mathcal{P}_n\)</span> 及 <span class="arithmatex">\(n+2\)</span> 个严格递增的点 <span class="arithmatex">\(a \le x_0 &lt; x_1 &lt; \dots &lt; x_{n+1} \le b\)</span>，使得误差函数 <span class="arithmatex">\(r(x)=f(x)-p(x)\)</span> 在这些点上取值非零且正负严格交替（即存在 <span class="arithmatex">\(\sigma\in\{1,-1\}\)</span> 使 <span class="arithmatex">\((-1)^i\sigma r(x_i) &gt; 0\)</span>，或简记 <span class="arithmatex">\(\mathrm{sgn}\,r(x_i)=(-1)^i\sigma\)</span>，<span class="arithmatex">\(i=0,1,\dots,n+1\)</span>），则</p>
+<div class="arithmatex">\[
+E_n(f) \ge \min_{0 \le i \le n+1} \lvert f(x_i) - p(x_i) \rvert.
+\]</div>
+<p><em>证明见 §4.2。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.3（Chebyshev 交错定理与存在唯一性）</p>
+<p>设 <span class="arithmatex">\(f\in C[a,b]\)</span>，<span class="arithmatex">\(n\)</span> 为非负整数。</p>
+<ol>
+<li>（存在唯一性）<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathcal{P}_n\)</span> 中的 <span class="arithmatex">\(n\)</span> 次最佳一致逼近多项式 <span class="arithmatex">\(p_n^*\)</span> 存在且唯一。</li>
+<li>（交错充要条件）<span class="arithmatex">\(p\in\mathcal{P}_n\)</span> 是 <span class="arithmatex">\(f\)</span> 的 <span class="arithmatex">\(n\)</span> 次最佳一致逼近多项式的充要条件是：误差函数 <span class="arithmatex">\(r(x) = f(x) - p(x)\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上至少存在一个包含 <span class="arithmatex">\(n+2\)</span> 个点的交错点组（当 <span class="arithmatex">\(f\in\mathcal{P}_n\)</span> 时，<span class="arithmatex">\(r\equiv 0\)</span>，此时 <span class="arithmatex">\([a,b]\)</span> 上任意 <span class="arithmatex">\(n+2\)</span> 个有序点均平凡地满足定义 3.2）。</li>
+<li>（一次逼近的凸性特征）特别地，若 <span class="arithmatex">\(f\in C^2[a,b]\setminus\mathcal{P}_1\)</span> 且 <span class="arithmatex">\(f''(x)\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内不变号，则 <span class="arithmatex">\(f\)</span> 的一次最佳一致逼近多项式 <span class="arithmatex">\(p_1^*(x)\)</span> 的三个交错点可取为 <span class="arithmatex">\(a, \xi, b\)</span>，其中 <span class="arithmatex">\(\xi\in(a,b)\)</span> 满足 <span class="arithmatex">\(f'(\xi) = \frac{f(b)-f(a)}{b-a}\)</span>；若进一步 <span class="arithmatex">\(f''(x)\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内严格保号（恒正或恒负），则 <span class="arithmatex">\(\xi\)</span> 与三点交错点组 <span class="arithmatex">\(\{a,\xi,b\}\)</span> 均唯一。</li>
+</ol>
+<p><em>证明见 §4.3。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.4（Chebyshev 多项式的基本性质）</p>
+<p>定义 3.3 给出的第一类 Chebyshev 多项式序列 <span class="arithmatex">\(\{T_n(x)\}_{n=0}^\infty\)</span> 满足：</p>
+<ol>
+<li>
+<p><strong>三项递推关系</strong>：<span class="arithmatex">\(T_0(x)=1\)</span>，<span class="arithmatex">\(T_1(x)=x\)</span>，且对一切 <span class="arithmatex">\(n\ge 1\)</span> 有</p>
+<div class="arithmatex">\[
+T_{n+1}(x) = 2x T_n(x) - T_{n-1}(x).
+\]</div>
+</li>
+<li>
+<p><strong>次数与首项系数</strong>：<span class="arithmatex">\(T_n(x)\)</span> 是 <span class="arithmatex">\(n\)</span> 次实代数多项式；当 <span class="arithmatex">\(n\ge 1\)</span> 时其首项系数为 <span class="arithmatex">\(2^{n-1}\)</span>（<span class="arithmatex">\(n=0\)</span> 时 <span class="arithmatex">\(T_0(x)=1\)</span> 首项系数为 <span class="arithmatex">\(1\)</span>）。</p>
+</li>
+<li><strong>奇偶性</strong>：<span class="arithmatex">\(T_n(-x) = (-1)^n T_n(x)\)</span>，即 <span class="arithmatex">\(n\)</span> 为偶数时仅含偶次幂，<span class="arithmatex">\(n\)</span> 为奇数时仅含奇次幂。</li>
+<li>
+<p><strong>零点</strong>：对 <span class="arithmatex">\(n\ge 1\)</span>，<span class="arithmatex">\(T_n(x)\)</span> 在 <span class="arithmatex">\((-1,1)\)</span> 内恰有 <span class="arithmatex">\(n\)</span> 个互异实单根</p>
+<div class="arithmatex">\[
+x_k = \cos\frac{(2k-1)\pi}{2n}, \qquad k = 1, 2, \dots, n.
+\]</div>
+</li>
+<li>
+<p><strong>极值点与交错性</strong>：对一切 <span class="arithmatex">\(x\in[-1,1]\)</span> 有 <span class="arithmatex">\(\lvert T_n(x)\rvert\le 1\)</span>；当 <span class="arithmatex">\(n\ge 1\)</span> 时，在 <span class="arithmatex">\(n+1\)</span> 个点</p>
+<div class="arithmatex">\[
+t_k = \cos\frac{k\pi}{n}, \qquad k = 0, 1, \dots, n
+\]</div>
+<p>处取得交错极值 <span class="arithmatex">\(T_n(t_k) = (-1)^k\)</span>。</p>
+</li>
+<li>
+<p><strong>带权正交性</strong>：<span class="arithmatex">\(\{T_n(x)\}_{n=0}^\infty\)</span> 在 <span class="arithmatex">\([-1,1]\)</span> 上关于权函数 <span class="arithmatex">\(\rho(x) = \frac{1}{\sqrt{1-x^2}}\)</span> 正交，且</p>
+<div class="arithmatex">\[
+\int_{-1}^{1} \frac{T_m(x) T_n(x)}{\sqrt{1-x^2}}\,dx = \begin{cases} 0, &amp; m \neq n, \\ \pi, &amp; m = n = 0, \\ \pi/2, &amp; m = n \ge 1. \end{cases}
+\]</div>
+</li>
+</ol>
+<p><em>证明见 §4.5。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.5（最小零偏差定理）</p>
+<p>设 <span class="arithmatex">\(n\ge 1\)</span>。在所有首项系数为 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(n\)</span> 次实多项式 <span class="arithmatex">\(\mathcal{P}_n^{(1)}\)</span> 中，首 <span class="arithmatex">\(1\)</span> Chebyshev 多项式 <span class="arithmatex">\(\widetilde{T}_n(x) = 2^{1-n} T_n(x)\)</span> 在 <span class="arithmatex">\([-1,1]\)</span> 上对零的一致偏差达到唯一最小，且</p>
+<div class="arithmatex">\[
+\min_{p \in \mathcal{P}_n^{(1)}} \max_{-1 \le x \le 1} \lvert p(x) \rvert = \max_{-1 \le x \le 1} \lvert \widetilde{T}_n(x) \rvert = 2^{1-n}.
+\]</div>
+<p>等价地，<span class="arithmatex">\(x^n - 2^{1-n} T_n(x)\)</span> 是 <span class="arithmatex">\(f(x)=x^n\)</span> 在 <span class="arithmatex">\([-1,1]\)</span> 上 <span class="arithmatex">\(\mathcal{P}_{n-1}\)</span> 中的唯一最佳一致逼近多项式，<span class="arithmatex">\(E_{n-1}(x^n) = 2^{1-n}\)</span>。（当 <span class="arithmatex">\(n=0\)</span> 时，<span class="arithmatex">\(\mathcal{P}_0^{(1)}=\{1\}\)</span>，最小偏差为 <span class="arithmatex">\(1\)</span>。）</p>
+<p><em>证明见 §4.6。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.6（Chebyshev 插值节点极小化定理）</p>
+<p>记节点多项式 <span class="arithmatex">\(\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)\)</span>，其中 <span class="arithmatex">\(n\ge 0\)</span>。</p>
+<ol>
+<li>
+<p>在标准区间 <span class="arithmatex">\([-1,1]\)</span> 上，当插值节点取为 <span class="arithmatex">\(T_{n+1}(x)\)</span> 的 <span class="arithmatex">\(n+1\)</span> 个零点</p>
+<div class="arithmatex">\[
+x_k = \cos\frac{(2k+1)\pi}{2(n+1)}, \qquad k = 0, 1, \dots, n
+\]</div>
+<p>时，<span class="arithmatex">\(\max_{x\in[-1,1]}\lvert\omega_{n+1}(x)\rvert\)</span> 达到最小值 <span class="arithmatex">\(2^{-n}\)</span>。</p>
+</li>
+<li>
+<p>在一般有限闭区间 <span class="arithmatex">\([a,b]\)</span> 上，当插值节点取为仿射映射后的 Chebyshev 节点</p>
+<div class="arithmatex">\[
+x_k = \frac{a+b}{2} + \frac{b-a}{2}\cos\frac{(2k+1)\pi}{2(n+1)}, \qquad k = 0, 1, \dots, n
+\]</div>
+<p>时，<span class="arithmatex">\(\max_{x\in[a,b]}\lvert\omega_{n+1}(x)\rvert\)</span> 达到最小值 <span class="arithmatex">\(\dfrac{(b-a)^{n+1}}{2^{2n+1}}\)</span>。</p>
+</li>
+</ol>
+<p><em>证明及结合第二章定理 2.2 的误差分析见 §4.7。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.7（实内积空间有限维最佳逼近定理）</p>
+<p>设 <span class="arithmatex">\((X,(\cdot,\cdot))\)</span> 为实内积空间，<span class="arithmatex">\(M=\mathrm{span}\{m_1,\dots,m_n\}\subset X\)</span> 是 <span class="arithmatex">\(n\)</span> 维子空间（即 <span class="arithmatex">\(m_1,\dots,m_n\)</span> 线性无关）。则对任意 <span class="arithmatex">\(f\in X\)</span>：</p>
+<ol>
+<li>
+<p>（正交充要条件）<span class="arithmatex">\(m^*\in M\)</span> 是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(M\)</span> 中的最佳逼近元的充要条件是误差 <span class="arithmatex">\(f-m^*\)</span> 与 <span class="arithmatex">\(M\)</span> 正交，即</p>
+<div class="arithmatex">\[
+(f - m^*, m) = 0, \qquad \forall m \in M.
+\]</div>
+<p>等价地，对所有基向量有 <span class="arithmatex">\((f - m^*, m_i) = 0\)</span>（<span class="arithmatex">\(i=1,\dots,n\)</span>）。</p>
+</li>
+<li>
+<p>（存在唯一性与法方程组）<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(M\)</span> 中的最佳逼近元 <span class="arithmatex">\(m^* = \sum_{j=1}^n a_j^* m_j\)</span> 存在且唯一，其系数 <span class="arithmatex">\(a^*=(a_1^*,\dots,a_n^*)^T\)</span> 是法方程组（normal equations）</p>
+<div class="arithmatex">\[
+\sum_{j=1}^n (m_i, m_j) a_j^* = (f, m_i), \qquad i = 1, 2, \dots, n
+\]</div>
+<p>的唯一解。系数矩阵 <span class="arithmatex">\(G = \bigl((m_i,m_j)\bigr)_{i,j=1}^n\)</span> 称为 <strong>Gram 矩阵</strong>，它对称正定。</p>
+</li>
+<li>
+<p>（最小误差平方公式）最佳逼近距离满足</p>
+<div class="arithmatex">\[
+E^2(f) = \lVert f - m^* \rVert^2 = (f,f) - (f,m^*) = \lVert f \rVert^2 - \lVert m^* \rVert^2.
+\]</div>
+</li>
+</ol>
+<p><em>证明见 §4.8。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.8（广义 Fourier 展开与 Bessel 不等式）</p>
+<p>设 <span class="arithmatex">\(\{m_1, m_2, \dots, m_n\}\)</span> 是实内积空间 <span class="arithmatex">\(X\)</span> 中的两两正交的非零向量组（即 <span class="arithmatex">\((m_i,m_j)=0\)</span> 当 <span class="arithmatex">\(i\neq j\)</span>，且 <span class="arithmatex">\(\lVert m_i\rVert&gt;0\)</span>），记 <span class="arithmatex">\(M_n = \mathrm{span}\{m_1,\dots,m_n\}\)</span>。则对任意 <span class="arithmatex">\(f\in X\)</span>：</p>
+<ol>
+<li>
+<p><span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(M_n\)</span> 中的最佳逼近元为</p>
+<div class="arithmatex">\[
+S_n = \sum_{j=1}^n c_j^* m_j, \qquad c_j^* = \frac{(f, m_j)}{(m_j, m_j)},
+\]</div>
+<p>其中 <span class="arithmatex">\(c_j^*\)</span> 称为 <span class="arithmatex">\(f\)</span> 关于正交系 <span class="arithmatex">\(\{m_j\}\)</span> 的<strong>广义 Fourier 系数</strong>，<span class="arithmatex">\(S_n\)</span> 称为<strong>广义 Fourier 部分和</strong>。</p>
+</li>
+<li>
+<p>满足 Pythagorean 等式与有限 <strong>Bessel 不等式</strong>：</p>
+<div class="arithmatex">\[
+\lVert f - S_n \rVert^2 = \lVert f \rVert^2 - \sum_{j=1}^n (c_j^*)^2 \lVert m_j \rVert^2 \ge 0, \qquad \sum_{j=1}^n (c_j^*)^2 \lVert m_j \rVert^2 \le \lVert f \rVert^2.
+\]</div>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(\{m_j\}_{j=1}^\infty\)</span> 为无穷两两正交的非零向量列，则级数 <span class="arithmatex">\(\sum_{j=1}^\infty (c_j^*)^2 \lVert m_j\rVert^2\)</span> 收敛且不超过 <span class="arithmatex">\(\lVert f\rVert^2\)</span>；进一步，<strong>Parseval 等式</strong> <span class="arithmatex">\(\sum_{j=1}^\infty (c_j^*)^2 \lVert m_j\rVert^2 = \lVert f\rVert^2\)</span> 成立的充要条件是 <span class="arithmatex">\(\lim_{n\to\infty}\lVert f - S_n\rVert = 0\)</span>。</p>
+</li>
+</ol>
+<p><em>证明见 §4.9。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.9（首 <span class="arithmatex">\(1\)</span> 带权正交多项式的存在唯一性与三项递推）</p>
+<p>设 <span class="arithmatex">\(\rho(x)\)</span> 为区间 <span class="arithmatex">\([a,b]\)</span> 上的可容许权函数，内积为 <span class="arithmatex">\((f,g)=\int_a^b \rho(x)f(x)g(x)\,dx\)</span>。则：</p>
+<ol>
+<li>对每个非负整数 <span class="arithmatex">\(k\)</span>，首项系数为 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(k\)</span> 次带权正交多项式 <span class="arithmatex">\(g_k^*(x)\)</span> 存在且唯一；任意带权正交多项式系 <span class="arithmatex">\(\{g_k(x)\}\)</span> 必满足 <span class="arithmatex">\(g_k(x) = c_k g_k^*(x)\)</span>（<span class="arithmatex">\(c_k\neq 0\)</span> 为常数）。</li>
+<li>
+<p>序列 <span class="arithmatex">\(\{g_k^*(x)\}\)</span> 满足如下<strong>三项递推关系</strong>：</p>
+<div class="arithmatex">\[
+g_0^*(x) = 1, \qquad g_1^*(x) = x - \alpha_0,
+\]</div>
+<div class="arithmatex">\[
+g_{k+1}^*(x) = (x - \alpha_k) g_k^*(x) - \beta_k g_{k-1}^*(x), \qquad k = 1, 2, \dots,
+\]</div>
+<p>其中系数由</p>
+<div class="arithmatex">\[
+\alpha_k = \frac{(x g_k^*, g_k^*)}{(g_k^*, g_k^*)} \quad (k \ge 0), \qquad \beta_k = \frac{(g_k^*, g_k^*)}{(g_{k-1}^*, g_{k-1}^*)} = \frac{(x g_k^*, g_{k-1}^*)}{(g_{k-1}^*, g_{k-1}^*)} &gt; 0 \quad (k \ge 1)
+\]</div>
+<p>给出。</p>
+</li>
+</ol>
+<p><em>证明见 §4.10。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.10（正交多项式的零点分布与交错性）</p>
+<p>设 <span class="arithmatex">\(\rho(x)\)</span> 为区间 <span class="arithmatex">\([a,b]\)</span> 上的可容许权函数，<span class="arithmatex">\(\{g_k^*(x)\}_{k=0}^\infty\)</span> 为相应的首 <span class="arithmatex">\(1\)</span> 带权正交多项式系。则对任意 <span class="arithmatex">\(k\ge 1\)</span>：</p>
+<ol>
+<li><span class="arithmatex">\(g_k^*(x)\)</span> 在开区间 <span class="arithmatex">\((a,b)\)</span> 内恰有 <span class="arithmatex">\(k\)</span> 个互异的实单根。</li>
+<li>
+<p>相邻两阶正交多项式 <span class="arithmatex">\(g_k^*(x)\)</span> 与 <span class="arithmatex">\(g_{k+1}^*(x)\)</span> 的零点<strong>严格交错</strong>：若 <span class="arithmatex">\(g_k^*(x)\)</span> 的零点为 <span class="arithmatex">\(x_1 &lt; x_2 &lt; \dots &lt; x_k\)</span>，<span class="arithmatex">\(g_{k+1}^*(x)\)</span> 的零点为 <span class="arithmatex">\(y_1 &lt; y_2 &lt; \dots &lt; y_{k+1}\)</span>，则</p>
+<div class="arithmatex">\[
+a &lt; y_1 &lt; x_1 &lt; y_2 &lt; x_2 &lt; \dots &lt; y_k &lt; x_k &lt; y_{k+1} &lt; b.
+\]</div>
+</li>
+</ol>
+<p><em>证明见 §4.11。</em></p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-weierstrass-31">4.1 Weierstrass 逼近定理的证明（定理 3.1）</h3>
+<p>采用 Bernstein 多项式的构造性证明。先在 <span class="arithmatex">\([0,1]\)</span> 上完成，再通过仿射变换推广到任意有限闭区间 <span class="arithmatex">\([a,b]\)</span>。</p>
+<p><strong>第一步：Bernstein 基多项式的低阶矩恒等式。</strong> 对 <span class="arithmatex">\(g\in C[0,1]\)</span> 和正整数 <span class="arithmatex">\(n\)</span>，定义 <span class="arithmatex">\(n\)</span> 次 Bernstein 多项式</p>
+<div class="arithmatex">\[
+B_n(g; x) = \sum_{k=0}^n g\!\left(\frac{k}{n}\right) B_{n,k}(x), \qquad B_{n,k}(x) = \binom{n}{k} x^k (1-x)^{n-k}.
+\]</div>
+<p>当 <span class="arithmatex">\(x\in[0,1]\)</span> 时，每一项 <span class="arithmatex">\(B_{n,k}(x)\ge 0\)</span>。由二项式定理直接计算三个矩恒等式：</p>
+<ol>
+<li>
+<p><strong>零阶矩</strong>：</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n B_{n,k}(x) = \bigl(x + (1-x)\bigr)^n = 1.
+\]</div>
+</li>
+<li>
+<p><strong>一阶矩</strong>：利用 <span class="arithmatex">\(k\binom{n}{k} = n\binom{n-1}{k-1}\)</span>（<span class="arithmatex">\(k\ge 1\)</span>），</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n \frac{k}{n} B_{n,k}(x) = \sum_{k=1}^n \binom{n-1}{k-1} x^k (1-x)^{n-k} = x \sum_{j=0}^{n-1} \binom{n-1}{j} x^j (1-x)^{n-1-j} = x.
+\]</div>
+</li>
+<li>
+<p><strong>二阶矩</strong>：对 <span class="arithmatex">\(n\ge 2\)</span>，将 <span class="arithmatex">\(k^2 = k(k-1) + k\)</span> 拆开，利用 <span class="arithmatex">\(k(k-1)\binom{n}{k} = n(n-1)\binom{n-2}{k-2}\)</span>（<span class="arithmatex">\(k\ge 2\)</span>），</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n \frac{k(k-1)}{n^2} B_{n,k}(x) = \frac{n-1}{n} x^2 \sum_{j=0}^{n-2} \binom{n-2}{j} x^j (1-x)^{n-2-j} = \left(1 - \frac{1}{n}\right) x^2.
+\]</div>
+<p>结合一阶矩得（该式对 <span class="arithmatex">\(n=1\)</span> 亦直接成立：<span class="arithmatex">\(\sum_{k=0}^1 k^2 B_{1,k}(x) = x = 0\cdot x^2 + x\)</span>）</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n \left(\frac{k}{n}\right)^2 B_{n,k}(x) = \left(1 - \frac{1}{n}\right) x^2 + \frac{x}{n}.
+\]</div>
+</li>
+</ol>
+<p>将三个恒等式组合，得到中心二阶矩：</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n \left(\frac{k}{n} - x\right)^2 B_{n,k}(x) = \left[\left(1 - \frac{1}{n}\right)x^2 + \frac{x}{n}\right] - 2x\cdot x + x^2 = \frac{x(1-x)}{n}.
+\]</div>
+<p>因为 <span class="arithmatex">\(x(1-x) = \frac{1}{4} - \left(x-\frac{1}{2}\right)^2 \le \frac{1}{4}\)</span> 对一切 <span class="arithmatex">\(x\in[0,1]\)</span> 成立，故</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n \left(\frac{k}{n} - x\right)^2 B_{n,k}(x) \le \frac{1}{4n}, \qquad \forall x \in [0,1].
+\]</div>
+<p><strong>第二步：在 <span class="arithmatex">\([0,1]\)</span> 上的一致收敛估计。</strong> 任给 <span class="arithmatex">\(\varepsilon &gt; 0\)</span>。由于 <span class="arithmatex">\(g\in C[0,1]\)</span> 在紧区间上一致连续且有界，记 <span class="arithmatex">\(M = \max_{t\in[0,1]}\lvert g(t)\rvert\)</span>，并存在 <span class="arithmatex">\(\delta &gt; 0\)</span>，使得对任意 <span class="arithmatex">\(t_1,t_2\in[0,1]\)</span>，只要 <span class="arithmatex">\(\lvert t_1 - t_2\rvert &lt; \delta\)</span> 就有 <span class="arithmatex">\(\lvert g(t_1) - g(t_2)\rvert &lt; \frac{\varepsilon}{2}\)</span>。</p>
+<p>对固定的 <span class="arithmatex">\(x\in[0,1]\)</span>，利用 <span class="arithmatex">\(\sum_{k=0}^n B_{n,k}(x)=1\)</span> 及 <span class="arithmatex">\(B_{n,k}(x)\ge 0\)</span>，得</p>
+<div class="arithmatex">\[
+\lvert g(x) - B_n(g;x) \rvert = \left\lvert \sum_{k=0}^n \left[g(x) - g\!\left(\frac{k}{n}\right)\right] B_{n,k}(x) \right\rvert \le \sum_{k=0}^n \left\lvert g(x) - g\!\left(\frac{k}{n}\right) \right\rvert B_{n,k}(x).
+\]</div>
+<p>将指标集 <span class="arithmatex">\(\{0,1,\dots,n\}\)</span> 分为两部分：<span class="arithmatex">\(I_1 = \{k \colon \lvert k/n - x\rvert &lt; \delta\}\)</span> 与 <span class="arithmatex">\(I_2 = \{k \colon \lvert k/n - x\rvert \ge \delta\}\)</span>。</p>
+<ul>
+<li>
+<p>对 <span class="arithmatex">\(k\in I_1\)</span>，有 <span class="arithmatex">\(\lvert g(x)-g(k/n)\rvert &lt; \frac{\varepsilon}{2}\)</span>，故</p>
+<div class="arithmatex">\[
+\sum_{k \in I_1} \left\lvert g(x) - g\!\left(\frac{k}{n}\right) \right\rvert B_{n,k}(x) \le \frac{\varepsilon}{2} \sum_{k \in I_1} B_{n,k}(x) \le \frac{\varepsilon}{2} \sum_{k=0}^n B_{n,k}(x) = \frac{\varepsilon}{2}.
+\]</div>
+</li>
+<li>
+<p>对 <span class="arithmatex">\(k\in I_2\)</span>，有 <span class="arithmatex">\(\lvert g(x)-g(k/n)\rvert \le 2M\)</span> 且 <span class="arithmatex">\(1 \le \frac{(k/n - x)^2}{\delta^2}\)</span>，故</p>
+<div class="arithmatex">\[
+\sum_{k \in I_2} \left\lvert g(x) - g\!\left(\frac{k}{n}\right) \right\rvert B_{n,k}(x) \le \frac{2M}{\delta^2} \sum_{k \in I_2} \left(\frac{k}{n} - x\right)^2 B_{n,k}(x) \le \frac{2M}{\delta^2} \cdot \frac{1}{4n} = \frac{M}{2n\delta^2}.
+\]</div>
+</li>
+</ul>
+<p>合并两部分：</p>
+<div class="arithmatex">\[
+\max_{x \in [0,1]} \lvert g(x) - B_n(g;x) \rvert \le \frac{\varepsilon}{2} + \frac{M}{2n\delta^2}.
+\]</div>
+<p>取正整数 <span class="arithmatex">\(N &gt; \frac{M}{\varepsilon\delta^2}\)</span>，则对一切 <span class="arithmatex">\(n \ge N\)</span> 均有 <span class="arithmatex">\(\max_{x\in[0,1]}\lvert g(x) - B_n(g;x)\rvert &lt; \varepsilon\)</span>。</p>
+<p><strong>第三步：推广至任意有限闭区间 <span class="arithmatex">\([a,b]\)</span>。</strong> 设 <span class="arithmatex">\(f\in C[a,b]\)</span>（<span class="arithmatex">\(a&lt;b\)</span>）。作仿射双射 <span class="arithmatex">\(x = a + (b-a)t\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>），令 <span class="arithmatex">\(g(t) = f(a+(b-a)t)\)</span>，则 <span class="arithmatex">\(g\in C[0,1]\)</span>。由第二步，对任给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，存在 <span class="arithmatex">\(n\)</span> 次多项式 <span class="arithmatex">\(q(t)=B_n(g;t)\)</span> 使 <span class="arithmatex">\(\max_{t\in[0,1]}\lvert g(t)-q(t)\rvert &lt; \varepsilon\)</span>。令</p>
+<div class="arithmatex">\[
+p(x) = q\!\left(\frac{x-a}{b-a}\right),
+\]</div>
+<p>则 <span class="arithmatex">\(p\)</span> 仍是 <span class="arithmatex">\(n\)</span> 次代数多项式，且</p>
+<div class="arithmatex">\[
+\max_{x \in [a,b]} \lvert f(x) - p(x) \rvert = \max_{t \in [0,1]} \lvert g(t) - q(t) \rvert &lt; \varepsilon.
+\]</div>
+<p>由 <span class="arithmatex">\(E_n(f) \le \lVert f-p\rVert_\infty &lt; \varepsilon\)</span> 且 <span class="arithmatex">\(E_n(f)\)</span> 关于 <span class="arithmatex">\(n\)</span> 单调不增（因 <span class="arithmatex">\(\mathcal{P}_n\subset\mathcal{P}_{n+1}\)</span>），即得 <span class="arithmatex">\(\lim_{n\to\infty} E_n(f) = 0\)</span>。<span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="42-de-la-vallee-poussin-32">4.2 de la Vallée-Poussin 定理的证明（定理 3.2）</h3>
+<p>记 <span class="arithmatex">\(\lambda = \min_{0\le i\le n+1}\lvert f(x_i) - p(x_i)\rvert\)</span>。由题设 <span class="arithmatex">\(r(x_i)=f(x_i)-p(x_i)\)</span> 在 <span class="arithmatex">\(x_0,\dots,x_{n+1}\)</span> 上非零且正负严格交替，故 <span class="arithmatex">\(\lambda &gt; 0\)</span>，且存在 <span class="arithmatex">\(\sigma\in\{1,-1\}\)</span> 使</p>
+<div class="arithmatex">\[
+(-1)^i \sigma \bigl[f(x_i) - p(x_i)\bigr] \ge \lambda, \qquad i = 0, 1, \dots, n+1.
+\]</div>
+<p>用反证法。假设 <span class="arithmatex">\(E_n(f) &lt; \lambda\)</span>。根据下确界定义，存在某个 <span class="arithmatex">\(q\in\mathcal{P}_n\)</span> 使得</p>
+<div class="arithmatex">\[
+\lVert f - q \rVert_\infty = \max_{a \le x \le b} \lvert f(x) - q(x) \rvert &lt; \lambda.
+\]</div>
+<p>特别地，在每个点 <span class="arithmatex">\(x_i\)</span> 上都有 <span class="arithmatex">\(\lvert f(x_i) - q(x_i)\rvert &lt; \lambda\)</span>。考虑多项式 <span class="arithmatex">\(h(x) = q(x) - p(x) \in \mathcal{P}_n\)</span>。将其改写为 <span class="arithmatex">\(h(x) = [f(x) - p(x)] - [f(x) - q(x)]\)</span>，则在每个 <span class="arithmatex">\(x_i\)</span>（<span class="arithmatex">\(i=0,1,\dots,n+1\)</span>）处有</p>
+<div class="arithmatex">\[
+(-1)^i \sigma h(x_i) = (-1)^i \sigma \bigl[f(x_i) - p(x_i)\bigr] - (-1)^i \sigma \bigl[f(x_i) - q(x_i)\bigr] \ge \lambda - \lvert f(x_i) - q(x_i) \rvert &gt; 0.
+\]</div>
+<p>这表明 <span class="arithmatex">\(h(x_i)\)</span> 在 <span class="arithmatex">\(n+2\)</span> 个有序点 <span class="arithmatex">\(x_0 &lt; x_1 &lt; \dots &lt; x_{n+1}\)</span> 上非零且相邻两点严格异号。由于 <span class="arithmatex">\(h\)</span> 连续，由介值定理，在每个开区间 <span class="arithmatex">\((x_i, x_{i+1})\)</span>（<span class="arithmatex">\(i=0,1,\dots,n\)</span>）内 <span class="arithmatex">\(h\)</span> 至少存在一个零点。因此 <span class="arithmatex">\(h\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上至少有 <span class="arithmatex">\(n+1\)</span> 个互异实零点。</p>
+<p>然而 <span class="arithmatex">\(h\in\mathcal{P}_n\)</span>（次数不超过 <span class="arithmatex">\(n\)</span>），一个至多 <span class="arithmatex">\(n\)</span> 次的非零多项式最多只有 <span class="arithmatex">\(n\)</span> 个实零点，故必有 <span class="arithmatex">\(h\equiv 0\)</span>。这与 <span class="arithmatex">\(h(x_0)\neq 0\)</span> 矛盾。因此假设不成立，必有 <span class="arithmatex">\(E_n(f) \ge \lambda\)</span>。<span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="43-chebyshev-33">4.3 Chebyshev 交错定理与唯一性的证明（定理 3.3）</h3>
+<p><strong>第一步：存在性的证明。</strong> 由于 <span class="arithmatex">\(0\in\mathcal{P}_n\)</span>，有 <span class="arithmatex">\(E_n(f) \le \lVert f\rVert_\infty &lt; +\infty\)</span>。按定义 3.1 取极小化序列 <span class="arithmatex">\(\{p^{(k)}\}_{k=1}^\infty \subset \mathcal{P}_n\)</span>，使得 <span class="arithmatex">\(\lim_{k\to\infty}\lVert f - p^{(k)}\rVert_\infty = E_n(f)\)</span>。于是序列 <span class="arithmatex">\(\{\lVert f - p^{(k)}\rVert_\infty\}\)</span> 有界（存在 <span class="arithmatex">\(C&gt;0\)</span> 使 <span class="arithmatex">\(\lVert f - p^{(k)}\rVert_\infty \le C\)</span>），由三角不等式得</p>
+<div class="arithmatex">\[
+\lVert p^{(k)} \rVert_\infty \le \lVert p^{(k)} - f \rVert_\infty + \lVert f \rVert_\infty \le C + \lVert f \rVert_\infty.
+\]</div>
+<p>把 <span class="arithmatex">\(p^{(k)}(x) = \sum_{j=0}^n c_j^{(k)} x^j\)</span> 的系数向量记为 <span class="arithmatex">\(c^{(k)} = (c_0^{(k)},\dots,c_n^{(k)})^T\in\mathbb{R}^{n+1}\)</span>。在有限维空间 <span class="arithmatex">\(\mathcal{P}_n\)</span> 上，一致范数 <span class="arithmatex">\(\lVert p\rVert_\infty\)</span> 与系数向量的 <span class="arithmatex">\(\ell_\infty\)</span> 范数 <span class="arithmatex">\(\lVert c\rVert_\infty = \max_{0\le j\le n}\lvert c_j\rvert\)</span> 等价（存在常数 <span class="arithmatex">\(\gamma&gt;0\)</span> 使 <span class="arithmatex">\(\lVert p\rVert_\infty \ge \gamma\lVert c\rVert_\infty\)</span>；此处可直接用单调性验证：映射 <span class="arithmatex">\(c\mapsto \lVert\sum_{j=0}^n c_j x^j\rVert_\infty\)</span> 在紧单位球面 <span class="arithmatex">\(\{c\in\mathbb{R}^{n+1}\colon\lVert c\rVert_\infty=1\}\)</span> 上连续且严格为正，故必有正最小值 <span class="arithmatex">\(\gamma&gt;0\)</span>，由齐次性即得 <span class="arithmatex">\(\lVert p\rVert_\infty\ge\gamma\lVert c\rVert_\infty\)</span>）。因此 <span class="arithmatex">\(\{c^{(k)}\}\)</span> 在 <span class="arithmatex">\(\mathbb{R}^{n+1}\)</span> 中有界。</p>
+<p>由 Bolzano–Weierstrass 定理，存在子列 <span class="arithmatex">\(\{c^{(k_l)}\}\)</span> 收敛于某 <span class="arithmatex">\(c^*=(c_0^*,\dots,c_n^*)^T\in\mathbb{R}^{n+1}\)</span>。令 <span class="arithmatex">\(p_n^*(x) = \sum_{j=0}^n c_j^* x^j \in \mathcal{P}_n\)</span>。设 <span class="arithmatex">\(K=\max(\lvert a\rvert,\lvert b\rvert)\)</span>，则</p>
+<div class="arithmatex">\[
+\lVert p^{(k_l)} - p_n^* \rVert_\infty \le \sum_{j=0}^n \lvert c_j^{(k_l)} - c_j^* \rvert K^j \xrightarrow{l\to\infty} 0.
+\]</div>
+<p>从而由三角不等式得</p>
+<div class="arithmatex">\[
+E_n(f) \le \lVert f - p_n^* \rVert_\infty \le \lVert f - p^{(k_l)} \rVert_\infty + \lVert p^{(k_l)} - p_n^* \rVert_\infty \xrightarrow{l\to\infty} E_n(f),
+\]</div>
+<p>即 <span class="arithmatex">\(\lVert f - p_n^*\rVert_\infty = E_n(f)\)</span>，最佳一致逼近多项式存在。</p>
+<p><strong>第二步：交错条件充分性的证明。</strong> 若 <span class="arithmatex">\(f\in\mathcal{P}_n\)</span> 且 <span class="arithmatex">\(r=f-p\)</span> 满足交错条件：此时若 <span class="arithmatex">\(r\not\equiv 0\)</span>，则 <span class="arithmatex">\(r\in\mathcal{P}_n\)</span> 在 <span class="arithmatex">\(n+2\)</span> 点交替变号至少有 <span class="arithmatex">\(n+1\)</span> 个零点，矛盾，故必有 <span class="arithmatex">\(r\equiv 0\)</span>，即 <span class="arithmatex">\(p=f\)</span> 是最佳逼近。若 <span class="arithmatex">\(f\notin\mathcal{P}_n\)</span>，记 <span class="arithmatex">\(M = \lVert f-p\rVert_\infty &gt; 0\)</span>。假设存在 <span class="arithmatex">\(n+2\)</span> 个有序交错点 <span class="arithmatex">\(x_0 &lt; \dots &lt; x_{n+1}\)</span> 使 <span class="arithmatex">\(f(x_i)-p(x_i) = (-1)^i\sigma M\)</span>，则由定理 3.2（de la Vallée-Poussin 定理）立即得到</p>
+<div class="arithmatex">\[
+E_n(f) \ge \min_{0 \le i \le n+1} \lvert f(x_i) - p(x_i) \rvert = M = \lVert f - p \rVert_\infty.
+\]</div>
+<p>又按定义 3.1 有 <span class="arithmatex">\(E_n(f) \le \lVert f-p\rVert_\infty\)</span>，故 <span class="arithmatex">\(\lVert f-p\rVert_\infty = E_n(f)\)</span>，即 <span class="arithmatex">\(p\)</span> 为 <span class="arithmatex">\(n\)</span> 次最佳一致逼近多项式。</p>
+<p><strong>第三步：交错条件必要性的证明。</strong> 若 <span class="arithmatex">\(f\in\mathcal{P}_n\)</span>，则 <span class="arithmatex">\(E_n(f)=0\)</span>，故 <span class="arithmatex">\(p=f\)</span>，<span class="arithmatex">\(r\equiv 0\)</span>，结论平凡成立。现设 <span class="arithmatex">\(f\notin\mathcal{P}_n\)</span>，<span class="arithmatex">\(p\in\mathcal{P}_n\)</span> 满足 <span class="arithmatex">\(\lVert r\rVert_\infty = E_n(f) = M &gt; 0\)</span>，其中 <span class="arithmatex">\(r = f - p \in C[a,b]\)</span>。</p>
+<p>反设 <span class="arithmatex">\(r\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上<strong>不存在</strong>含 <span class="arithmatex">\(n+2\)</span> 个点的交错点组。定义两类偏差点集：</p>
+<div class="arithmatex">\[
+E_+ = \{x \in [a,b] \colon r(x) = M\}, \qquad E_- = \{x \in [a,b] \colon r(x) = -M\}.
+\]</div>
+<p>因 <span class="arithmatex">\(r\)</span> 连续，<span class="arithmatex">\(E_+\)</span> 与 <span class="arithmatex">\(E_-\)</span> 均为闭集且 <span class="arithmatex">\(E_+\cap E_-=\varnothing\)</span>，并且 <span class="arithmatex">\(E_+\cup E_-\neq\varnothing\)</span>。</p>
+<p>由于 <span class="arithmatex">\(r\)</span> 在紧区间 <span class="arithmatex">\([a,b]\)</span> 上一致连续，存在 <span class="arithmatex">\(\delta &gt; 0\)</span>，使对任意 <span class="arithmatex">\(x,y\in[a,b]\)</span>，只要 <span class="arithmatex">\(\lvert x-y\rvert &lt; \delta\)</span>，就有 <span class="arithmatex">\(\lvert r(x) - r(y)\rvert &lt; M\)</span>。因此 <span class="arithmatex">\(E_+\)</span> 中的任意点与 <span class="arithmatex">\(E_-\)</span> 中的任意点距离至少为 <span class="arithmatex">\(\delta\)</span>。</p>
+<p>我们可以将 <span class="arithmatex">\([a,b]\)</span> 有限划分为首尾相接的子区间（或直接按符号块分组）来提取 <span class="arithmatex">\(r\)</span> 的<strong>最大交错点组</strong>。具体做法如下：在 <span class="arithmatex">\(E_+\cup E_-\)</span> 中定义“正点”为属于 <span class="arithmatex">\(E_+\)</span> 的点，“负点”为属于 <span class="arithmatex">\(E_-\)</span> 的点。记</p>
+<div class="arithmatex">\[
+t_0 = \min(E_+ \cup E_-).
+\]</div>
+<p>不妨设 <span class="arithmatex">\(t_0\in E_+\)</span>（若 <span class="arithmatex">\(t_0\in E_-\)</span>，只需将 <span class="arithmatex">\(r\)</span> 换成 <span class="arithmatex">\(-r\)</span>）。接下来用贪心法构造交替极值序列：</p>
+<ul>
+<li>已知 <span class="arithmatex">\(t_{2j}\in E_+\)</span>，令 <span class="arithmatex">\(S_{2j+1} = \{x\in E_-\colon x &gt; t_{2j}\}\)</span>。若 <span class="arithmatex">\(S_{2j+1}\neq\varnothing\)</span>，取 <span class="arithmatex">\(t_{2j+1} = \min S_{2j+1}\in E_-\)</span>（闭集上的最小元存在）；否则终止。</li>
+<li>已知 <span class="arithmatex">\(t_{2j+1}\in E_-\)</span>，令 <span class="arithmatex">\(S_{2j+2} = \{x\in E_+\colon x &gt; t_{2j+1}\}\)</span>。若 <span class="arithmatex">\(S_{2j+2}\neq\varnothing\)</span>，取 <span class="arithmatex">\(t_{2j+2} = \min S_{2j+2}\in E_+\)</span>；否则终止。</li>
+</ul>
+<p>因为相邻两点分别属于 <span class="arithmatex">\(E_+\)</span> 和 <span class="arithmatex">\(E_-\)</span>，有 <span class="arithmatex">\(t_{i+1} - t_i \ge \delta\)</span>，所以该过程在有限步后必定终止，得到点列 <span class="arithmatex">\(t_0 &lt; t_1 &lt; \dots &lt; t_{k-1}\)</span>。显然 <span class="arithmatex">\(\{t_0,\dots,t_{k-1}\}\)</span> 是 <span class="arithmatex">\(r\)</span> 的一个含 <span class="arithmatex">\(k\)</span> 个点的交错点组。按反设，必有 <span class="arithmatex">\(k \le n+1\)</span>。</p>
+<p>下面在每两个相邻异号块之间寻找分离点。先验证 <span class="arithmatex">\(k=1\)</span> 与 <span class="arithmatex">\(k\ge 2\)</span> 两种情形：</p>
+<ul>
+<li>
+<p>若 <span class="arithmatex">\(k=1\)</span>，则 <span class="arithmatex">\(E_-=\varnothing\)</span>，即 <span class="arithmatex">\(r(x) &gt; -M\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上处处成立。由连续性及紧性，存在 <span class="arithmatex">\(\eta &gt; 0\)</span> 使 <span class="arithmatex">\(-M + \eta \le r(x) \le M\)</span> 对一切 <span class="arithmatex">\(x\in[a,b]\)</span> 成立。取常数多项式 <span class="arithmatex">\(q(x) \equiv \frac{\eta}{2} \in \mathcal{P}_0 \subset \mathcal{P}_n\)</span>，令 <span class="arithmatex">\(\tilde{p} = p + q \in \mathcal{P}_n\)</span>，则</p>
+<div class="arithmatex">\[
+-M + \frac{\eta}{2} \le f(x) - \tilde{p}(x) = r(x) - \frac{\eta}{2} \le M - \frac{\eta}{2},
+\]</div>
+<p>于是 <span class="arithmatex">\(\lVert f - \tilde{p}\rVert_\infty \le M - \frac{\eta}{2} &lt; M = E_n(f)\)</span>，矛盾！</p>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(2 \le k \le n+1\)</span>，对每个 <span class="arithmatex">\(j = 0, 1, \dots, k-2\)</span>，令</p>
+<div class="arithmatex">\[
+u_j = \max\bigl((E_+ \cup E_-) \cap [t_j, t_{j+1})\bigr).
+\]</div>
+<p>因为 <span class="arithmatex">\(t_j\)</span> 属于该集合且集合有界闭（注意 <span class="arithmatex">\(t_{j+1}\)</span> 与该集合中所有点的距离至少为 <span class="arithmatex">\(\delta\)</span>，因为按最小元选取规则，<span class="arithmatex">\((E_+\cup E_-)\cap [t_j, t_{j+1})\)</span> 中的所有点都与 <span class="arithmatex">\(t_j\)</span> 同号，故与 <span class="arithmatex">\(t_{j+1}\)</span> 异号，距离 <span class="arithmatex">\(\ge\delta\)</span>），所以 <span class="arithmatex">\(u_j\)</span> 存在且满足 <span class="arithmatex">\(t_j \le u_j &lt; t_{j+1}\)</span>。同时，在闭区间 <span class="arithmatex">\([u_j, t_{j+1}]\)</span> 上，<span class="arithmatex">\(r\)</span> 在端点 <span class="arithmatex">\(u_j\)</span> 与 <span class="arithmatex">\(t_{j+1}\)</span> 取异号极值 <span class="arithmatex">\(\pm M\)</span>，且在开区间 <span class="arithmatex">\((u_j, t_{j+1})\)</span> 内无任何点属于 <span class="arithmatex">\(E_+\cup E_-\)</span>。</p>
+<p>由介值定理，在 <span class="arithmatex">\((u_j, t_{j+1})\)</span> 内至少存在一点 <span class="arithmatex">\(z_j\)</span> 使 <span class="arithmatex">\(r(z_j) = 0\)</span>。于是我们得到 <span class="arithmatex">\(k-1\)</span> 个严格递增的分隔点</p>
+<div class="arithmatex">\[
+a \le u_0 &lt; z_0 &lt; t_1 \le u_1 &lt; z_1 &lt; t_2 \le \dots \le u_{k-2} &lt; z_{k-2} &lt; t_{k-1} \le b.
+\]</div>
+<p>将 <span class="arithmatex">\([a,b]\)</span> 划分为 <span class="arithmatex">\(k\)</span> 个闭子区间：</p>
+<div class="arithmatex">\[
+J_0 = [a, z_0], \quad J_1 = [z_0, z_1], \quad \dots, \quad J_{k-2} = [z_{k-3}, z_{k-2}], \quad J_{k-1} = [z_{k-2}, b].
+\]</div>
+<p>核验每个子区间上 <span class="arithmatex">\(r\)</span> 的取值范围：因 <span class="arithmatex">\(r\)</span> 的符号块被 <span class="arithmatex">\(z_0,\dots,z_{k-2}\)</span> 隔开，每个 <span class="arithmatex">\(J_j\)</span> 内所有属于 <span class="arithmatex">\(E_+\cup E_-\)</span> 的点都具有相同符号 <span class="arithmatex">\((-1)^j\)</span>（因 <span class="arithmatex">\(t_0\in E_+\)</span>）：
+- 当 <span class="arithmatex">\(j\)</span> 为偶数时，<span class="arithmatex">\(J_j \cap E_- = \varnothing\)</span>，故 <span class="arithmatex">\(r(x) &gt; -M\)</span> 对一切 <span class="arithmatex">\(x\in J_j\)</span> 成立；
+- 当 <span class="arithmatex">\(j\)</span> 为奇数时，<span class="arithmatex">\(J_j \cap E_+ = \varnothing\)</span>，故 <span class="arithmatex">\(r(x) &lt; M\)</span> 对一切 <span class="arithmatex">\(x\in J_j\)</span> 成立。</p>
+<p>同时，在每个分隔点 <span class="arithmatex">\(z_j\)</span> 处 <span class="arithmatex">\(r(z_j)=0\)</span>，故可为每个 <span class="arithmatex">\(z_j\)</span> 取一个小开邻域 <span class="arithmatex">\(U_j\)</span>，使得 <span class="arithmatex">\(\lvert r(x)\rvert \le \frac{M}{2}\)</span> 对所有 <span class="arithmatex">\(x\in U_j\)</span> 成立。在紧集 <span class="arithmatex">\(K_j = J_j \setminus \bigcup_{i=0}^{k-2} U_i\)</span> 上（注意 <span class="arithmatex">\(t_j\in K_j\)</span>，或即使靠近端点亦可缩小 <span class="arithmatex">\(U_j\)</span> 使 <span class="arithmatex">\(t_j\notin U_j\)</span>），对偶 <span class="arithmatex">\(j\)</span> 有 <span class="arithmatex">\(\max_{x\in K_j}(-r(x)) &lt; M\)</span>，对奇 <span class="arithmatex">\(j\)</span> 有 <span class="arithmatex">\(\max_{x\in K_j} r(x) &lt; M\)</span>。于是存在统一常数 <span class="arithmatex">\(\eta \in (0, \frac{M}{2})\)</span>，使得对所有 <span class="arithmatex">\(j=0,\dots,k-1\)</span> 及所有 <span class="arithmatex">\(x\in J_j\)</span>：</p>
+<div class="arithmatex">\[
+(-1)^j r(x) \in [-M + \eta, \, M].
+\]</div>
+<p>（证明：若 <span class="arithmatex">\(x\in U_i\)</span>，则 <span class="arithmatex">\(\lvert r(x)\rvert \le \frac{M}{2} &lt; M - \eta\)</span>，满足；若 <span class="arithmatex">\(x\in K_j\)</span>，按奇偶性直接有 <span class="arithmatex">\((-1)^j r(x) \ge -M + \eta\)</span> 且 <span class="arithmatex">\((-1)^j r(x) \le M\)</span>。）</p>
+<p>现在构造多项式</p>
+<div class="arithmatex">\[
+q(x) = \prod_{j=0}^{k-2} (z_j - x).
+\]</div>
+<p>由于 <span class="arithmatex">\(k \le n+1\)</span>，故 <span class="arithmatex">\(\deg q = k-1 \le n\)</span>，即 <span class="arithmatex">\(q\in\mathcal{P}_n\)</span>。检验 <span class="arithmatex">\(q(x)\)</span> 在各子区间上的符号：
+- 当 <span class="arithmatex">\(x\in (z_{j-1}, z_j)\)</span>（<span class="arithmatex">\(J_j\)</span> 内部，约定 <span class="arithmatex">\(z_{-1}=a, z_{k-1}=b\)</span>）时，前 <span class="arithmatex">\(j\)</span> 个因子 <span class="arithmatex">\((z_0-x),\dots,(z_{j-1}-x)\)</span> 为负，后 <span class="arithmatex">\(k-1-j\)</span> 个因子为正，故 <span class="arithmatex">\(\mathrm{sgn}\,q(x) = (-1)^j\)</span>！
+- 在 <span class="arithmatex">\(z_j\)</span> 处，<span class="arithmatex">\(q(z_j)=0\)</span>。</p>
+<p>记 <span class="arithmatex">\(Q = \lVert q\rVert_\infty &gt; 0\)</span>，取正数 <span class="arithmatex">\(\varepsilon = \frac{\eta}{2Q} &gt; 0\)</span>，并定义 <span class="arithmatex">\(\tilde{p}(x) = p(x) + \varepsilon q(x) \in \mathcal{P}_n\)</span>。对任意 <span class="arithmatex">\(x\in[a,b]\)</span>，设 <span class="arithmatex">\(x\in J_j\)</span>，考察 <span class="arithmatex">\(\tilde{r}(x) = f(x) - \tilde{p}(x) = r(x) - \varepsilon q(x)\)</span>，将其乘以 <span class="arithmatex">\((-1)^j\)</span>：</p>
+<div class="arithmatex">\[
+(-1)^j \tilde{r}(x) = (-1)^j r(x) - \varepsilon \lvert q(x) \rvert.
+\]</div>
+<p>分两种情况估计绝对值：</p>
+<ul>
+<li>若 <span class="arithmatex">\(x\)</span> 位于某个邻域 <span class="arithmatex">\(U_i\)</span> 内，则 <span class="arithmatex">\(\lvert r(x)\rvert \le \frac{M}{2}\)</span> 且 <span class="arithmatex">\(\varepsilon\lvert q(x)\rvert \le \varepsilon Q = \frac{\eta}{2} &lt; \frac{M}{4}\)</span>，故 <span class="arithmatex">\(\lvert\tilde{r}(x)\rvert \le \frac{3M}{4} &lt; M\)</span>。</li>
+<li>
+<p>若 <span class="arithmatex">\(x\in K_j\)</span>，则 <span class="arithmatex">\(x\notin\{z_0,\dots,z_{k-2}\}\)</span>，且因 <span class="arithmatex">\(K_j\)</span> 是紧集、<span class="arithmatex">\(q\)</span> 在 <span class="arithmatex">\(K_j\)</span> 上连续且无零点，存在 <span class="arithmatex">\(\gamma &gt; 0\)</span> 使 <span class="arithmatex">\(\lvert q(x)\rvert \ge \gamma\)</span> 对所有 <span class="arithmatex">\(x\in\bigcup_{j=0}^{k-1} K_j\)</span> 成立。于是</p>
+<div class="arithmatex">\[
+-M + \frac{\eta}{2} = (-M + \eta) - \frac{\eta}{2} \le (-1)^j r(x) - \varepsilon\lvert q(x)\rvert \le M - \varepsilon\gamma.
+\]</div>
+</li>
+</ul>
+<p>令 <span class="arithmatex">\(\delta_0 = \min\left\{\frac{M}{4}, \frac{\eta}{2}, \varepsilon\gamma\right\} &gt; 0\)</span>，则对一切 <span class="arithmatex">\(x\in[a,b]\)</span> 均有 <span class="arithmatex">\(\lvert\tilde{r}(x)\rvert \le M - \delta_0\)</span>，即</p>
+<div class="arithmatex">\[
+\lVert f - \tilde{p} \rVert_\infty \le M - \delta_0 &lt; M = E_n(f),
+\]</div>
+<p>与最佳一致逼近定义矛盾！因此 <span class="arithmatex">\(r=f-p\)</span> 必至少存在一个含 <span class="arithmatex">\(n+2\)</span> 个点的交错点组。</p>
+</li>
+</ul>
+<p><strong>第四步：唯一性的证明。</strong> 设 <span class="arithmatex">\(p_1, p_2 \in \mathcal{P}_n\)</span> 都是 <span class="arithmatex">\(f\)</span> 的 <span class="arithmatex">\(n\)</span> 次最佳一致逼近多项式，即 <span class="arithmatex">\(\lVert f - p_1\rVert_\infty = \lVert f - p_2\rVert_\infty = E_n(f) = M\)</span>。若 <span class="arithmatex">\(M=0\)</span>，则 <span class="arithmatex">\(p_1 = f = p_2\)</span>。现设 <span class="arithmatex">\(M&gt;0\)</span>，考虑平均多项式 <span class="arithmatex">\(p = \frac{p_1+p_2}{2}\in\mathcal{P}_n\)</span>。由三角不等式，</p>
+<div class="arithmatex">\[
+M = E_n(f) \le \lVert f - p \rVert_\infty = \left\lVert \frac{f-p_1}{2} + \frac{f-p_2}{2} \right\rVert_\infty \le \frac{1}{2}\lVert f-p_1\rVert_\infty + \frac{1}{2}\lVert f-p_2\rVert_\infty = M,
+\]</div>
+<p>故 <span class="arithmatex">\(\lVert f - p\rVert_\infty = M\)</span>，即 <span class="arithmatex">\(p\)</span> 也是 <span class="arithmatex">\(f\)</span> 的 <span class="arithmatex">\(n\)</span> 次最佳一致逼近多项式。由第三步必要性，<span class="arithmatex">\(f - p\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上至少有 <span class="arithmatex">\(n+2\)</span> 个交错点 <span class="arithmatex">\(x_0 &lt; x_1 &lt; \dots &lt; x_{n+1}\)</span>，在每个 <span class="arithmatex">\(x_i\)</span> 处有</p>
+<div class="arithmatex">\[
+\left\lvert \frac{\bigl(f(x_i)-p_1(x_i)\bigr) + \bigl(f(x_i)-p_2(x_i)\bigr)}{2} \right\rvert = M.
+\]</div>
+<p>因为 <span class="arithmatex">\(\lvert f(x_i)-p_1(x_i)\rvert \le M\)</span> 且 <span class="arithmatex">\(\lvert f(x_i)-p_2(x_i)\rvert \le M\)</span>，两个绝对值不超过 <span class="arithmatex">\(M\)</span> 的实数之平均值绝对值等于 <span class="arithmatex">\(M\)</span>，当且仅当两数相等且同为 <span class="arithmatex">\(M\)</span> 或同为 <span class="arithmatex">\(-M\)</span>。由此推出</p>
+<div class="arithmatex">\[
+f(x_i) - p_1(x_i) = f(x_i) - p_2(x_i) \implies p_1(x_i) - p_2(x_i) = 0, \qquad i = 0, 1, \dots, n+1.
+\]</div>
+<p>多项式 <span class="arithmatex">\(p_1 - p_2 \in \mathcal{P}_n\)</span> 拥有至少 <span class="arithmatex">\(n+2\)</span> 个互异实零点，因此必有 <span class="arithmatex">\(p_1 - p_2 \equiv 0\)</span>，即 <span class="arithmatex">\(p_1 = p_2\)</span>。</p>
+<p><strong>第五步：结论 3（一次最佳逼近的凸性特征）的证明。</strong> 设 <span class="arithmatex">\(f\in C^2[a,b]\setminus\mathcal{P}_1\)</span>，且 <span class="arithmatex">\(f''(x)\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内不变号。不妨设 <span class="arithmatex">\(f''(x) \ge 0\)</span>（若 <span class="arithmatex">\(f''(x)\le 0\)</span>，考虑 <span class="arithmatex">\(-f\)</span> 即可）。此时 <span class="arithmatex">\(f'(x)\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上单调不减，且因 <span class="arithmatex">\(f\notin\mathcal{P}_1\)</span>，<span class="arithmatex">\(f'\)</span> 不是常函数。</p>
+<p>由 Lagrange 中值定理，存在 <span class="arithmatex">\(\xi\in(a,b)\)</span> 使得</p>
+<div class="arithmatex">\[
+f'(\xi) = \frac{f(b) - f(a)}{b - a} := a^*.
+\]</div>
+<p>构造连接端点 <span class="arithmatex">\((a,f(a))\)</span> 与 <span class="arithmatex">\((b,f(b))\)</span> 的弦线函数 <span class="arithmatex">\(L(x) = f(a) + a^*(x-a)\)</span>，记差函数 <span class="arithmatex">\(d(x) = f(x) - L(x)\)</span>。则 <span class="arithmatex">\(d(a)=d(b)=0\)</span>，<span class="arithmatex">\(d'(x)=f'(x)-a^*\)</span>，<span class="arithmatex">\(d''(x)=f''(x)\ge 0\)</span>。因 <span class="arithmatex">\(d'\)</span> 单调不减且 <span class="arithmatex">\(d'(\xi)=0\)</span>：</p>
+<ul>
+<li>对 <span class="arithmatex">\(x\in[a,\xi]\)</span>，<span class="arithmatex">\(d'(x) \le d'(\xi) = 0\)</span>，故 <span class="arithmatex">\(d(x)\)</span> 单调不增；</li>
+<li>对 <span class="arithmatex">\(x\in[\xi,b]\)</span>，<span class="arithmatex">\(d'(x) \ge d'(\xi) = 0\)</span>，故 <span class="arithmatex">\(d(x)\)</span> 单调不减。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(d(x)\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上的最大值在端点 <span class="arithmatex">\(a,b\)</span> 处取得（等于 <span class="arithmatex">\(0\)</span>），最小值在 <span class="arithmatex">\(x=\xi\)</span> 处取得（记为 <span class="arithmatex">\(d(\xi)\le 0\)</span>）。因为 <span class="arithmatex">\(f\notin\mathcal{P}_1\)</span>，<span class="arithmatex">\(d\)</span> 不恒为零，故必有 <span class="arithmatex">\(d(\xi) &lt; 0\)</span>。</p>
+<p>现在将弦线 <span class="arithmatex">\(L(x)\)</span> 向下平移 <span class="arithmatex">\(\frac{\lvert d(\xi)\rvert}{2} = -\frac{d(\xi)}{2}\)</span>，定义一次多项式</p>
+<div class="arithmatex">\[
+p_1^*(x) = L(x) + \frac{d(\xi)}{2} = a^* x + \left[f(a) - a^* a + \frac{d(\xi)}{2}\right] \in \mathcal{P}_1.
+\]</div>
+<p>误差函数 <span class="arithmatex">\(r(x) = f(x) - p_1^*(x) = d(x) - \frac{d(\xi)}{2}\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上满足：</p>
+<div class="arithmatex">\[
+\frac{d(\xi)}{2} = d(\xi) - \frac{d(\xi)}{2} \le r(x) \le 0 - \frac{d(\xi)}{2} = -\frac{d(\xi)}{2},
+\]</div>
+<p>故 <span class="arithmatex">\(\lVert r\rVert_\infty = -\frac{d(\xi)}{2} = \frac{\lvert d(\xi)\rvert}{2}\)</span>。且在三个有序点 <span class="arithmatex">\(a &lt; \xi &lt; b\)</span> 处恰好交替取得极值：</p>
+<div class="arithmatex">\[
+r(a) = +\lVert r \rVert_\infty, \qquad r(\xi) = -\lVert r \rVert_\infty, \qquad r(b) = +\lVert r \rVert_\infty.
+\]</div>
+<p>（若 <span class="arithmatex">\(f''(x)\le 0\)</span>，则符号相反：<span class="arithmatex">\(r(a)=-\lVert r\rVert_\infty\)</span>，<span class="arithmatex">\(r(\xi)=+\lVert r\rVert_\infty\)</span>，<span class="arithmatex">\(r(b)=-\lVert r\rVert_\infty\)</span>。）由本定理结论 2 的充分性及结论 1 的唯一性，<span class="arithmatex">\(p_1^*\)</span> 就是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上的唯一一次最佳一致逼近多项式，且 <span class="arithmatex">\(E_1(f) = \frac{1}{2}\lvert f(\xi) - L(\xi)\rvert\)</span>。</p>
+<p>进一步，若 <span class="arithmatex">\(f''(x) &gt; 0\)</span>（或 <span class="arithmatex">\(&lt;0\)</span>）在 <span class="arithmatex">\((a,b)\)</span> 内严格成立，则 <span class="arithmatex">\(f'\)</span> 在 <span class="arithmatex">\([a,b]\)</span> 上严格单调，因此方程 <span class="arithmatex">\(f'(\xi) = \frac{f(b)-f(a)}{b-a}\)</span> 的解 <span class="arithmatex">\(\xi\in(a,b)\)</span> 唯一；同时 <span class="arithmatex">\(d(x)\)</span> 在 <span class="arithmatex">\([a,\xi)\)</span> 严格递减、在 <span class="arithmatex">\((\xi,b]\)</span> 严格递增，故 <span class="arithmatex">\(r(x)\)</span> 仅在 <span class="arithmatex">\(a,\xi,b\)</span> 三点处达到 <span class="arithmatex">\(\pm\lVert r\rVert_\infty\)</span>，三点交错点组唯一。<span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="44-remez">4.4 Remez 单点交换算法</h3>
+<p>对一般 <span class="arithmatex">\(f\in C[a,b]\setminus\mathcal{P}_n\)</span>，除一次凸函数等特殊情形外，很难解析解出 <span class="arithmatex">\(n+2\)</span> 个交错点。<strong>Remez 单点交换算法</strong>利用定理 3.3 的交错刻画，通过迭代更新包含 <span class="arithmatex">\(n+2\)</span> 个有序点的<strong>参考点组</strong>逐步逼近最佳一致逼近多项式 <span class="arithmatex">\(p_n^*\)</span>。</p>
+<p><strong>算法步骤</strong>（第 <span class="arithmatex">\(l\)</span> 步迭代，<span class="arithmatex">\(l=0,1,2,\dots\)</span>）：</p>
+<ol>
+<li>
+<p><strong>初始化</strong>：在 <span class="arithmatex">\([a,b]\)</span> 中任取 <span class="arithmatex">\(n+2\)</span> 个严格递增的初始参考点</p>
+<div class="arithmatex">\[
+X^{(0)} \colon a \le x_0^{(0)} &lt; x_1^{(0)} &lt; \dots &lt; x_{n+1}^{(0)} \le b
+\]</div>
+<p>（工程上常取仿射变换后的 <span class="arithmatex">\(n+2\)</span> 个 Chebyshev 极值点 <span class="arithmatex">\(x_i^{(0)} = \frac{a+b}{2} + \frac{b-a}{2}\cos\frac{(n+1-i)\pi}{n+1}\)</span>）。给定收敛容差 <span class="arithmatex">\(\varepsilon &gt; 0\)</span>。</p>
+</li>
+<li>
+<p><strong>等幅交错拟合（解参考方程组）</strong>：在第 <span class="arithmatex">\(l\)</span> 步已知 <span class="arithmatex">\(X^{(l)} = \{x_0^{(l)} &lt; x_1^{(l)} &lt; \dots &lt; x_{n+1}^{(l)}\}\)</span>，求多项式 <span class="arithmatex">\(p_l(x) = \sum_{j=0}^n c_j^{(l)} x^j \in \mathcal{P}_n\)</span> 与实数 <span class="arithmatex">\(\mu_l\)</span>，使得误差 <span class="arithmatex">\(r_l(x) = f(x) - p_l(x)\)</span> 在 <span class="arithmatex">\(X^{(l)}\)</span> 上满足</p>
+<div class="arithmatex">\[
+f(x_i^{(l)}) - p_l(x_i^{(l)}) = (-1)^i \mu_l, \qquad i = 0, 1, \dots, n+1,
+\]</div>
+<p>即关于 <span class="arithmatex">\(n+2\)</span> 个未知量 <span class="arithmatex">\((c_0^{(l)}, \dots, c_n^{(l)}, \mu_l)\)</span> 的线性方程组</p>
+<div class="arithmatex">\[
+\sum_{j=0}^n c_j^{(l)} \bigl(x_i^{(l)}\bigr)^j + (-1)^i \mu_l = f(x_i^{(l)}), \qquad i = 0, 1, \dots, n+1.
+\]</div>
+<p><em>可解性与 <span class="arithmatex">\(\mu_l\)</span> 表达式</em>：对任意 <span class="arithmatex">\(n+2\)</span> 个互异点 <span class="arithmatex">\(t_0&lt;\dots&lt;t_{n+1}\)</span>，定义正权 <span class="arithmatex">\(\lambda_i = \prod_{j\neq i}\lvert t_i - t_j\rvert^{-1} &gt; 0\)</span>。由于任意 <span class="arithmatex">\(p\in\mathcal{P}_n\)</span> 的 <span class="arithmatex">\(n+1\)</span> 阶差商恒为零，有</p>
+<div class="arithmatex">\[
+0 = p[t_0,\dots,t_{n+1}] = \sum_{i=0}^{n+1} \frac{p(t_i)}{\prod_{j\neq i}(t_i - t_j)} = (-1)^{n+1} \sum_{i=0}^{n+1} (-1)^i \lambda_i p(t_i).
+\]</div>
+<p>将 <span class="arithmatex">\(p = p_l\)</span> 代入上式并利用 <span class="arithmatex">\(p_l(t_i) = f(t_i) - (-1)^i \mu_l\)</span>，得到</p>
+<div class="arithmatex">\[
+\mu_l = \frac{\sum_{i=0}^{n+1} (-1)^i \lambda_i f(t_i)}{\sum_{i=0}^{n+1} \lambda_i}.
+\]</div>
+<p>若齐次方程组 <span class="arithmatex">\(f\equiv 0\)</span>，则必有 <span class="arithmatex">\(\mu_l = 0\)</span>，进而 <span class="arithmatex">\(p_l(t_i)=0\)</span>（<span class="arithmatex">\(i=0,\dots,n+1\)</span>），故 <span class="arithmatex">\(p_l\equiv 0\)</span>。这证明系数矩阵非奇异，方程组恒有唯一解。</p>
+</li>
+<li>
+<p><strong>误差极值检测与停机判别</strong>：在 <span class="arithmatex">\([a,b]\)</span> 上寻找误差函数 <span class="arithmatex">\(r_l(x) = f(x) - p_l(x)\)</span> 的绝对值最大点</p>
+<div class="arithmatex">\[
+\hat{x}^{(l)} \in \arg\max_{x \in [a,b]} \lvert r_l(x) \rvert.
+\]</div>
+<p>由定理 3.2 与定义 3.1，当前最佳逼近误差必被夹在双侧界内：</p>
+<div class="arithmatex">\[
+\lvert \mu_l \rvert \le E_n(f) \le \lvert r_l(\hat{x}^{(l)}) \rvert.
+\]</div>
+<p>若 <span class="arithmatex">\(\lvert r_l(\hat{x}^{(l)})\rvert - \lvert\mu_l\rvert \le \varepsilon\)</span>，则停止迭代，输出 <span class="arithmatex">\(p_l(x)\)</span> 作为 <span class="arithmatex">\(p_n^*(x)\)</span> 的近似。</p>
+</li>
+<li>
+<p><strong>单点交换规则（完整三种位置情形）</strong>：若尚未停机，必有 <span class="arithmatex">\(\lvert r_l(\hat{x}^{(l)})\rvert &gt; \lvert\mu_l\rvert\)</span>（因而 <span class="arithmatex">\(\hat{x}^{(l)} \notin X^{(l)}\)</span>）。为构造新的有序参考点组 <span class="arithmatex">\(X^{(l+1)}\)</span> 并<strong>保持 <span class="arithmatex">\(r_l\)</span> 在 <span class="arithmatex">\(X^{(l+1)}\)</span> 上正负号严格交替</strong>，按 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 相对 <span class="arithmatex">\(X^{(l)}\)</span> 的位置分三种情形交换：</p>
+<ul>
+<li>
+<p><strong>情形一（内点交换）</strong>：<span class="arithmatex">\(x_j^{(l)} &lt; \hat{x}^{(l)} &lt; x_{j+1}^{(l)}\)</span>（某个 <span class="arithmatex">\(0 \le j \le n\)</span>）。</p>
+<ul>
+<li>
+<p>若 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 与 <span class="arithmatex">\(r_l(x_j^{(l)})\)</span> <strong>同号</strong>，用 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 替换 <span class="arithmatex">\(x_j^{(l)}\)</span>：</p>
+<div class="arithmatex">\[
+X^{(l+1)} = \{x_0^{(l)}, \dots, x_{j-1}^{(l)}, \hat{x}^{(l)}, x_{j+1}^{(l)}, \dots, x_{n+1}^{(l)}\}.
+\]</div>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 与 <span class="arithmatex">\(r_l(x_j^{(l)})\)</span> <strong>异号</strong>（即与 <span class="arithmatex">\(r_l(x_{j+1}^{(l)})\)</span> 同号），用 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 替换 <span class="arithmatex">\(x_{j+1}^{(l)}\)</span>：</p>
+<div class="arithmatex">\[
+X^{(l+1)} = \{x_0^{(l)}, \dots, x_j^{(l)}, \hat{x}^{(l)}, x_{j+2}^{(l)}, \dots, x_{n+1}^{(l)}\}.
+\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>情形二（左外点交换）</strong>：<span class="arithmatex">\(\hat{x}^{(l)} &lt; x_0^{(l)}\)</span>。</p>
+<ul>
+<li>
+<p>若 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 与 <span class="arithmatex">\(r_l(x_0^{(l)})\)</span> <strong>同号</strong>，用 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 替换左端点 <span class="arithmatex">\(x_0^{(l)}\)</span>：</p>
+<div class="arithmatex">\[
+X^{(l+1)} = \{\hat{x}^{(l)}, x_1^{(l)}, x_2^{(l)}, \dots, x_{n+1}^{(l)}\}.
+\]</div>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 与 <span class="arithmatex">\(r_l(x_0^{(l)})\)</span> <strong>异号</strong>，将 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 置于最左端并<strong>舍弃右端点</strong> <span class="arithmatex">\(x_{n+1}^{(l)}\)</span>：</p>
+<div class="arithmatex">\[
+X^{(l+1)} = \{\hat{x}^{(l)}, x_0^{(l)}, x_1^{(l)}, \dots, x_n^{(l)}\}.
+\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>情形三（右外点交换）</strong>：<span class="arithmatex">\(\hat{x}^{(l)} &gt; x_{n+1}^{(l)}\)</span>。</p>
+<ul>
+<li>
+<p>若 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 与 <span class="arithmatex">\(r_l(x_{n+1}^{(l)})\)</span> <strong>同号</strong>，用 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 替换右端点 <span class="arithmatex">\(x_{n+1}^{(l)}\)</span>：</p>
+<div class="arithmatex">\[
+X^{(l+1)} = \{x_0^{(l)}, x_1^{(l)}, \dots, x_n^{(l)}, \hat{x}^{(l)}\}.
+\]</div>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 与 <span class="arithmatex">\(r_l(x_{n+1}^{(l)})\)</span> <strong>异号</strong>，<strong>舍弃左端点</strong> <span class="arithmatex">\(x_0^{(l)}\)</span> 并将 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 置于最右端：</p>
+<div class="arithmatex">\[
+X^{(l+1)} = \{x_1^{(l)}, x_2^{(l)}, \dots, x_{n+1}^{(l)}, \hat{x}^{(l)}\}.
+\]</div>
+</li>
+</ul>
+</li>
+</ul>
+<p>令 <span class="arithmatex">\(l \leftarrow l + 1\)</span>，返回步骤 2。</p>
+</li>
+</ol>
+<p><strong>单调递增性说明</strong>：在新点列 <span class="arithmatex">\(X^{(l+1)} = \{t_0 &lt; \dots &lt; t_{n+1}\}\)</span> 上，<span class="arithmatex">\(r_l(t_i)\)</span> 严格交替变号（即存在固定 <span class="arithmatex">\(\sigma\in\{1,-1\}\)</span> 使 <span class="arithmatex">\(r_l(t_i) = (-1)^i \sigma \lvert r_l(t_i)\rvert\)</span>），且各点 <span class="arithmatex">\(\lvert r_l(t_i)\rvert \ge \lvert\mu_l\rvert\)</span>，其中新点 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 严格大于 <span class="arithmatex">\(\lvert\mu_l\rvert\)</span>。由步骤 2 中 <span class="arithmatex">\(\mu_{l+1}\)</span> 的公式（并将 <span class="arithmatex">\(f(t_i)\)</span> 换成 <span class="arithmatex">\(r_l(t_i) = f(t_i) - p_l(t_i)\)</span>，因 <span class="arithmatex">\(p_l\)</span> 的 <span class="arithmatex">\(n+1\)</span> 阶差商为零）得</p>
+<div class="arithmatex">\[
+\mu_{l+1} = \sigma \frac{\sum_{i=0}^{n+1} \lambda_i \lvert r_l(t_i) \rvert}{\sum_{i=0}^{n+1} \lambda_i} \implies \lvert \mu_{l+1} \rvert &gt; \lvert \mu_l \rvert.
+\]</div>
+<p>因此参考偏差下界 <span class="arithmatex">\(\{\lvert\mu_l\rvert\}\)</span> 严格单调递增且以 <span class="arithmatex">\(E_n(f)\)</span> 为上界，保证了单点交换不会发生循环，算法在一般连续函数上具有可靠的收敛性。</p>
+<hr />
+<h3 id="45-chebyshev-34">4.5 Chebyshev 多项式基本性质的证明（定理 3.4）</h3>
+<p>令 <span class="arithmatex">\(x = \cos\theta\)</span>，<span class="arithmatex">\(\theta\in[0,\pi]\)</span>，则 <span class="arithmatex">\(T_n(x) = \cos(n\theta)\)</span>。</p>
+<ol>
+<li>
+<p><strong>三项递推关系</strong>：对任意 <span class="arithmatex">\(n\ge 1\)</span>，应用余弦和差化积恒等式</p>
+<div class="arithmatex">\[
+\cos\bigl((n+1)\theta\bigr) + \cos\bigl((n-1)\theta\bigr) = 2\cos\theta\cos(n\theta),
+\]</div>
+<p>移项并代回 <span class="arithmatex">\(x = \cos\theta\)</span>、<span class="arithmatex">\(T_k(x)=\cos(k\theta)\)</span>，即得</p>
+<div class="arithmatex">\[
+T_{n+1}(x) = 2x T_n(x) - T_{n-1}(x), \qquad n = 1, 2, \dots.
+\]</div>
+<p>初始两项为 <span class="arithmatex">\(T_0(x)=\cos 0 = 1\)</span>，<span class="arithmatex">\(T_1(x)=\cos\theta = x\)</span>。</p>
+</li>
+<li>
+<p><strong>次数与首项系数</strong>：对 <span class="arithmatex">\(n\)</span> 施数学归纳法。</p>
+<ul>
+<li><span class="arithmatex">\(n=0\)</span> 时 <span class="arithmatex">\(T_0(x)=1\)</span> 为 <span class="arithmatex">\(0\)</span> 次多项式；<span class="arithmatex">\(n=1\)</span> 时 <span class="arithmatex">\(T_1(x)=x\)</span> 为 <span class="arithmatex">\(1\)</span> 次多项式，首项系数 <span class="arithmatex">\(1 = 2^{1-1}\)</span>。</li>
+<li>设对 <span class="arithmatex">\(n-1\)</span> 和 <span class="arithmatex">\(n\)</span>（<span class="arithmatex">\(n\ge 1\)</span>）结论成立，其中 <span class="arithmatex">\(T_n(x)\)</span> 为首项系数 <span class="arithmatex">\(2^{n-1}\)</span> 的 <span class="arithmatex">\(n\)</span> 次多项式，<span class="arithmatex">\(T_{n-1}(x)\)</span> 次数为 <span class="arithmatex">\(n-1\)</span>。由递推式 <span class="arithmatex">\(T_{n+1}(x) = 2x T_n(x) - T_{n-1}(x)\)</span> 可知，<span class="arithmatex">\(2xT_n(x)\)</span> 的最高次项为 <span class="arithmatex">\(2\cdot 2^{n-1} x^{n+1} = 2^n x^{n+1}\)</span>，而 <span class="arithmatex">\(T_{n-1}(x)\)</span> 次数不超过 <span class="arithmatex">\(n-1 &lt; n+1\)</span>，故 <span class="arithmatex">\(T_{n+1}(x)\)</span> 是首项系数为 <span class="arithmatex">\(2^n\)</span> 的 <span class="arithmatex">\(n+1\)</span> 次实代数多项式。</li>
+</ul>
+</li>
+<li>
+<p><strong>奇偶性</strong>：再次用归纳法。<span class="arithmatex">\(T_0(-x)=1=(-1)^0 T_0(x)\)</span>，<span class="arithmatex">\(T_1(-x)=-x=(-1)^1 T_1(x)\)</span>。若对 <span class="arithmatex">\(n-1,n\)</span> 成立，则</p>
+<div class="arithmatex">\[
+T_{n+1}(-x) = 2(-x)T_n(-x) - T_{n-1}(-x) = (-2x)(-1)^n T_n(x) - (-1)^{n-1}T_{n-1}(x) = (-1)^{n+1} T_{n+1}(x).
+\]</div>
+</li>
+<li>
+<p><strong>零点</strong>：设 <span class="arithmatex">\(n\ge 1\)</span>。方程 <span class="arithmatex">\(T_n(x)=0\)</span> 等价于 <span class="arithmatex">\(\cos(n\theta)=0\)</span>（<span class="arithmatex">\(\theta\in[0,\pi]\)</span>），即</p>
+<div class="arithmatex">\[
+n\theta = \frac{(2k-1)\pi}{2}, \qquad \theta_k = \frac{(2k-1)\pi}{2n} \in (0,\pi), \qquad k = 1, 2, \dots, n.
+\]</div>
+<p>因 <span class="arithmatex">\(\cos\theta\)</span> 在 <span class="arithmatex">\([0,\pi]\)</span> 上严格递减，对应的 <span class="arithmatex">\(x_k = \cos\theta_k \in (-1,1)\)</span> 互不相同。由于 <span class="arithmatex">\(T_n\)</span> 是 <span class="arithmatex">\(n\)</span> 次多项式，这 <span class="arithmatex">\(n\)</span> 个互异实根必为 <span class="arithmatex">\(T_n\)</span> 的全部零点且每个均为单根。</p>
+</li>
+<li>
+<p><strong>极值点与交错性</strong>：由 <span class="arithmatex">\(\lvert\cos(n\theta)\rvert \le 1\)</span> 知 <span class="arithmatex">\(\max_{x\in[-1,1]}\lvert T_n(x)\rvert \le 1\)</span>。当 <span class="arithmatex">\(n\ge 1\)</span> 时，取 <span class="arithmatex">\(\theta_k = \frac{k\pi}{n}\in[0,\pi]\)</span>（<span class="arithmatex">\(k=0,1,\dots,n\)</span>），则 <span class="arithmatex">\(t_k = \cos\frac{k\pi}{n}\)</span> 满足 <span class="arithmatex">\(1 = t_0 &gt; t_1 &gt; \dots &gt; t_n = -1\)</span>，且</p>
+<div class="arithmatex">\[
+T_n(t_k) = \cos(k\pi) = (-1)^k, \qquad k = 0, 1, \dots, n.
+\]</div>
+<p>故 <span class="arithmatex">\(\lVert T_n\rVert_\infty = 1\)</span>，且按增序排列 <span class="arithmatex">\(s_j = t_{n-j} = \cos\frac{(n-j)\pi}{n}\)</span> 有 <span class="arithmatex">\(T_n(s_j) = (-1)^{n-j} = (-1)^n (-1)^j\)</span>（<span class="arithmatex">\(j=0,1,\dots,n\)</span>），构成 <span class="arithmatex">\(n+1\)</span> 个交错极值点。</p>
+</li>
+<li>
+<p><strong>带权正交性</strong>：作变量代换 <span class="arithmatex">\(x = \cos\theta\)</span>（<span class="arithmatex">\(\theta\in[0,\pi]\)</span>），则 <span class="arithmatex">\(dx = -\sin\theta\,d\theta\)</span>，<span class="arithmatex">\(\sqrt{1-x^2} = \sin\theta \ge 0\)</span>，于是</p>
+<div class="arithmatex">\[
+\int_{-1}^{1} \frac{T_m(x) T_n(x)}{\sqrt{1-x^2}}\,dx = \int_0^\pi \cos(m\theta)\cos(n\theta)\,d\theta = \frac{1}{2}\int_0^\pi \bigl[\cos((m+n)\theta) + \cos((m-n)\theta)\bigr]\,d\theta.
+\]</div>
+<p>分三种情形积分（注意对任意非零整数 <span class="arithmatex">\(r\)</span>，有 <span class="arithmatex">\(\int_0^\pi \cos(r\theta)\,d\theta = \left.\frac{\sin(r\theta)}{r}\right|_0^\pi = 0\)</span>）：
+- 当 <span class="arithmatex">\(m\neq n\)</span> 时，<span class="arithmatex">\(m+n\neq 0\)</span> 且 <span class="arithmatex">\(m-n\neq 0\)</span>，积分值为 <span class="arithmatex">\(0\)</span>；
+- 当 <span class="arithmatex">\(m=n=0\)</span> 时，积分值为 <span class="arithmatex">\(\frac{1}{2}\int_0^\pi (1+1)\,d\theta = \pi\)</span>；
+- 当 <span class="arithmatex">\(m=n\ge 1\)</span> 时，<span class="arithmatex">\(m+n=2n\neq 0\)</span> 且 <span class="arithmatex">\(m-n=0\)</span>，积分值为 <span class="arithmatex">\(\frac{1}{2}\int_0^\pi (0+1)\,d\theta = \frac{\pi}{2}\)</span>。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ol>
+<hr />
+<h3 id="46-35">4.6 最小零偏差定理的证明（定理 3.5）</h3>
+<p>设 <span class="arithmatex">\(n\ge 1\)</span>。由定理 3.4 第 2 条，<span class="arithmatex">\(T_n(x)\)</span> 的首项系数为 <span class="arithmatex">\(2^{n-1}\)</span>，因此 <span class="arithmatex">\(\widetilde{T}_n(x) = 2^{1-n} T_n(x)\)</span> 是首项系数为 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(n\)</span> 次多项式，即 <span class="arithmatex">\(\widetilde{T}_n\in\mathcal{P}_n^{(1)}\)</span>。由此可将其写成</p>
+<div class="arithmatex">\[
+\widetilde{T}_n(x) = x^n - p^*(x), \qquad p^*(x) = x^n - 2^{1-n} T_n(x) \in \mathcal{P}_{n-1}.
+\]</div>
+<p>任意 <span class="arithmatex">\(p\in\mathcal{P}_n^{(1)}\)</span> 均可唯一地写为 <span class="arithmatex">\(p(x) = x^n - q(x)\)</span>，其中 <span class="arithmatex">\(q\in\mathcal{P}_{n-1}\)</span>。因此</p>
+<div class="arithmatex">\[
+\min_{p \in \mathcal{P}_n^{(1)}} \lVert p \rVert_\infty = \min_{q \in \mathcal{P}_{n-1}} \lVert x^n - q \rVert_\infty = E_{n-1}(x^n).
+\]</div>
+<p>由定理 3.4 第 5 条，误差函数 <span class="arithmatex">\(r(x) = x^n - p^*(x) = \widetilde{T}_n(x)\)</span> 在 <span class="arithmatex">\([-1,1]\)</span> 上的一致范数为</p>
+<div class="arithmatex">\[
+\lVert \widetilde{T}_n \rVert_\infty = 2^{1-n} \lVert T_n \rVert_\infty = 2^{1-n},
+\]</div>
+<p>并且在严格递增的 <span class="arithmatex">\(n+1 = (n-1) + 2\)</span> 个点 <span class="arithmatex">\(s_j = \cos\frac{(n-j)\pi}{n}\)</span>（<span class="arithmatex">\(j=0,1,\dots,n\)</span>）处满足</p>
+<div class="arithmatex">\[
+r(s_j) = 2^{1-n} T_n(s_j) = (-1)^j (-1)^n \cdot 2^{1-n} = (-1)^j \sigma \lVert r \rVert_\infty \qquad (\sigma = (-1)^n).
+\]</div>
+<p>因此 <span class="arithmatex">\(\{s_0, s_1, \dots, s_n\}\)</span> 构成 <span class="arithmatex">\(r = x^n - p^*\)</span> 的含 <span class="arithmatex">\((n-1)+2\)</span> 个点的交错点组。由定理 3.3（对次数 <span class="arithmatex">\(n-1\)</span> 与函数 <span class="arithmatex">\(f(x)=x^n\)</span> 应用），<span class="arithmatex">\(p^*\)</span> 是 <span class="arithmatex">\(x^n\)</span> 在 <span class="arithmatex">\(\mathcal{P}_{n-1}\)</span> 中的唯一最佳一致逼近多项式，等价地，<span class="arithmatex">\(\widetilde{T}_n(x) = 2^{1-n} T_n(x)\)</span> 是 <span class="arithmatex">\(\mathcal{P}_n^{(1)}\)</span> 中唯一使一致范数最小的多项式，且</p>
+<div class="arithmatex">\[
+\min_{p \in \mathcal{P}_n^{(1)}} \max_{-1 \le x \le 1} \lvert p(x) \rvert = \lVert \widetilde{T}_n \rVert_\infty = 2^{1-n}.
+\]</div>
+<p><em>（独立直接核验：亦可直接用定理 3.2 对 <span class="arithmatex">\(r=\widetilde{T}_n\)</span> 得 <span class="arithmatex">\(E_{n-1}(x^n)\ge 2^{1-n}\)</span>；若某 <span class="arithmatex">\(p\in\mathcal{P}_n^{(1)}\)</span> 满足 <span class="arithmatex">\(\lVert p\rVert_\infty \le 2^{1-n}\)</span> 且 <span class="arithmatex">\(p\neq\widetilde{T}_n\)</span>，则 <span class="arithmatex">\(h=\widetilde{T}_n - p\in\mathcal{P}_{n-1}\)</span> 满足 <span class="arithmatex">\((-1)^{n-j} h(s_j) \ge 0\)</span>，即在 <span class="arithmatex">\(n+1\)</span> 点弱交替，计重数分析可知其不可能——不过利用定理 3.3 直接推出存在唯一性最为简洁。）</em> <span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="47-chebyshev-36">4.7 Chebyshev 插值节点极小化定理的证明（定理 3.6）</h3>
+<ol>
+<li>
+<p><strong>标准区间 <span class="arithmatex">\([-1,1]\)</span></strong>：对任意 <span class="arithmatex">\(n+1\)</span> 个互异节点 <span class="arithmatex">\(x_0,\dots,x_n\in[-1,1]\)</span>，节点多项式 <span class="arithmatex">\(\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)\)</span> 属于 <span class="arithmatex">\(\mathcal{P}_{n+1}^{(1)}\)</span>（因 <span class="arithmatex">\(n+1\ge 1\)</span>）。由定理 3.5（将阶数替换为 <span class="arithmatex">\(n+1\)</span>），有</p>
+<div class="arithmatex">\[
+\max_{x \in [-1,1]} \lvert \omega_{n+1}(x) \rvert \ge \min_{p \in \mathcal{P}_{n+1}^{(1)}} \max_{x \in [-1,1]} \lvert p(x) \rvert = 2^{1-(n+1)} = 2^{-n},
+\]</div>
+<p>且等号唯一地在 <span class="arithmatex">\(\omega_{n+1}(x) = \widetilde{T}_{n+1}(x) = 2^{-n} T_{n+1}(x)\)</span> 时取得。由定理 3.4 第 4 条，<span class="arithmatex">\(T_{n+1}(x)\)</span> 恰有 <span class="arithmatex">\(n+1\)</span> 个互异实零点 <span class="arithmatex">\(x_k = \cos\frac{(2k+1)\pi}{2(n+1)}\)</span>（<span class="arithmatex">\(k=0,1,\dots,n\)</span>，对应原索引 <span class="arithmatex">\(k'=k+1\)</span>），它们全部落在 <span class="arithmatex">\((-1,1)\)</span> 内。因此取这些点为插值节点即唯一使 <span class="arithmatex">\(\lVert\omega_{n+1}\rVert_\infty\)</span> 达到最小值 <span class="arithmatex">\(2^{-n}\)</span>。</p>
+</li>
+<li>
+<p><strong>一般有限区间 <span class="arithmatex">\([a,b]\)</span></strong>：作仿射变换 <span class="arithmatex">\(x = \frac{a+b}{2} + \frac{b-a}{2} t\)</span>（<span class="arithmatex">\(t\in[-1,1]\)</span>），并记 <span class="arithmatex">\(t_k = \frac{2x_k - (a+b)}{b-a} \in [-1,1]\)</span>。则</p>
+<div class="arithmatex">\[
+\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k) = \left(\frac{b-a}{2}\right)^{n+1} \prod_{k=0}^n (t - t_k).
+\]</div>
+<p>对 <span class="arithmatex">\([-1,1]\)</span> 上的 <span class="arithmatex">\(\prod_{k=0}^n(t-t_k)\)</span> 应用第 1 条，得</p>
+<div class="arithmatex">\[
+\max_{x \in [a,b]} \lvert \omega_{n+1}(x) \rvert = \left(\frac{b-a}{2}\right)^{n+1} \max_{t \in [-1,1]} \left\lvert \prod_{k=0}^n (t - t_k) \right\rvert \ge \left(\frac{b-a}{2}\right)^{n+1} \cdot 2^{-n} = \frac{(b-a)^{n+1}}{2^{2n+1}},
+\]</div>
+<p>等号当且仅当 <span class="arithmatex">\(t_k = \cos\frac{(2k+1)\pi}{2(n+1)}\)</span>，即 <span class="arithmatex">\(x_k = \frac{a+b}{2} + \frac{b-a}{2}\cos\frac{(2k+1)\pi}{2(n+1)}\)</span>（<span class="arithmatex">\(k=0,1,\dots,n\)</span>）时取得。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">理论讨论：对任意复杂连续函数，能否通过选取插值节点使多项式插值误差任意小？</p>
+<p>结合<strong>第二章定理 2.2</strong>（Lagrange 插值余项定理），若 <span class="arithmatex">\(f\in C^{n+1}[a,b]\)</span>，则在取 Chebyshev 节点后插值误差上界为</p>
+<div class="arithmatex">\[
+\lvert f(x) - L_n(x) \rvert = \left\lvert \frac{f^{(n+1)}(\xi_x)}{(n+1)!} \omega_{n+1}(x) \right\rvert \le \frac{M_{n+1}}{(n+1)!} \cdot \frac{(b-a)^{n+1}}{2^{2n+1}}, \qquad M_{n+1} = \max_{t \in [a,b]} \lvert f^{(n+1)}(t) \rvert.
+\]</div>
+<p>这里必须区分两件事：</p>
+<ul>
+<li><strong>Chebyshev 节点极大改善了几何因子</strong>：它把等距节点在区间端点附近的剧烈放大（Runge 现象）压到了理论最小值 <span class="arithmatex">\(\frac{(b-a)^{n+1}}{2^{2n+1}}\)</span>，因此对解析函数（如 <span class="arithmatex">\(f(x)=\frac{1}{1+x^2}\)</span> 或 <span class="arithmatex">\(\sin x\)</span>），Chebyshev 节点插值往往指数收敛。</li>
+<li><strong>但仅靠选节点无法保证对任意复杂连续函数都任意精确</strong>：<ol>
+<li>若 <span class="arithmatex">\(f\in C[a,b]\)</span> 甚至不够光滑（不存在高阶导数），第二章定理 2.2 的余项界根本不适用；更深刻地，Faber 定理指出，对<strong>任意预先给定的</strong>三角节点列，总存在某个 <span class="arithmatex">\(f\in C[a,b]\)</span> 使其 Lagrange 插值序列不能一致收敛于 <span class="arithmatex">\(f\)</span>（虽然对每个固定的 <span class="arithmatex">\(f\in C[a,b]\)</span>，由定理 3.1 与 Chebyshev 交错点的存在性确实总存在依赖于 <span class="arithmatex">\(f\)</span> 的特殊插值节点列，使插值多项式就是最佳一致逼近多项式从而一致收敛，但这些节点无法在不知道 <span class="arithmatex">\(f\)</span> 时统一选出）。</li>
+<li>即使 <span class="arithmatex">\(f\in C^\infty[a,b]\)</span>，误差上界仍乘以 <span class="arithmatex">\(M_{n+1}/(n+1)!\)</span>。若高阶导数随 <span class="arithmatex">\(n\)</span> 增长过快（快于 <span class="arithmatex">\(2^{2n+1}(n+1)!/(b-a)^{n+1}\)</span>），则即使取了最优的 Chebyshev 节点，上述余项上界仍可能不趋于零。</li>
+</ol>
+</li>
+</ul>
+<p>因此，实际计算中面对低光滑度或高阶导数剧烈增长的函数时，不应盲目提高全局插值次数，而应改用第二章中的分段低次插值、分段三次 Hermite 插值或三次样条插值，或采用本章下文的正交逼近与最小二乘拟合。</p>
+</div>
+<hr />
+<h3 id="48-37">4.8 内积空间最佳逼近定理的证明（定理 3.7）</h3>
+<ol>
+<li>
+<p><strong>正交充要条件</strong>：设 <span class="arithmatex">\(m^*\in M\)</span>。对任意 <span class="arithmatex">\(m\in M\)</span>，令 <span class="arithmatex">\(w = m^* - m \in M\)</span>，则</p>
+<div class="arithmatex">\[
+\lVert f - m \rVert^2 = \lVert (f - m^*) + w \rVert^2 = \lVert f - m^* \rVert^2 + 2(f - m^*, w) + \lVert w \rVert^2.
+\]</div>
+<ul>
+<li><em>充分性</em>：若 <span class="arithmatex">\((f-m^*, w) = 0\)</span> 对一切 <span class="arithmatex">\(w\in M\)</span> 成立，则上式化为 <span class="arithmatex">\(\lVert f-m\rVert^2 = \lVert f-m^*\rVert^2 + \lVert m^*-m\rVert^2 \ge \lVert f-m^*\rVert^2\)</span>，故 <span class="arithmatex">\(m^*\)</span> 是最佳逼近元。</li>
+<li>
+<p><em>必要性</em>：设 <span class="arithmatex">\(m^*\)</span> 是最佳逼近元。任取 <span class="arithmatex">\(w\in M\)</span> 及 <span class="arithmatex">\(t\in\mathbb{R}\)</span>，因 <span class="arithmatex">\(m^* + tw \in M\)</span>，函数 <span class="arithmatex">\(\psi(t) = \lVert f - (m^*+tw)\rVert^2 = \lVert f-m^*\rVert^2 - 2t(f-m^*,w) + t^2\lVert w\rVert^2\)</span> 在 <span class="arithmatex">\(t=0\)</span> 处取得最小值。因此其导数满足</p>
+<div class="arithmatex">\[
+\psi'(0) = -2(f - m^*, w) = 0 \implies (f - m^*, w) = 0.
+\]</div>
+</li>
+</ul>
+<p>最后，因 <span class="arithmatex">\(M = \mathrm{span}\{m_1,\dots,m_n\}\)</span>，由内积关于第二变量的线性性，<span class="arithmatex">\((f-m^*, m) = 0\)</span> 对所有 <span class="arithmatex">\(m\in M\)</span> 成立，当且仅当 <span class="arithmatex">\((f-m^*, m_i) = 0\)</span> 对所有 <span class="arithmatex">\(i=1,\dots,n\)</span> 成立。</p>
+</li>
+<li>
+<p><strong>存在唯一性与法方程组</strong>：把 <span class="arithmatex">\(m^*\in M\)</span> 唯一表示为 <span class="arithmatex">\(m^* = \sum_{j=1}^n a_j^* m_j\)</span>，代入 <span class="arithmatex">\((f - m^*, m_i) = 0\)</span> 得</p>
+<div class="arithmatex">\[
+\sum_{j=1}^n (m_j, m_i) a_j^* = (f, m_i), \qquad i = 1, 2, \dots, n.
+\]</div>
+<p>由实内积对称性 <span class="arithmatex">\((m_j, m_i) = (m_i, m_j)\)</span>，记矩阵 <span class="arithmatex">\(G = \bigl((m_i,m_j)\bigr)_{i,j=1}^n\)</span>，右端向量 <span class="arithmatex">\(d = \bigl((f,m_1),\dots,(f,m_n)\bigr)^T\)</span>，即法方程组 <span class="arithmatex">\(G a^* = d\)</span>。</p>
+<p>验证 <span class="arithmatex">\(G\)</span> 对称正定：显然 <span class="arithmatex">\(G^T = G\)</span>；对任意非零向量 <span class="arithmatex">\(c=(c_1,\dots,c_n)^T\in\mathbb{R}^n\)</span>，</p>
+<div class="arithmatex">\[
+c^T G c = \sum_{i=1}^n \sum_{j=1}^n c_i c_j (m_i, m_j) = \left(\sum_{i=1}^n c_i m_i, \sum_{j=1}^n c_j m_j\right) = \left\lVert \sum_{i=1}^n c_i m_i \right\rVert^2.
+\]</div>
+<p>因为 <span class="arithmatex">\(\{m_1,\dots,m_n\}\)</span> 线性无关且 <span class="arithmatex">\(c\neq 0\)</span>，必有 <span class="arithmatex">\(\sum_{i=1}^n c_i m_i \neq 0\)</span>，由内积正定性得 <span class="arithmatex">\(c^T G c &gt; 0\)</span>。故 Gram 矩阵 <span class="arithmatex">\(G\)</span> 对称正定，必然非奇异（可逆），因此法方程组存在唯一解 <span class="arithmatex">\(a^* = G^{-1} d\)</span>，对应唯一满足正交条件的 <span class="arithmatex">\(m^*\in M\)</span>。由第 1 条，<span class="arithmatex">\(m^*\)</span> 即为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(M\)</span> 中的唯一最佳逼近元。</p>
+</li>
+<li>
+<p><strong>最小误差平方公式</strong>：利用 <span class="arithmatex">\((f-m^*, m^*) = 0\)</span>（因 <span class="arithmatex">\(m^*\in M\)</span>），有</p>
+<div class="arithmatex">\[
+(f, m^*) = (f - m^*, m^*) + (m^*, m^*) = \lVert m^* \rVert^2,
+\]</div>
+<p>从而</p>
+<div class="arithmatex">\[
+E^2(f) = \lVert f - m^* \rVert^2 = (f - m^*, f - m^*) = (f - m^*, f) - (f - m^*, m^*) = (f, f) - (f, m^*) = \lVert f \rVert^2 - \lVert m^* \rVert^2.
+\]</div>
+</li>
+</ol>
+<p><em>两类具体情形的统一写法</em>：</p>
+<ul>
+<li>
+<p><strong>连续带权空间 <span class="arithmatex">\(L_\rho^2[a,b]\)</span></strong>：取幂基 <span class="arithmatex">\(m_j(x) = x^{j-1}\)</span>（<span class="arithmatex">\(j=1,\dots,n+1\)</span>）。若 <span class="arithmatex">\(\sum_{j=0}^n c_j x^j = 0\)</span> 在 <span class="arithmatex">\(L_\rho^2[a,b]\)</span> 中，则 <span class="arithmatex">\(\int_a^b \rho(x)\bigl(\sum_{j=0}^n c_j x^j\bigr)^2 dx = 0\)</span>；因 <span class="arithmatex">\(\rho\)</span> 为可容许权函数且非零多项式至多有 <span class="arithmatex">\(n\)</span> 个零点，必有 <span class="arithmatex">\(c_0=\dots=c_n=0\)</span>，故 <span class="arithmatex">\(\{1,x,\dots,x^n\}\)</span> 在 <span class="arithmatex">\(L_\rho^2[a,b]\)</span> 中线性无关。法方程组为</p>
+<div class="arithmatex">\[
+\sum_{j=0}^n \left(\int_a^b \rho(x) x^{i+j}\,dx\right) a_j^* = \int_a^b \rho(x) f(x) x^i\,dx, \qquad i = 0, 1, \dots, n.
+\]</div>
+</li>
+<li>
+<p><strong>离散加权最小二乘法</strong>：记设计矩阵 <span class="arithmatex">\(A = (X_1, \dots, X_l) \in \mathbb{R}^{N\times l}\)</span>（其中 <span class="arithmatex">\(X_j = (\varphi_j(x_1),\dots,\varphi_j(x_N))^T\)</span> 线性无关，即 <span class="arithmatex">\(\mathrm{rank}\,A = l\)</span>），权矩阵 <span class="arithmatex">\(W = \mathrm{diag}(w_1,\dots,w_N)\)</span>（<span class="arithmatex">\(w_i&gt;0\)</span>）。则 Gram 矩阵 <span class="arithmatex">\(G = A^T W A\)</span> 对称正定，法方程组为</p>
+<div class="arithmatex">\[
+\sum_{j=1}^l (X_i, X_j) c_j^* = (y, X_i), \qquad i = 1, \dots, l \qquad \Longleftrightarrow \qquad A^T W A c^* = A^T W y.
+\]</div>
+</li>
+</ul>
+<p><span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="49-fourier-bessel-38">4.9 广义 Fourier 展开与 Bessel 不等式的证明（定理 3.8）</h3>
+<ol>
+<li>
+<p>因 <span class="arithmatex">\(\{m_1,\dots,m_n\}\)</span> 两两正交且非零，Gram 矩阵为对角阵</p>
+<div class="arithmatex">\[
+G = \mathrm{diag}\bigl((m_1,m_1), (m_2,m_2), \dots, (m_n,m_n)\bigr),
+\]</div>
+<p>其对角元均严格为正。由定理 3.7 第 2 条，法方程组退化为 <span class="arithmatex">\(n\)</span> 个互不耦合的标量方程 <span class="arithmatex">\((m_j, m_j) c_j^* = (f, m_j)\)</span>，直接解得</p>
+<div class="arithmatex">\[
+c_j^* = \frac{(f, m_j)}{(m_j, m_j)}, \qquad j = 1, 2, \dots, n,
+\]</div>
+<p>故最佳逼近元为 <span class="arithmatex">\(S_n = \sum_{j=1}^n c_j^* m_j\)</span>。</p>
+</li>
+<li>
+<p>计算 <span class="arithmatex">\(\lVert S_n\rVert^2\)</span>：利用两两正交性 <span class="arithmatex">\((m_i,m_j)=0\)</span>（<span class="arithmatex">\(i\neq j\)</span>），</p>
+<div class="arithmatex">\[
+\lVert S_n \rVert^2 = \left(\sum_{i=1}^n c_i^* m_i, \sum_{j=1}^n c_j^* m_j\right) = \sum_{j=1}^n (c_j^*)^2 (m_j, m_j) = \sum_{j=1}^n (c_j^*)^2 \lVert m_j \rVert^2.
+\]</div>
+<p>代入定理 3.7 第 3 条的误差平方公式即得</p>
+<div class="arithmatex">\[
+0 \le \lVert f - S_n \rVert^2 = \lVert f \rVert^2 - \lVert S_n \rVert^2 = \lVert f \rVert^2 - \sum_{j=1}^n (c_j^*)^2 \lVert m_j \rVert^2.
+\]</div>
+<p>移项便得到有限 Bessel 不等式 <span class="arithmatex">\(\sum_{j=1}^n (c_j^*)^2 \lVert m_j\rVert^2 \le \lVert f\rVert^2\)</span>。</p>
+</li>
+<li>
+<p>对无穷正交列 <span class="arithmatex">\(\{m_j\}_{j=1}^\infty\)</span>，正项级数的部分和 <span class="arithmatex">\(B_n = \sum_{j=1}^n (c_j^*)^2 \lVert m_j\rVert^2\)</span> 单调不减且有上界 <span class="arithmatex">\(\lVert f\rVert^2\)</span>，故极限 <span class="arithmatex">\(\sum_{j=1}^\infty (c_j^*)^2 \lVert m_j\rVert^2 = \lim_{n\to\infty} B_n\)</span> 存在且满足 <span class="arithmatex">\(\le \lVert f\rVert^2\)</span>。又由等式 <span class="arithmatex">\(\lVert f - S_n\rVert^2 = \lVert f\rVert^2 - B_n\)</span> 两边同时取 <span class="arithmatex">\(n\to\infty\)</span> 的极限，得</p>
+<div class="arithmatex">\[
+\lim_{n\to\infty} \lVert f - S_n \rVert^2 = \lVert f \rVert^2 - \sum_{j=1}^\infty (c_j^*)^2 \lVert m_j \rVert^2.
+\]</div>
+<p>因此 <span class="arithmatex">\(\lim_{n\to\infty}\lVert f - S_n\rVert = 0\)</span> 当且仅当 <span class="arithmatex">\(\sum_{j=1}^\infty (c_j^*)^2 \lVert m_j\rVert^2 = \lVert f\rVert^2\)</span>。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ol>
+<p><em>应用速查：常用经典带权正交多项式系</em></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>区间 <span class="arithmatex">\([a,b]\)</span></th>
+<th>权函数 <span class="arithmatex">\(\rho(x)\)</span></th>
+<th>表达式 / 定义</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legendre 多项式 <span class="arithmatex">\(P_n(x)\)</span></td>
+<td><span class="arithmatex">\([-1,1]\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(\frac{1}{2^n n!}\frac{d^n}{dx^n}\bigl[(x^2-1)^n\bigr]\)</span></td>
+<td><span class="arithmatex">\((P_n,P_n)=\frac{2}{2n+1}\)</span></td>
+</tr>
+<tr>
+<td>第一类 Chebyshev 多项式 <span class="arithmatex">\(T_n(x)\)</span></td>
+<td><span class="arithmatex">\([-1,1]\)</span></td>
+<td><span class="arithmatex">\((1-x^2)^{-1/2}\)</span></td>
+<td><span class="arithmatex">\(\cos(n\arccos x)\)</span></td>
+<td>展开式 <span class="arithmatex">\(S_n=\frac{a_0}{2}T_0+\sum_{j=1}^n a_j T_j\)</span>，<span class="arithmatex">\(a_j=\frac{2}{\pi}\int_{-1}^1\frac{f(x)T_j(x)}{\sqrt{1-x^2}}\,dx\)</span></td>
+</tr>
+<tr>
+<td>第二类 Chebyshev 多项式 <span class="arithmatex">\(U_n(x)\)</span></td>
+<td><span class="arithmatex">\([-1,1]\)</span></td>
+<td><span class="arithmatex">\((1-x^2)^{1/2}\)</span></td>
+<td><span class="arithmatex">\(\frac{\sin((n+1)\arccos x)}{\sqrt{1-x^2}}\)</span></td>
+<td><span class="arithmatex">\((U_n,U_n)=\frac{\pi}{2}\)</span></td>
+</tr>
+<tr>
+<td>Laguerre 多项式 <span class="arithmatex">\(L_n(x)\)</span></td>
+<td><span class="arithmatex">\([0,+\infty)\)</span></td>
+<td><span class="arithmatex">\(e^{-x}\)</span></td>
+<td><span class="arithmatex">\(e^x\frac{d^n}{dx^n}(x^n e^{-x})\)</span></td>
+<td>无穷区间指数权</td>
+</tr>
+<tr>
+<td>Hermite 多项式 <span class="arithmatex">\(H_n(x)\)</span></td>
+<td><span class="arithmatex">\((-\infty,+\infty)\)</span></td>
+<td><span class="arithmatex">\(e^{-x^2}\)</span></td>
+<td><span class="arithmatex">\((-1)^n e^{x^2}\frac{d^n}{dx^n}(e^{-x^2})\)</span></td>
+<td>全实轴高斯权</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="410-39">4.10 一般带权正交多项式三项递推的证明（定理 3.9）</h3>
+<ol>
+<li>
+<p><strong>存在唯一性</strong>：由于 <span class="arithmatex">\(\rho\)</span> 为可容许权函数，多项式幂基 <span class="arithmatex">\(\{1, x, x^2, \dots\}\)</span> 在 <span class="arithmatex">\(L_\rho^2[a,b]\)</span> 中线性无关（任何非零多项式只有有限个零点，其平方与 <span class="arithmatex">\(\rho\)</span> 的积分必严格为正）。对 <span class="arithmatex">\(\{1, x, \dots, x^k\}\)</span> 施行<strong>不作单位化的 Gram–Schmidt 正交化</strong>：</p>
+<div class="arithmatex">\[
+g_0^*(x) = 1, \qquad g_k^*(x) = x^k - \sum_{j=0}^{k-1} \frac{(x^k, g_j^*)}{(g_j^*, g_j^*)} g_j^*(x) \quad (k \ge 1).
+\]</div>
+<p>因 <span class="arithmatex">\(\deg g_j^* = j \le k-1\)</span>，故 <span class="arithmatex">\(g_k^*\)</span> 仍是首 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(k\)</span> 次多项式；由线性无关性知 <span class="arithmatex">\(g_k^*\neq 0\)</span>，故 <span class="arithmatex">\((g_k^*,g_k^*)&gt;0\)</span>，递推分母恒不为零；且对任意 <span class="arithmatex">\(0\le i\le k-1\)</span> 有 <span class="arithmatex">\((g_k^*, g_i^*) = 0\)</span>。这证明 <span class="arithmatex">\(\{g_k^*\}\)</span> 存在。</p>
+<p>再证唯一性与成比例性：设任意 <span class="arithmatex">\(k\)</span> 次多项式 <span class="arithmatex">\(g_k\)</span>（首项系数为 <span class="arithmatex">\(c_k\neq 0\)</span>）满足与 <span class="arithmatex">\(\mathcal{P}_{k-1}\)</span> 正交。考虑 <span class="arithmatex">\(h = g_k - c_k g_k^*\)</span>，其 <span class="arithmatex">\(k\)</span> 次项相互抵消，故 <span class="arithmatex">\(h\in\mathcal{P}_{k-1}\)</span>。同时 <span class="arithmatex">\(h\)</span> 与 <span class="arithmatex">\(\mathcal{P}_{k-1}\)</span> 中所有多项式正交（因 <span class="arithmatex">\(g_k\)</span> 与 <span class="arithmatex">\(g_k^*\)</span> 均然），特别地 <span class="arithmatex">\((h, h) = 0\)</span>，从而 <span class="arithmatex">\(h \equiv 0\)</span>，即 <span class="arithmatex">\(g_k = c_k g_k^*\)</span>。当 <span class="arithmatex">\(c_k=1\)</span> 时即得首 <span class="arithmatex">\(1\)</span> 正交多项式 <span class="arithmatex">\(g_k^*\)</span> 唯一。</p>
+</li>
+<li>
+<p><strong>三项递推关系</strong>：</p>
+<ul>
+<li>当 <span class="arithmatex">\(k=0\)</span> 时，设 <span class="arithmatex">\(g_1^*(x) = x - \alpha_0\)</span>（因 <span class="arithmatex">\(g_1^*\)</span> 首 <span class="arithmatex">\(1\)</span> 且为一次）。由 <span class="arithmatex">\((g_1^*, g_0^*) = 0\)</span> 得 <span class="arithmatex">\((x g_0^*, g_0^*) - \alpha_0 (g_0^*, g_0^*) = 0\)</span>，故 <span class="arithmatex">\(\alpha_0 = \frac{(xg_0^*,g_0^*)}{(g_0^*,g_0^*)}\)</span>。</li>
+<li>
+<p>当 <span class="arithmatex">\(k\ge 1\)</span> 时，由于 <span class="arithmatex">\(g_k^*\)</span> 与 <span class="arithmatex">\(g_{k+1}^*\)</span> 均为首 <span class="arithmatex">\(1\)</span> 多项式，且 <span class="arithmatex">\(x g_k^*\)</span> 也是首 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(k+1\)</span> 次多项式，它们的差</p>
+<div class="arithmatex">\[
+h_k(x) = g_{k+1}^*(x) - x g_k^*(x)
+\]</div>
+<p>的 <span class="arithmatex">\(x^{k+1}\)</span> 项相消，故 <span class="arithmatex">\(h_k \in \mathcal{P}_k\)</span>。因为 <span class="arithmatex">\(\{g_0^*, g_1^*, \dots, g_k^*\}\)</span> 是 <span class="arithmatex">\(\mathcal{P}_k\)</span> 的一组正交基，可将 <span class="arithmatex">\(h_k\)</span> 唯一展开为</p>
+<div class="arithmatex">\[
+g_{k+1}^*(x) - x g_k^*(x) = \sum_{j=0}^k c_j g_j^*(x), \qquad c_j = \frac{(g_{k+1}^* - x g_k^*, g_j^*)}{(g_j^*, g_j^*)}.
+\]</div>
+<p>利用 <span class="arithmatex">\((g_{k+1}^*, g_j^*) = 0\)</span>（因 <span class="arithmatex">\(j \le k\)</span>）以及带权内积的乘法自伴性</p>
+<div class="arithmatex">\[
+(x g_k^*, g_j^*) = \int_a^b \rho(x) x g_k^*(x) g_j^*(x)\,dx = \int_a^b \rho(x) g_k^*(x) \bigl(x g_j^*(x)\bigr)\,dx = (g_k^*, x g_j^*),
+\]</div>
+<p>得</p>
+<div class="arithmatex">\[
+c_j = -\frac{(g_k^*, x g_j^*)}{(g_j^*, g_j^*)}.
+\]</div>
+<p>分别讨论指标 <span class="arithmatex">\(j\)</span>：</p>
+<ul>
+<li>当 <span class="arithmatex">\(0 \le j \le k-2\)</span> 时，<span class="arithmatex">\(\deg(x g_j^*) = j + 1 \le k - 1\)</span>，故 <span class="arithmatex">\(x g_j^* \in \mathcal{P}_{k-1}\)</span>。由 <span class="arithmatex">\(g_k^*\)</span> 与 <span class="arithmatex">\(\mathcal{P}_{k-1}\)</span> 正交得 <span class="arithmatex">\((g_k^*, x g_j^*) = 0\)</span>，于是 <span class="arithmatex">\(c_j = 0\)</span>；</li>
+<li>
+<p>当 <span class="arithmatex">\(j = k-1\)</span> 时，<span class="arithmatex">\(x g_{k-1}^* - g_k^* \in \mathcal{P}_{k-1}\)</span>（因二者均为首 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(k\)</span> 次多项式），由正交性得 <span class="arithmatex">\((g_k^*, x g_{k-1}^*) = (g_k^*, g_k^*) + (g_k^*, x g_{k-1}^* - g_k^*) = (g_k^*, g_k^*)\)</span>，因此</p>
+<div class="arithmatex">\[
+c_{k-1} = -\frac{(x g_k^*, g_{k-1}^*)}{(g_{k-1}^*, g_{k-1}^*)} = -\frac{(g_k^*, g_k^*)}{(g_{k-1}^*, g_{k-1}^*)} := -\beta_k,
+\]</div>
+<p>且因 <span class="arithmatex">\((g_k^*,g_k^*)&gt;0\)</span>、<span class="arithmatex">\((g_{k-1}^*,g_{k-1}^*)&gt;0\)</span>，必有 <span class="arithmatex">\(\beta_k &gt; 0\)</span>；
+        - 当 <span class="arithmatex">\(j = k\)</span> 时，</p>
+<div class="arithmatex">\[
+c_k = -\frac{(x g_k^*, g_k^*)}{(g_k^*, g_k^*)} := -\alpha_k.
+\]</div>
+</li>
+</ul>
+</li>
+</ul>
+<p>将以上系数代回展开式，即得</p>
+<div class="arithmatex">\[
+g_{k+1}^*(x) = (x - \alpha_k) g_k^*(x) - \beta_k g_{k-1}^*(x), \qquad k = 1, 2, \dots.
+\]</div>
+</li>
+</ol>
+<p><span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="411-310">4.11 正交多项式零点性质的证明（定理 3.10）</h3>
+<ol>
+<li>
+<p><strong>在 <span class="arithmatex">\((a,b)\)</span> 内有 <span class="arithmatex">\(k\)</span> 个互异实单根</strong>：设 <span class="arithmatex">\(k\ge 1\)</span>。首先，由 <span class="arithmatex">\((g_k^*, 1) = \int_a^b \rho(x) g_k^*(x)\,dx = 0\)</span> 及 <span class="arithmatex">\(\rho\)</span> 可容许且 <span class="arithmatex">\(g_k^*\not\equiv 0\)</span>，可知 <span class="arithmatex">\(g_k^*(x)\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 内不可能不变号，因此至少在 <span class="arithmatex">\((a,b)\)</span> 内有一个变号点（奇数重实根）。</p>
+<p>设 <span class="arithmatex">\(g_k^*(x)\)</span> 在开区间 <span class="arithmatex">\((a,b)\)</span> 内<strong>全部</strong>的变号点（即奇数重实根）为 <span class="arithmatex">\(t_1 &lt; t_2 &lt; \dots &lt; t_r\)</span>（其中 <span class="arithmatex">\(1 \le r \le k\)</span>）。构造辅助多项式</p>
+<div class="arithmatex">\[
+q(x) = \prod_{j=1}^r (x - t_j).
+\]</div>
+<p>用反证法：假设 <span class="arithmatex">\(r &lt; k\)</span>，则 <span class="arithmatex">\(\deg q = r \le k-1\)</span>，即 <span class="arithmatex">\(q\in\mathcal{P}_{k-1}\)</span>。由正交性必有</p>
+<div class="arithmatex">\[
+(g_k^*, q) = \int_a^b \rho(x) g_k^*(x) q(x)\,dx = 0.
+\]</div>
+<p>然而，考察乘积 <span class="arithmatex">\(g_k^*(x) q(x)\)</span> 在 <span class="arithmatex">\((a,b)\)</span> 上的符号：每个变号点 <span class="arithmatex">\(t_j\)</span> 在 <span class="arithmatex">\(g_k^*(x)\)</span> 中的重数是奇数，乘以 <span class="arithmatex">\((x-t_j)\)</span> 后重数变为偶数；<span class="arithmatex">\(g_k^*(x)\)</span> 的其余实根本来就是偶数重，共轭复根对应的二次不可约因式恒正。因此 <span class="arithmatex">\(g_k^*(x) q(x)\)</span> 在整个 <span class="arithmatex">\((a,b)\)</span> 上<strong>不变号</strong>（恒 <span class="arithmatex">\(\ge 0\)</span> 或恒 <span class="arithmatex">\(\le 0\)</span>），且只在其有限个实根处为零。由于 <span class="arithmatex">\(\rho\)</span> 是可容许权函数，可选取一个不含 <span class="arithmatex">\(g_k^*q\)</span> 零点的非退化闭子区间 <span class="arithmatex">\([c,d]\subset(a,b)\)</span>，其上 <span class="arithmatex">\(\lvert g_k^*(x)q(x)\rvert \ge m_0 &gt; 0\)</span> 且 <span class="arithmatex">\(\int_c^d \rho(x)\,dx &gt; 0\)</span>，故</p>
+<div class="arithmatex">\[
+\left\lvert \int_a^b \rho(x) g_k^*(x) q(x)\,dx \right\rvert = \int_a^b \rho(x) \lvert g_k^*(x) q(x) \rvert\,dx \ge m_0 \int_c^d \rho(x)\,dx &gt; 0,
+\]</div>
+<p>与 <span class="arithmatex">\((g_k^*, q) = 0\)</span> 矛盾！因此必有 <span class="arithmatex">\(r \ge k\)</span>。又因为 <span class="arithmatex">\(\deg g_k^* = k\)</span>，实根重数之和不超过 <span class="arithmatex">\(k\)</span>，所以 <span class="arithmatex">\(r = k\)</span>，且每个 <span class="arithmatex">\(t_j\)</span> 均为单根，全部严格位于 <span class="arithmatex">\((a,b)\)</span> 内。</p>
+</li>
+<li>
+<p><strong>相邻两阶零点严格交错</strong>：借助定理 3.9 的三项递推关系对 <span class="arithmatex">\(k\ge 1\)</span> 施数学归纳法。注意：由于 <span class="arithmatex">\(g_m^*(x)\)</span> 是首 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(m\)</span> 次多项式且全部 <span class="arithmatex">\(m\)</span> 个根均为 <span class="arithmatex">\((a,b)\)</span> 内的单根，故 <span class="arithmatex">\(\lim_{x\to+\infty} g_m^*(x) = +\infty\)</span>、<span class="arithmatex">\(\mathrm{sgn}\bigl(\lim_{x\to-\infty} g_m^*(x)\bigr) = (-1)^m\)</span>，且在 <span class="arithmatex">\(x\)</span> 趋于 <span class="arithmatex">\(b^-\)</span> 时 <span class="arithmatex">\(g_m^*(x)&gt;0\)</span>、趋于 <span class="arithmatex">\(a^+\)</span> 时 <span class="arithmatex">\(\mathrm{sgn}\,g_m^*(x) = (-1)^m\)</span>（当 <span class="arithmatex">\(a,b\)</span> 为有限端点时直接成立，因为端点与区间外均无零点；当 <span class="arithmatex">\(a=-\infty\)</span> 或 <span class="arithmatex">\(b=+\infty\)</span> 时按极限理解）。</p>
+<ul>
+<li>
+<p><strong>基例（<span class="arithmatex">\(k=1\)</span>）</strong>：<span class="arithmatex">\(g_1^*(x)=x-\alpha_0\)</span> 的唯一零点为 <span class="arithmatex">\(x_1=\alpha_0\in(a,b)\)</span>。由三项递推，</p>
+<div class="arithmatex">\[
+g_2^*(x_1) = (x_1 - \alpha_1) g_1^*(x_1) - \beta_1 g_0^*(x_1) = -\beta_1 \cdot 1 = -\beta_1 &lt; 0.
+\]</div>
+<p>而 <span class="arithmatex">\(g_2^*\)</span> 在 <span class="arithmatex">\(a^+\)</span> 与 <span class="arithmatex">\(b^-\)</span> 处均为正值（<span class="arithmatex">\((-1)^2 = +1\)</span>）。由介值定理，<span class="arithmatex">\(g_2^*\)</span> 在 <span class="arithmatex">\((a, x_1)\)</span> 与 <span class="arithmatex">\((x_1, b)\)</span> 内各至少有一个零点。由于 <span class="arithmatex">\(\deg g_2^* = 2\)</span>，这两个根即全部零点，故 <span class="arithmatex">\(a &lt; y_1 &lt; x_1 &lt; y_2 &lt; b\)</span>。</p>
+</li>
+<li>
+<p><strong>归纳步</strong>：设 <span class="arithmatex">\(k\ge 2\)</span>，且结论对 <span class="arithmatex">\(k-1\)</span> 成立，即 <span class="arithmatex">\(g_{k-1}^*\)</span> 的零点 <span class="arithmatex">\(z_1 &lt; \dots &lt; z_{k-1}\)</span> 与 <span class="arithmatex">\(g_k^*\)</span> 的零点 <span class="arithmatex">\(x_1 &lt; \dots &lt; x_k\)</span> 满足</p>
+<div class="arithmatex">\[
+a &lt; x_1 &lt; z_1 &lt; x_2 &lt; z_2 &lt; \dots &lt; x_{k-1} &lt; z_{k-1} &lt; x_k &lt; b.
+\]</div>
+<p>由于 <span class="arithmatex">\(g_{k-1}^*\)</span> 首 <span class="arithmatex">\(1\)</span> 且在 <span class="arithmatex">\(z_1,\dots,z_{k-1}\)</span> 处均为单根，它在 <span class="arithmatex">\((z_{k-1}, +\infty)\)</span> 上为正，每越过一个根号变一次。因 <span class="arithmatex">\(x_k &gt; z_{k-1}\)</span>，而 <span class="arithmatex">\(x_j \in (z_{j-1}, z_j)\)</span>（约定 <span class="arithmatex">\(z_0=a, z_k=b\)</span>），故</p>
+<div class="arithmatex">\[
+\mathrm{sgn}\,g_{k-1}^*(x_j) = (-1)^{k-j}, \qquad j = 1, 2, \dots, k.
+\]</div>
+<p>在 <span class="arithmatex">\(x_j\)</span> 处代入定理 3.9 的三项递推关系（利用 <span class="arithmatex">\(g_k^*(x_j)=0\)</span>），得</p>
+<div class="arithmatex">\[
+g_{k+1}^*(x_j) = (x_j - \alpha_k) g_k^*(x_j) - \beta_k g_{k-1}^*(x_j) = -\beta_k g_{k-1}^*(x_j).
+\]</div>
+<p>因为 <span class="arithmatex">\(\beta_k &gt; 0\)</span>，于是</p>
+<div class="arithmatex">\[
+\mathrm{sgn}\,g_{k+1}^*(x_j) = -\mathrm{sgn}\,g_{k-1}^*(x_j) = (-1)^{k+1-j}, \qquad j = 1, 2, \dots, k.
+\]</div>
+<p>另外，结合 <span class="arithmatex">\(g_{k+1}^*\)</span> 在 <span class="arithmatex">\(a^+\)</span> 与 <span class="arithmatex">\(b^-\)</span> 处的符号（分别为 <span class="arithmatex">\((-1)^{k+1}\)</span> 与 <span class="arithmatex">\(+1\)</span>）：
+- 在 <span class="arithmatex">\((a, x_1)\)</span> 两端，<span class="arithmatex">\(g_{k+1}^*\)</span> 的符号分别为 <span class="arithmatex">\((-1)^{k+1}\)</span> 和 <span class="arithmatex">\((-1)^k\)</span>，严格异号；
+- 在每个 <span class="arithmatex">\((x_j, x_{j+1})\)</span>（<span class="arithmatex">\(j=1,\dots,k-1\)</span>）两端，符号分别为 <span class="arithmatex">\((-1)^{k+1-j}\)</span> 和 <span class="arithmatex">\((-1)^{k-j}\)</span>，严格异号；
+- 在 <span class="arithmatex">\((x_k, b)\)</span> 两端，符号分别为 <span class="arithmatex">\((-1)^1 = -1\)</span> 和 <span class="arithmatex">\(+1\)</span>，严格异号。</p>
+<p>由连续函数的介值定理，<span class="arithmatex">\(g_{k+1}^*\)</span> 在上述 <span class="arithmatex">\(k+1\)</span> 个两两不相交的开区间内各至少存在一个零点。由于 <span class="arithmatex">\(\deg g_{k+1}^* = k+1\)</span>，这恰是 <span class="arithmatex">\(g_{k+1}^*\)</span> 的全部零点，即</p>
+<div class="arithmatex">\[
+a &lt; y_1 &lt; x_1 &lt; y_2 &lt; x_2 &lt; \dots &lt; y_k &lt; x_k &lt; y_{k+1} &lt; b.
+\]</div>
+</li>
+</ul>
+<p>由数学归纳法，命题对一切 <span class="arithmatex">\(k\ge 1\)</span> 成立。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ol>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.1 · 一次最佳一致逼近多项式</p>
+<p><strong>题目</strong>
+求函数 <span class="arithmatex">\(f(x) = \sqrt{x+3}\)</span> 在区间 <span class="arithmatex">\([0,2]\)</span> 上的一次最佳一致逼近多项式 <span class="arithmatex">\(p_1^*(x) = ax + b\)</span> 及最佳逼近误差 <span class="arithmatex">\(E_1(f)\)</span>（保留精确根式，并给出小数近似值）。</p>
+<p><strong>思路</strong>
+验证 <span class="arithmatex">\(f\in C^2[0,2]\setminus\mathcal{P}_1\)</span> 且 <span class="arithmatex">\(f''(x)\)</span> 在 <span class="arithmatex">\((0,2)\)</span> 内严格保号，从而直接应用定理 3.3 第 3 条确定唯一的三个交错点 <span class="arithmatex">\(\{0, \xi, 2\}\)</span>，再由斜率公式 <span class="arithmatex">\(f'(\xi) = \frac{f(2)-f(0)}{2-0}\)</span> 和交错等幅条件 <span class="arithmatex">\(r(0) = -r(\xi) = r(2)\)</span> 解出 <span class="arithmatex">\(a, b, \xi, E_1(f)\)</span>。</p>
+<p><strong>关键步骤</strong></p>
+<ol>
+<li>
+<p><strong>判定二阶导数保号性</strong>：显然 <span class="arithmatex">\(f\in C^\infty[0,2]\)</span>，其一、二阶导数为</p>
+<div class="arithmatex">\[
+f'(x) = \frac{1}{2\sqrt{x+3}}, \qquad f''(x) = -\frac{1}{4(x+3)^{3/2}}.
+\]</div>
+<p>对所有 <span class="arithmatex">\(x\in[0,2]\)</span> 都有 <span class="arithmatex">\(f''(x) &lt; 0\)</span>，故 <span class="arithmatex">\(f\notin\mathcal{P}_1\)</span> 且 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\([0,2]\)</span> 上严格凹。由定理 3.3 第 3 条，最佳一次逼近多项式 <span class="arithmatex">\(p_1^*(x)=ax+b\)</span> 唯一的三个交错点为 <span class="arithmatex">\(0 &lt; \xi &lt; 2\)</span>，满足</p>
+<div class="arithmatex">\[
+a = f'(\xi) = \frac{f(2) - f(0)}{2 - 0}, \qquad r(0) = -r(\xi) = r(2),
+\]</div>
+<p>其中 <span class="arithmatex">\(r(x) = f(x) - (ax+b)\)</span>。</p>
+</li>
+<li>
+<p><strong>求斜率 <span class="arithmatex">\(a\)</span> 与内交错点 <span class="arithmatex">\(\xi\)</span></strong>：代入 <span class="arithmatex">\(f(0)=\sqrt{3}\)</span>、<span class="arithmatex">\(f(2)=\sqrt{5}\)</span>，得</p>
+<div class="arithmatex">\[
+a = \frac{\sqrt{5} - \sqrt{3}}{2}.
+\]</div>
+<p>由 <span class="arithmatex">\(f'(\xi) = a\)</span> 得</p>
+<div class="arithmatex">\[
+\frac{1}{2\sqrt{\xi+3}} = \frac{\sqrt{5}-\sqrt{3}}{2} \implies \sqrt{\xi+3} = \frac{1}{\sqrt{5}-\sqrt{3}} = \frac{\sqrt{5}+\sqrt{3}}{5-3} = \frac{\sqrt{5}+\sqrt{3}}{2}.
+\]</div>
+<p>两边平方：</p>
+<div class="arithmatex">\[
+\xi + 3 = \frac{5 + 3 + 2\sqrt{15}}{4} = 2 + \frac{\sqrt{15}}{2} \implies \xi = \frac{\sqrt{15}}{2} - 1.
+\]</div>
+<p>因 <span class="arithmatex">\(3 &lt; \sqrt{15} &lt; 4\)</span>，有 <span class="arithmatex">\(\frac{1}{2} &lt; \xi &lt; 1\)</span>，确在 <span class="arithmatex">\((0,2)\)</span> 内。</p>
+</li>
+<li>
+<p><strong>求截距 <span class="arithmatex">\(b\)</span> 与误差 <span class="arithmatex">\(E_1(f)\)</span></strong>：由 <span class="arithmatex">\(r(0) + r(\xi) = 0\)</span>（注意 <span class="arithmatex">\(r(0)=r(2)\)</span> 自动由 <span class="arithmatex">\(a\)</span> 的定义保证：<span class="arithmatex">\(r(2)-r(0)=f(2)-f(0)-2a=0\)</span>），得</p>
+<div class="arithmatex">\[
+\bigl[f(0) - b\bigr] + \bigl[f(\xi) - a\xi - b\bigr] = 0 \implies b = \frac{f(0) + f(\xi) - a\xi}{2}.
+\]</div>
+<p>先化简 <span class="arithmatex">\(a\xi\)</span>（利用 <span class="arithmatex">\((\sqrt{5}-\sqrt{3})\sqrt{15} = 5\sqrt{3} - 3\sqrt{5}\)</span>）：</p>
+<div class="arithmatex">\[
+a\xi = \frac{\sqrt{5}-\sqrt{3}}{2}\left(\frac{\sqrt{15}}{2} - 1\right) = \frac{5\sqrt{3}-3\sqrt{5}}{4} - \frac{\sqrt{5}-\sqrt{3}}{2} = \frac{7\sqrt{3} - 5\sqrt{5}}{4}.
+\]</div>
+<p>代入 <span class="arithmatex">\(f(0)=\sqrt{3}\)</span> 与 <span class="arithmatex">\(f(\xi)=\sqrt{\xi+3}=\frac{\sqrt{5}+\sqrt{3}}{2}\)</span>：</p>
+<div class="arithmatex">\[
+b = \frac{1}{2}\left(\sqrt{3} + \frac{\sqrt{5}+\sqrt{3}}{2} - \frac{7\sqrt{3}-5\sqrt{5}}{4}\right) = \frac{4\sqrt{3} + 2\sqrt{5} + 2\sqrt{3} - 7\sqrt{3} + 5\sqrt{5}}{8} = \frac{7\sqrt{5} - \sqrt{3}}{8}.
+\]</div>
+<p>计算端点误差 <span class="arithmatex">\(r(0) = f(0) - b = \sqrt{3} - \frac{7\sqrt{5}-\sqrt{3}}{8} = \frac{9\sqrt{3}-7\sqrt{5}}{8}\)</span>。由于 <span class="arithmatex">\((9\sqrt{3})^2 = 243 &lt; 245 = (7\sqrt{5})^2\)</span>，故 <span class="arithmatex">\(r(0) &lt; 0\)</span>，这与 <span class="arithmatex">\(f''&lt;0\)</span>（严格凹函数，平移弦线在端点高于函数、在中点低于函数）一致。因此</p>
+<div class="arithmatex">\[
+E_1(f) = \lvert r(0) \rvert = \frac{7\sqrt{5} - 9\sqrt{3}}{8}.
+\]</div>
+</li>
+<li>
+<p><strong>小数近似</strong>（取 <span class="arithmatex">\(\sqrt{3}\approx 1.7320508\)</span>，<span class="arithmatex">\(\sqrt{5}\approx 2.2360680\)</span>，<span class="arithmatex">\(\sqrt{15}\approx 3.8729833\)</span>）：</p>
+<div class="arithmatex">\[
+a \approx 0.2520086, \qquad b \approx 1.7400531, \qquad \xi \approx 0.9364917, \qquad E_1(f) \approx 0.0080023.
+\]</div>
+</li>
+</ol>
+<p><strong>结果</strong>
+<span class="arithmatex">\(f(x)=\sqrt{x+3}\)</span> 在 <span class="arithmatex">\([0,2]\)</span> 上的一次最佳一致逼近多项式与最佳逼近误差分别为</p>
+<div class="arithmatex">\[
+p_1^*(x) = \frac{\sqrt{5}-\sqrt{3}}{2}\,x + \frac{7\sqrt{5}-\sqrt{3}}{8} \approx 0.2520086\,x + 1.7400531,
+\]</div>
+<div class="arithmatex">\[
+E_1(f) = \frac{7\sqrt{5}-9\sqrt{3}}{8} \approx 0.0080023.
+\]</div>
+<p><strong>验证</strong></p>
+<ol>
+<li>
+<p><strong>三点精确代数核验</strong>：</p>
+<ul>
+<li>在 <span class="arithmatex">\(x=0\)</span>：<span class="arithmatex">\(r(0) = \sqrt{3} - \frac{7\sqrt{5}-\sqrt{3}}{8} = -\frac{7\sqrt{5}-9\sqrt{3}}{8} = -E_1(f) \approx -0.0080023\)</span>。</li>
+<li>
+<p>在 <span class="arithmatex">\(x=\xi=\frac{\sqrt{15}}{2}-1\)</span>：</p>
+<div class="arithmatex">\[
+p_1^*(\xi) = a\xi + b = \frac{14\sqrt{3}-10\sqrt{5}}{8} + \frac{7\sqrt{5}-\sqrt{3}}{8} = \frac{13\sqrt{3}-3\sqrt{5}}{8},
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+r(\xi) = \frac{4\sqrt{5}+4\sqrt{3}}{8} - \frac{13\sqrt{3}-3\sqrt{5}}{8} = \frac{7\sqrt{5}-9\sqrt{3}}{8} = +E_1(f) \approx +0.0080023.
+\]</div>
+</li>
+<li>
+<p>在 <span class="arithmatex">\(x=2\)</span>：<span class="arithmatex">\(p_1^*(2) = (\sqrt{5}-\sqrt{3}) + \frac{7\sqrt{5}-\sqrt{3}}{8} = \frac{15\sqrt{5}-9\sqrt{3}}{8}\)</span>，故</p>
+<div class="arithmatex">\[
+r(2) = \sqrt{5} - \frac{15\sqrt{5}-9\sqrt{3}}{8} = \frac{9\sqrt{3}-7\sqrt{5}}{8} = -E_1(f) \approx -0.0080023.
+\]</div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>全局极值验证</strong>：对 <span class="arithmatex">\(x\in[0,2]\)</span>，误差导数 <span class="arithmatex">\(r'(x) = f'(x) - a = \frac{1}{2\sqrt{x+3}} - \frac{1}{2\sqrt{\xi+3}}\)</span> 与 <span class="arithmatex">\(\xi - x\)</span> 同号：在 <span class="arithmatex">\([0,\xi)\)</span> 上 <span class="arithmatex">\(r'(x)&gt;0\)</span>（<span class="arithmatex">\(r\)</span> 严格递增），在 <span class="arithmatex">\((\xi,2]\)</span> 上 <span class="arithmatex">\(r'(x)&lt;0\)</span>（<span class="arithmatex">\(r\)</span> 严格递减）。因此对一切 <span class="arithmatex">\(x\in[0,2]\)</span> 都有</p>
+<div class="arithmatex">\[
+-E_1(f) = r(0) = r(2) \le r(x) \le r(\xi) = +E_1(f),
+\]</div>
+<p>即 <span class="arithmatex">\(\lVert r\rVert_\infty = E_1(f)\)</span>，且 <span class="arithmatex">\(\{0,\xi,2\}\)</span> 确为包含 <span class="arithmatex">\(1+2=3\)</span> 个点的交错点组。由定理 3.3，<span class="arithmatex">\(p_1^*(x)\)</span> 确为唯一的一次最佳一致逼近多项式。</p>
+</li>
+</ol>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.2 · 连续最佳平方逼近与离散最小二乘法</p>
+<p><strong>题目</strong>
+（1）求 <span class="arithmatex">\(f(x)=\sqrt{x}\)</span> 在 <span class="arithmatex">\(L^2[1/4,1]\)</span>（即权函数 <span class="arithmatex">\(\rho(x)\equiv 1\)</span>）中的一次最佳平方逼近多项式 <span class="arithmatex">\(p_1^*(x)=a_0^*+a_1^*x\)</span> 及最小均方误差 <span class="arithmatex">\(E(f)\)</span>。
+（2）给定点列 <span class="arithmatex">\(X=\left(-1,-\frac{2}{3},-\frac{1}{3},0,\frac{1}{3},\frac{2}{3}\right)\)</span> 与函数 <span class="arithmatex">\(f(x)=\frac{1}{3}(x-\lvert x\rvert)\)</span>，求在等权（<span class="arithmatex">\(w_i=1\)</span>）意义下 <span class="arithmatex">\(f\)</span> 的常值最小二乘逼近 <span class="arithmatex">\(g^*(x)=a^*\)</span> 及最小残差平方和。</p>
+<p><strong>思路</strong>
+两问均直接归结为定理 3.7：第（1）问在 <span class="arithmatex">\(L^2[1/4,1]\)</span> 中取基 <span class="arithmatex">\(\{1,x\}\)</span> 计算 Gram 矩阵与右端内积，解二阶法方程组；第（2）问在离散等权内积下取常基向量 <span class="arithmatex">\(\mathbf{1}=(1,1,1,1,1,1)^T\)</span>，解一阶法方程并直接核验正交性与误差平方公式。</p>
+<p><strong>关键步骤</strong>
+<strong>（1）连续最佳平方逼近：</strong></p>
+<ol>
+<li>
+<p>计算内积（<span class="arithmatex">\(L^2[1/4,1]\)</span>）：</p>
+<div class="arithmatex">\[
+(1, 1) = \int_{1/4}^1 1\,dx = 1 - \frac{1}{4} = \frac{3}{4},
+\]</div>
+<div class="arithmatex">\[
+(1, x) = (x, 1) = \int_{1/4}^1 x\,dx = \left.\frac{x^2}{2}\right|_{1/4}^1 = \frac{1}{2}\left(1 - \frac{1}{16}\right) = \frac{15}{32},
+\]</div>
+<div class="arithmatex">\[
+(x, x) = \int_{1/4}^1 x^2\,dx = \left.\frac{x^3}{3}\right|_{1/4}^1 = \frac{1}{3}\left(1 - \frac{1}{64}\right) = \frac{63}{192} = \frac{21}{64},
+\]</div>
+<div class="arithmatex">\[
+(f, 1) = \int_{1/4}^1 x^{1/2}\,dx = \left.\frac{2}{3}x^{3/2}\right|_{1/4}^1 = \frac{2}{3}\left(1 - \frac{1}{8}\right) = \frac{7}{12},
+\]</div>
+<div class="arithmatex">\[
+(f, x) = \int_{1/4}^1 x^{3/2}\,dx = \left.\frac{2}{5}x^{5/2}\right|_{1/4}^1 = \frac{2}{5}\left(1 - \frac{1}{32}\right) = \frac{31}{80}.
+\]</div>
+</li>
+<li>
+<p>列出并求解法方程组：</p>
+<div class="arithmatex">\[
+\begin{cases}
+\dfrac{3}{4} a_0^* + \dfrac{15}{32} a_1^* = \dfrac{7}{12}, \\
+\dfrac{15}{32} a_0^* + \dfrac{21}{64} a_1^* = \dfrac{31}{80}.
+\end{cases}
+\]</div>
+<p>计算 Gram 行列式：</p>
+<div class="arithmatex">\[
+\det G = \frac{3}{4}\cdot\frac{21}{64} - \left(\frac{15}{32}\right)^2 = \frac{63}{256} - \frac{225}{1024} = \frac{252 - 225}{1024} = \frac{27}{1024} &gt; 0.
+\]</div>
+<p>由 Cramer 法则：</p>
+<div class="arithmatex">\[
+a_0^* = \frac{\frac{7}{12}\cdot\frac{21}{64} - \frac{31}{80}\cdot\frac{15}{32}}{27/1024} = \frac{\frac{49}{256} - \frac{93}{512}}{27/1024} = \frac{5/512}{27/1024} = \frac{10}{27},
+\]</div>
+<div class="arithmatex">\[
+a_1^* = \frac{\frac{3}{4}\cdot\frac{31}{80} - \frac{15}{32}\cdot\frac{7}{12}}{27/1024} = \frac{\frac{93}{320} - \frac{35}{128}}{27/1024} = \frac{11/640}{27/1024} = \frac{88}{135}.
+\]</div>
+</li>
+<li>
+<p>计算最小误差平方 <span class="arithmatex">\(E^2(f)\)</span>：因 <span class="arithmatex">\((f,f) = \int_{1/4}^1 x\,dx = \frac{15}{32}\)</span>，且</p>
+<div class="arithmatex">\[
+(f, p_1^*) = a_0^*(f,1) + a_1^*(f,x) = \frac{10}{27}\cdot\frac{7}{12} + \frac{88}{135}\cdot\frac{31}{80} = \frac{35}{162} + \frac{341}{1350} = \frac{875 + 1023}{4050} = \frac{949}{2025},
+\]</div>
+<p>由定理 3.7 第 3 条得</p>
+<div class="arithmatex">\[
+E^2(f) = \frac{15}{32} - \frac{949}{2025} = \frac{30375 - 30368}{64800} = \frac{7}{64800} \approx 1.08025 \times 10^{-4},
+\]</div>
+<p>故 <span class="arithmatex">\(E(f) = \sqrt{\frac{7}{64800}} \approx 0.0103935\)</span>。</p>
+</li>
+</ol>
+<p><strong>（2）离散最小二乘常值逼近：</strong></p>
+<ol>
+<li>
+<p>计算样本函数值向量 <span class="arithmatex">\(y_i = f(x_i) = \frac{1}{3}(x_i - \lvert x_i\rvert)\)</span>（当 <span class="arithmatex">\(x_i\ge 0\)</span> 时为 <span class="arithmatex">\(0\)</span>，当 <span class="arithmatex">\(x_i&lt;0\)</span> 时为 <span class="arithmatex">\(\frac{2}{3}x_i\)</span>）：</p>
+<div class="arithmatex">\[
+y = \left(-\frac{2}{3}, \, -\frac{4}{9}, \, -\frac{2}{9}, \, 0, \, 0, \, 0\right)^T.
+\]</div>
+</li>
+<li>
+<p>构造等权离散内积并解法方程：取常基向量 <span class="arithmatex">\(\mathbf{1} = (1,1,1,1,1,1)^T\)</span>，则</p>
+<div class="arithmatex">\[
+(\mathbf{1}, \mathbf{1}) = \sum_{i=1}^6 1 = 6, \qquad (y, \mathbf{1}) = \sum_{i=1}^6 y_i = -\frac{6}{9} - \frac{4}{9} - \frac{2}{9} + 0 + 0 + 0 = -\frac{4}{3}.
+\]</div>
+<p>一阶法方程 <span class="arithmatex">\((\mathbf{1}, \mathbf{1}) a^* = (y, \mathbf{1})\)</span> 的唯一解为</p>
+<div class="arithmatex">\[
+a^* = \frac{-4/3}{6} = -\frac{2}{9} \approx -0.2222222.
+\]</div>
+</li>
+<li>
+<p>计算各点残差 <span class="arithmatex">\(e_i = y_i - a^*\)</span> 与最小残差平方和 <span class="arithmatex">\(S(a^*)\)</span>：</p>
+<div class="arithmatex">\[
+e = \left(-\frac{4}{9}, \, -\frac{2}{9}, \, 0, \, \frac{2}{9}, \, \frac{2}{9}, \, \frac{2}{9}\right)^T,
+\]</div>
+<div class="arithmatex">\[
+S(a^*) = \sum_{i=1}^6 e_i^2 = \frac{16 + 4 + 0 + 4 + 4 + 4}{81} = \frac{32}{81} \approx 0.3950617.
+\]</div>
+</li>
+</ol>
+<p><strong>结果</strong>
+（1）<span class="arithmatex">\(f(x)=\sqrt{x}\)</span> 在 <span class="arithmatex">\(L^2[1/4,1]\)</span> 中的一次最佳平方逼近多项式为 <span class="arithmatex">\(p_1^*(x) = \frac{10}{27} + \frac{88}{135}x\)</span>，最小误差平方为 <span class="arithmatex">\(E^2(f) = \frac{7}{64800}\)</span>（<span class="arithmatex">\(E(f)\approx 0.0103935\)</span>）。
+（2）<span class="arithmatex">\(f(x)=\frac{1}{3}(x-\lvert x\rvert)\)</span> 在给定点列 <span class="arithmatex">\(X\)</span> 上的常值最小二乘逼近为 <span class="arithmatex">\(g^*(x) = -\frac{2}{9}\)</span>，最小残差平方和为 <span class="arithmatex">\(\frac{32}{81}\)</span>。</p>
+<p><strong>验证</strong>
+1. <strong>第（1）问正交性核验</strong>：
+    - <span class="arithmatex">\((f - p_1^*, 1) = (f,1) - a_0^*(1,1) - a_1^*(x,1) = \frac{7}{12} - \frac{10}{27}\cdot\frac{3}{4} - \frac{88}{135}\cdot\frac{15}{32} = \frac{7}{12} - \frac{5}{18} - \frac{11}{36} = \frac{21 - 10 - 11}{36} = 0\)</span>。
+    - <span class="arithmatex">\((f - p_1^*, x) = (f,x) - a_0^*(1,x) - a_1^*(x,x) = \frac{31}{80} - \frac{10}{27}\cdot\frac{15}{32} - \frac{88}{135}\cdot\frac{21}{64} = \frac{31}{80} - \frac{25}{144} - \frac{77}{360} = \frac{279 - 125 - 154}{720} = 0\)</span>。
+    - 与端点处值对比：<span class="arithmatex">\(x=\frac{1}{4}\)</span> 时 <span class="arithmatex">\(f=0.5\)</span>、<span class="arithmatex">\(p_1^*=\frac{8}{15}\approx 0.5333\)</span>（误差 <span class="arithmatex">\(-0.0333\)</span>）；<span class="arithmatex">\(x=1\)</span> 时 <span class="arithmatex">\(f=1\)</span>、<span class="arithmatex">\(p_1^*=\frac{46}{45}\approx 1.0222\)</span>（误差 <span class="arithmatex">\(-0.0222\)</span>）；<span class="arithmatex">\(x=\frac{5}{8}\)</span> 时 <span class="arithmatex">\(f\approx 0.7906\)</span>、<span class="arithmatex">\(p_1^*=\frac{7}{9}\approx 0.7778\)</span>（误差 <span class="arithmatex">\(+0.0128\)</span>），误差正负相间均衡分布在零附近。</p>
+<ol>
+<li><strong>第（2）问一阶最优性、正交性与误差公式核验</strong>：<ul>
+<li>残差与常基正交：<span class="arithmatex">\((y - a^*\mathbf{1}, \mathbf{1}) = \sum_{i=1}^6 e_i = -\frac{4}{9} - \frac{2}{9} + 0 + \frac{2}{9} + \frac{2}{9} + \frac{2}{9} = 0\)</span>。</li>
+<li>导数判别：记 <span class="arithmatex">\(S(a) = \sum_{i=1}^6 (y_i - a)^2\)</span>，则 <span class="arithmatex">\(S'(a) = -2\sum_{i=1}^6 (y_i-a) = 12a + \frac{8}{3}\)</span>，<span class="arithmatex">\(S'(-\frac{2}{9}) = 0\)</span> 且 <span class="arithmatex">\(S''(a) = 12 &gt; 0\)</span>，确为全局唯一极小值点。</li>
+<li>核验定理 3.7 第 3 条：<span class="arithmatex">\((y,y) = \frac{4}{9} + \frac{16}{81} + \frac{4}{81} = \frac{56}{81}\)</span>，<span class="arithmatex">\((y, a^*\mathbf{1}) = \left(-\frac{2}{9}\right)\left(-\frac{4}{3}\right) = \frac{8}{27} = \frac{24}{81}\)</span>，故 <span class="arithmatex">\((y,y) - (y,a^*\mathbf{1}) = \frac{56}{81} - \frac{24}{81} = \frac{32}{81} = S(a^*)\)</span>，完全一致。</li>
+</ul>
+</li>
+</ol>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见卡点</h3>
+<details class="note">
+<summary>卡点一：交错点组针对的是误差函数 <span class="arithmatex">\(r = f - p\)</span>，而非原函数 <span class="arithmatex">\(f\)</span> 或 <span class="arithmatex">\(p\)</span></summary>
+<p>初学者套用定理 3.3 时，常误以为只要 <span class="arithmatex">\(f\)</span> 本身有 <span class="arithmatex">\(n+2\)</span> 个极值点就能判定最佳逼近。事实上，定义 3.2 与定理 3.3 均针对<strong>误差函数</strong> <span class="arithmatex">\(r(x) = f(x) - p(x)\)</span>。交错点组包含两项刚性要求：<strong>等幅</strong>（<span class="arithmatex">\(\lvert r(x_i)\rvert = \max_{x\in[a,b]}\lvert r(x)\rvert\)</span>，仅局部极值相等还不够，必须是全局最大误差）与<strong>交替变号</strong>（<span class="arithmatex">\(r(x_i)r(x_{i+1})&lt;0\)</span>）。少满足其中任何一条，都不能应用定理 3.3 的充分性。特别在验证例 3.1 这类问题时，除算出 <span class="arithmatex">\(r(0)=-r(\xi)=r(2)\)</span> 外，必须检查 <span class="arithmatex">\(r\)</span> 在 <span class="arithmatex">\([0,2]\)</span> 上不越出 <span class="arithmatex">\([-E_1(f), E_1(f)]\)</span>（例如利用 <span class="arithmatex">\(r'\)</span> 的单调性）。</p>
+</details>
+<details class="note">
+<summary>卡点二：Remez 单点交换算法中，左/右外点交换容易丢掉符号交替</summary>
+<p>当误差最大点 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 落在当前参考区间内部 <span class="arithmatex">\((x_j^{(l)}, x_{j+1}^{(l)})\)</span> 时，只需替换与 <span class="arithmatex">\(r_l(\hat{x}^{(l)})\)</span> 同号的那个端点；但当 <span class="arithmatex">\(\hat{x}^{(l)}\)</span> 越界到最左侧（<span class="arithmatex">\(\hat{x}^{(l)} &lt; x_0^{(l)}\)</span>）或最右侧（<span class="arithmatex">\(\hat{x}^{(l)} &gt; x_{n+1}^{(l)}\)</span>）时，必须区分与<strong>相邻端点</strong>是否同号：</p>
+<ul>
+<li>左外点 <span class="arithmatex">\(\hat{x}^{(l)} &lt; x_0^{(l)}\)</span>：同号替 <span class="arithmatex">\(x_0^{(l)}\)</span>，<strong>异号插左端并舍弃最右端 <span class="arithmatex">\(x_{n+1}^{(l)}\)</span></strong>；</li>
+<li>右外点 <span class="arithmatex">\(\hat{x}^{(l)} &gt; x_{n+1}^{(l)}\)</span>：同号替 <span class="arithmatex">\(x_{n+1}^{(l)}\)</span>，<strong>异号插右端并舍弃最左端 <span class="arithmatex">\(x_0^{(l)}\)</span></strong>。</li>
+</ul>
+<p>记忆口诀：<strong>“保序、保 <span class="arithmatex">\(n+2\)</span> 个点、保相邻异号”</strong>。一旦写反被舍弃的端点，相邻两点就会同号，下一轮的 <span class="arithmatex">\(\lvert\mu_{l+1}\rvert &gt; \lvert\mu_l\rvert\)</span> 单调性立刻失效，甚至引起矩阵奇异或循环。</p>
+</details>
+<details class="note">
+<summary>卡点三：Chebyshev 插值节点极小化的是 <span class="arithmatex">\(\lVert\omega_{n+1}\rVert_\infty\)</span>，而非插值误差本身</summary>
+<p>定理 3.6 给出的是 <span class="arithmatex">\(\max_{x\in[a,b]}\lvert\omega_{n+1}(x)\rvert\)</span> 的严格最小值 <span class="arithmatex">\(\frac{(b-a)^{n+1}}{2^{2n+1}}\)</span>，并不能推出 Chebyshev 节点对任意给定 <span class="arithmatex">\(f\)</span> 都能使 <span class="arithmatex">\(\lVert f - L_n\rVert_\infty\)</span> 严格最小。结合第二章定理 2.2，插值误差还乘以未知中值处的导数因子 <span class="arithmatex">\(f^{(n+1)}(\xi_x)/(n+1)!\)</span>；同时当 <span class="arithmatex">\(n=0\)</span> 时，注意定理 3.5 的公式 <span class="arithmatex">\(2^{1-n}T_n(x)\)</span> 只适用于 <span class="arithmatex">\(n\ge 1\)</span>（<span class="arithmatex">\(T_0(x)=1\)</span> 已是首 <span class="arithmatex">\(1\)</span>，不可误写成 <span class="arithmatex">\(2T_0(x)\)</span>）。对于高阶导数无界或剧增的函数，全局高次多项式插值仍可能失真，应改用分段插值或样条逼近。</p>
+</details>
+<details class="note">
+<summary>卡点四：首 <span class="arithmatex">\(1\)</span> 正交多项式递推系数 <span class="arithmatex">\(\beta_k\)</span> 与一般正交化系数不可混用</summary>
+<p>定理 3.9 中的三项递推 <span class="arithmatex">\(g_{k+1}^* = (x-\alpha_k)g_k^* - \beta_k g_{k-1}^*\)</span> 严格依赖<strong>首项系数均为 <span class="arithmatex">\(1\)</span></strong> 这一规范化前提，此时 <span class="arithmatex">\(\beta_k = \frac{(g_k^*,g_k^*)}{(g_{k-1}^*,g_{k-1}^*)} &gt; 0\)</span>。若换用其他规范化（例如 Chebyshev 多项式 <span class="arithmatex">\(T_n\)</span> 首项系数为 <span class="arithmatex">\(2^{n-1}\)</span>、Legendre 多项式 <span class="arithmatex">\(P_n\)</span> 满足 <span class="arithmatex">\(P_n(1)=1\)</span>），递推式中的系数都会按各自首项系数比值缩放。例如 <span class="arithmatex">\(T_{k+1} = 2xT_k - T_{k-1}\)</span> 对应的首 <span class="arithmatex">\(1\)</span> 形式是 <span class="arithmatex">\(\widetilde{T}_{k+1} = x\widetilde{T}_k - \frac{1}{4}\widetilde{T}_{k-1}\)</span>（<span class="arithmatex">\(k\ge 2\)</span>，而 <span class="arithmatex">\(k=1\)</span> 时 <span class="arithmatex">\(\widetilde{T}_2 = x\widetilde{T}_1 - \frac{1}{2}\widetilde{T}_0\)</span>），正因为 <span class="arithmatex">\((\widetilde{T}_1,\widetilde{T}_1)=\frac{\pi}{2}\)</span>、<span class="arithmatex">\((\widetilde{T}_0,\widetilde{T}_0)=\pi\)</span> 给出 <span class="arithmatex">\(\beta_1 = \frac{1}{2}\)</span>，而对 <span class="arithmatex">\(k\ge 2\)</span> 有 <span class="arithmatex">\((\widetilde{T}_k,\widetilde{T}_k) = 2^{2-2k}\cdot\frac{\pi}{2}\)</span> 给出 <span class="arithmatex">\(\beta_k = \frac{1}{4}\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第三章核心知识脉络</p>
+<ol>
+<li><strong>存在性与最佳一致逼近理论</strong>：Weierstrass 定理（定理 3.1，Bernstein 多项式证明）保证了 <span class="arithmatex">\(E_n(f)\to 0\)</span>；de la Vallée-Poussin 定理（定理 3.2）给出下界估计；Chebyshev 交错定理（定理 3.3）建立了 <span class="arithmatex">\(p_n^*\)</span> 的存在唯一性及“<span class="arithmatex">\(r=f-p_n^*\)</span> 至少有 <span class="arithmatex">\(n+2\)</span> 个交错点”的充要刻画，并在 <span class="arithmatex">\(C^2\)</span> 保号条件下化简为三点 <span class="arithmatex">\(\{a,\xi,b\}\)</span>；一般情形可通过 Remez 单点交换算法（内点、左外点、右外点三类规则）数值求解。</li>
+<li><strong>Chebyshev 多项式与极小化应用</strong>：<span class="arithmatex">\(T_n(x)=\cos(n\arccos x)\)</span> 满足三项递推、奇偶性、<span class="arithmatex">\(n\)</span> 个实单零点、<span class="arithmatex">\(n+1\)</span> 个交错极值点与权 <span class="arithmatex">\((1-x^2)^{-1/2}\)</span> 下的正交性（定理 3.4）；其首 <span class="arithmatex">\(1\)</span> 形式 <span class="arithmatex">\(\widetilde{T}_n(x)=2^{1-n}T_n(x)\)</span>（<span class="arithmatex">\(n\ge 1\)</span>）在 <span class="arithmatex">\([-1,1]\)</span> 上对零偏差最小（定理 3.5），由此推出极小化节点多项式 <span class="arithmatex">\(\lVert\omega_{n+1}\rVert_\infty\)</span> 的最优 Chebyshev 插值节点（定理 3.6），并须结合第二章定理 2.2 理性看待高阶导数因子带来的收敛局限。</li>
+<li><strong>内积空间最佳逼近与最小二乘法</strong>：有限维子空间的最佳逼近存在唯一，充要条件是误差与子空间正交，归结为对称正定 Gram 矩阵的法方程组（定理 3.7），统一涵盖连续带权 <span class="arithmatex">\(L_\rho^2[a,b]\)</span> 与离散加权最小二乘拟合；选用正交基可将法方程对角化为广义 Fourier 展开，满足 Bessel 不等式与 Parseval 极限刻画（定理 3.8）。</li>
+<li><strong>一般带权正交多项式结构理论</strong>：对任意可容许权函数 <span class="arithmatex">\(\rho(x)\)</span>，首 <span class="arithmatex">\(1\)</span> 正交多项式 <span class="arithmatex">\(\{g_k^*(x)\}\)</span> 存在唯一且满足系数 <span class="arithmatex">\(\beta_k&gt;0\)</span> 的三项递推关系（定理 3.9）；每个 <span class="arithmatex">\(g_k^*(x)\)</span> 恰有 <span class="arithmatex">\(k\)</span> 个位于 <span class="arithmatex">\((a,b)\)</span> 内的互异实单根，且相邻两阶零点严格交错（定理 3.10），为第四章 Gauss 型求积公式的构造与稳定性奠定了核心理论基础。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-na-ch2-interpolation-splines.html"><span class="pager-label">← 上一章</span><span class="pager-title">第二章 多项式插值、Hermite 插值与三次样条</span></a><a class="pager-item next" href="2027-01-02-na-ch4-numerical-quadrature.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 数值求积与 Gauss 型求积公式</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-weierstrass-31">4.1 Weierstrass 逼近定理的证明（定理 3.1）</a></li>
+<li><a href="#42-de-la-vallee-poussin-32">4.2 de la Vallée-Poussin 定理的证明（定理 3.2）</a></li>
+<li><a href="#43-chebyshev-33">4.3 Chebyshev 交错定理与唯一性的证明（定理 3.3）</a></li>
+<li><a href="#44-remez">4.4 Remez 单点交换算法</a></li>
+<li><a href="#45-chebyshev-34">4.5 Chebyshev 多项式基本性质的证明（定理 3.4）</a></li>
+<li><a href="#46-35">4.6 最小零偏差定理的证明（定理 3.5）</a></li>
+<li><a href="#47-chebyshev-36">4.7 Chebyshev 插值节点极小化定理的证明（定理 3.6）</a></li>
+<li><a href="#48-37">4.8 内积空间最佳逼近定理的证明（定理 3.7）</a></li>
+<li><a href="#49-fourier-bessel-38">4.9 广义 Fourier 展开与 Bessel 不等式的证明（定理 3.8）</a></li>
+<li><a href="#410-39">4.10 一般带权正交多项式三项递推的证明（定理 3.9）</a></li>
+<li><a href="#411-310">4.11 正交多项式零点性质的证明（定理 3.10）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

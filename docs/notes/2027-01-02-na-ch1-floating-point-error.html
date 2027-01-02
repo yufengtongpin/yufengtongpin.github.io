@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一章 引论、浮点表示与误差分析 · 与风同频</title>
+<meta name="description" content="建立进制转换与 t 位 β 进制规格化浮点系统的误差模型，证明有效数字与相对误差限的双向定量关系、多元误差传播与条件数公式，并通过递推积分算例剖析数值稳定性。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shuzhifenxi.html">数值分析</a><span class="rail-meta">7 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li class="current"><a href="2027-01-02-na-ch1-floating-point-error.html" aria-current="page">第一章 引论、浮点表示与误差分析</a></li><li><a href="2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a></li><li><a href="2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a></li><li><a href="2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a></li><li><a href="2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></li><li><a href="2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a></li><li><a href="2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a></li><li class="rail-full"><a href="2027-01-02-na-full-book.html">数值分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shuzhifenxi.html">数值分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数值分析</span>
+      <h1 class="note-title">第一章 引论、浮点表示与误差分析</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 11316 字</span>
+        <span class="dot">·</span>
+        <span>预计 32 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=进制转换">进制转换</a><a class="tag tag-click" href="../search.html?tag=浮点数">浮点数</a><a class="tag tag-click" href="../search.html?tag=误差分析">误差分析</a><a class="tag tag-click" href="../search.html?tag=有效数字">有效数字</a><a class="tag tag-click" href="../search.html?tag=条件数">条件数</a><a class="tag tag-click" href="../search.html?tag=数值稳定性">数值稳定性</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-na-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>科学计算需要在有限字长、有限速度的电子计算机上求解连续数学模型（如插值、逼近、数值积分、线性方程组与常微分方程初值问题）。从实际问题到计算机给出数值结果，整个过程不可避免地引入四类误差：</p>
+<ol>
+<li><strong>模型误差</strong>（modeling error）：把实际问题抽象为数学模型时忽略次要因素产生的误差；</li>
+<li><strong>观测误差</strong>（measurement error）：模型输入数据通过测量或采样获得时带有的误差；</li>
+<li><strong>截断误差</strong>（truncation error，或方法误差）：用有限次算术运算近似无穷过程（如用有限项 Taylor 展开或有限步递推替代极限过程）产生的误差；</li>
+<li><strong>舍入误差</strong>（roundoff error）：计算机只能用有限位浮点数表示实数，每次存储与四则运算都可能截断或舍入而产生的误差。</li>
+</ol>
+<p>本章集中处理后两类误差（尤其是舍入误差）的<strong>定量刻画</strong>、<strong>传播规律</strong>与<strong>算法稳定性判别</strong>，为后续各章的分析建立统一的误差语言。下表按问题类型给出本章解决的核心任务与对应工具。</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>已知条件 / 输入</th>
+<th>目标输出</th>
+<th>核心工具 / 判定指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进制表示与转换</td>
+<td>任意进制 <span class="arithmatex">\(\beta_1\)</span> 下的整数或小数（含 <span class="arithmatex">\(\beta\)</span> 与 <span class="arithmatex">\(\beta^k\)</span>）</td>
+<td>目标进制 <span class="arithmatex">\(\beta_2\)</span> 下的等价表示</td>
+<td>除基取余法、乘基取整法、分组法</td>
+</tr>
+<tr>
+<td>浮点表示误差估计</td>
+<td>规格化浮点系统参数 <span class="arithmatex">\((\beta, t, L, U)\)</span> 与实数 <span class="arithmatex">\(x\)</span></td>
+<td>截断或舍入后的 <span class="arithmatex">\(\mathrm{fl}(x)\)</span> 及相对误差上界</td>
+<td>定理 1.1（单位舍入误差 <span class="arithmatex">\(\mathbf{u}\)</span>）</td>
+</tr>
+<tr>
+<td>近似值精度评定</td>
+<td>精确值 <span class="arithmatex">\(x\)</span>（或误差限 <span class="arithmatex">\(\eta,\delta\)</span>）与近似值 <span class="arithmatex">\(x^*\)</span></td>
+<td>绝对/相对误差限、有效数字位数 <span class="arithmatex">\(n\)</span></td>
+<td>定义 1.3–1.4、定理 1.2</td>
+</tr>
+<tr>
+<td>误差传播与性态分析</td>
+<td>可微映射 <span class="arithmatex">\(y=f(x_1,\dots,x_m)\)</span> 及输入误差限</td>
+<td>输出误差一阶上界与问题敏感度</td>
+<td>定理 1.3、条件数 <span class="arithmatex">\(\mathrm{cond}_f(x)\)</span></td>
+</tr>
+<tr>
+<td>递推与算法稳定性</td>
+<td>数学上等价的多种计算公式或递推方向</td>
+<td>区分稳定与失稳方案并控制误差放大</td>
+<td>误差放大因子、避免误差放大原则</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.1（<span class="arithmatex">\(\beta\)</span> 进制按位记数法）</p>
+<p>设整数 <span class="arithmatex">\(\beta \ge 2\)</span> 为<strong>基数</strong>（base 或 radix）。任意非零实数 <span class="arithmatex">\(x\)</span> 的 <span class="arithmatex">\(\beta\)</span> 进制按位展开定义为</p>
+<div class="arithmatex">\[
+x = \mathrm{sgn}(x)\left(\sum_{k=0}^{p} c_k \beta^k + \sum_{j=1}^{\infty} b_j \beta^{-j}\right),
+\]</div>
+<p>其中 <span class="arithmatex">\(c_k, b_j \in \{0, 1, \dots, \beta - 1\}\)</span> 为数码，<span class="arithmatex">\(p \in \mathbb{Z}_{\ge 0}\)</span> 且当整数部分非零时 <span class="arithmatex">\(c_p \ne 0\)</span>，记作</p>
+<div class="arithmatex">\[
+x = \pm (c_p c_{p-1}\cdots c_0 . b_1 b_2 \cdots)_\beta.
+\]</div>
+<p>为保证表示唯一，约定小数数码序列 <span class="arithmatex">\(\{b_j\}_{j=1}^\infty\)</span> 不以无穷个连续的 <span class="arithmatex">\(\beta - 1\)</span> 结尾。把 <span class="arithmatex">\(x\)</span> 从 <span class="arithmatex">\(\beta_1\)</span> 进制改写为 <span class="arithmatex">\(\beta_2\)</span> 进制下等价按位展开的过程称为<strong>进制转换</strong>（base conversion）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.2（<span class="arithmatex">\(t\)</span> 位 <span class="arithmatex">\(\beta\)</span> 进制规格化浮点系统与舍入算子）</p>
+<p>给定基数 <span class="arithmatex">\(\beta \ge 2\)</span>、尾数位数（精度）<span class="arithmatex">\(t \ge 1\)</span> 及阶码（指数）整数范围 <span class="arithmatex">\(L \le c \le U\)</span>（通常 <span class="arithmatex">\(L &lt; 0 &lt; U\)</span>），<strong><span class="arithmatex">\(t\)</span> 位 <span class="arithmatex">\(\beta\)</span> 进制规格化浮点系统</strong>（normalized floating-point system）记为 <span class="arithmatex">\(\mathbb{F}(\beta, t, L, U)\)</span>，它由 <span class="arithmatex">\(0\)</span> 以及全体形如</p>
+<div class="arithmatex">\[
+y = \mathrm{sgn}(y)\cdot (0.d_1 d_2 \cdots d_t)_\beta \times \beta^c = \mathrm{sgn}(y)\left(\sum_{k=1}^{t} d_k \beta^{-k}\right)\beta^c
+\]</div>
+<p>的实数组成，其中数码满足规格化条件</p>
+<div class="arithmatex">\[
+d_1 \in \{1, 2, \dots, \beta - 1\}, \qquad d_k \in \{0, 1, \dots, \beta - 1\}\ (k = 2, \dots, t), \qquad c \in \mathbb{Z}\cap [L, U].
+\]</div>
+<p>该系统所能表示的最小正规格化数为 <span class="arithmatex">\(x_{\min} = \beta^{L-1}\)</span>，最大正规格化数为</p>
+<div class="arithmatex">\[
+x_{\max} = \left(\sum_{k=1}^{t}(\beta - 1)\beta^{-k}\right)\beta^U = (1 - \beta^{-t})\beta^U.
+\]</div>
+<p>若 <span class="arithmatex">\(\lvert x\rvert &gt; x_{\max}\)</span> 称为<strong>上溢</strong>（overflow），若 <span class="arithmatex">\(0 &lt; \lvert x\rvert &lt; x_{\min}\)</span> 称为<strong>下溢</strong>（underflow）。</p>
+<p>对于处于规格化范围内的实数 <span class="arithmatex">\(x = \mathrm{sgn}(x)\left(\sum_{k=1}^\infty d_k \beta^{-k}\right)\beta^c\)</span>（<span class="arithmatex">\(d_1 \ne 0\)</span>，不以无穷个 <span class="arithmatex">\(\beta - 1\)</span> 结尾），定义浮点映射算子 <span class="arithmatex">\(\mathrm{fl}\colon \mathbb{R}\to\mathbb{F}\)</span> 的两种标准规则：</p>
+<ol>
+<li>
+<p><strong>截断法</strong>（chopping，向零舍入）：直接舍弃第 <span class="arithmatex">\(t\)</span> 位之后的所有数码，</p>
+<div class="arithmatex">\[
+\mathrm{fl}(x) = \mathrm{sgn}(x)\left(\sum_{k=1}^{t} d_k \beta^{-k}\right)\beta^c;
+\]</div>
+</li>
+<li>
+<p><strong>舍入法</strong>（rounding，就近舍入）：记尾数截断余部 <span class="arithmatex">\(\tau = \sum_{k=t+1}^{\infty} d_k \beta^{-k} \in [0, \beta^{-t})\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(\tau &lt; \frac{1}{2}\beta^{-t}\)</span>，取截断值；</li>
+<li>若 <span class="arithmatex">\(\tau &gt; \frac{1}{2}\beta^{-t}\)</span>，取截断值的绝对值加 <span class="arithmatex">\(\beta^{-t}\beta^c\)</span>（产生进位时再重新规格化为 <span class="arithmatex">\(c \leftarrow c+1\)</span>）；</li>
+<li>若 <span class="arithmatex">\(\tau = \frac{1}{2}\beta^{-t}\)</span>（仅当 <span class="arithmatex">\(\beta\)</span> 为偶数且 <span class="arithmatex">\(d_{t+1} = \beta/2\)</span>、<span class="arithmatex">\(d_k = 0\ (k\ge t+2)\)</span> 时出现），按固定平局规则处理（如向远离零方向舍入，或按“偶舍奇入”使末位 <span class="arithmatex">\(d_t\)</span> 为偶数）。</li>
+</ul>
+</li>
+</ol>
+<p>在上下文明确采用哪种规则后，均统一记为 <span class="arithmatex">\(\mathrm{fl}(x)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.3（绝对误差、相对误差与误差限）</p>
+<p>设 <span class="arithmatex">\(x \in \mathbb{R}\)</span> 为精确值，<span class="arithmatex">\(x^* \in \mathbb{R}\)</span> 为其近似值。</p>
+<ol>
+<li>定义 <span class="arithmatex">\(x^*\)</span> 的<strong>绝对误差</strong>（absolute error）为 <span class="arithmatex">\(E(x) = x - x^*\)</span>。若存在 <span class="arithmatex">\(\eta \ge 0\)</span> 使得 <span class="arithmatex">\(\lvert E(x)\rvert = \lvert x - x^*\rvert \le \eta\)</span>，则称 <span class="arithmatex">\(\eta\)</span> 为 <span class="arithmatex">\(x^*\)</span> 的<strong>绝对误差限</strong>（absolute error bound），记作 <span class="arithmatex">\(x = x^* \pm \eta\)</span>。</li>
+<li>
+<p>当 <span class="arithmatex">\(x \ne 0\)</span> 时，定义 <span class="arithmatex">\(x^*\)</span> 的<strong>相对误差</strong>（relative error）为</p>
+<div class="arithmatex">\[
+E_r(x) = \frac{E(x)}{x} = \frac{x - x^*}{x}.
+\]</div>
+<p>若存在 <span class="arithmatex">\(\delta \ge 0\)</span> 使得 <span class="arithmatex">\(\lvert E_r(x)\rvert \le \delta\)</span>，则称 <span class="arithmatex">\(\delta\)</span> 为 <span class="arithmatex">\(x^*\)</span> 的<strong>相对误差限</strong>（relative error bound）。</p>
+</li>
+</ol>
+<p>实际计算中若精确值 <span class="arithmatex">\(x\)</span> 未知而 <span class="arithmatex">\(x^* \ne 0\)</span>，常以 <span class="arithmatex">\(\frac{x - x^*}{x^*}\)</span> 近似 <span class="arithmatex">\(E_r(x)\)</span>；因为当 <span class="arithmatex">\(\lvert E_r(x)\rvert\)</span> 较小时，有</p>
+<div class="arithmatex">\[
+\frac{x - x^*}{x^*} = \frac{E_r(x)}{1 - E_r(x)} = E_r(x) + O\bigl(E_r(x)^2\bigr).
+\]</div>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.4（有效数字）</p>
+<p>设非零实数 <span class="arithmatex">\(x\)</span> 的十进制规格化表示为</p>
+<div class="arithmatex">\[
+x = \pm 0.a_1 a_2 \cdots a_k \cdots \times 10^m, \qquad a_1 \in \{1, 2, \dots, 9\},\quad a_i \in \{0, 1, \dots, 9\}\ (i \ge 2),\quad m \in \mathbb{Z}.
+\]</div>
+<p>若近似值 <span class="arithmatex">\(x^*\)</span> 的绝对误差满足</p>
+<div class="arithmatex">\[
+\lvert E(x)\rvert = \lvert x - x^*\rvert \le \frac{1}{2} \times 10^{m-n},
+\]</div>
+<p>且 <span class="arithmatex">\(x^*\)</span> 在同一量级 <span class="arithmatex">\(10^m\)</span> 下写作 <span class="arithmatex">\(x^* = \pm 0.a_1^* a_2^* \cdots a_n^* \cdots \times 10^m\)</span>（其中 <span class="arithmatex">\(a_1^* \in \{1,\dots,9\}\)</span>），则称 <span class="arithmatex">\(x^*\)</span> 精确到 <span class="arithmatex">\(10^{m-n}\)</span> 位，并称 <span class="arithmatex">\(a_1^*, a_2^*, \dots, a_n^*\)</span>（在无跨位进借位时与 <span class="arithmatex">\(a_1,\dots,a_n\)</span> 相同）为 <span class="arithmatex">\(x^*\)</span> 的 <strong><span class="arithmatex">\(n\)</span> 位有效数字</strong>（significant digits）。</p>
+<p>特别地，若 <span class="arithmatex">\(x^*\)</span> 恰好由 <span class="arithmatex">\(x\)</span> 的十进制表示按<strong>四舍五入</strong>保留前 <span class="arithmatex">\(n\)</span> 位数字得到，则必满足 <span class="arithmatex">\(\lvert x - x^*\rvert \le \frac{1}{2} \times 10^{m-n}\)</span>，因此 <span class="arithmatex">\(x^*\)</span> 的这 <span class="arithmatex">\(n\)</span> 位数字均为有效数字。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.5（误差传播因子、条件数与数值稳定性）</p>
+<p>设多元函数 <span class="arithmatex">\(y = f(x_1, \dots, x_m)\)</span> 在开域 <span class="arithmatex">\(\Omega \subset \mathbb{R}^m\)</span> 上一阶连续可微（即 <span class="arithmatex">\(f \in C^1(\Omega)\)</span>），<span class="arithmatex">\(x = (x_1, \dots, x_m)^T \in \Omega\)</span> 为精确输入，<span class="arithmatex">\(x^* = (x_1^*, \dots, x_m^*)^T \in \Omega\)</span> 为近似输入。</p>
+<ol>
+<li>偏导数 <span class="arithmatex">\(\dfrac{\partial f}{\partial x_i}(x)\)</span>（或其绝对值 <span class="arithmatex">\(\left\lvert \dfrac{\partial f}{\partial x_i}(x)\right\rvert\)</span>）称为输出 <span class="arithmatex">\(y\)</span> 关于第 <span class="arithmatex">\(i\)</span> 个输入 <span class="arithmatex">\(x_i\)</span> 的<strong>绝对误差传播因子</strong>（absolute error propagation factor）。</li>
+<li>
+<p>当 <span class="arithmatex">\(x_i \ne 0\)</span> 且 <span class="arithmatex">\(f(x) \ne 0\)</span> 时，定义 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 处关于 <span class="arithmatex">\(x_i\)</span> 的<strong>相对误差条件数</strong>（condition number）或相对误差传播因子为</p>
+<div class="arithmatex">\[
+\mathrm{cond}_{f,i}(x) = \left\lvert \frac{x_i}{f(x)}\frac{\partial f}{\partial x_i}(x) \right\rvert.
+\]</div>
+<p>当 <span class="arithmatex">\(m = 1\)</span>（一元函数 <span class="arithmatex">\(y = f(x)\)</span>，<span class="arithmatex">\(x \ne 0\)</span>，<span class="arithmatex">\(f(x) \ne 0\)</span>）时，简记为</p>
+<div class="arithmatex">\[
+\mathrm{cond}_f(x) = \left\lvert \frac{x f'(x)}{f(x)} \right\rvert.
+\]</div>
+<p>若 <span class="arithmatex">\(\mathrm{cond}_f(x)\)</span> 较小（如 <span class="arithmatex">\(O(1)\)</span>），称问题 <span class="arithmatex">\(y = f(x)\)</span> 在 <span class="arithmatex">\(x\)</span> 处是<strong>良态的</strong>（well-conditioned）；若 <span class="arithmatex">\(\mathrm{cond}_f(x) \gg 1\)</span>，称问题是<strong>病态的</strong>（ill-conditioned）。</p>
+</li>
+<li>
+<p>设求解某数学问题的算法在输入误差或某步舍入误差扰动 <span class="arithmatex">\(e_0\)</span> 下，经过 <span class="arithmatex">\(n\)</span> 步计算产生的误差为 <span class="arithmatex">\(e_n\)</span>。若在计算过程中误差始终保持有界或不以失控速率增长，称该算法是<strong>数值稳定的</strong>（numerically stable）；反之，若微小的初始或中间舍入误差被显著放大并淹没真解，称该算法是<strong>数值不稳定的</strong>（numerically unstable）。</p>
+</li>
+</ol>
+</div>
+<h3 id="_1">统一记号说明</h3>
+<p>全章（及全册）统一采用下表记号：</p>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbb{F}(\beta, t, L, U)\)</span></td>
+<td><span class="arithmatex">\(t\)</span> 位 <span class="arithmatex">\(\beta\)</span> 进制规格化浮点系统</td>
+<td>阶码满足 <span class="arithmatex">\(L \le c \le U\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathrm{fl}(x)\)</span></td>
+<td>浮点截断或舍入算子</td>
+<td>使用时指明采用截断法还是舍入法</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{u}\)</span></td>
+<td>单位舍入误差（unit roundoff）</td>
+<td>截断时 <span class="arithmatex">\(\mathbf{u}=\beta^{1-t}\)</span>，舍入时 <span class="arithmatex">\(\mathbf{u}=\frac{1}{2}\beta^{1-t}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\varepsilon_{\mathrm{mach}}\)</span></td>
+<td>机器精度（machine epsilon）</td>
+<td><span class="arithmatex">\(\varepsilon_{\mathrm{mach}}=\beta^{1-t}\)</span>，即 <span class="arithmatex">\(1\)</span> 与下一相邻浮点数的间距</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E(x),\ E_r(x)\)</span></td>
+<td>绝对误差与相对误差</td>
+<td><span class="arithmatex">\(E(x)=x-x^*\)</span>，<span class="arithmatex">\(E_r(x)=(x-x^*)/x\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\eta,\ \delta\)</span></td>
+<td>绝对误差限与相对误差限</td>
+<td>分别满足 <span class="arithmatex">\(\lvert E(x)\rvert\le\eta\)</span>、<span class="arithmatex">\(\lvert E_r(x)\rvert\le\delta\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathrm{cond}_f(x)\)</span></td>
+<td>一元相对误差条件数</td>
+<td><span class="arithmatex">\(\mathrm{cond}_f(x)=\lvert x f'(x)/f(x)\rvert\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathrm{sgn}(x)\)</span></td>
+<td>符号函数</td>
+<td><span class="arithmatex">\(x&gt;0\)</span> 取 <span class="arithmatex">\(1\)</span>，<span class="arithmatex">\(x=0\)</span> 取 <span class="arithmatex">\(0\)</span>，<span class="arithmatex">\(x&lt;0\)</span> 取 <span class="arithmatex">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.1（规格化浮点表示的相对误差界）</p>
+<p>设 <span class="arithmatex">\(\mathbb{F}(\beta, t, L, U)\)</span> 为定义 1.2 中的 <span class="arithmatex">\(t\)</span> 位 <span class="arithmatex">\(\beta\)</span> 进制规格化浮点系统，<span class="arithmatex">\(x \ne 0\)</span> 位于无上溢、无下溢的规格化表示范围内：</p>
+<ul>
+<li>
+<p>对<strong>截断法</strong>：设 <span class="arithmatex">\(\beta^{L-1} \le \lvert x\rvert \le (1 - \beta^{-t})\beta^U\)</span>，则 <span class="arithmatex">\(\mathrm{fl}(x) \in \mathbb{F}\)</span> 且</p>
+<div class="arithmatex">\[
+\left\lvert \frac{\mathrm{fl}(x) - x}{x} \right\rvert &lt; \beta^{1-t} \quad\bigl(\text{故 }\le \beta^{1-t}\bigr).
+\]</div>
+</li>
+<li>
+<p>对<strong>舍入法</strong>：设 <span class="arithmatex">\(\beta^{L-1} \le \lvert x\rvert &lt; \left(1 - \frac{1}{2}\beta^{-t}\right)\beta^U\)</span>（以保证舍入进位不引起指数上溢），则 <span class="arithmatex">\(\mathrm{fl}(x) \in \mathbb{F}\)</span> 且</p>
+<div class="arithmatex">\[
+\left\lvert \frac{\mathrm{fl}(x) - x}{x} \right\rvert \le \frac{1}{2}\beta^{1-t}.
+\]</div>
+</li>
+</ul>
+<p>上述两界均为简洁且渐近精确的标准相对误差上界（就精确上确界而言，截断法为 <span class="arithmatex">\(\frac{\beta^{1-t}}{1+\beta^{1-t}}\)</span>，舍入法为 <span class="arithmatex">\(\frac{\frac{1}{2}\beta^{1-t}}{1+\frac{1}{2}\beta^{1-t}}\)</span>，与上述两界仅差 <span class="arithmatex">\(O(\beta^{2-2t})\)</span>；若改以 <span class="arithmatex">\(\mathrm{fl}(x)\)</span> 为相对误差分母，则两界恰为精确上确界）。上述结果可统一写作 <span class="arithmatex">\(\mathrm{fl}(x) = x(1 + \varepsilon)\)</span>，其中 <span class="arithmatex">\(\lvert \varepsilon\rvert \le \mathbf{u}\)</span>。</p>
+<p><em>证明见 4.2 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.2（有效数字与相对误差限的双向定量关系）</p>
+<p>设非零实数 <span class="arithmatex">\(x = \pm 0.a_1 a_2 \cdots \times 10^m\)</span>（<span class="arithmatex">\(a_1 \in \{1, \dots, 9\}\)</span>，<span class="arithmatex">\(m \in \mathbb{Z}\)</span>），<span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(x\)</span> 的近似值，相对误差为 <span class="arithmatex">\(E_r(x) = (x - x^*)/x\)</span>，<span class="arithmatex">\(n \ge 1\)</span> 为正整数。则：</p>
+<ol>
+<li>
+<p><strong>（必要性）</strong> 若 <span class="arithmatex">\(x^*\)</span> 在量级 <span class="arithmatex">\(10^m\)</span> 下具有 <span class="arithmatex">\(n\)</span> 位有效数字（即 <span class="arithmatex">\(\lvert x - x^*\rvert \le \frac{1}{2} \times 10^{m-n}\)</span>），则</p>
+<div class="arithmatex">\[
+\lvert E_r(x)\rvert \le \frac{1}{2a_1} \times 10^{1-n}.
+\]</div>
+</li>
+<li>
+<p><strong>（充分性）</strong> 反之，若相对误差满足</p>
+<div class="arithmatex">\[
+\lvert E_r(x)\rvert \le \frac{1}{2(a_1 + 1)} \times 10^{1-n},
+\]</div>
+<p>则必有 <span class="arithmatex">\(\lvert x - x^*\rvert &lt; \frac{1}{2} \times 10^{m-n}\)</span>。特别地，当 <span class="arithmatex">\(x^*\)</span> 与 <span class="arithmatex">\(x\)</span> 处于同一数量级 <span class="arithmatex">\(10^m\)</span>（即无跨 <span class="arithmatex">\(10^m\)</span> 或 <span class="arithmatex">\(10^{m-1}\)</span> 的进退位）时，<span class="arithmatex">\(x^*\)</span> 至少具有 <span class="arithmatex">\(n\)</span> 位有效数字。</p>
+</li>
+</ol>
+<p><em>注</em>：若改用近似值自身的相对误差 <span class="arithmatex">\(E_r^*(x) = (x - x^*)/x^*\)</span> 并以 <span class="arithmatex">\(x^* = \pm 0.a_1^* a_2^* \cdots \times 10^{m^*}\)</span>（<span class="arithmatex">\(a_1^* \in \{1,\dots,9\}\)</span>）的首位 <span class="arithmatex">\(a_1^*\)</span> 刻画，则将上述两式中的 <span class="arithmatex">\(a_1\)</span> 替换为 <span class="arithmatex">\(a_1^*\)</span> 结论仍成立。</p>
+<p><em>证明见 4.3 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.3（多元可微函数的误差传播与条件数上界）</p>
+<p>设 <span class="arithmatex">\(f \in C^1(\Omega)\)</span> 定义在开集 <span class="arithmatex">\(\Omega \subset \mathbb{R}^m\)</span> 上，精确输入 <span class="arithmatex">\(x = (x_1, \dots, x_m)^T \in \Omega\)</span> 与近似输入 <span class="arithmatex">\(x^* = (x_1^*, \dots, x_m^*)^T \in \Omega\)</span> 的连线段完全包含于 <span class="arithmatex">\(\Omega\)</span> 内。记 <span class="arithmatex">\(E(x_i) = x_i - x_i^*\)</span>、<span class="arithmatex">\(E(y) = f(x) - f(x^*)\)</span>、<span class="arithmatex">\(E(x) = x - x^*\)</span>。</p>
+<ol>
+<li>
+<p><strong>（精确中值形式与一阶绝对误差传播）</strong> 存在 <span class="arithmatex">\(\theta \in (0, 1)\)</span>，令 <span class="arithmatex">\(\xi = x^* + \theta(x - x^*)\)</span>，使得</p>
+<div class="arithmatex">\[
+E(y) = \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}(\xi)\,E(x_i).
+\]</div>
+<p>当输入误差充分小（<span class="arithmatex">\(\lVert E(x)\rVert_2 \to 0\)</span>）时，有一阶线性近似</p>
+<div class="arithmatex">\[
+E(y) = \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}(x)\,E(x_i) + o\bigl(\lVert E(x)\rVert_2\bigr),
+\]</div>
+<p>以及一阶绝对误差传播上界</p>
+<div class="arithmatex">\[
+\lvert E(y)\rvert \le \sum_{i=1}^{m} \left\lvert \frac{\partial f}{\partial x_i}(x)\right\rvert \lvert E(x_i)\rvert + o\bigl(\lVert E(x)\rVert_2\bigr).
+\]</div>
+</li>
+<li>
+<p><strong>（相对误差与条件数传播上界）</strong> 若进一步满足 <span class="arithmatex">\(x_i \ne 0\)</span>（<span class="arithmatex">\(i = 1, \dots, m\)</span>）且 <span class="arithmatex">\(f(x) \ne 0\)</span>，则当 <span class="arithmatex">\(\lVert E_r(x)\rVert_2 \to 0\)</span> 时，有</p>
+<div class="arithmatex">\[
+\lvert E_r(y)\rvert \le \sum_{i=1}^{m} \mathrm{cond}_{f,i}(x)\,\lvert E_r(x_i)\rvert + o\bigl(\lVert E_r(x)\rVert_2\bigr),
+\]</div>
+<p>其中 <span class="arithmatex">\(\mathrm{cond}_{f,i}(x) = \left\lvert \dfrac{x_i}{f(x)}\dfrac{\partial f}{\partial x_i}(x)\right\rvert\)</span>。特别是当 <span class="arithmatex">\(m = 1\)</span> 时，</p>
+<div class="arithmatex">\[
+\lim_{E(x)\to 0} \frac{\lvert E_r(y)\rvert}{\lvert E_r(x)\rvert} = \mathrm{cond}_f(x) = \left\lvert \frac{x f'(x)}{f(x)} \right\rvert.
+\]</div>
+</li>
+</ol>
+<p><em>证明见 4.4 节。</em></p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41">4.1 进制转换的位权原理与算法</h3>
+<p>由定义 1.1，任意非负实数 <span class="arithmatex">\(x\)</span> 可拆分为整数部分 <span class="arithmatex">\(N \in \mathbb{Z}_{\ge 0}\)</span> 与纯小数部分 <span class="arithmatex">\(F \in [0, 1)\)</span> 分别转换，再合并即可。</p>
+<ol>
+<li>
+<p><strong>任意进制 <span class="arithmatex">\(\beta\)</span> 转十进制（按权展开）</strong>：直接计算多项式值</p>
+<div class="arithmatex">\[
+N = \sum_{k=0}^{p} c_k \beta^k, \qquad F = \sum_{j=1}^{\infty} b_j \beta^{-j}.
+\]</div>
+<p>对于整数部分，用秦九韶（Horner）算法 <span class="arithmatex">\(N = ((\cdots(c_p\beta + c_{p-1})\beta + \cdots)\beta + c_0)\)</span> 仅需 <span class="arithmatex">\(p\)</span> 次乘法和 <span class="arithmatex">\(p\)</span> 次加法。</p>
+</li>
+<li>
+<p><strong>十进制整数 <span class="arithmatex">\(N\)</span> 转 <span class="arithmatex">\(\beta\)</span> 进制（除 <span class="arithmatex">\(\beta\)</span> 取余法）</strong>：若 <span class="arithmatex">\(N = \sum_{k=0}^p c_k \beta^k\)</span>（<span class="arithmatex">\(0 \le c_k &lt; \beta\)</span>），将等式写作</p>
+<div class="arithmatex">\[
+N = \beta\left(\sum_{k=1}^{p} c_k \beta^{k-1}\right) + c_0.
+\]</div>
+<p>由欧几里得带余除法的唯一性，<span class="arithmatex">\(N\)</span> 除以 <span class="arithmatex">\(\beta\)</span> 的余数必为最低位 <span class="arithmatex">\(c_0\)</span>，商 <span class="arithmatex">\(q_1 = \sum_{k=1}^p c_k \beta^{k-1}\)</span>。对商重复执行除 <span class="arithmatex">\(\beta\)</span> 取余，依次得到 <span class="arithmatex">\(c_1, c_2, \dots, c_p\)</span>，直到商为 <span class="arithmatex">\(0\)</span>。最后<strong>将余数逆序排列</strong>即得 <span class="arithmatex">\((c_p c_{p-1}\cdots c_0)_\beta\)</span>。</p>
+</li>
+<li>
+<p><strong>十进制纯小数 <span class="arithmatex">\(F \in [0, 1)\)</span> 转 <span class="arithmatex">\(\beta\)</span> 进制（乘 <span class="arithmatex">\(\beta\)</span> 取整法）</strong>：若 <span class="arithmatex">\(F = \sum_{j=1}^\infty b_j \beta^{-j}\)</span>（<span class="arithmatex">\(0 \le b_j &lt; \beta\)</span> 且不以无穷个 <span class="arithmatex">\(\beta - 1\)</span> 结尾），两边同乘 <span class="arithmatex">\(\beta\)</span> 得</p>
+<div class="arithmatex">\[
+\beta F = b_1 + \sum_{j=2}^{\infty} b_j \beta^{-(j-1)}.
+\]</div>
+<p>因为约定余部 <span class="arithmatex">\(\sum_{j=2}^\infty b_j \beta^{-(j-1)} &lt; \sum_{j=2}^\infty (\beta - 1)\beta^{-(j-1)} = 1\)</span> 且非负，所以 <span class="arithmatex">\(\lfloor \beta F \rfloor = b_1\)</span>，小数部分 <span class="arithmatex">\(\{\beta F\} = \sum_{j=2}^\infty b_j \beta^{-(j-1)}\)</span>。重复“乘 <span class="arithmatex">\(\beta\)</span> 取整”，依次得到 <span class="arithmatex">\(b_1, b_2, \dots\)</span>，<strong>顺次排列</strong>在小数点后即得 <span class="arithmatex">\((0.b_1 b_2 \cdots)_\beta\)</span>。</p>
+<ul>
+<li>若某步小数部分恰好变为 <span class="arithmatex">\(0\)</span>，则得到有限 <span class="arithmatex">\(\beta\)</span> 进制小数；</li>
+<li>否则，对有理数 <span class="arithmatex">\(F = u/v\)</span>（<span class="arithmatex">\(\gcd(u,v)=1\)</span>），每步的小数部分都是分子在 <span class="arithmatex">\(\{1,\dots,v-1\}\)</span> 中的分数，由抽屉原理至多 <span class="arithmatex">\(v - 1\)</span> 步必出现重复余数，故必为循环小数。</li>
+</ul>
+</li>
+<li>
+<p><strong>幂次进制 <span class="arithmatex">\(\beta\)</span> 与 <span class="arithmatex">\(\beta^k\)</span> 之间的直接分组转换</strong>（如二进制与八进制 <span class="arithmatex">\(8 = 2^3\)</span>、十六进制 <span class="arithmatex">\(16 = 2^4\)</span>）：将 <span class="arithmatex">\(\beta\)</span> 进制的位权按 <span class="arithmatex">\(k\)</span> 位一组归并：</p>
+<div class="arithmatex">\[
+\sum_{m=0}^{q} \left(\sum_{r=0}^{k-1} c_{mk+r}\beta^r\right)\bigl(\beta^k\bigr)^m, \qquad \sum_{m=1}^{\infty} \left(\sum_{r=0}^{k-1} b_{(m-1)k+r+1}\beta^{k-1-r}\right)\bigl(\beta^k\bigr)^{-m}.
+\]</div>
+<p>因为每个括号内的数值都在 <span class="arithmatex">\(\{0, 1, \dots, \beta^k - 1\}\)</span> 内，正是 <span class="arithmatex">\(\beta^k\)</span> 进制的一位合法数码。因此：</p>
+<ul>
+<li><strong><span class="arithmatex">\(\beta \to \beta^k\)</span></strong>：从小数点出发，整数部分向左、小数部分向右各每 <span class="arithmatex">\(k\)</span> 位分为一组（不足补零），每组单独转为一个 <span class="arithmatex">\(\beta^k\)</span> 进制数码；</li>
+<li><strong><span class="arithmatex">\(\beta^k \to \beta\)</span></strong>：把每一位 <span class="arithmatex">\(\beta^k\)</span> 进制数码独立展开为固定 <span class="arithmatex">\(k\)</span> 位的 <span class="arithmatex">\(\beta\)</span> 进制串（高位不足补零，整体首尾多余的零可删去）。</li>
+</ul>
+</li>
+<li>
+<p><strong>一般非幂次进制 <span class="arithmatex">\(\beta_1 \to \beta_2\)</span>（以十进制为桥梁）</strong>：例如把十二进制 <span class="arithmatex">\((1358)_{12}\)</span> 转为八进制，由于 <span class="arithmatex">\(12\)</span> 与 <span class="arithmatex">\(8\)</span> 不是彼此的幂，可先按权展开转为十进制</p>
+<div class="arithmatex">\[
+(1358)_{12} = 1\times 12^3 + 3\times 12^2 + 5\times 12 + 8 = 1728 + 432 + 60 + 8 = (2228)_{10},
+\]</div>
+<p>再对 <span class="arithmatex">\(2228\)</span> 执行除 <span class="arithmatex">\(8\)</span> 取余：<span class="arithmatex">\(2228 = 8\times 278 + 4\)</span>，<span class="arithmatex">\(278 = 8\times 34 + 6\)</span>，<span class="arithmatex">\(34 = 8\times 4 + 2\)</span>，<span class="arithmatex">\(4 = 8\times 0 + 4\)</span>，逆序读余得 <span class="arithmatex">\((4264)_8\)</span>。</p>
+</li>
+</ol>
+<h3 id="42-11">4.2 浮点系统相对误差界的证明（定理 1.1）</h3>
+<p><strong>证明</strong>：设 <span class="arithmatex">\(x \ne 0\)</span> 处于指定范围内。因截断与舍入均关于原点奇对称（<span class="arithmatex">\(\mathrm{fl}(-x) = -\mathrm{fl}(x)\)</span>），不失一般性设 <span class="arithmatex">\(x &gt; 0\)</span>，其唯一规格化 <span class="arithmatex">\(\beta\)</span> 进制展开为</p>
+<div class="arithmatex">\[
+x = \left(\sum_{k=1}^{\infty} d_k \beta^{-k}\right)\beta^c, \qquad d_1 \in \{1, \dots, \beta - 1\},\quad d_k \in \{0, \dots, \beta - 1\}\ (k \ge 2),
+\]</div>
+<p>其中阶码 <span class="arithmatex">\(c \in [L, U]\)</span>，且序列 <span class="arithmatex">\(\{d_k\}_{k=1}^\infty\)</span> 不以无穷个 <span class="arithmatex">\(\beta - 1\)</span> 结尾。</p>
+<p><strong>第 1 步（分母下界）</strong>：由于 <span class="arithmatex">\(d_1 \ge 1\)</span> 且其余 <span class="arithmatex">\(d_k \ge 0\)</span>，</p>
+<div class="arithmatex">\[
+x = \left(\sum_{k=1}^{\infty} d_k \beta^{-k}\right)\beta^c \ge d_1 \beta^{-1}\beta^c \ge \beta^{c-1}.
+\]</div>
+<p><strong>第 2 步（截断法）</strong>：因 <span class="arithmatex">\(x \le x_{\max} = (1 - \beta^{-t})\beta^U\)</span> 且 <span class="arithmatex">\(x \ge x_{\min} = \beta^{L-1}\)</span>，截断后的阶码仍为 <span class="arithmatex">\(c \in [L, U]\)</span>，首位数码仍为 <span class="arithmatex">\(d_1 \ge 1\)</span>，故 <span class="arithmatex">\(\mathrm{fl}(x) = \left(\sum_{k=1}^t d_k \beta^{-k}\right)\beta^c \in \mathbb{F}\)</span>。定义尾数截断余部</p>
+<div class="arithmatex">\[
+\tau = \sum_{k=t+1}^{\infty} d_k \beta^{-k}.
+\]</div>
+<p>因为 <span class="arithmatex">\(d_k \le \beta - 1\)</span> 且不能自某项起恒等于 <span class="arithmatex">\(\beta - 1\)</span>，至少存在某个 <span class="arithmatex">\(k_0 \ge t+1\)</span> 使 <span class="arithmatex">\(d_{k_0} \le \beta - 2\)</span>，于是利用等比级数求和可得严格不等式</p>
+<div class="arithmatex">\[
+0 \le \tau &lt; \sum_{k=t+1}^{\infty} (\beta - 1)\beta^{-k} = (\beta - 1)\cdot \frac{\beta^{-(t+1)}}{1 - \beta^{-1}} = (\beta - 1)\cdot \frac{\beta^{-(t+1)}}{(\beta - 1)\beta^{-1}} = \beta^{-t}.
+\]</div>
+<p>从而绝对误差满足 <span class="arithmatex">\(\lvert \mathrm{fl}(x) - x\rvert = \tau \beta^c &lt; \beta^{c-t}\)</span>。结合第 1 步的 <span class="arithmatex">\(x \ge \beta^{c-1}\)</span>，得</p>
+<div class="arithmatex">\[
+\left\lvert \frac{\mathrm{fl}(x) - x}{x} \right\rvert &lt; \frac{\beta^{c-t}}{\beta^{c-1}} = \beta^{1-t}.
+\]</div>
+<p>为检验该上界的紧性，将 <span class="arithmatex">\(x\)</span> 写成 <span class="arithmatex">\(x = (s + \tau)\beta^c\)</span>，其中 <span class="arithmatex">\(s = \sum_{k=1}^t d_k\beta^{-k} \ge \beta^{-1}\)</span> 且 <span class="arithmatex">\(0 \le \tau &lt; \beta^{-t}\)</span>。函数 <span class="arithmatex">\(g(s,\tau) = \frac{\tau}{s+\tau}\)</span> 关于 <span class="arithmatex">\(\tau\)</span> 严格递增、关于 <span class="arithmatex">\(s\)</span> 严格递减，故在 <span class="arithmatex">\(s = \beta^{-1}\)</span> 且 <span class="arithmatex">\(\tau \to (\beta^{-t})^-\)</span> 时达到精确上确界</p>
+<div class="arithmatex">\[
+\sup_{x} \left\lvert \frac{\mathrm{fl}(x) - x}{x} \right\rvert = \frac{\beta^{-t}}{\beta^{-1} + \beta^{-t}} = \frac{\beta^{1-t}}{1 + \beta^{1-t}} &lt; \beta^{1-t}.
+\]</div>
+<p>它与 <span class="arithmatex">\(\beta^{1-t}\)</span> 仅相差 <span class="arithmatex">\(O(\beta^{2-2t})\)</span>（而若改用 <span class="arithmatex">\(\mathrm{fl}(x) = s\beta^c\)</span> 作分母，则 <span class="arithmatex">\(\sup_x \frac{\lvert\mathrm{fl}(x)-x\rvert}{\lvert\mathrm{fl}(x)\rvert} = \frac{\beta^{-t}}{\beta^{-1}} = \beta^{1-t}\)</span> 恰为精确上确界）。因此 <span class="arithmatex">\(\beta^{1-t}\)</span> 是截断法简洁且渐近精确的标准相对误差界。</p>
+<p><strong>第 3 步（舍入法）</strong>：先验证无上溢。记 <span class="arithmatex">\(s = \sum_{k=1}^t d_k\beta^{-k}\)</span>，由假设 <span class="arithmatex">\(x &lt; \bigl(1 - \frac{1}{2}\beta^{-t}\bigr)\beta^U\)</span> 分三种情况核查：</p>
+<ul>
+<li>若 <span class="arithmatex">\(c = U\)</span> 且 <span class="arithmatex">\(s = 1 - \beta^{-t}\)</span>，则 <span class="arithmatex">\(\tau = x\beta^{-U} - s &lt; \frac{1}{2}\beta^{-t}\)</span>，舍入法向下取 <span class="arithmatex">\(x_{\max} = (1 - \beta^{-t})\beta^U \in \mathbb{F}\)</span>；</li>
+<li>若 <span class="arithmatex">\(c = U\)</span> 且 <span class="arithmatex">\(s &lt; 1 - \beta^{-t}\)</span>，因 <span class="arithmatex">\(s\)</span> 是 <span class="arithmatex">\(\beta^{-t}\)</span> 的整数倍，故 <span class="arithmatex">\(s \le 1 - 2\beta^{-t}\)</span>，即便发生进位也至多达到 <span class="arithmatex">\(s + \beta^{-t} \le 1 - \beta^{-t} = x_{\max}\beta^{-U}\)</span>，仍属 <span class="arithmatex">\(\mathbb{F}\)</span>；</li>
+<li>若 <span class="arithmatex">\(c &lt; U\)</span>，即便 <span class="arithmatex">\(s = 1 - \beta^{-t}\)</span> 且进位，结果变为 <span class="arithmatex">\(1\cdot \beta^c = (0.10\cdots 0)_\beta \cdot \beta^{c+1}\)</span>，因 <span class="arithmatex">\(c + 1 \le U\)</span> 仍属 <span class="arithmatex">\(\mathbb{F}\)</span>。</li>
+</ul>
+<p>故舍入结果必在 <span class="arithmatex">\(\mathbb{F}\)</span> 内，无上溢且无下溢（因 <span class="arithmatex">\(\mathrm{fl}(x) \ge s\beta^c \ge \beta^{c-1} \ge \beta^{L-1} = x_{\min}\)</span>）。</p>
+<p>再估计误差，对 <span class="arithmatex">\(\tau = \sum_{k=t+1}^\infty d_k \beta^{-k} \in [0, \beta^{-t})\)</span> 分三种情形讨论：</p>
+<ul>
+<li>若 <span class="arithmatex">\(\tau &lt; \frac{1}{2}\beta^{-t}\)</span>：<span class="arithmatex">\(\mathrm{fl}(x) = s\beta^c\)</span>，故 <span class="arithmatex">\(\lvert \mathrm{fl}(x) - x\rvert = \tau\beta^c &lt; \frac{1}{2}\beta^{c-t}\)</span>；</li>
+<li>若 <span class="arithmatex">\(\tau = \frac{1}{2}\beta^{-t}\)</span>：无论采用哪一种平局规则（取 <span class="arithmatex">\(s\beta^c\)</span> 或 <span class="arithmatex">\((s+\beta^{-t})\beta^c\)</span>），均有 <span class="arithmatex">\(\lvert \mathrm{fl}(x) - x\rvert = \frac{1}{2}\beta^{c-t}\)</span>；</li>
+<li>若 <span class="arithmatex">\(\tau &gt; \frac{1}{2}\beta^{-t}\)</span>：<span class="arithmatex">\(\mathrm{fl}(x) = (s + \beta^{-t})\beta^c\)</span>（若进位引起阶码增至 <span class="arithmatex">\(c+1\)</span>，其数值仍等于 <span class="arithmatex">\((s+\beta^{-t})\beta^c\)</span>），故 <span class="arithmatex">\(\lvert \mathrm{fl}(x) - x\rvert = (\beta^{-t} - \tau)\beta^c &lt; \frac{1}{2}\beta^{c-t}\)</span>。</li>
+</ul>
+<p>综合三类情形，总有 <span class="arithmatex">\(\lvert \mathrm{fl}(x) - x\rvert \le \frac{1}{2}\beta^{c-t}\)</span>。结合第 1 步的 <span class="arithmatex">\(x \ge \beta^{c-1}\)</span>，立即得到</p>
+<div class="arithmatex">\[
+\left\lvert \frac{\mathrm{fl}(x) - x}{x} \right\rvert \le \frac{\frac{1}{2}\beta^{c-t}}{\beta^{c-1}} = \frac{1}{2}\beta^{1-t}.
+\]</div>
+<p>同时，函数 <span class="arithmatex">\(h(s,\tau) = \frac{\min(\tau, \beta^{-t}-\tau)}{s+\tau}\)</span> 在 <span class="arithmatex">\(s = \beta^{-1}\)</span> 且 <span class="arithmatex">\(\tau \to (\frac{1}{2}\beta^{-t})^-\)</span> 时达到上确界 <span class="arithmatex">\(\frac{\frac{1}{2}\beta^{1-t}}{1 + \frac{1}{2}\beta^{1-t}}\)</span>，与 <span class="arithmatex">\(\frac{1}{2}\beta^{1-t}\)</span> 仅差 <span class="arithmatex">\(O(\beta^{2-2t})\)</span>（若以 <span class="arithmatex">\(\mathrm{fl}(x)\)</span> 为分母，在 <span class="arithmatex">\(s = \beta^{-1},\ \tau = \frac{1}{2}\beta^{-t}\)</span> 取向下舍入时恰达到 <span class="arithmatex">\(\frac{1}{2}\beta^{1-t}\)</span>）。因此 <span class="arithmatex">\(\frac{1}{2}\beta^{1-t}\)</span> 是舍入法的标准且渐近精确相对误差界。令 <span class="arithmatex">\(\varepsilon = (\mathrm{fl}(x) - x)/x\)</span> 即得 <span class="arithmatex">\(\mathrm{fl}(x) = x(1 + \varepsilon)\)</span>，其中 <span class="arithmatex">\(\lvert \varepsilon\rvert \le \mathbf{u}\)</span>。证毕。</p>
+<blockquote>
+<p><strong>补充说明（IEEE 754 双精度浮点数）</strong>：现代计算机普遍采用 <span class="arithmatex">\(\beta = 2\)</span> 的 IEEE 754 标准。双精度（float64）隐含首位数码 <span class="arithmatex">\(d_1 = 1\)</span> 并显式存储其后 <span class="arithmatex">\(52\)</span> 位尾数，等效于 <span class="arithmatex">\(t = 53\)</span>、<span class="arithmatex">\(L = -1021\)</span>、<span class="arithmatex">\(U = 1024\)</span>。由定理 1.1，机器精度 <span class="arithmatex">\(\varepsilon_{\mathrm{mach}} = 2^{1-53} = 2^{-52} \approx 2.22 \times 10^{-16}\)</span>，就近舍入的单位舍入误差 <span class="arithmatex">\(\mathbf{u} = \frac{1}{2}\cdot 2^{1-53} = 2^{-53} \approx 1.11 \times 10^{-16}\)</span>，大致对应 <span class="arithmatex">\(15\text{–}17\)</span> 位十进制有效数字。</p>
+</blockquote>
+<h3 id="43-12">4.3 有效数字与相对误差限关系的证明（定理 1.2）</h3>
+<p><strong>证明</strong>：设 <span class="arithmatex">\(x = \pm 0.a_1 a_2 \cdots \times 10^m\)</span>，其中 <span class="arithmatex">\(a_1 \in \{1, 2, \dots, 9\}\)</span>，<span class="arithmatex">\(m \in \mathbb{Z}\)</span>。因为余下部分满足 <span class="arithmatex">\(0 \le \sum_{i=2}^\infty a_i 10^{-i} &lt; \sum_{i=2}^\infty 9\cdot 10^{-i} = 10^{-1}\)</span>，所以 <span class="arithmatex">\(\lvert x\rvert\)</span> 被严格夹在两个连续的整数倍之间：</p>
+<div class="arithmatex">\[
+a_1 \times 10^{m-1} \le \lvert x\rvert &lt; (a_1 + 1) \times 10^{m-1}.
+\]</div>
+<p><strong>（1）必要性</strong>：设 <span class="arithmatex">\(x^*\)</span> 在量级 <span class="arithmatex">\(10^m\)</span> 下具有 <span class="arithmatex">\(n\)</span> 位有效数字。按定义 1.4，绝对误差满足</p>
+<div class="arithmatex">\[
+\lvert x - x^*\rvert \le \frac{1}{2} \times 10^{m-n}.
+\]</div>
+<p>利用 <span class="arithmatex">\(\lvert x\rvert \ge a_1 \times 10^{m-1} &gt; 0\)</span>，将不等式两边同除以 <span class="arithmatex">\(\lvert x\rvert\)</span> 并放大右端分母（分母取更小正数使分式变大）：</p>
+<div class="arithmatex">\[
+\lvert E_r(x)\rvert = \frac{\lvert x - x^*\rvert}{\lvert x\rvert} \le \frac{\frac{1}{2} \times 10^{m-n}}{a_1 \times 10^{m-1}} = \frac{1}{2a_1} \times 10^{(m-n)-(m-1)} = \frac{1}{2a_1} \times 10^{1-n}.
+\]</div>
+<p><strong>（2）充分性</strong>：设 <span class="arithmatex">\(\lvert E_r(x)\rvert = \dfrac{\lvert x - x^*\rvert}{\lvert x\rvert} \le \dfrac{1}{2(a_1 + 1)} \times 10^{1-n}\)</span>。利用 <span class="arithmatex">\(\lvert x\rvert &lt; (a_1 + 1) \times 10^{m-1}\)</span>，两边同乘 <span class="arithmatex">\(\lvert x\rvert\)</span> 得</p>
+<div class="arithmatex">\[
+\lvert x - x^*\rvert = \lvert x\rvert \cdot \lvert E_r(x)\rvert &lt; \bigl((a_1 + 1) \times 10^{m-1}\bigr) \cdot \left(\frac{1}{2(a_1 + 1)} \times 10^{1-n}\right) = \frac{1}{2} \times 10^{m-n}.
+\]</div>
+<p>当 <span class="arithmatex">\(x^*\)</span> 与 <span class="arithmatex">\(x\)</span> 同号且同处量级 <span class="arithmatex">\(10^m\)</span>（即 <span class="arithmatex">\(x^* = \pm 0.a_1^* a_2^* \cdots \times 10^m\)</span>，<span class="arithmatex">\(a_1^* \in \{1,\dots,9\}\)</span>）时，这恰好满足定义 1.4 的判定不等式，故 <span class="arithmatex">\(x^*\)</span> 至少具有 <span class="arithmatex">\(n\)</span> 位有效数字。证毕。</p>
+<blockquote>
+<p><strong>关于进退位边界与 <span class="arithmatex">\(2.71\)</span> vs <span class="arithmatex">\(2.72\)</span> 的说明</strong>：
+1. <strong>为何“截断 <span class="arithmatex">\(2.71\)</span> 仅 2 位、舍入 <span class="arithmatex">\(2.72\)</span> 有 3 位”</strong>：以 <span class="arithmatex">\(e = 2.7182818284\cdots = 0.271828\cdots \times 10^1\)</span>（<span class="arithmatex">\(m = 1, a_1 = 2\)</span>）为例，由定义 1.4，3 位有效数字要求误差不超过 <span class="arithmatex">\(\frac{1}{2}\times 10^{1-3} = 0.005\)</span>，2 位有效数字要求不超过 <span class="arithmatex">\(0.05\)</span>。截断值 <span class="arithmatex">\(2.71\)</span> 的误差为 <span class="arithmatex">\(0.00828\cdots &gt; 0.005\)</span>（超过半个末位单位），故仅有 2 位有效数字；舍入值 <span class="arithmatex">\(2.72\)</span> 的误差为 <span class="arithmatex">\(0.00172\cdots \le 0.005\)</span>，故具有 3 位有效数字。从定理 1.2 看，对 <span class="arithmatex">\(a_1=2, n=3\)</span>，充分性门槛为 <span class="arithmatex">\(\frac{1}{2(2+1)}\times 10^{-2} \approx 1.667\times 10^{-3}\)</span>，必要性上界为 <span class="arithmatex">\(\frac{1}{2\times 2}\times 10^{-2} = 2.5\times 10^{-3}\)</span>；而 <span class="arithmatex">\(2.71\)</span> 的相对误差约 <span class="arithmatex">\(3.047\times 10^{-3} &gt; 2.5\times 10^{-3}\)</span>，直接否定 3 位有效数字；<span class="arithmatex">\(2.72\)</span> 的相对误差约 <span class="arithmatex">\(6.321\times 10^{-4} \le 1.667\times 10^{-3}\)</span>，直接确立至少 3 位有效数字。
+2. <strong>为何充分性需注意同一量级</strong>：若 <span class="arithmatex">\(x = 1.0001 = 0.10001\times 10^1\)</span>（<span class="arithmatex">\(m=1, a_1=1\)</span>），取 <span class="arithmatex">\(n = 2\)</span> 与 <span class="arithmatex">\(x^* = 0.99 = 0.99\times 10^0\)</span>（发生跨位退位，量级变为 <span class="arithmatex">\(m^*=0\)</span>），则 <span class="arithmatex">\(\lvert E_r(x)\rvert = 0.0101/1.0001 \approx 0.0101 \le \frac{1}{2(1+1)}\times 10^{-1} = 0.025\)</span>，且确实满足 <span class="arithmatex">\(\lvert x - x^*\rvert = 0.0101 &lt; 0.05 = \frac{1}{2}\times 10^{m-n}\)</span>；但按 <span class="arithmatex">\(x^*\)</span> 自身量级 <span class="arithmatex">\(m^*=0\)</span> 衡量，<span class="arithmatex">\(\frac{1}{2}\times 10^{m^*-2} = 0.005 &lt; 0.0101\)</span>，故 <span class="arithmatex">\(x^*\)</span> 自身只有 1 位有效数字。这一边界情形说明定理 1.2（2）中“同一量级 <span class="arithmatex">\(10^m\)</span>”的条件不可省略。</p>
+</blockquote>
+<h3 id="44-13">4.4 多元误差传播与条件数上界的证明（定理 1.3）</h3>
+<p><strong>证明</strong>：</p>
+<p><strong>第 1 步（中值定理表达式）</strong>：因线段 <span class="arithmatex">\(\{x^* + t(x - x^*) \colon t \in [0, 1]\} \subset \Omega\)</span> 且 <span class="arithmatex">\(f \in C^1(\Omega)\)</span>，构造一元辅助函数</p>
+<div class="arithmatex">\[
+g(t) = f\bigl(x^* + t(x - x^*)\bigr), \qquad t \in [0, 1].
+\]</div>
+<p>由多元复合函数求导法则（链式法则），<span class="arithmatex">\(g\)</span> 在 <span class="arithmatex">\([0, 1]\)</span> 上连续可微，且</p>
+<div class="arithmatex">\[
+g'(t) = \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}\bigl(x^* + t(x - x^*)\bigr)\,(x_i - x_i^*) = \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}\bigl(x^* + t(x - x^*)\bigr)\,E(x_i).
+\]</div>
+<p>对 <span class="arithmatex">\(g\)</span> 在 <span class="arithmatex">\([0, 1]\)</span> 上应用 Lagrange 中值定理，存在 <span class="arithmatex">\(\theta \in (0, 1)\)</span> 使得 <span class="arithmatex">\(g(1) - g(0) = g'(\theta)\)</span>。记 <span class="arithmatex">\(\xi = x^* + \theta(x - x^*)\)</span>，因 <span class="arithmatex">\(g(1) = f(x)\)</span>、<span class="arithmatex">\(g(0) = f(x^*)\)</span>，即得</p>
+<div class="arithmatex">\[
+E(y) = f(x) - f(x^*) = \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}(\xi)\,E(x_i).
+\]</div>
+<p><strong>第 2 步（一阶线性近似与余项控制）</strong>：将上式改写为在已知点 <span class="arithmatex">\(x\)</span> 处求偏导加上偏差项：</p>
+<div class="arithmatex">\[
+E(y) - \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}(x)\,E(x_i) = \sum_{i=1}^{m} \left[\frac{\partial f}{\partial x_i}(\xi) - \frac{\partial f}{\partial x_i}(x)\right] E(x_i).
+\]</div>
+<p>由三角不等式以及 <span class="arithmatex">\(\lvert E(x_i)\rvert \le \lVert E(x)\rVert_2\)</span>，当 <span class="arithmatex">\(E(x) \ne 0\)</span> 时有</p>
+<div class="arithmatex">\[
+\frac{\left\lvert E(y) - \sum_{i=1}^{m} \frac{\partial f}{\partial x_i}(x)\,E(x_i) \right\rvert}{\lVert E(x)\rVert_2} \le \sum_{i=1}^{m} \left\lvert \frac{\partial f}{\partial x_i}(\xi) - \frac{\partial f}{\partial x_i}(x) \right\rvert.
+\]</div>
+<p>因为 <span class="arithmatex">\(\lVert \xi - x\rVert_2 = (1 - \theta)\lVert x - x^*\rVert_2 = (1 - \theta)\lVert E(x)\rVert_2 \le \lVert E(x)\rVert_2\)</span>，当 <span class="arithmatex">\(\lVert E(x)\rVert_2 \to 0\)</span> 时必有 <span class="arithmatex">\(\xi \to x\)</span>。又因 <span class="arithmatex">\(f \in C^1(\Omega)\)</span>，每个偏导数 <span class="arithmatex">\(\partial f/\partial x_i\)</span> 均在 <span class="arithmatex">\(x\)</span> 处连续，故上式右端每一项都趋于 <span class="arithmatex">\(0\)</span>。因此余项 <span class="arithmatex">\(R(x, x^*) = E(y) - \sum_{i=1}^m \frac{\partial f}{\partial x_i}(x)E(x_i)\)</span> 满足 <span class="arithmatex">\(R(x, x^*) = o\bigl(\lVert E(x)\rVert_2\bigr)\)</span>。</p>
+<p>对 <span class="arithmatex">\(E(y) = \sum_{i=1}^m \frac{\partial f}{\partial x_i}(x)E(x_i) + R(x, x^*)\)</span> 两边取绝对值并应用三角不等式，即得</p>
+<div class="arithmatex">\[
+\lvert E(y)\rvert \le \sum_{i=1}^{m} \left\lvert \frac{\partial f}{\partial x_i}(x)\right\rvert \lvert E(x_i)\rvert + o\bigl(\lVert E(x)\rVert_2\bigr).
+\]</div>
+<p>（若在实际问题中已知偏导数在包含线段的小邻域内有一致上界 <span class="arithmatex">\(\left\lvert \frac{\partial f}{\partial x_i}\right\rvert \le M_i\)</span>，则直接对第 1 步的中值等式取绝对值即可得到不含高阶项的严格不等式 <span class="arithmatex">\(\lvert E(y)\rvert \le \sum_{i=1}^m M_i \lvert E(x_i)\rvert\)</span>。）</p>
+<p><strong>第 3 步（相对误差与条件数）</strong>：假设 <span class="arithmatex">\(x_i \ne 0\)</span>（<span class="arithmatex">\(i = 1, \dots, m\)</span>）且 <span class="arithmatex">\(f(x) \ne 0\)</span>。将第 2 步等式两边同除以 <span class="arithmatex">\(f(x)\)</span>，并在第 <span class="arithmatex">\(i\)</span> 项中乘以并除以 <span class="arithmatex">\(x_i\)</span>，得</p>
+<div class="arithmatex">\[
+E_r(y) = \frac{E(y)}{f(x)} = \sum_{i=1}^{m} \left(\frac{x_i}{f(x)}\frac{\partial f}{\partial x_i}(x)\right)\frac{E(x_i)}{x_i} + \frac{R(x, x^*)}{f(x)} = \sum_{i=1}^{m} \left(\frac{x_i}{f(x)}\frac{\partial f}{\partial x_i}(x)\right) E_r(x_i) + \frac{R(x, x^*)}{f(x)}.
+\]</div>
+<p>记 <span class="arithmatex">\(M = \max_{1\le i\le m}\lvert x_i\rvert &gt; 0\)</span>，则 <span class="arithmatex">\(\lVert E(x)\rVert_2 = \sqrt{\sum_{i=1}^m x_i^2 E_r(x_i)^2} \le M\lVert E_r(x)\rVert_2\)</span>，因此当 <span class="arithmatex">\(\lVert E_r(x)\rVert_2 \to 0\)</span> 时 <span class="arithmatex">\(\lVert E(x)\rVert_2 \to 0\)</span>，且</p>
+<div class="arithmatex">\[
+\frac{\lvert R(x, x^*)/f(x)\rvert}{\lVert E_r(x)\rVert_2} \le \frac{M}{\lvert f(x)\rvert}\cdot \frac{\lvert R(x, x^*)\rvert}{\lVert E(x)\rVert_2} \to 0,
+\]</div>
+<p>故 <span class="arithmatex">\(R(x, x^*)/f(x) = o\bigl(\lVert E_r(x)\rVert_2\bigr)\)</span>。取绝对值并应用三角不等式即得</p>
+<div class="arithmatex">\[
+\lvert E_r(y)\rvert \le \sum_{i=1}^{m} \mathrm{cond}_{f,i}(x)\,\lvert E_r(x_i)\rvert + o\bigl(\lVert E_r(x)\rVert_2\bigr).
+\]</div>
+<p><strong>第 4 步（一元情形）</strong>：当 <span class="arithmatex">\(m = 1\)</span>、<span class="arithmatex">\(x \ne 0\)</span>、<span class="arithmatex">\(f(x) \ne 0\)</span> 时，由导数定义</p>
+<div class="arithmatex">\[
+\lim_{E(x)\to 0} \frac{\lvert E_r(y)\rvert}{\lvert E_r(x)\rvert} = \lim_{x^* \to x} \frac{\lvert (f(x) - f(x^*))/f(x)\rvert}{\lvert (x - x^*)/x\rvert} = \left\lvert \frac{x}{f(x)} \right\rvert \lim_{x^* \to x} \left\lvert \frac{f(x) - f(x^*)}{x - x^*} \right\rvert = \left\lvert \frac{x f'(x)}{f(x)} \right\rvert = \mathrm{cond}_f(x).
+\]</div>
+<p>证毕。</p>
+<h4 id="13">四则运算的误差传播公式（定理 1.3 的直接推论）</h4>
+<p>将定理 1.3 应用于四个基本二元运算，可直接获得下表（忽略高阶小项，加减法绝对误差为精确上界）：</p>
+<table>
+<thead>
+<tr>
+<th>运算 <span class="arithmatex">\(y = f(x_1, x_2)\)</span></th>
+<th>绝对误差一阶上界 <span class="arithmatex">\(\eta_y\)</span></th>
+<th>相对误差一阶上界 <span class="arithmatex">\(\delta_y\)</span></th>
+<th>误差放大风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_1 + x_2\)</span></td>
+<td><span class="arithmatex">\(\eta_1 + \eta_2\)</span></td>
+<td><span class="arithmatex">\(\frac{\lvert x_1\rvert}{\lvert x_1+x_2\rvert}\delta_1 + \frac{\lvert x_2\rvert}{\lvert x_1+x_2\rvert}\delta_2\)</span></td>
+<td>同号安全；异号相消时条件数极大</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1 - x_2\)</span></td>
+<td><span class="arithmatex">\(\eta_1 + \eta_2\)</span></td>
+<td><span class="arithmatex">\(\frac{\lvert x_1\rvert}{\lvert x_1-x_2\rvert}\delta_1 + \frac{\lvert x_2\rvert}{\lvert x_1-x_2\rvert}\delta_2\)</span></td>
+<td><span class="arithmatex">\(x_1 \approx x_2\)</span> 时严重失真（有效数字锐减）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1 x_2\)</span></td>
+<td><span class="arithmatex">\(\lvert x_2\rvert\eta_1 + \lvert x_1\rvert\eta_2\)</span></td>
+<td><span class="arithmatex">\(\delta_1 + \delta_2\)</span></td>
+<td>相对误差条件数恒为 <span class="arithmatex">\(1\)</span>（良态）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1 / x_2\)</span>（<span class="arithmatex">\(x_2\ne 0\)</span>）</td>
+<td><span class="arithmatex">\(\frac{1}{\lvert x_2\rvert}\eta_1 + \frac{\lvert x_1\rvert}{x_2^2}\eta_2\)</span></td>
+<td><span class="arithmatex">\(\delta_1 + \delta_2\)</span></td>
+<td><span class="arithmatex">\(\lvert x_2\rvert\)</span> 极小时绝对误差放大或上溢</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45">4.5 数值稳定性与避免误差放大的原则</h3>
+<p>浮点系统的相对误差界 <span class="arithmatex">\(\mathbf{u}\)</span> 本身极小（双精度仅 <span class="arithmatex">\(10^{-16}\)</span> 量级），但若算法设计不当，误差可在几步运算内被放大十几个数量级。结合定理 1.3 与四则运算传播表，数值计算必须遵循以下原则：</p>
+<ol>
+<li>
+<p><strong>避免两个相近数相减（防止灾难性抵消，catastrophic cancellation）</strong>：当 <span class="arithmatex">\(x_1 \approx x_2\)</span> 时，虽然绝对误差 <span class="arithmatex">\(\lvert E(x_1 - x_2)\rvert\)</span> 不大，但分母 <span class="arithmatex">\(\lvert x_1 - x_2\rvert \ll \lvert x_1\rvert\)</span>，导致相对误差条件数 <span class="arithmatex">\(\lvert x_i / (x_1 - x_2)\rvert \gg 1\)</span>，高位相同有效数字互相抵消后，剩余结果几乎全是尾部舍入噪声。常见改写策略包括：</p>
+<ul>
+<li>
+<p><strong>有理化</strong>：当 <span class="arithmatex">\(x \gg 1\)</span> 时，不要直接算 <span class="arithmatex">\(x - \sqrt{x^2 - 1}\)</span>，而改写为等价的</p>
+<div class="arithmatex">\[
+x - \sqrt{x^2 - 1} = \frac{1}{x + \sqrt{x^2 - 1}}.
+\]</div>
+<p>例如 <span class="arithmatex">\(x = 1000\)</span> 时，右侧分母为两正数相加，完全无有效数字损失。</p>
+</li>
+<li>
+<p><strong>三角恒等变换</strong>：当 <span class="arithmatex">\(\lvert x\rvert \ll 1\)</span> 时，不要直接算 <span class="arithmatex">\(1 - \cos x\)</span>，而改写为</p>
+<div class="arithmatex">\[
+1 - \cos x = 2\sin^2\frac{x}{2}.
+\]</div>
+</li>
+<li>
+<p><strong>一元二次方程求根（Vieta 定理）</strong>：对于 <span class="arithmatex">\(x^2 + bx + c = 0\)</span>（设 <span class="arithmatex">\(b &gt; 0\)</span> 且 <span class="arithmatex">\(b^2 \gg 4\lvert c\rvert\)</span>），直接用 <span class="arithmatex">\((-b + \sqrt{b^2 - 4c})/2\)</span> 会发生相近数相减；应先算绝对值较大的根 <span class="arithmatex">\(x_1 = (-b - \sqrt{b^2 - 4c})/2\)</span>，再利用 <span class="arithmatex">\(x_2 = c / x_1\)</span> 求出另一根。</p>
+</li>
+<li><strong>Taylor 展开</strong>：对 <span class="arithmatex">\(e^x - 1\)</span> 或 <span class="arithmatex">\(\ln(1+x)\)</span> 在 <span class="arithmatex">\(\lvert x\rvert\)</span> 极小时改用 Taylor 多项式截断计算（或调用专用函数）。</li>
+</ul>
+</li>
+<li>
+<p><strong>避免“大数吃小数”（防止对齐吞没，absorption）</strong>：在浮点数加减法中，必须先将两数阶码对齐至较大者的阶码。若 <span class="arithmatex">\(\lvert x_1\rvert \gg \lvert x_2\rvert\)</span> 且 <span class="arithmatex">\(\lvert x_2 / x_1\rvert &lt; \mathbf{u}\)</span>，则 <span class="arithmatex">\(\mathrm{fl}(x_1 + x_2) = x_1\)</span>，<span class="arithmatex">\(x_2\)</span> 的信息完全丢失。例如在双精度中，<span class="arithmatex">\((1 + 10^{-16}) - 1\)</span> 的浮点计算结果是 <span class="arithmatex">\(0\)</span> 而非 <span class="arithmatex">\(10^{-16}\)</span>。求和大量正数（如级数部分和）时，应<strong>从小到大累加</strong>，使小量先汇聚成可观的量级再与大数相加。</p>
+</li>
+<li>
+<p><strong>避免绝对值极小的数作除数（防止误差激增与上溢）</strong>：由除法绝对误差传播公式</p>
+<div class="arithmatex">\[
+\eta_{x_1/x_2} \approx \frac{\eta_1}{\lvert x_2\rvert} + \frac{\lvert x_1\rvert}{x_2^2}\eta_2,
+\]</div>
+<p>当除数 <span class="arithmatex">\(\lvert x_2\rvert \ll 1\)</span> 时，不仅被除数的绝对误差会被放大 <span class="arithmatex">\(1/\lvert x_2\rvert\)</span> 倍，除数自身的绝对误差更会被放大 <span class="arithmatex">\(\lvert x_1\rvert/x_2^2\)</span> 倍，还极易触发浮点上溢。在线性方程组消去法中，正是出于这一原则才必须引入列主元或全主元策略（见第五章）。</p>
+</li>
+<li>
+<p><strong>合理选择递推方向（抑制误差累积放大）</strong>：对于线性递推关系 <span class="arithmatex">\(y_n = a_n y_{n-1} + b_n\)</span>，每一步的舍入或初值误差会被乘以系数 <span class="arithmatex">\(a_n\)</span>。若 <span class="arithmatex">\(\lvert a_n\rvert &gt; 1\)</span>，则顺推（<span class="arithmatex">\(n\)</span> 增大方向）会以 <span class="arithmatex">\(\prod \lvert a_k\rvert\)</span> 的速率指数或阶乘级放大误差，必须考虑逆推（此时乘子变为 <span class="arithmatex">\(1/a_n\)</span>，<span class="arithmatex">\(\lvert 1/a_n\rvert &lt; 1\)</span>，误差逐步衰减）；反之，若 <span class="arithmatex">\(\lvert a_n\rvert &lt; 1\)</span>，则顺推天然稳定。例 1.2 将用完整的理论证明与数值实验定量展现这一机制。</p>
+</li>
+</ol>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<h3 id="51-11">5.1 例 1.1</h3>
+<div class="admonition example">
+<p class="admonition-title">例 1.1 · 进制转换、有效数字判定与误差传播因子</p>
+<p><strong>题目</strong></p>
+<p>完成下列三个计算与分析任务：</p>
+<ol>
+<li>（进制转换）将 <span class="arithmatex">\((1110110101)_2\)</span> 转为八进制；将 <span class="arithmatex">\((125)_8\)</span> 转为二进制；将十进制小数 <span class="arithmatex">\((0.875)_{10}\)</span> 和 <span class="arithmatex">\((0.375)_{10}\)</span> 转为二进制；用除 <span class="arithmatex">\(8\)</span> 取余法将 <span class="arithmatex">\((11358)_{10}\)</span> 转为八进制，并对每项结果做反向展开验证。</li>
+<li>（有效数字判定）已知 <span class="arithmatex">\(e = 2.7182818284\cdots\)</span>，按定义 1.4 判定四个近似值 <span class="arithmatex">\(2.71\)</span>、<span class="arithmatex">\(2.72\)</span>、<span class="arithmatex">\(2.718\)</span>、<span class="arithmatex">\(2.7183\)</span> 各有几位有效数字，并用定理 1.2 核验相对误差界。</li>
+<li>（误差传播因子与条件数）求函数 <span class="arithmatex">\(f(x) = x^{1/3}\)</span>（<span class="arithmatex">\(x &gt; 0\)</span>）的绝对误差传播因子与条件数 <span class="arithmatex">\(\mathrm{cond}_f(x)\)</span>；并在 <span class="arithmatex">\(x = 8\)</span>、输入扰动 <span class="arithmatex">\(\Delta x = 0.01\)</span> 时，比较一阶线性近似误差与精确函数值误差（含相对误差）。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第（1）问中，二与八满足 <span class="arithmatex">\(8 = 2^3\)</span>，采用 3 位一组的直接分组法；十进制小数用乘 <span class="arithmatex">\(2\)</span> 取整法；十进制整数用除 <span class="arithmatex">\(8\)</span> 取余法；验证时均按位权展开回十进制或反向转换。第（2）问中，<span class="arithmatex">\(e = 0.271828\cdots \times 10^1\)</span>（<span class="arithmatex">\(m = 1, a_1 = 2\)</span>），将 <span class="arithmatex">\(\lvert e - x^*\rvert\)</span> 与阈值 <span class="arithmatex">\(\frac{1}{2}\times 10^{1-k}\)</span> 逐级比较。第（3）问直接求导计算 <span class="arithmatex">\(f'(x)\)</span> 与 <span class="arithmatex">\(\mathrm{cond}_f(x)\)</span>，再代入 <span class="arithmatex">\(x = 8, \Delta x = 0.01\)</span> 并用二阶 Taylor 项核对近似偏差。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（进制转换与验证）</strong>：</p>
+<ul>
+<li>
+<p><strong><span class="arithmatex">\((1110110101)_2 \to\)</span> 八进制</strong>：整数共 10 位，从右向左每 3 位分组，最高组左侧补 2 个 <span class="arithmatex">\(0\)</span>，得 <span class="arithmatex">\((001\ 110\ 110\ 101)_2\)</span>。各组分别转为八进制数码：</p>
+<div class="arithmatex">\[
+(001)_2 = 1,\quad (110)_2 = 4+2 = 6,\quad (110)_2 = 6,\quad (101)_2 = 4+1 = 5.
+\]</div>
+<p>故 <span class="arithmatex">\((1110110101)_2 = (1665)_8\)</span>。</p>
+</li>
+<li>
+<p><strong><span class="arithmatex">\((125)_8 \to\)</span> 二进制</strong>：将每一位八进制数码展开为 3 位二进制：</p>
+<div class="arithmatex">\[
+1 = (001)_2,\quad 2 = (010)_2,\quad 5 = (101)_2.
+\]</div>
+<p>去掉最前端多余的两个 <span class="arithmatex">\(0\)</span>，得 <span class="arithmatex">\((125)_8 = (1010101)_2\)</span>。</p>
+</li>
+<li>
+<p><strong><span class="arithmatex">\((0.875)_{10}\)</span> 与 <span class="arithmatex">\((0.375)_{10} \to\)</span> 二进制（乘 <span class="arithmatex">\(2\)</span> 取整法）</strong>：</p>
+<p>对 <span class="arithmatex">\(0.875\)</span>：
+<span class="arithmatex">\(0.875 \times 2 = 1.75\)</span>（取整 <span class="arithmatex">\(1\)</span>，余 <span class="arithmatex">\(0.75\)</span>）；
+<span class="arithmatex">\(0.75 \times 2 = 1.50\)</span>（取整 <span class="arithmatex">\(1\)</span>，余 <span class="arithmatex">\(0.50\)</span>）；
+<span class="arithmatex">\(0.50 \times 2 = 1.00\)</span>（取整 <span class="arithmatex">\(1\)</span>，余 <span class="arithmatex">\(0\)</span>，终止）。
+顺次排列得 <span class="arithmatex">\((0.875)_{10} = (0.111)_2\)</span>。</p>
+<p>对 <span class="arithmatex">\(0.375\)</span>：
+<span class="arithmatex">\(0.375 \times 2 = 0.75\)</span>（取整 <span class="arithmatex">\(0\)</span>，余 <span class="arithmatex">\(0.75\)</span>）；
+<span class="arithmatex">\(0.75 \times 2 = 1.50\)</span>（取整 <span class="arithmatex">\(1\)</span>，余 <span class="arithmatex">\(0.50\)</span>）；
+<span class="arithmatex">\(0.50 \times 2 = 1.00\)</span>（取整 <span class="arithmatex">\(1\)</span>，余 <span class="arithmatex">\(0\)</span>，终止）。
+顺次排列得 <span class="arithmatex">\((0.375)_{10} = (0.011)_2\)</span>。</p>
+</li>
+<li>
+<p><strong><span class="arithmatex">\((11358)_{10} \to\)</span> 八进制（除 <span class="arithmatex">\(8\)</span> 取余法）</strong>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+11358 &amp;= 8 \times 1419 + 6,\\
+1419 &amp;= 8 \times 177 + 3,\\
+177 &amp;= 8 \times 22 + 1,\\
+22 &amp;= 8 \times 2 + 6,\\
+2 &amp;= 8 \times 0 + 2.
+\end{aligned}
+\]</div>
+<p>将余数逆序排列，得 <span class="arithmatex">\((11358)_{10} = (26136)_8\)</span>。</p>
+</li>
+</ul>
+<p><strong>第 2 步（有效数字判定）</strong>：</p>
+<p>将 <span class="arithmatex">\(e\)</span> 规格化为 <span class="arithmatex">\(e = 0.27182818284\cdots \times 10^1\)</span>，即 <span class="arithmatex">\(m = 1, a_1 = 2\)</span>。各候选值均处于同一量级 <span class="arithmatex">\(10^1\)</span>，判据为 <span class="arithmatex">\(\lvert e - x^*\rvert \le \frac{1}{2}\times 10^{1-k}\)</span>。逐项计算绝对误差与相对误差 <span class="arithmatex">\(\lvert E_r\rvert = \lvert e - x^*\rvert / e\)</span>：</p>
+<table>
+<thead>
+<tr>
+<th>近似值 <span class="arithmatex">\(x^*\)</span></th>
+<th>绝对误差 <span class="arithmatex">\(\lvert e - x^*\rvert\)</span></th>
+<th>满足的最大 <span class="arithmatex">\(k\)</span> 与对应阈值 <span class="arithmatex">\(\frac{1}{2}\times 10^{1-k}\)</span></th>
+<th>下一级阈值（不满足）</th>
+<th>相对误差 <span class="arithmatex">\(\lvert E_r(e)\rvert\)</span></th>
+<th>有效数字位数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(2.71\)</span></td>
+<td><span class="arithmatex">\(0.0082818\cdots\)</span></td>
+<td><span class="arithmatex">\(k=2\ (0.05)\)</span></td>
+<td><span class="arithmatex">\(k=3\ (0.005)\)</span></td>
+<td><span class="arithmatex">\(3.0467\times 10^{-3}\)</span></td>
+<td><span class="arithmatex">\(2\)</span> 位</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2.72\)</span></td>
+<td><span class="arithmatex">\(0.0017182\cdots\)</span></td>
+<td><span class="arithmatex">\(k=3\ (0.005)\)</span></td>
+<td><span class="arithmatex">\(k=4\ (0.0005)\)</span></td>
+<td><span class="arithmatex">\(6.3208\times 10^{-4}\)</span></td>
+<td><span class="arithmatex">\(3\)</span> 位</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2.718\)</span></td>
+<td><span class="arithmatex">\(0.0002818\cdots\)</span></td>
+<td><span class="arithmatex">\(k=4\ (0.0005)\)</span></td>
+<td><span class="arithmatex">\(k=5\ (0.00005)\)</span></td>
+<td><span class="arithmatex">\(1.0368\times 10^{-4}\)</span></td>
+<td><span class="arithmatex">\(4\)</span> 位</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2.7183\)</span></td>
+<td><span class="arithmatex">\(0.0000182\cdots\)</span></td>
+<td><span class="arithmatex">\(k=5\ (0.00005)\)</span></td>
+<td><span class="arithmatex">\(k=6\ (0.000005)\)</span></td>
+<td><span class="arithmatex">\(6.6849\times 10^{-6}\)</span></td>
+<td><span class="arithmatex">\(5\)</span> 位</td>
+</tr>
+</tbody>
+</table>
+<p>用定理 1.2 交叉核验（因 <span class="arithmatex">\(a_1 = 2\)</span>，充分性上界为 <span class="arithmatex">\(\frac{1}{6}\times 10^{1-n}\)</span>，必要性上界为 <span class="arithmatex">\(\frac{1}{4}\times 10^{1-n}\)</span>）：</p>
+<ul>
+<li>对 <span class="arithmatex">\(2.71\)</span>：<span class="arithmatex">\(\lvert E_r\rvert = 3.0467\times 10^{-3} &gt; 2.5\times 10^{-3} = \frac{1}{4}\times 10^{-2}\)</span>，故必不足 <span class="arithmatex">\(3\)</span> 位；同时 <span class="arithmatex">\(\le 1.6667\times 10^{-2} = \frac{1}{6}\times 10^{-1}\)</span>，确立至少 <span class="arithmatex">\(2\)</span> 位。</li>
+<li>对 <span class="arithmatex">\(2.72\)</span>：<span class="arithmatex">\(\lvert E_r\rvert = 6.3208\times 10^{-4} \le 1.6667\times 10^{-3} = \frac{1}{6}\times 10^{-2}\)</span>，确立至少 <span class="arithmatex">\(3\)</span> 位；同时 <span class="arithmatex">\(&gt; 2.5\times 10^{-4} = \frac{1}{4}\times 10^{-3}\)</span>，否定 <span class="arithmatex">\(4\)</span> 位。</li>
+<li>对 <span class="arithmatex">\(2.718\)</span>：<span class="arithmatex">\(\lvert E_r\rvert = 1.0368\times 10^{-4} \le 1.6667\times 10^{-4} = \frac{1}{6}\times 10^{-3}\)</span>，确立至少 <span class="arithmatex">\(4\)</span> 位；同时 <span class="arithmatex">\(&gt; 2.5\times 10^{-5}\)</span>，否定 <span class="arithmatex">\(5\)</span> 位。</li>
+<li>对 <span class="arithmatex">\(2.7183\)</span>：<span class="arithmatex">\(\lvert E_r\rvert = 6.6849\times 10^{-6} \le 1.6667\times 10^{-5} = \frac{1}{6}\times 10^{-4}\)</span>，确立至少 <span class="arithmatex">\(5\)</span> 位；同时 <span class="arithmatex">\(&gt; 2.5\times 10^{-6}\)</span>，否定 <span class="arithmatex">\(6\)</span> 位。</li>
+</ul>
+<p><strong>第 3 步（误差传播因子与条件数）</strong>：</p>
+<p>对 <span class="arithmatex">\(f(x) = x^{1/3}\)</span>（<span class="arithmatex">\(x &gt; 0\)</span>）求导得绝对误差传播因子</p>
+<div class="arithmatex">\[
+f'(x) = \frac{1}{3} x^{-2/3} = \frac{1}{3 x^{2/3}} &gt; 0.
+\]</div>
+<p>其相对误差条件数为</p>
+<div class="arithmatex">\[
+\mathrm{cond}_f(x) = \left\lvert \frac{x f'(x)}{f(x)} \right\rvert = \left\lvert \frac{x \cdot \frac{1}{3} x^{-2/3}}{x^{1/3}} \right\rvert = \frac{1}{3}.
+\]</div>
+<p>条件数恒等于 <span class="arithmatex">\(\frac{1}{3} &lt; 1\)</span>，说明开立方运算在整个正实轴上都是良态的，会把输入的相对误差<strong>缩小为原来的 <span class="arithmatex">\(\frac{1}{3}\)</span></strong>。</p>
+<p>代入 <span class="arithmatex">\(x = 8\)</span>、<span class="arithmatex">\(\Delta x = 0.01\)</span>（即 <span class="arithmatex">\(f(8) = 2\)</span>，输入相对扰动 <span class="arithmatex">\(\Delta x / x = 0.01/8 = 1.25\times 10^{-3}\)</span>）：</p>
+<ul>
+<li>
+<p><strong>线性近似绝对误差</strong>：</p>
+<div class="arithmatex">\[
+\Delta f_{\mathrm{lin}} = f'(8)\,\Delta x = \frac{1}{3\cdot 8^{2/3}}\times 0.01 = \frac{0.01}{12} = 8.333333\times 10^{-4}.
+\]</div>
+</li>
+<li>
+<p><strong>线性近似相对误差</strong>：</p>
+<div class="arithmatex">\[
+\frac{\Delta f_{\mathrm{lin}}}{f(8)} = \mathrm{cond}_f(8)\cdot \frac{\Delta x}{8} = \frac{1}{3}\times 1.25\times 10^{-3} = 4.166667\times 10^{-4}.
+\]</div>
+</li>
+<li>
+<p><strong>精确误差</strong>：直接计算 <span class="arithmatex">\(8.01^{1/3} = 2.000832986352\cdots\)</span>，于是</p>
+<div class="arithmatex">\[
+\Delta f_{\mathrm{exact}} = 8.01^{1/3} - 2 = 8.32986352\times 10^{-4}, \qquad \frac{\Delta f_{\mathrm{exact}}}{f(8)} = 4.16493176\times 10^{-4}.
+\]</div>
+</li>
+</ul>
+<p><strong>结果</strong></p>
+<ol>
+<li><span class="arithmatex">\((1110110101)_2 = (1665)_8\)</span>；<span class="arithmatex">\((125)_8 = (1010101)_2\)</span>；<span class="arithmatex">\((0.875)_{10} = (0.111)_2\)</span>；<span class="arithmatex">\((0.375)_{10} = (0.011)_2\)</span>；<span class="arithmatex">\((11358)_{10} = (26136)_8\)</span>。</li>
+<li><span class="arithmatex">\(2.71\)</span>、<span class="arithmatex">\(2.72\)</span>、<span class="arithmatex">\(2.718\)</span>、<span class="arithmatex">\(2.7183\)</span> 作为 <span class="arithmatex">\(e\)</span> 的近似值分别具有 <span class="arithmatex">\(2\)</span> 位、<span class="arithmatex">\(3\)</span> 位、<span class="arithmatex">\(4\)</span> 位、<span class="arithmatex">\(5\)</span> 位有效数字。</li>
+<li><span class="arithmatex">\(f(x) = x^{1/3}\)</span> 的绝对误差传播因子为 <span class="arithmatex">\(\frac{1}{3}x^{-2/3}\)</span>，条件数恒为 <span class="arithmatex">\(\frac{1}{3}\)</span>；在 <span class="arithmatex">\(x = 8,\ \Delta x = 0.01\)</span> 时，线性近似绝对误差 <span class="arithmatex">\(8.333333\times 10^{-4}\)</span> 与精确误差 <span class="arithmatex">\(8.329864\times 10^{-4}\)</span> 相差仅 <span class="arithmatex">\(-3.47\times 10^{-7}\)</span>。</li>
+</ol>
+<p><strong>验证</strong></p>
+<ul>
+<li><strong>进制转换反向展开核验</strong>：</li>
+<li><span class="arithmatex">\((1665)_8 = 1\cdot 8^3 + 6\cdot 8^2 + 6\cdot 8 + 5 = 512 + 384 + 48 + 5 = 949\)</span>；而 <span class="arithmatex">\((1110110101)_2 = 512 + 256 + 128 + 32 + 16 + 4 + 1 = 949\)</span>，一致。</li>
+<li><span class="arithmatex">\((125)_8 = 1\cdot 8^2 + 2\cdot 8 + 5 = 64 + 16 + 5 = 85\)</span>；而 <span class="arithmatex">\((1010101)_2 = 64 + 16 + 4 + 1 = 85\)</span>，一致。</li>
+<li><span class="arithmatex">\((0.111)_2 = \frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8} = 0.875\)</span>；<span class="arithmatex">\((0.011)_2 = \frac{1}{4} + \frac{1}{8} = \frac{3}{8} = 0.375\)</span>，一致。</li>
+<li><span class="arithmatex">\((26136)_8 = 2\cdot 8^4 + 6\cdot 8^3 + 1\cdot 8^2 + 3\cdot 8 + 6 = 8192 + 3072 + 64 + 24 + 6 = 11358\)</span>，一致。</li>
+<li>
+<p><strong>立方回代与二阶 Taylor 核验</strong>：<span class="arithmatex">\((2.000832986352)^3 \approx 8.01000000000\)</span>。此外 <span class="arithmatex">\(f''(x) = -\frac{2}{9}x^{-5/3}\)</span>，在 <span class="arithmatex">\(x = 8\)</span> 处 <span class="arithmatex">\(f''(8) = -\frac{2}{9\times 32} = -\frac{1}{144}\)</span>，故二阶项为</p>
+<div class="arithmatex">\[
+\frac{1}{2} f''(8)\,(\Delta x)^2 = \frac{1}{2}\left(-\frac{1}{144}\right)(0.01)^2 = -\frac{10^{-4}}{288} \approx -3.4722\times 10^{-7},
+\]</div>
+<p>与实测差值 <span class="arithmatex">\(\Delta f_{\mathrm{exact}} - \Delta f_{\mathrm{lin}} = -3.4698\times 10^{-7}\)</span> 几乎完全吻合（残差仅 <span class="arithmatex">\(O((\Delta x)^3) \approx 2.4\times 10^{-10}\)</span>），证实一阶近似完全正确。</p>
+</li>
+</ul>
+</div>
+<hr />
+<h3 id="52-12">5.2 例 1.2</h3>
+<div class="admonition example">
+<p class="admonition-title">例 1.2 · 递推积分的顺推失稳与逆推稳定</p>
+<p><strong>题目</strong></p>
+<p>考虑定积分序列</p>
+<div class="arithmatex">\[
+I_n = \int_0^1 x^n e^{x-1}\,dx, \qquad n = 0, 1, 2, \dots.
+\]</div>
+<ol>
+<li>用分部积分推导顺推公式 <span class="arithmatex">\(I_n = 1 - n I_{n-1}\)</span> 与逆推公式 <span class="arithmatex">\(I_{n-1} = \dfrac{1 - I_n}{n}\)</span>（<span class="arithmatex">\(n \ge 1\)</span>）。</li>
+<li>严格证明：若初始值 <span class="arithmatex">\(I_0\)</span> 带误差 <span class="arithmatex">\(e_0 = I_0 - \tilde{I}_0\)</span> 并沿顺推精确递推（忽略中间舍入），则 <span class="arithmatex">\(n\)</span> 步后的误差放大因子为 <span class="arithmatex">\((-1)^n n!\)</span>；若在第 <span class="arithmatex">\(n\)</span> 步带误差 <span class="arithmatex">\(e_n\)</span> 并沿逆推精确递推至 <span class="arithmatex">\(I_0\)</span>，则误差衰减因子为 <span class="arithmatex">\((-1)^n / n!\)</span>（更一般地，从 <span class="arithmatex">\(N\)</span> 逆推至 <span class="arithmatex">\(k \le N\)</span> 时为 <span class="arithmatex">\((-1)^{N-k} k!/N!\)</span>）。</li>
+<li>数值实验验证：取 <span class="arithmatex">\(I_0 = 1 - e^{-1} \approx 0.63212\)</span>（截断误差约 <span class="arithmatex">\(5.6\times 10^{-7}\)</span>）顺推计算至 <span class="arithmatex">\(I_{10}\)</span>，观察失稳发散；再利用积分不等式 <span class="arithmatex">\(0 &lt; I_{15} &lt; \frac{1}{16}\)</span>，从初值 <span class="arithmatex">\(\tilde{I}_{15} = 0\)</span> 出发逆推至 <span class="arithmatex">\(I_{10}\)</span> 及 <span class="arithmatex">\(I_4, I_3, I_2, I_1, I_0\)</span>，与精确值逐项比对验证。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>先通过分部积分建立相邻两项的线性递推，利用数学归纳法给出顺推与逆推的误差传播闭式解；再由 <span class="arithmatex">\(x\in [0,1]\)</span> 时 <span class="arithmatex">\(e^{-1} \le e^{x-1} \le 1\)</span> 得到 <span class="arithmatex">\(0 &lt; I_n &lt; \frac{1}{n+1}\)</span>。最后精确执行两组递推计算，将实际误差与理论公式逐项对照。</p>
+<p><strong>证明</strong></p>
+<p><strong>第 1 步（分部积分建立递推公式）</strong>：对 <span class="arithmatex">\(n \ge 1\)</span>，取 <span class="arithmatex">\(u = x^n\)</span>、<span class="arithmatex">\(dv = e^{x-1}\,dx\)</span>（则 <span class="arithmatex">\(du = n x^{n-1}\,dx\)</span>、<span class="arithmatex">\(v = e^{x-1}\)</span>），分部积分得</p>
+<div class="arithmatex">\[
+I_n = \left[x^n e^{x-1}\right]_0^1 - n \int_0^1 x^{n-1} e^{x-1}\,dx = (1\cdot e^0 - 0) - n I_{n-1} = 1 - n I_{n-1}.
+\]</div>
+<p>将其移项并同除以 <span class="arithmatex">\(n\)</span>（<span class="arithmatex">\(n \ge 1\)</span>），即得等价的逆推公式</p>
+<div class="arithmatex">\[
+I_{n-1} = \frac{1 - I_n}{n}.
+\]</div>
+<p>同时直接积分得初值 <span class="arithmatex">\(I_0 = \int_0^1 e^{x-1}\,dx = [e^{x-1}]_0^1 = 1 - e^{-1} \approx 0.632120558829\)</span>。</p>
+<p><strong>第 2 步（顺推与逆推误差传播因子的归纳证明）</strong>：</p>
+<ul>
+<li>
+<p><strong>顺推误差放大因子</strong>：设计算序列满足 <span class="arithmatex">\(\tilde{I}_n = 1 - n \tilde{I}_{n-1}\)</span>（<span class="arithmatex">\(n \ge 1\)</span>），定义误差 <span class="arithmatex">\(e_n = I_n - \tilde{I}_n\)</span>。两式相减得</p>
+<div class="arithmatex">\[
+e_n = (1 - n I_{n-1}) - (1 - n \tilde{I}_{n-1}) = -n e_{n-1}.
+\]</div>
+<p>用数学归纳法证明 <span class="arithmatex">\(e_n = (-1)^n n!\, e_0\)</span>：</p>
+<ul>
+<li>当 <span class="arithmatex">\(n = 0\)</span> 时，<span class="arithmatex">\((-1)^0 \cdot 0!\, e_0 = e_0\)</span>，成立；</li>
+<li>
+<p>设对 <span class="arithmatex">\(n - 1\)</span> 成立，即 <span class="arithmatex">\(e_{n-1} = (-1)^{n-1}(n-1)!\, e_0\)</span>，则</p>
+<div class="arithmatex">\[
+e_n = -n e_{n-1} = -n\cdot (-1)^{n-1}(n-1)!\, e_0 = (-1)^n n!\, e_0.
+\]</div>
+</li>
+</ul>
+<p>由归纳法，对一切 <span class="arithmatex">\(n \ge 0\)</span> 有 <span class="arithmatex">\(e_n = (-1)^n n!\, e_0\)</span>，误差放大因子确为 <span class="arithmatex">\((-1)^n n!\)</span>。</p>
+</li>
+<li>
+<p><strong>逆推误差衰减因子</strong>：设从某项 <span class="arithmatex">\(N\)</span> 出发按 <span class="arithmatex">\(\tilde{I}_{k-1} = (1 - \tilde{I}_k)/k\)</span>（<span class="arithmatex">\(k = N, N-1, \dots, 1\)</span>）逆推，定义 <span class="arithmatex">\(e_k = I_k - \tilde{I}_k\)</span>。两式相减得</p>
+<div class="arithmatex">\[
+e_{k-1} = \frac{1 - I_k}{k} - \frac{1 - \tilde{I}_k}{k} = -\frac{1}{k} e_k.
+\]</div>
+<p>沿 <span class="arithmatex">\(k = N, N-1, \dots, m+1\)</span> 逐次代入（或对 <span class="arithmatex">\(N - m\)</span> 作归纳）：</p>
+<ul>
+<li>当 <span class="arithmatex">\(m = N\)</span> 时，<span class="arithmatex">\(e_N = (-1)^0 \frac{N!}{N!} e_N\)</span>，成立；</li>
+<li>
+<p>设 <span class="arithmatex">\(e_m = (-1)^{N-m}\frac{m!}{N!} e_N\)</span>（<span class="arithmatex">\(m \ge 1\)</span>），则</p>
+<div class="arithmatex">\[
+e_{m-1} = -\frac{1}{m} e_m = -\frac{1}{m}\cdot (-1)^{N-m}\frac{m!}{N!} e_N = (-1)^{N-(m-1)}\frac{(m-1)!}{N!} e_N.
+\]</div>
+</li>
+</ul>
+<p>故对一切 <span class="arithmatex">\(0 \le k \le N\)</span> 有 <span class="arithmatex">\(e_k = (-1)^{N-k}\dfrac{k!}{N!} e_N\)</span>。特别地，取 <span class="arithmatex">\(k = 0, N = n\)</span> 即得</p>
+<div class="arithmatex">\[
+e_0 = \frac{(-1)^n}{n!}\, e_n,
+\]</div>
+<p>误差衰减因子确为 <span class="arithmatex">\((-1)^n / n!\)</span>。</p>
+</li>
+</ul>
+<p><strong>第 3 步（顺推数值计算：失稳暴露）</strong>：取精确初值 <span class="arithmatex">\(I_0 = 1 - e^{-1} = 0.632120558829\cdots\)</span> 的 5 位小数截断近似 <span class="arithmatex">\(\tilde{I}_0 = 0.63212\)</span>，此时初始截断误差为</p>
+<div class="arithmatex">\[
+e_0 = I_0 - \tilde{I}_0 \approx 5.588286 \times 10^{-7}.
+\]</div>
+<p>以下每一步均无新舍入误差（精确执行十进制加减乘）：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\tilde{I}_1 &amp;= 1 - 1\times 0.63212 = 0.36788, &amp; \tilde{I}_6 &amp;= 1 - 6\times 0.14560 = 0.12640,\\
+\tilde{I}_2 &amp;= 1 - 2\times 0.36788 = 0.26424, &amp; \tilde{I}_7 &amp;= 1 - 7\times 0.12640 = 0.11520,\\
+\tilde{I}_3 &amp;= 1 - 3\times 0.26424 = 0.20728, &amp; \tilde{I}_8 &amp;= 1 - 8\times 0.11520 = 0.07840,\\
+\tilde{I}_4 &amp;= 1 - 4\times 0.20728 = 0.17088, &amp; \tilde{I}_9 &amp;= 1 - 9\times 0.07840 = 0.29440,\\
+\tilde{I}_5 &amp;= 1 - 5\times 0.17088 = 0.14560, &amp; \tilde{I}_{10} &amp;= 1 - 10\times 0.29440 = -1.94400.
+\end{aligned}
+\]</div>
+<p>至 <span class="arithmatex">\(n = 8\)</span> 时单调性被破坏（<span class="arithmatex">\(\tilde{I}_9 &gt; \tilde{I}_8\)</span>），至 <span class="arithmatex">\(n = 10\)</span> 时甚至出现<strong>负值</strong> <span class="arithmatex">\(\tilde{I}_{10} = -1.94400\)</span>，与严格正的真值 <span class="arithmatex">\(I_{10} \approx 0.08387707\)</span> 完全背离！</p>
+<p><strong>第 4 步（逆推数值计算：从 <span class="arithmatex">\(\tilde{I}_{15} = 0\)</span> 出发）</strong>：在 <span class="arithmatex">\(x \in [0, 1]\)</span> 上，<span class="arithmatex">\(0 &lt; e^{-1} \le e^{x-1} \le 1\)</span>，且在 <span class="arithmatex">\([0, 1)\)</span> 上 <span class="arithmatex">\(e^{x-1} &lt; 1\)</span>，故对任意 <span class="arithmatex">\(n \ge 0\)</span> 有</p>
+<div class="arithmatex">\[
+0 &lt; \frac{e^{-1}}{n+1} &lt; I_n = \int_0^1 x^n e^{x-1}\,dx &lt; \int_0^1 x^n\,dx = \frac{1}{n+1}.
+\]</div>
+<p>特别地，<span class="arithmatex">\(0 &lt; I_{15} &lt; \frac{1}{16} = 0.0625\)</span>。直接取近似初值 <span class="arithmatex">\(\tilde{I}_{15} = 0\)</span>（初始绝对误差满足 <span class="arithmatex">\(0 &lt; e_{15} = I_{15} - 0 &lt; \frac{1}{16}\)</span>），按 <span class="arithmatex">\(\tilde{I}_{k-1} = (1 - \tilde{I}_k)/k\)</span> 逆推（计算保留 10 位小数以远低于待观测误差量级）：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\tilde{I}_{14} &amp;= \frac{1 - 0}{15} = \frac{1}{15} \approx 0.0666666667, &amp; \tilde{I}_{6} &amp;= \frac{1 - \tilde{I}_{7}}{7} = 0.1268023566,\\
+\tilde{I}_{13} &amp;= \frac{1 - 1/15}{14} = \frac{1}{15} \approx 0.0666666667, &amp; \tilde{I}_{5} &amp;= \frac{1 - \tilde{I}_{6}}{6} = 0.1455329406,\\
+\tilde{I}_{12} &amp;= \frac{1 - \tilde{I}_{13}}{13} = 0.0717948718, &amp; \tilde{I}_{4} &amp;= \frac{1 - \tilde{I}_{5}}{5} = 0.1708934119,\\
+\tilde{I}_{11} &amp;= \frac{1 - \tilde{I}_{12}}{12} = 0.0773504274, &amp; \tilde{I}_{3} &amp;= \frac{1 - \tilde{I}_{4}}{4} = 0.2072766470,\\
+\tilde{I}_{10} &amp;= \frac{1 - \tilde{I}_{11}}{11} = 0.0838772339, &amp; \tilde{I}_{2} &amp;= \frac{1 - \tilde{I}_{3}}{3} = 0.2642411177,\\
+\tilde{I}_{9} &amp;= \frac{1 - \tilde{I}_{10}}{10} = 0.0916122766, &amp; \tilde{I}_{1} &amp;= \frac{1 - \tilde{I}_{2}}{2} = 0.3678794412,\\
+\tilde{I}_{8} &amp;= \frac{1 - \tilde{I}_{9}}{9} = 0.1009319693, &amp; \tilde{I}_{0} &amp;= \frac{1 - \tilde{I}_{1}}{1} = 0.6321205588.\\
+\tilde{I}_{7} &amp;= \frac{1 - \tilde{I}_{8}}{8} = 0.1123835038,
+\end{aligned}
+\]</div>
+<p><strong>结论</strong></p>
+<ul>
+<li>顺推公式 <span class="arithmatex">\(I_n = 1 - n I_{n-1}\)</span> 误差以 <span class="arithmatex">\((-1)^n n!\)</span> 阶乘级发散，数值上彻底失稳（尽管初始误差仅约 <span class="arithmatex">\(5.6\times 10^{-7}\)</span>，到 <span class="arithmatex">\(I_{10}\)</span> 时误差已爆炸至 <span class="arithmatex">\(+2.0279\)</span>）；</li>
+<li>逆推公式 <span class="arithmatex">\(I_{n-1} = (1 - I_n)/n\)</span> 误差以 <span class="arithmatex">\((-1)^{N-k} k!/N!\)</span> 快速衰减，数值上高度稳定（即使粗略令 <span class="arithmatex">\(\tilde{I}_{15} = 0\)</span>，逆推到 <span class="arithmatex">\(I_{10}\)</span> 误差仅 <span class="arithmatex">\(-1.64\times 10^{-7}\)</span>，至 <span class="arithmatex">\(I_4\)</span> 误差已降至 <span class="arithmatex">\(-1.08\times 10^{-12}\)</span>，至 <span class="arithmatex">\(I_1, I_0\)</span> 误差降至 <span class="arithmatex">\(10^{-14}\)</span> 量级）。</li>
+</ul>
+<p><strong>检验</strong></p>
+<p>将顺推结果与逆推结果同精确值（高精度真值）逐项对比如下：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(n\)</span></th>
+<th>精确值 <span class="arithmatex">\(I_n\)</span></th>
+<th>顺推值 <span class="arithmatex">\(\tilde{I}_n\)</span></th>
+<th>顺推实际误差 <span class="arithmatex">\(I_n - \tilde{I}_n\)</span></th>
+<th>理论值 <span class="arithmatex">\((-1)^n n!\, e_0\)</span></th>
+<th>逆推值 <span class="arithmatex">\(\tilde{I}_n\)</span>（自 <span class="arithmatex">\(\tilde{I}_{15}=0\)</span>）</th>
+<th>逆推实际误差 <span class="arithmatex">\(I_n - \tilde{I}_n\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0.6321205588\)</span></td>
+<td><span class="arithmatex">\(0.63212\)</span></td>
+<td><span class="arithmatex">\(+5.588\times 10^{-7}\)</span></td>
+<td><span class="arithmatex">\(+5.588\times 10^{-7}\)</span></td>
+<td><span class="arithmatex">\(0.6321205588\)</span></td>
+<td><span class="arithmatex">\(-4.51\times 10^{-14}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0.3678794412\)</span></td>
+<td><span class="arithmatex">\(0.36788\)</span></td>
+<td><span class="arithmatex">\(-5.588\times 10^{-7}\)</span></td>
+<td><span class="arithmatex">\(-5.588\times 10^{-7}\)</span></td>
+<td><span class="arithmatex">\(0.3678794412\)</span></td>
+<td><span class="arithmatex">\(+4.51\times 10^{-14}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(0.2642411177\)</span></td>
+<td><span class="arithmatex">\(0.26424\)</span></td>
+<td><span class="arithmatex">\(+1.118\times 10^{-6}\)</span></td>
+<td><span class="arithmatex">\(+1.118\times 10^{-6}\)</span></td>
+<td><span class="arithmatex">\(0.2642411177\)</span></td>
+<td><span class="arithmatex">\(-9.03\times 10^{-14}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(3\)</span></td>
+<td><span class="arithmatex">\(0.2072766470\)</span></td>
+<td><span class="arithmatex">\(0.20728\)</span></td>
+<td><span class="arithmatex">\(-3.353\times 10^{-6}\)</span></td>
+<td><span class="arithmatex">\(-3.353\times 10^{-6}\)</span></td>
+<td><span class="arithmatex">\(0.2072766470\)</span></td>
+<td><span class="arithmatex">\(+2.71\times 10^{-13}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(4\)</span></td>
+<td><span class="arithmatex">\(0.1708934119\)</span></td>
+<td><span class="arithmatex">\(0.17088\)</span></td>
+<td><span class="arithmatex">\(+1.341\times 10^{-5}\)</span></td>
+<td><span class="arithmatex">\(+1.341\times 10^{-5}\)</span></td>
+<td><span class="arithmatex">\(0.1708934119\)</span></td>
+<td><span class="arithmatex">\(-1.08\times 10^{-12}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(6\)</span></td>
+<td><span class="arithmatex">\(0.1268023566\)</span></td>
+<td><span class="arithmatex">\(0.12640\)</span></td>
+<td><span class="arithmatex">\(+4.024\times 10^{-4}\)</span></td>
+<td><span class="arithmatex">\(+4.024\times 10^{-4}\)</span></td>
+<td><span class="arithmatex">\(0.1268023566\)</span></td>
+<td><span class="arithmatex">\(-3.25\times 10^{-11}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(8\)</span></td>
+<td><span class="arithmatex">\(0.1009319674\)</span></td>
+<td><span class="arithmatex">\(0.07840\)</span></td>
+<td><span class="arithmatex">\(+2.253\times 10^{-2}\)</span></td>
+<td><span class="arithmatex">\(+2.253\times 10^{-2}\)</span></td>
+<td><span class="arithmatex">\(0.1009319693\)</span></td>
+<td><span class="arithmatex">\(-1.82\times 10^{-9}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(9\)</span></td>
+<td><span class="arithmatex">\(0.0916122930\)</span></td>
+<td><span class="arithmatex">\(0.29440\)</span></td>
+<td><span class="arithmatex">\(-2.028\times 10^{-1}\)</span></td>
+<td><span class="arithmatex">\(-2.028\times 10^{-1}\)</span></td>
+<td><span class="arithmatex">\(0.0916122766\)</span></td>
+<td><span class="arithmatex">\(+1.64\times 10^{-8}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10\)</span></td>
+<td><span class="arithmatex">\(0.0838770701\)</span></td>
+<td><span class="arithmatex">\(-1.94400\)</span></td>
+<td><span class="arithmatex">\(+2.028\times 10^{0}\)</span></td>
+<td><span class="arithmatex">\(+2.028\times 10^{0}\)</span></td>
+<td><span class="arithmatex">\(0.0838772339\)</span></td>
+<td><span class="arithmatex">\(-1.64\times 10^{-7}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>进一步核验理论界：</p>
+<ul>
+<li>顺推 <span class="arithmatex">\(n = 10\)</span>：<span class="arithmatex">\((-1)^{10} \cdot 10! \cdot e_0 = 3628800 \times 5.588286\times 10^{-7} = +2.027877\)</span>，而 <span class="arithmatex">\(I_{10} - \tilde{I}_{10} = 0.083877 - (-1.944000) = +2.027877\)</span>，完全吻合；</li>
+<li>逆推 <span class="arithmatex">\(k = 10\)</span>：理论误差上界 <span class="arithmatex">\(\dfrac{10!}{15!}\cdot \dfrac{1}{16} = \dfrac{1}{360360\times 16} \approx 1.734\times 10^{-7}\)</span>，实际绝对误差 <span class="arithmatex">\(1.638\times 10^{-7} &lt; 1.734\times 10^{-7}\)</span>，且用真值 <span class="arithmatex">\(I_{15} \approx 0.05901754\)</span> 代入得理论误差 <span class="arithmatex">\((-1)^5 \frac{10!}{15!} I_{15} \approx -1.6377\times 10^{-7}\)</span>，符号与数值完全吻合；</li>
+<li>逆推 <span class="arithmatex">\(k = 4\)</span>：理论误差上界 <span class="arithmatex">\(\dfrac{4!}{15!}\cdot \dfrac{1}{16} \approx 1.147\times 10^{-12}\)</span>，实际误差 <span class="arithmatex">\(-1.083\times 10^{-12}\)</span> 完全落入上界内；</li>
+<li>逆推回到起点 <span class="arithmatex">\(k = 0\)</span> 时，<span class="arithmatex">\(\tilde{I}_0 = 0.6321205588\)</span> 与独立解析公式 <span class="arithmatex">\(1 - e^{-1} = 0.632120558829\cdots\)</span> 的前 10 位有效数字完全一致（误差 <span class="arithmatex">\(-4.51\times 10^{-14}\)</span>，恰为 <span class="arithmatex">\((-1)^{15} I_{15} / 15! \approx -4.513\times 10^{-14}\)</span>），完成闭环验证！</li>
+</ul>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见卡点剖析</h3>
+<details class="note">
+<summary>卡点一：十进制有限小数转二进制时为什么常常变成无限循环小数？</summary>
+<p>一个既约十进制分数 <span class="arithmatex">\(p/q\)</span> 能否写成<strong>有限</strong> <span class="arithmatex">\(\beta\)</span> 进制小数，取决于分母 <span class="arithmatex">\(q\)</span> 的质因数是否全为 <span class="arithmatex">\(\beta\)</span> 的质因数。对于十进制（<span class="arithmatex">\(10 = 2\times 5\)</span>），只要 <span class="arithmatex">\(q\)</span> 只含因子 <span class="arithmatex">\(2\)</span> 和 <span class="arithmatex">\(5\)</span> 就能有限表示；但对于二进制（<span class="arithmatex">\(\beta = 2\)</span>），只有形如 <span class="arithmatex">\(p / 2^k\)</span> 的分数才能有限表示。</p>
+<p>因此最常见的 <span class="arithmatex">\(0.1 = 1/10\)</span> 在二进制中反而是无限循环小数：执行乘 <span class="arithmatex">\(2\)</span> 取整得</p>
+<div class="arithmatex">\[
+(0.1)_{10} = (0.0001100110011\cdots)_2 = (0.0\overline{0011})_2.
+\]</div>
+<p>这也解释了为何在计算机浮点运算中 <code>0.1 + 0.2 == 0.3</code> 会判定为假：这三个十进制有限小数存入 IEEE 754 二进制浮点数时就已经引入了微小的舍入误差（量级约 <span class="arithmatex">\(\mathbf{u} \approx 1.11\times 10^{-16}\)</span>）。</p>
+</details>
+<details class="note">
+<summary>卡点二：四舍五入与有效数字的混用——为什么 <span class="arithmatex">\(2.71\)</span> 只有 2 位有效数字而 <span class="arithmatex">\(2.72\)</span> 有 3 位？</summary>
+<p>初学者常把“小数点后有几位 / 一共写了几个数字”等同于“有几位有效数字”。实际上，<strong>有效数字取决于绝对误差与半个末位单位 <span class="arithmatex">\(\frac{1}{2}\times 10^{m-n}\)</span> 的比较</strong>，而非书写位数。</p>
+<p>以 <span class="arithmatex">\(e = 2.7182818284\cdots\)</span> 为例：</p>
+<ul>
+<li><span class="arithmatex">\(2.71\)</span> 是<strong>截断</strong>（直接砍掉 <span class="arithmatex">\(0.00828\cdots\)</span>），其误差超过 <span class="arithmatex">\(0.005\)</span>，末位 <span class="arithmatex">\(1\)</span> 已经不可靠，按定义 1.4 只能算 <span class="arithmatex">\(2\)</span> 位有效数字；</li>
+<li><span class="arithmatex">\(2.72\)</span> 是<strong>四舍五入</strong>，误差 <span class="arithmatex">\(0.00172\cdots \le 0.005\)</span>，末位 <span class="arithmatex">\(2\)</span> 严格满足半个末位单位误差限，所以有 <span class="arithmatex">\(3\)</span> 位有效数字。</li>
+</ul>
+<p>另外，若把 <span class="arithmatex">\(2.718\)</span> 误判为“前 4 位都和 <span class="arithmatex">\(e\)</span> 相同所以肯定 4 位”虽碰巧对了，但仅是凑巧；例如对 <span class="arithmatex">\(x = 2.7189\)</span>，截断值 <span class="arithmatex">\(2.718\)</span> 与 <span class="arithmatex">\(x\)</span> 前 4 位全同，误差却是 <span class="arithmatex">\(0.0009 &gt; 0.0005\)</span>，因此只有 <span class="arithmatex">\(3\)</span> 位有效数字！判断有效数字必须算误差不等式，绝不能靠“逐位比对是否相等”。</p>
+</details>
+<details class="note">
+<summary>卡点三：病态问题与不稳定算法究竟有什么区别？</summary>
+<p>这是最容易混淆的一对概念：</p>
+<ul>
+<li><strong>良态 / 病态（well- / ill-conditioned）</strong>是<strong>数学问题本身</strong>的属性，由条件数 <span class="arithmatex">\(\mathrm{cond}_f(x)\)</span> 衡量，与你选用什么算法无关。例如 <span class="arithmatex">\(f(x) = \sqrt{x}\)</span> 或 <span class="arithmatex">\(f(x) = x^{1/3}\)</span> 条件数恒为 <span class="arithmatex">\(1/2\)</span> 与 <span class="arithmatex">\(1/3\)</span>，属于良态问题；而计算 <span class="arithmatex">\(f(x) = x - 1\)</span> 在 <span class="arithmatex">\(x \approx 1\)</span> 附近的相对误差条件数 <span class="arithmatex">\(\lvert x / (x - 1)\rvert \to \infty\)</span>，属于病态问题。</li>
+<li><strong>稳定 / 不稳定（stable / unstable）</strong>是<strong>具体算法</strong>的属性。同一个良态问题，既可以用稳定算法算，也可以被不稳定算法算砸。例如例 1.2 中的积分 <span class="arithmatex">\(I_{10} = \int_0^1 x^{10} e^{x-1}\,dx\)</span> 本身是完全良态的，用逆推法算得极其精确；但顺推法把 <span class="arithmatex">\(5.6\times 10^{-7}\)</span> 的初始误差放大 <span class="arithmatex">\(10!\)</span> 倍，这是算法自身不稳定。</li>
+</ul>
+<p>口诀：<strong>问题是否敏感看条件数，算法是否放大误差看稳定性</strong>；遇到病态问题应先改善建模或提高精度，遇到不稳定算法则应更换等价公式或递推方向。</p>
+</details>
+<details class="note">
+<summary>卡点四：逆推法里把 <span class="arithmatex">\(I_{15}\)</span> 粗略取成 <span class="arithmatex">\(0\)</span>，误差明明高达 <span class="arithmatex">\(0.059\)</span>，为什么算出的 <span class="arithmatex">\(I_0\)</span> 反而精确到 13 位？</summary>
+<p>关键在于误差传播公式中的因子是<strong>阶乘的倒数</strong>。在逆推中，每向前（下标减小）推一步，误差除以当前下标 <span class="arithmatex">\(k\)</span> 并变号，从 <span class="arithmatex">\(N = 15\)</span> 退回 <span class="arithmatex">\(k = 0\)</span> 总共除以 <span class="arithmatex">\(15! = 1{,}307{,}674{,}368{,}000 \approx 1.31\times 10^{12}\)</span>！</p>
+<p>因此，哪怕起点 <span class="arithmatex">\(\tilde{I}_{15} = 0\)</span> 带有高达 <span class="arithmatex">\(0.059\)</span>（接近 <span class="arithmatex">\(100\%\)</span> 相对误差！）的“荒谬”初值，除以 <span class="arithmatex">\(15!\)</span> 后残余在 <span class="arithmatex">\(I_0\)</span> 上的误差也仅剩 <span class="arithmatex">\(4.5\times 10^{-14}\)</span>。反之，顺推时误差每步乘以 <span class="arithmatex">\(k\)</span>，哪怕初始误差只有 <span class="arithmatex">\(5.6\times 10^{-7}\)</span>，乘上 <span class="arithmatex">\(10!\)</span> 后就变成了灾难性的 <span class="arithmatex">\(2.03\)</span>。这就是分析算法误差传递机制（而非仅盯住初始误差大小）的威力。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第一章 核心知识总结</p>
+<ol>
+<li><strong>进制转换</strong>：整数用“除 <span class="arithmatex">\(\beta\)</span> 取余、逆序排列”，纯小数用“乘 <span class="arithmatex">\(\beta\)</span> 取整、顺次排列”，<span class="arithmatex">\(\beta\)</span> 与 <span class="arithmatex">\(\beta^k\)</span> 之间直接按 <span class="arithmatex">\(k\)</span> 位分组互转，一般非幂次进制以十进制为桥梁。</li>
+<li><strong>浮点表示误差界（定理 1.1）</strong>：在 <span class="arithmatex">\(t\)</span> 位 <span class="arithmatex">\(\beta\)</span> 进制规格化浮点系统 <span class="arithmatex">\(\mathbb{F}(\beta, t, L, U)\)</span> 中，无上溢无下溢时截断法相对误差不超过 <span class="arithmatex">\(\beta^{1-t}\)</span>，舍入法相对误差不超过 <span class="arithmatex">\(\frac{1}{2}\beta^{1-t}\)</span>；可统一写作 <span class="arithmatex">\(\mathrm{fl}(x) = x(1+\varepsilon)\)</span>，<span class="arithmatex">\(\lvert\varepsilon\rvert \le \mathbf{u}\)</span>。</li>
+<li><strong>有效数字与相对误差限（定理 1.2）</strong>：<span class="arithmatex">\(n\)</span> 位有效数字与相对误差限呈双向定量制约——必要性为 <span class="arithmatex">\(\lvert E_r(x)\rvert \le \frac{1}{2a_1}\times 10^{1-n}\)</span>，充分性为 <span class="arithmatex">\(\lvert E_r(x)\rvert \le \frac{1}{2(a_1+1)}\times 10^{1-n}\)</span>（须在同一量级 <span class="arithmatex">\(10^m\)</span> 下判定）。</li>
+<li><strong>误差传播与条件数（定理 1.3）</strong>：绝对误差按偏导数（误差传播因子）线性加权传播，相对误差按条件数 <span class="arithmatex">\(\mathrm{cond}_{f,i}(x) = \lvert x_i f_{x_i}(x)/f(x)\rvert\)</span> 线性加权传播；一元情形 <span class="arithmatex">\(\mathrm{cond}_f(x) = \lvert xf'(x)/f(x)\rvert\)</span>。</li>
+<li><strong>稳定性与避坑原则</strong>：必须避免相近数相减、避免大数吃小数、避免极小分母作除数，并依据放大/衰减因子合理选择递推方向（如例 1.2 舍弃顺推 <span class="arithmatex">\(I_n=1-nI_{n-1}\)</span>，改用逆推 <span class="arithmatex">\(I_{n-1}=(1-I_n)/n\)</span>）。</li>
+</ol>
+<p>本章建立的误差与条件数语言将贯穿全册：第二章将在插值余项分析中应用截断误差估计，第四章将进一步结合稳定性分析数值求积公式（如高阶 Newton–Cotes 失稳与 Gauss 求积系数全正的稳定性），第五章将把标量条件数推广为矩阵谱条件数 <span class="arithmatex">\(\mathrm{cond}_2(A)\)</span>，第七章将分析常微分方程单步法的局部与全局截断误差稳定性。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item next" href="2027-01-02-na-ch2-interpolation-splines.html"><span class="pager-label">下一章 →</span><span class="pager-title">第二章 多项式插值、Hermite 插值与三次样条</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#_1">统一记号说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41">4.1 进制转换的位权原理与算法</a></li>
+<li><a href="#42-11">4.2 浮点系统相对误差界的证明（定理 1.1）</a></li>
+<li><a href="#43-12">4.3 有效数字与相对误差限关系的证明（定理 1.2）</a></li>
+<li><a href="#44-13">4.4 多元误差传播与条件数上界的证明（定理 1.3）</a></li>
+<li><a href="#45">4.5 数值稳定性与避免误差放大的原则</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a><ul>
+<li><a href="#51-11">5.1 例 1.1</a></li>
+<li><a href="#52-12">5.2 例 1.2</a></li>
+</ul>
+</li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见卡点剖析</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

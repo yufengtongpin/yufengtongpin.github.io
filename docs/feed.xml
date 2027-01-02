@@ -105,6 +105,121 @@
       <category>Steinitz定理</category>
     </item>
     <item>
+      <title>第一章 引论、浮点表示与误差分析</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch1-floating-point-error.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch1-floating-point-error.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立进制转换与 t 位 β 进制规格化浮点系统的误差模型，证明有效数字与相对误差限的双向定量关系、多元误差传播与条件数公式，并通过递推积分算例剖析数值稳定性。</description>
+      <category>数值分析</category>
+      <category>进制转换</category>
+      <category>浮点数</category>
+      <category>误差分析</category>
+      <category>有效数字</category>
+      <category>条件数</category>
+      <category>数值稳定性</category>
+    </item>
+    <item>
+      <title>第二章 多项式插值、Hermite 插值与三次样条</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch2-interpolation-splines.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch2-interpolation-splines.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>系统建立 Lagrange/Neville、差商与 Newton（含等距向前/向后）、Hermite 插值及其余项理论，分析 Runge 现象与分段三次 Hermite 误差界，并推导三次样条三弯矩法与 I 型样条的最小曲率最佳逼近性质。</description>
+      <category>数值分析</category>
+      <category>Lagrange插值</category>
+      <category>Neville递推</category>
+      <category>差商</category>
+      <category>Newton插值</category>
+      <category>差分</category>
+      <category>Hermite插值</category>
+      <category>三次样条</category>
+      <category>三弯矩法</category>
+    </item>
+    <item>
+      <title>第三章 最佳逼近、正交多项式与最小二乘法</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch3-best-approximation.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch3-best-approximation.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>证明 Weierstrass 逼近定理与最佳一致逼近的 Chebyshev 交错定理，推导 Chebyshev 多项式与极小插值余项性质，建立内积空间最佳平方逼近、离散最小二乘法及一般带权正交多项式的三项递推与零点交错理论。</description>
+      <category>数值分析</category>
+      <category>Weierstrass定理</category>
+      <category>最佳一致逼近</category>
+      <category>Chebyshev交错定理</category>
+      <category>Remez算法</category>
+      <category>Chebyshev多项式</category>
+      <category>最佳平方逼近</category>
+      <category>最小二乘法</category>
+      <category>正交多项式</category>
+    </item>
+    <item>
+      <title>第四章 数值求积与 Gauss 型求积公式</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch4-numerical-quadrature.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch4-numerical-quadrature.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立数值求积的代数精度理论，推导 Newton-Cotes 与复化梯形/Simpson 误差（含 Peano 核与 Euler-Maclaurin 展开）及 Romberg 外推加速，全面证明 Gauss 型求积的正交充要条件、权系数全正稳定性与余项定理，并导出 Gauss-Legendre 与 Gauss-Chebyshev 公式。</description>
+      <category>数值分析</category>
+      <category>代数精度</category>
+      <category>Newton-Cotes</category>
+      <category>复化梯形</category>
+      <category>复化Simpson</category>
+      <category>Peano核</category>
+      <category>Euler-Maclaurin</category>
+      <category>Romberg外推</category>
+      <category>Gauss求积</category>
+      <category>Gauss-Legendre</category>
+      <category>Gauss-Chebyshev</category>
+    </item>
+    <item>
+      <title>第五章 矩阵范数、条件数与线性方程组直接法</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch5-matrix-norms-direct.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch5-matrix-norms-direct.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立向量与矩阵从属范数、谱半径关系及 Neumann 级数理论，证明 Banach 扰动界、不可约对角占优非奇异性与 M-矩阵基本性质，并推导 Gauss 消去、LU/LDU、Cholesky 与三对角追赶法的存在唯一性及复杂度。</description>
+      <category>数值分析</category>
+      <category>矩阵范数</category>
+      <category>谱半径</category>
+      <category>Neumann级数</category>
+      <category>条件数</category>
+      <category>对角占优</category>
+      <category>M矩阵</category>
+      <category>Gauss消去</category>
+      <category>LU分解</category>
+      <category>Cholesky分解</category>
+      <category>追赶法</category>
+    </item>
+    <item>
+      <title>第六章 线性方程组迭代法与共轭梯度法</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch6-iterative-methods-cg.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch6-iterative-methods-cg.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立线性定常迭代的收敛充要理论与误差估计，推导 Jacobi、Gauss-Seidel 与 SOR 迭代法及对角占优、对称正定矩阵下的收敛判别定理，揭示一般情形 Jacobi 与 G-S 收敛互不蕴含，并完整证明共轭梯度法的正交性、A-共轭性与有限步终止。</description>
+      <category>数值分析</category>
+      <category>Jacobi迭代</category>
+      <category>Gauss-Seidel迭代</category>
+      <category>SOR方法</category>
+      <category>谱半径</category>
+      <category>对角占优</category>
+      <category>Ostrowski-Reich定理</category>
+      <category>最速下降法</category>
+      <category>共轭梯度法</category>
+    </item>
+    <item>
+      <title>第七章 非线性方程求根与常微分方程数值解法</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-na-ch7-nonlinear-ode-ivp.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-na-ch7-nonlinear-ode-ivp.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>证明不动点迭代全局压缩收敛与局部 p 阶收敛充要条件，系统推导 Newton 法、重根加速、Newton 下山法与割线法的收敛理论，并建立常微分方程初值问题 Euler/梯形/改进 Euler 单步法的局部与全局截断误差分析。</description>
+      <category>数值分析</category>
+      <category>不动点迭代</category>
+      <category>压缩映射</category>
+      <category>Newton法</category>
+      <category>重根加速</category>
+      <category>Newton下山法</category>
+      <category>割线法</category>
+      <category>Euler方法</category>
+      <category>梯形公式</category>
+      <category>截断误差</category>
+    </item>
+    <item>
       <title>第一章 凸分析与最优化预备</title>
       <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch1-convex-analysis.html</link>
       <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch1-convex-analysis.html</guid>

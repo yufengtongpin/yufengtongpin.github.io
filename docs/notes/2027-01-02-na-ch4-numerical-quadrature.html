@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 数值求积与 Gauss 型求积公式 · 与风同频</title>
+<meta name="description" content="建立数值求积的代数精度理论，推导 Newton-Cotes 与复化梯形/Simpson 误差（含 Peano 核与 Euler-Maclaurin 展开）及 Romberg 外推加速，全面证明 Gauss 型求积的正交充要条件、权系数全正稳定性与余项定理，并导出 Gauss-Legendre 与 Gauss-Chebyshev 公式。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shuzhifenxi.html">数值分析</a><span class="rail-meta">7 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a></li><li><a href="2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a></li><li><a href="2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a></li><li class="current"><a href="2027-01-02-na-ch4-numerical-quadrature.html" aria-current="page">第四章 数值求积与 Gauss 型求积公式</a></li><li><a href="2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></li><li><a href="2027-01-02-na-ch6-iterative-methods-cg.html">第六章 线性方程组迭代法与共轭梯度法</a></li><li><a href="2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a></li><li class="rail-full"><a href="2027-01-02-na-full-book.html">数值分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shuzhifenxi.html">数值分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数值分析</span>
+      <h1 class="note-title">第四章 数值求积与 Gauss 型求积公式</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 10931 字</span>
+        <span class="dot">·</span>
+        <span>预计 31 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=代数精度">代数精度</a><a class="tag tag-click" href="../search.html?tag=Newton-Cotes">Newton-Cotes</a><a class="tag tag-click" href="../search.html?tag=复化梯形">复化梯形</a><a class="tag tag-click" href="../search.html?tag=复化Simpson">复化Simpson</a><a class="tag tag-click" href="../search.html?tag=Peano核">Peano核</a><a class="tag tag-click" href="../search.html?tag=Euler-Maclaurin">Euler-Maclaurin</a><a class="tag tag-click" href="../search.html?tag=Romberg外推">Romberg外推</a><a class="tag tag-click" href="../search.html?tag=Gauss求积">Gauss求积</a><a class="tag tag-click" href="../search.html?tag=Gauss-Legendre">Gauss-Legendre</a><a class="tag tag-click" href="../search.html?tag=Gauss-Chebyshev">Gauss-Chebyshev</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-na-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>设 <span class="arithmatex">\(f(x)\)</span> 是有限区间 <span class="arithmatex">\([a, b]\)</span> 上的可积函数，给定非负权函数 <span class="arithmatex">\(\rho(x)\)</span>，我们需要近似计算带权定积分</p>
+<div class="arithmatex">\[
+I[f] = \int_a^b \rho(x) f(x)\,dx.
+\]</div>
+<p>当 <span class="arithmatex">\(f(x)\)</span> 没有初等原函数、原函数表达式过于复杂，或者 <span class="arithmatex">\(f(x)\)</span> 只在离散节点 <span class="arithmatex">\(x_1, \dots, x_n\)</span>（或 <span class="arithmatex">\(x_0, \dots, x_n\)</span>）处给出函数值时，无法直接套用 Newton–Leibniz 公式。数值求积的基本思想是用函数值的加权线性组合 <span class="arithmatex">\(Q[f] = \sum A_k f(x_k)\)</span> 代替积分，并使公式对尽可能高次的多项式精确成立。</p>
+<p>本章围绕两条主线展开：一是固定节点（尤其是等距节点）时的<strong>插值型求积、复化求积与外推加速</strong>；二是同时优化节点与权系数以达到最高代数精度的 <strong>Gauss 型求积公式</strong>。遇到具体问题时，可按下表识别应选用的工具：</p>
+<table>
+<thead>
+<tr>
+<th>问题特征</th>
+<th>常用公式 / 判据</th>
+<th>核心关注点</th>
+<th>误差阶 / 代数精度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>给定节点，只求权系数</td>
+<td>插值型求积（定理 4.1）</td>
+<td>权系数由 Lagrange 基积分唯一确定</td>
+<td>至少 <span class="arithmatex">\(n\)</span> 次（<span class="arithmatex">\(n+1\)</span> 点）</td>
+</tr>
+<tr>
+<td>等距节点，小区间单次求积</td>
+<td>Newton–Cotes 公式（定理 4.2）</td>
+<td>偶阶多赚 1 次精度；<span class="arithmatex">\(n \ge 8\)</span> 出现负系数失稳</td>
+<td>奇阶 <span class="arithmatex">\(n\)</span> 次，偶阶 <span class="arithmatex">\(n+1\)</span> 次</td>
+</tr>
+<tr>
+<td>常规积分，要求稳定收敛</td>
+<td>复化梯形 / 复化 Simpson（定理 4.3、4.4）</td>
+<td>划分越细越准，需核查 <span class="arithmatex">\(C^2\)</span> 或 <span class="arithmatex">\(C^4\)</span> 条件</td>
+<td><span class="arithmatex">\(O(h^2)\)</span> / <span class="arithmatex">\(O(h^4)\)</span></td>
+</tr>
+<tr>
+<td>仅知 <span class="arithmatex">\(f'\)</span> 可积或需偶次幂展开</td>
+<td>Peano 核 / Euler–Maclaurin（定理 4.3）</td>
+<td>无需高阶连续导数即可给出精确积分型余项</td>
+<td><span class="arithmatex">\(O(h^2)\)</span> 及偶次幂展开</td>
+</tr>
+<tr>
+<td>希望复用计算量快速提阶</td>
+<td>步长减半与 Romberg 外推（定理 4.5）</td>
+<td>每外推一列消除一个 <span class="arithmatex">\(h^{2k}\)</span> 主误差项</td>
+<td>每步提升 2 阶</td>
+</tr>
+<tr>
+<td>节点与权系数均可自由选取</td>
+<td>Gauss 型求积（定理 4.6–4.8）</td>
+<td>节点必须是正交多项式零点；权系数全正</td>
+<td>最高 <span class="arithmatex">\(2n-1\)</span> 次</td>
+</tr>
+<tr>
+<td>常见标准权函数 <span class="arithmatex">\([-1, 1]\)</span></td>
+<td>Gauss–Legendre / Gauss–Chebyshev（定理 4.9）</td>
+<td><span class="arithmatex">\(\rho \equiv 1\)</span> 与 <span class="arithmatex">\(\rho = (1-x^2)^{-1/2}\)</span></td>
+<td><span class="arithmatex">\(2n-1\)</span> 次</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<p>全章统一采用以下记号：</p>
+<ul>
+<li><span class="arithmatex">\(\mathcal{P}_m\)</span>：次数不超过 <span class="arithmatex">\(m\)</span> 的实系数代数多项式空间；</li>
+<li><span class="arithmatex">\([a, b]\)</span>：有限闭区间（<span class="arithmatex">\(a &lt; b\)</span>）；若为等距剖分，记步长 <span class="arithmatex">\(h = \frac{b-a}{n}\)</span>，节点 <span class="arithmatex">\(x_k = a + kh\)</span>（<span class="arithmatex">\(k = 0, 1, \dots, n\)</span>），中点 <span class="arithmatex">\(x_{k+1/2} = x_k + \frac{h}{2}\)</span>；</li>
+<li><span class="arithmatex">\(\rho(x)\)</span>：区间 <span class="arithmatex">\([a, b]\)</span> 上的权函数，默认满足 <span class="arithmatex">\(\rho(x) \ge 0\)</span>、<span class="arithmatex">\(\int_a^b \rho(x)\,dx &gt; 0\)</span> 且各阶矩 <span class="arithmatex">\(\mu_k = \int_a^b \rho(x) x^k\,dx\)</span>（<span class="arithmatex">\(k = 0, 1, 2, \dots\)</span>）均有限，同时对任意非零连续函数 <span class="arithmatex">\(g \ge 0\)</span> 有 <span class="arithmatex">\(\int_a^b \rho(x) g(x)\,dx &gt; 0\)</span>；</li>
+<li>带权内积沿用第三章定义：<span class="arithmatex">\((f, g) = \int_a^b \rho(x) f(x) g(x)\,dx\)</span>；</li>
+<li><span class="arithmatex">\(I[f] = \int_a^b \rho(x) f(x)\,dx\)</span> 表示精确积分，<span class="arithmatex">\(Q[f]\)</span> 表示求积公式，<span class="arithmatex">\(E[f] = I[f] - Q[f]\)</span> 表示求积余项（截断误差）；</li>
+<li><strong>特别记号声明</strong>：第二章讨论 <span class="arithmatex">\(n+1\)</span> 点插值时记 <span class="arithmatex">\(\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)\)</span>；本章讨论 <span class="arithmatex">\(n\)</span> 点 Gauss 型求积时，节点记为 <span class="arithmatex">\(x_1, \dots, x_n\)</span>，对应的 <span class="arithmatex">\(n\)</span> 次首 <span class="arithmatex">\(1\)</span> 节点多项式显式记为 <span class="arithmatex">\(\omega_n(x) = \prod_{k=1}^n (x - x_k)\)</span>；涉及 <span class="arithmatex">\(n+1\)</span> 点插值型求积时仍写作 <span class="arithmatex">\(\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)\)</span>。</li>
+<li><span class="arithmatex">\(T_n\)</span>、<span class="arithmatex">\(S_n\)</span> 分别表示 <span class="arithmatex">\(n\)</span> 等分的复化梯形公式与复化 Simpson 公式；<span class="arithmatex">\(T_{m, k}\)</span> 表示 Romberg 外推表第 <span class="arithmatex">\(m\)</span> 行、第 <span class="arithmatex">\(k\)</span> 列数值。</li>
+</ul>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.1（求积公式与代数精度）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a, b]\)</span> 为 <span class="arithmatex">\(n+1\)</span> 个互异节点，<span class="arithmatex">\(A_0, A_1, \dots, A_n \in \mathbb{R}\)</span> 为实系数。称</p>
+<div class="arithmatex">\[
+Q[f] = \sum_{k=0}^n A_k f(x_k)
+\]</div>
+<p>为关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上的一个<strong>数值求积公式</strong>（numerical quadrature formula），<span class="arithmatex">\(x_k\)</span> 称为<strong>求积节点</strong>，<span class="arithmatex">\(A_k\)</span> 称为<strong>求积系数</strong>（或权系数），余项为 <span class="arithmatex">\(E[f] = I[f] - Q[f]\)</span>。</p>
+<p>若存在非负整数 <span class="arithmatex">\(m\)</span>，使得对一切 <span class="arithmatex">\(p \in \mathcal{P}_m\)</span> 均有 <span class="arithmatex">\(E[p] = 0\)</span>，且存在 <span class="arithmatex">\(q \in \mathcal{P}_{m+1}\)</span> 使得 <span class="arithmatex">\(E[q] \ne 0\)</span>，则称求积公式 <span class="arithmatex">\(Q\)</span> 具有 <strong><span class="arithmatex">\(m\)</span> 次代数精度</strong>（degree of precision / algebraic degree of accuracy）。</p>
+<p>利用线性性，<span class="arithmatex">\(Q\)</span> 至少具有 <span class="arithmatex">\(m\)</span> 次代数精度等价于它对单项式基 <span class="arithmatex">\(1, x, \dots, x^m\)</span> 均精确成立，即满足矩方程组</p>
+<div class="arithmatex">\[
+\sum_{k=0}^n A_k x_k^j = \int_a^b \rho(x) x^j\,dx, \qquad j = 0, 1, \dots, m.
+\]</div>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.2（插值型求积公式与 Newton–Cotes 公式）</p>
+<p>给定 <span class="arithmatex">\([a, b]\)</span> 上 <span class="arithmatex">\(n+1\)</span> 个互异节点 <span class="arithmatex">\(x_0, x_1, \dots, x_n\)</span>，设 <span class="arithmatex">\(L_n(x) = \sum_{k=0}^n f(x_k) \ell_k(x)\)</span> 是 <span class="arithmatex">\(f(x)\)</span> 在这组节点上的 <span class="arithmatex">\(n\)</span> 次 Lagrange 插值多项式（见第二章定理 2.1），其中 <span class="arithmatex">\(\ell_k(x) = \frac{\omega_{n+1}(x)}{(x - x_k)\omega'_{n+1}(x_k)}\)</span>。将 <span class="arithmatex">\(I[f]\)</span> 近似为 <span class="arithmatex">\(I[L_n]\)</span> 得到</p>
+<div class="arithmatex">\[
+Q[f] = \sum_{k=0}^n A_k f(x_k), \qquad A_k = \int_a^b \rho(x) \ell_k(x)\,dx,
+\]</div>
+<p>称为<strong>插值型求积公式</strong>（interpolatory quadrature formula）。</p>
+<p>特别地，当 <span class="arithmatex">\(\rho(x) \equiv 1\)</span> 且节点取 <span class="arithmatex">\([a, b]\)</span> 的等距剖分 <span class="arithmatex">\(x_k = a + kh\)</span>（<span class="arithmatex">\(h = \frac{b-a}{n}\)</span>，<span class="arithmatex">\(k = 0, 1, \dots, n\)</span>）时，所得插值型求积公式称为 <strong><span class="arithmatex">\(n\)</span> 阶 Newton–Cotes 公式</strong>。作换元 <span class="arithmatex">\(x = a + th\)</span>（<span class="arithmatex">\(t \in [0, n]\)</span>），可写成</p>
+<div class="arithmatex">\[
+I_n[f] = (b - a) \sum_{k=0}^n C_k^{(n)} f(x_k), \qquad C_k^{(n)} = \frac{(-1)^{n-k}}{n \cdot k!(n-k)!} \int_0^n \prod_{\substack{j=0 \\ j \ne k}}^n (t - j)\,dt,
+\]</div>
+<p>其中 <span class="arithmatex">\(C_k^{(n)}\)</span> 称为 <strong>Cotes 系数</strong>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.3（带权 Gauss 型求积公式）</p>
+<p>设求积公式使用 <span class="arithmatex">\(n\)</span> 个互异节点 <span class="arithmatex">\(x_1, \dots, x_n \in [a, b]\)</span> 与实系数 <span class="arithmatex">\(A_1, \dots, A_n\)</span>：</p>
+<div class="arithmatex">\[
+Q_n[f] = \sum_{k=1}^n A_k f(x_k) \approx \int_a^b \rho(x) f(x)\,dx.
+\]</div>
+<p>若该公式具有 <strong><span class="arithmatex">\(2n - 1\)</span> 次代数精度</strong>，则称它为关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 的 <strong><span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式</strong>（Gaussian quadrature formula），其节点 <span class="arithmatex">\(x_1, \dots, x_n\)</span> 称为 <strong>Gauss 点</strong>。</p>
+<p>（注：若节点个数记为 <span class="arithmatex">\(n+1\)</span>，则最高代数精度对应为 <span class="arithmatex">\(2n+1\)</span>；本章统一使用 <span class="arithmatex">\(n\)</span> 个节点对应最高代数精度 <span class="arithmatex">\(2n-1\)</span> 的写法。）</p>
+</div>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.1（插值型求积公式的存在唯一性与代数精度判别）</p>
+<p>设 <span class="arithmatex">\(x_0, x_1, \dots, x_n \in [a, b]\)</span> 是 <span class="arithmatex">\(n+1\)</span> 个互异节点，<span class="arithmatex">\(\rho(x)\)</span> 为 <span class="arithmatex">\([a, b]\)</span> 上的权函数。则求积公式 <span class="arithmatex">\(Q[f] = \sum_{k=0}^n A_k f(x_k)\)</span> 至少具有 <span class="arithmatex">\(n\)</span> 次代数精度的充分必要条件是它是插值型求积公式，即</p>
+<div class="arithmatex">\[
+A_k = \int_a^b \rho(x) \ell_k(x)\,dx, \qquad k = 0, 1, \dots, n.
+\]</div>
+<p>由此，给定互异节点后，至少具有 <span class="arithmatex">\(n\)</span> 次代数精度的求积系数唯一存在。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.2（Newton–Cotes 公式的代数精度）</p>
+<p>设 <span class="arithmatex">\(\rho(x) \equiv 1\)</span>，考虑 <span class="arithmatex">\([a, b]\)</span> 上基于 <span class="arithmatex">\(n+1\)</span> 个等距节点的 <span class="arithmatex">\(n\)</span> 阶 Newton–Cotes 公式 <span class="arithmatex">\(I_n[f] = (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k)\)</span>。则：</p>
+<ol>
+<li>对一切 <span class="arithmatex">\(n \ge 1\)</span>，Cotes 系数满足对称性 <span class="arithmatex">\(C_k^{(n)} = C_{n-k}^{(n)}\)</span> 与规范性 <span class="arithmatex">\(\sum_{k=0}^n C_k^{(n)} = 1\)</span>；</li>
+<li>当 <span class="arithmatex">\(n\)</span> 为<strong>偶数</strong>时，<span class="arithmatex">\(I_n[f]\)</span> 至少具有 <strong><span class="arithmatex">\(n + 1\)</span> 次</strong>代数精度。</li>
+</ol>
+<p>特别地：梯形公式（<span class="arithmatex">\(n=1\)</span>）具有 <span class="arithmatex">\(1\)</span> 次代数精度；Simpson 公式（<span class="arithmatex">\(n=2\)</span>）具有 <span class="arithmatex">\(3\)</span> 次代数精度；Cotes 公式（<span class="arithmatex">\(n=4\)</span>）具有 <span class="arithmatex">\(5\)</span> 次代数精度。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.3（复化梯形公式误差、Peano 核与 Euler–Maclaurin 展开）</p>
+<p>将区间 <span class="arithmatex">\([a, b]\)</span> 作 <span class="arithmatex">\(n\)</span> 等分，步长 <span class="arithmatex">\(h = \frac{b-a}{n}\)</span>，节点 <span class="arithmatex">\(x_k = a + kh\)</span>（<span class="arithmatex">\(k = 0, 1, \dots, n\)</span>），定义复化梯形公式</p>
+<div class="arithmatex">\[
+T_n = \frac{h}{2}\left[f(a) + 2\sum_{k=1}^{n-1} f(x_k) + f(b)\right].
+\]</div>
+<ol>
+<li>
+<p>若 <span class="arithmatex">\(f \in C^2[a, b]\)</span>，则存在 <span class="arithmatex">\(\xi \in (a, b)\)</span>，使得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = -\frac{b - a}{12} h^2 f''(\xi).
+\]</div>
+</li>
+<li>
+<p>（Peano 核积分表示）若 <span class="arithmatex">\(f \in C[a, b]\)</span> 且 <span class="arithmatex">\(f'\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上分段连续（或可积，且 <span class="arithmatex">\(f\)</span> 绝对连续），则余项可精确表示为</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = \int_a^b K(t) f'(t)\,dt,
+\]</div>
+<p>其中锯齿状 Peano 核函数在每个子区间 <span class="arithmatex">\([x_{k-1}, x_k)\)</span>（<span class="arithmatex">\(k = 1, \dots, n\)</span>）上为</p>
+<div class="arithmatex">\[
+K(t) = \frac{x_{k-1} + x_k}{2} - t.
+\]</div>
+</li>
+<li>
+<p>（Euler–Maclaurin 误差展开）若 <span class="arithmatex">\(f \in C^{2p+2}[a, b]\)</span>，则存在常数 <span class="arithmatex">\(c_1, c_2, \dots, c_p\)</span>（与 <span class="arithmatex">\(h\)</span> 无关，由 Bernoulli 数 <span class="arithmatex">\(B_{2j}\)</span> 给出，具体为 <span class="arithmatex">\(c_j = -\frac{B_{2j}}{(2j)!}\bigl(f^{(2j-1)}(b) - f^{(2j-1)}(a)\bigr)\)</span>）及 <span class="arithmatex">\(\xi \in (a, b)\)</span>，使得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = \sum_{j=1}^p c_j h^{2j} + O(h^{2p+2}),
+\]</div>
+<p>其中首项系数 <span class="arithmatex">\(c_1 = -\frac{1}{12}\bigl(f'(b) - f'(a)\bigr)\)</span>。</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.4（复化 Simpson 公式误差）</p>
+<p>将区间 <span class="arithmatex">\([a, b]\)</span> 作 <span class="arithmatex">\(n\)</span> 等分，步长 <span class="arithmatex">\(h = \frac{b-a}{n}\)</span>，节点 <span class="arithmatex">\(x_k = a + kh\)</span>，子区间中点 <span class="arithmatex">\(x_{k+1/2} = x_k + \frac{h}{2}\)</span>，定义复化 Simpson 公式</p>
+<div class="arithmatex">\[
+S_n = \frac{h}{6}\left[f(a) + 4\sum_{k=0}^{n-1} f(x_{k+1/2}) + 2\sum_{k=1}^{n-1} f(x_k) + f(b)\right].
+\]</div>
+<p>若 <span class="arithmatex">\(f \in C^4[a, b]\)</span>，则存在 <span class="arithmatex">\(\xi \in (a, b)\)</span>，使得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - S_n = -\frac{b - a}{2880} h^4 f^{(4)}(\xi).
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.5（事后误差估计与 Romberg 外推收敛阶提升）</p>
+<p>设 <span class="arithmatex">\(I = \int_a^b f(x)\,dx\)</span>，令 <span class="arithmatex">\(T_{m, 0} = T_{2^m}\)</span> 为将 <span class="arithmatex">\([a, b]\)</span> 作 <span class="arithmatex">\(2^m\)</span> 等分时的复化梯形近似（<span class="arithmatex">\(m = 0, 1, 2, \dots\)</span>），并按递推外推公式构造 Romberg 表：</p>
+<div class="arithmatex">\[
+T_{m, k} = \frac{4^k T_{m, k-1} - T_{m-1, k-1}}{4^k - 1}, \qquad 1 \le k \le m.
+\]</div>
+<ol>
+<li>（事后误差估计）若 <span class="arithmatex">\(f \in C^2[a, b]\)</span> 且 <span class="arithmatex">\(f''(\xi_n) \approx f''(\xi_{2n}) \ne 0\)</span>，则 <span class="arithmatex">\(I - T_{2n} \approx \frac{1}{3}(T_{2n} - T_n)\)</span>；若 <span class="arithmatex">\(f \in C^4[a, b]\)</span> 且 <span class="arithmatex">\(f^{(4)}(\xi_n) \approx f^{(4)}(\xi_{2n}) \ne 0\)</span>，则 <span class="arithmatex">\(I - S_{2n} \approx \frac{1}{15}(S_{2n} - S_n)\)</span>。</li>
+<li>
+<p>（阶数提升）若 <span class="arithmatex">\(f \in C^{2k+2}[a, b]\)</span>，则 <span class="arithmatex">\(T_{m, k}\)</span> 的误差满足</p>
+<div class="arithmatex">\[
+I - T_{m, k} = O(h_m^{2k+2}), \qquad h_m = \frac{b - a}{2^m}.
+\]</div>
+<p>特别地，第 <span class="arithmatex">\(k = 1\)</span> 列 <span class="arithmatex">\(T_{m, 1}\)</span> 恰好等于复化 Simpson 公式 <span class="arithmatex">\(S_{2^{m-1}}\)</span>（误差 <span class="arithmatex">\(O(h_m^4)\)</span>），第 <span class="arithmatex">\(k = 2\)</span> 列 <span class="arithmatex">\(T_{m, 2}\)</span> 恰好等于复化 Cotes 公式（误差 <span class="arithmatex">\(O(h_m^6)\)</span>）；每向右外推一列，收敛阶提升 <span class="arithmatex">\(2\)</span> 阶。</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.6（Gauss 型求积公式的最高代数精度与正交充要条件）</p>
+<p>设 <span class="arithmatex">\(\rho(x)\)</span> 为 <span class="arithmatex">\([a, b]\)</span> 上的权函数，<span class="arithmatex">\(Q_n[f] = \sum_{k=1}^n A_k f(x_k)\)</span> 为使用 <span class="arithmatex">\(n\)</span> 个互异节点 <span class="arithmatex">\(x_1, \dots, x_n \in [a, b]\)</span> 的求积公式。则：</p>
+<ol>
+<li><span class="arithmatex">\(Q_n\)</span> 的代数精度<strong>不可能超过 <span class="arithmatex">\(2n - 1\)</span></strong>；</li>
+<li>
+<p><span class="arithmatex">\(Q_n\)</span> 是 <span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式（即具有 <span class="arithmatex">\(2n - 1\)</span> 次代数精度）的充分必要条件是：它是插值型求积公式，且节点多项式 <span class="arithmatex">\(\omega_n(x) = \prod_{k=1}^n (x - x_k)\)</span> 与所有次数不超过 <span class="arithmatex">\(n - 1\)</span> 的多项式关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 正交，即</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) \omega_n(x) p(x)\,dx = 0, \qquad \forall\, p \in \mathcal{P}_{n-1}.
+\]</div>
+</li>
+<li>
+<p>由此，<span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式存在且唯一，其节点 <span class="arithmatex">\(x_1, \dots, x_n\)</span> 恰好是区间 <span class="arithmatex">\([a, b]\)</span> 上关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 的 <span class="arithmatex">\(n\)</span> 次首 <span class="arithmatex">\(1\)</span> 正交多项式 <span class="arithmatex">\(g_n^*(x)\)</span> 的 <span class="arithmatex">\(n\)</span> 个互异实单根（且均严格落在开区间 <span class="arithmatex">\((a, b)\)</span> 内）。</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.7（Gauss 型求积公式的权系数全正性与数值稳定性）</p>
+<p>设 <span class="arithmatex">\(Q_n[f] = \sum_{k=1}^n A_k f(x_k)\)</span> 是关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上的 <span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式。则所有求积系数严格为正：</p>
+<div class="arithmatex">\[
+A_k &gt; 0, \qquad k = 1, 2, \dots, n,
+\]</div>
+<p>并且满足</p>
+<div class="arithmatex">\[
+\sum_{k=1}^n \lvert A_k\rvert = \sum_{k=1}^n A_k = \int_a^b \rho(x)\,dx.
+\]</div>
+<p>因此，若函数值存在统一绝对扰动 <span class="arithmatex">\(\lvert f(x_k) - \tilde{f}(x_k)\rvert \le \varepsilon\)</span>，则计算误差不超过 <span class="arithmatex">\(\varepsilon \int_a^b \rho(x)\,dx\)</span>，不随 <span class="arithmatex">\(n\)</span> 增大而放大，具有优良的数值稳定性。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.8（Gauss 型求积余项定理）</p>
+<p>设 <span class="arithmatex">\(Q_n[f] = \sum_{k=1}^n A_k f(x_k)\)</span> 是关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上的 <span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式，节点多项式为 <span class="arithmatex">\(\omega_n(x) = \prod_{k=1}^n (x - x_k)\)</span>。若 <span class="arithmatex">\(f \in C^{2n}[a, b]\)</span>，则存在 <span class="arithmatex">\(\xi \in (a, b)\)</span>，使得</p>
+<div class="arithmatex">\[
+E_n[f] = \int_a^b \rho(x) f(x)\,dx - \sum_{k=1}^n A_k f(x_k) = \frac{f^{(2n)}(\xi)}{(2n)!} \int_a^b \rho(x) \omega_n^2(x)\,dx.
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.9（Gauss–Legendre 与 Gauss–Chebyshev 求积公式）</p>
+<p>在标准区间 <span class="arithmatex">\([-1, 1]\)</span> 上：</p>
+<ol>
+<li>
+<p><strong>Gauss–Legendre 公式</strong>（权函数 <span class="arithmatex">\(\rho(x) \equiv 1\)</span>）：<span class="arithmatex">\(n\)</span> 次 Legendre 多项式由 Rodrigues 公式给出：</p>
+<div class="arithmatex">\[
+P_n(x) = \frac{1}{2^n n!} \frac{d^n}{dx^n}\bigl[(x^2 - 1)^n\bigr], \qquad n = 0, 1, 2, \dots.
+\]</div>
+<p>则 <span class="arithmatex">\(\{P_n(x)\}_{n=0}^\infty\)</span> 在 <span class="arithmatex">\([-1, 1]\)</span> 上关于 <span class="arithmatex">\(\rho(x) \equiv 1\)</span> 两两正交，其 <span class="arithmatex">\(n\)</span> 个零点即为 <span class="arithmatex">\(n\)</span> 点 Gauss–Legendre 求积节点，求积系数为 <span class="arithmatex">\(A_k = \int_{-1}^1 \ell_k(x)\,dx = \frac{2}{(1 - x_k^2)[P'_n(x_k)]^2}\)</span>。</p>
+</li>
+<li>
+<p><strong>Gauss–Chebyshev 公式</strong>（权函数 <span class="arithmatex">\(\rho(x) = \frac{1}{\sqrt{1 - x^2}}\)</span>）：<span class="arithmatex">\(n\)</span> 点 Gauss–Chebyshev 求积节点为 <span class="arithmatex">\(n\)</span> 次 Chebyshev 多项式 <span class="arithmatex">\(T_n(x)\)</span> 的零点</p>
+<div class="arithmatex">\[
+x_k = \cos\frac{(2k - 1)\pi}{2n}, \qquad k = 1, 2, \dots, n,
+\]</div>
+<p>对应的所有求积系数相等，均为</p>
+<div class="arithmatex">\[
+A_k = \frac{\pi}{n}, \qquad k = 1, 2, \dots, n.
+\]</div>
+</li>
+</ol>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-41">4.1 插值型求积充要条件的证明（定理 4.1）</h3>
+<p><strong>必要性（<span class="arithmatex">\(\Rightarrow\)</span>）</strong>：设 <span class="arithmatex">\(Q[f] = \sum_{k=0}^n A_k f(x_k)\)</span> 至少具有 <span class="arithmatex">\(n\)</span> 次代数精度。对每个固定指标 <span class="arithmatex">\(j \in \{0, 1, \dots, n\}\)</span>，Lagrange 基函数 <span class="arithmatex">\(\ell_j(x) = \prod_{i \ne j}\frac{x - x_i}{x_j - x_i}\)</span> 是次数恰为 <span class="arithmatex">\(n\)</span> 的多项式，满足 <span class="arithmatex">\(\ell_j(x_k) = \delta_{jk}\)</span>（<span class="arithmatex">\(k = j\)</span> 时为 <span class="arithmatex">\(1\)</span>，否则为 <span class="arithmatex">\(0\)</span>）。将 <span class="arithmatex">\(f(x) = \ell_j(x) \in \mathcal{P}_n\)</span> 代入求积公式，因公式对 <span class="arithmatex">\(\mathcal{P}_n\)</span> 精确成立，得到</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) \ell_j(x)\,dx = \sum_{k=0}^n A_k \ell_j(x_k) = A_j.
+\]</div>
+<p>这说明 <span class="arithmatex">\(A_j\)</span> 必须等于插值型求积公式的权系数。</p>
+<p><strong>充分性（<span class="arithmatex">\(\Leftarrow\)</span>）</strong>：设 <span class="arithmatex">\(A_k = \int_a^b \rho(x)\ell_k(x)\,dx\)</span>。对任意 <span class="arithmatex">\(p \in \mathcal{P}_n\)</span>，由第二章定理 2.1（Lagrange 插值存在唯一性），<span class="arithmatex">\(p\)</span> 在互异节点 <span class="arithmatex">\(x_0, \dots, x_n\)</span> 上的 <span class="arithmatex">\(n\)</span> 次插值多项式就是 <span class="arithmatex">\(p\)</span> 自身，即 <span class="arithmatex">\(p(x) = \sum_{k=0}^n p(x_k)\ell_k(x)\)</span>。两边乘以 <span class="arithmatex">\(\rho(x)\)</span> 并在 <span class="arithmatex">\([a, b]\)</span> 上积分，利用积分线性性得</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) p(x)\,dx = \sum_{k=0}^n p(x_k) \int_a^b \rho(x)\ell_k(x)\,dx = \sum_{k=0}^n A_k p(x_k) = Q[p].
+\]</div>
+<p>故 <span class="arithmatex">\(Q\)</span> 对一切 <span class="arithmatex">\(p \in \mathcal{P}_n\)</span> 精确成立，即至少具有 <span class="arithmatex">\(n\)</span> 次代数精度。权系数的唯一性由 <span class="arithmatex">\(A_j = \int_a^b \rho(x)\ell_j(x)\,dx\)</span> 的唯一确定性直接保证。</p>
+<hr />
+<h3 id="42-newtoncotes-42">4.2 Newton–Cotes 公式性质与偶阶精度证明（定理 4.2）</h3>
+<ol>
+<li>
+<p><strong>规范性与对称性</strong>：由定理 4.1，<span class="arithmatex">\(n\)</span> 阶 Newton–Cotes 公式至少具有 <span class="arithmatex">\(n\)</span> 次代数精度。取 <span class="arithmatex">\(f(x) \equiv 1\)</span> 得 <span class="arithmatex">\(b - a = (b - a)\sum_{k=0}^n C_k^{(n)}\)</span>，故 <span class="arithmatex">\(\sum_{k=0}^n C_k^{(n)} = 1\)</span>。</p>
+<p>在定义 4.2 的 Cotes 系数积分式中作变量代换 <span class="arithmatex">\(t = n - s\)</span>（<span class="arithmatex">\(dt = -ds\)</span>，区间 <span class="arithmatex">\([0, n]\)</span> 反向后负号抵消），得到</p>
+<div class="arithmatex">\[
+C_k^{(n)} = \frac{(-1)^{n-k}}{n \cdot k!(n-k)!} \int_0^n \prod_{\substack{j=0 \\ j \ne k}}^n (n - s - j)\,ds.
+\]</div>
+<p>产品共有 <span class="arithmatex">\(n\)</span> 个因子，提取每个因子的 <span class="arithmatex">\(-1\)</span> 得 <span class="arithmatex">\((-1)^n\)</span>，并令 <span class="arithmatex">\(m = n - j\)</span>（当 <span class="arithmatex">\(j\)</span> 跑遍 <span class="arithmatex">\(\{0,\dots,n\}\setminus\{k\}\)</span> 时，<span class="arithmatex">\(m\)</span> 跑遍 <span class="arithmatex">\(\{0,\dots,n\}\setminus\{n-k\}\)</span>）：</p>
+<div class="arithmatex">\[
+C_k^{(n)} = \frac{(-1)^{2n-k}}{n \cdot k!(n-k)!} \int_0^n \prod_{\substack{m=0 \\ m \ne n-k}}^n (s - m)\,ds.
+\]</div>
+<p>由于 <span class="arithmatex">\((-1)^{2n-k} = (-1)^k = (-1)^{n-(n-k)}\)</span> 且 <span class="arithmatex">\(k!(n-k)! = (n-k)!k!\)</span>，右端恰好等于 <span class="arithmatex">\(C_{n-k}^{(n)}\)</span>。</p>
+</li>
+<li>
+<p><strong>偶阶至少具有 <span class="arithmatex">\(n+1\)</span> 次代数精度</strong>：设 <span class="arithmatex">\(n = 2r\)</span> 为偶数。由定理 4.1，公式已对 <span class="arithmatex">\(1, x, \dots, x^n\)</span> 精确成立；因此只需验证它对一个 <span class="arithmatex">\(n+1\)</span> 次首 <span class="arithmatex">\(1\)</span> 多项式精确成立即可（因任意 <span class="arithmatex">\(p \in \mathcal{P}_{n+1}\)</span> 都可表示为 <span class="arithmatex">\(c q_{n+1} + \tilde{p}\)</span>，其中 <span class="arithmatex">\(\tilde{p} \in \mathcal{P}_n\)</span>）。</p>
+<p>取区间中点 <span class="arithmatex">\(x_r = \frac{a+b}{2}\)</span>（因 <span class="arithmatex">\(n=2r\)</span> 为偶数，中点恰好是节点 <span class="arithmatex">\(x_r\)</span>），并选择</p>
+<div class="arithmatex">\[
+q_{n+1}(x) = (x - x_r)^{n+1}.
+\]</div>
+<p>由于 <span class="arithmatex">\(n+1 = 2r+1\)</span> 为奇数，<span class="arithmatex">\((x - x_r)^{n+1}\)</span> 关于中点 <span class="arithmatex">\(x = x_r\)</span> 是奇函数，故精确积分为</p>
+<div class="arithmatex">\[
+\int_a^b (x - x_r)^{n+1}\,dx = 0.
+\]</div>
+<p>另一方面，等距节点满足 <span class="arithmatex">\(x_k - x_r = -(x_{n-k} - x_r)\)</span>，且已证 <span class="arithmatex">\(C_k^{(n)} = C_{n-k}^{(n)}\)</span>，因此求积和为</p>
+<div class="arithmatex">\[
+I_n[q_{n+1}] = (b - a)\sum_{k=0}^n C_k^{(n)} (x_k - x_r)^{n+1}.
+\]</div>
+<p>首尾配对：每一对 <span class="arithmatex">\((k, n-k)\)</span>（<span class="arithmatex">\(k &lt; r\)</span>）的贡献为 <span class="arithmatex">\(C_k^{(n)}\bigl[(x_k - x_r)^{n+1} + (-(x_k - x_r))^{n+1}\bigr] = 0\)</span>，中间项 <span class="arithmatex">\(k = r\)</span> 满足 <span class="arithmatex">\((x_r - x_r)^{n+1} = 0\)</span>。故 <span class="arithmatex">\(I_n[q_{n+1}] = 0 = \int_a^b q_{n+1}(x)\,dx\)</span>，从而 <span class="arithmatex">\(I_n\)</span> 至少具有 <span class="arithmatex">\(n+1\)</span> 次代数精度。</p>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">常用 Newton–Cotes 系数与高阶数值不稳定现象</p>
+<p>计算小阶 Cotes 系数得：</p>
+<ul>
+<li><span class="arithmatex">\(n = 1\)</span>（梯形公式）：<span class="arithmatex">\(C_0^{(1)} = C_1^{(1)} = \frac{1}{2}\)</span>，代数精度为 <span class="arithmatex">\(1\)</span>；</li>
+<li><span class="arithmatex">\(n = 2\)</span>（Simpson 公式）：<span class="arithmatex">\(C_0^{(2)} = C_2^{(2)} = \frac{1}{6},\ C_1^{(2)} = \frac{4}{6} = \frac{2}{3}\)</span>，代数精度为 <span class="arithmatex">\(3\)</span>；</li>
+<li><span class="arithmatex">\(n = 4\)</span>（Cotes 公式）：<span class="arithmatex">\(C_0^{(4)} = C_4^{(4)} = \frac{7}{90},\ C_1^{(4)} = C_3^{(4)} = \frac{32}{90},\ C_2^{(4)} = \frac{12}{90}\)</span>，代数精度为 <span class="arithmatex">\(5\)</span>。</li>
+</ul>
+<p>当 <span class="arithmatex">\(n \ge 8\)</span> 时，Cotes 系数中会出现负数（例如 <span class="arithmatex">\(n=8\)</span> 时存在负系数，且 <span class="arithmatex">\(\sum_{k=0}^n \lvert C_k^{(n)}\rvert \to \infty\)</span>）。若函数值含有舍入误差 <span class="arithmatex">\(\lvert \varepsilon_k\rvert \le \varepsilon\)</span>，误差上界 <span class="arithmatex">\((b-a)\varepsilon \sum \lvert C_k^{(n)}\rvert\)</span> 会急剧放大，且等距高次插值本身也伴随 Runge 现象（见第二章），因此工程中极少直接提高 Newton–Cotes 阶数，而是采用<strong>复化低阶求积</strong>或 <strong>Gauss 型求积</strong>。</p>
+</div>
+<hr />
+<h3 id="43-peano-eulermaclaurin-43">4.3 复化梯形误差、Peano 核与 Euler–Maclaurin 展开（定理 4.3）</h3>
+<p><strong>第 1 部分（<span class="arithmatex">\(f \in C^2[a, b]\)</span> 时的 Lagrange 型余项）</strong></p>
+<p>先考虑单个子区间 <span class="arithmatex">\([x_k, x_{k+1}]\)</span>（宽度 <span class="arithmatex">\(h = x_{k+1} - x_k\)</span>）。由第二章定理 2.2（Lagrange 插值余项定理），线性插值多项式 <span class="arithmatex">\(L_1(x)\)</span> 满足：对任意 <span class="arithmatex">\(x \in [x_k, x_{k+1}]\)</span>，存在 <span class="arithmatex">\(\eta_x \in (x_k, x_{k+1})\)</span> 使</p>
+<div class="arithmatex">\[
+f(x) - L_1(x) = \frac{f''(\eta_x)}{2}(x - x_k)(x - x_{k+1}).
+\]</div>
+<p>注意 <span class="arithmatex">\(f(x) - L_1(x)\)</span> 连续，且函数 <span class="arithmatex">\(\varphi_k(x) = (x - x_k)(x - x_{k+1})\)</span> 在区间 <span class="arithmatex">\([x_k, x_{k+1}]\)</span> 上恒满足 <span class="arithmatex">\(\varphi_k(x) \le 0\)</span>（不变号），同时 <span class="arithmatex">\(f''(\eta_x) = \frac{2[f(x)-L_1(x)]}{\varphi_k(x)}\)</span> 在开区间 <span class="arithmatex">\((x_k, x_{k+1})\)</span> 内被 <span class="arithmatex">\(\min_{[x_k, x_{k+1}]} f''\)</span> 与 <span class="arithmatex">\(\max_{[x_k, x_{k+1}]} f''\)</span> 夹逼。对 <span class="arithmatex">\(f(x) - L_1(x)\)</span> 积分并应用积分第一中值定理，存在 <span class="arithmatex">\(\xi_k \in (x_k, x_{k+1})\)</span> 使</p>
+<div class="arithmatex">\[
+\int_{x_k}^{x_{k+1}} f(x)\,dx - \frac{h}{2}\bigl[f(x_k) + f(x_{k+1})\bigr] = \frac{f''(\xi_k)}{2}\int_{x_k}^{x_{k+1}} (x - x_k)(x - x_{k+1})\,dx.
+\]</div>
+<p>令 <span class="arithmatex">\(x = x_k + th\)</span>（<span class="arithmatex">\(t \in [0, 1]\)</span>）计算标准积分：</p>
+<div class="arithmatex">\[
+\frac{1}{2}\int_0^1 t(t - 1) h^3\,dt = \frac{h^3}{2}\left[\frac{t^3}{3} - \frac{t^2}{2}\right]_0^1 = \frac{h^3}{2}\left(-\frac{1}{6}\right) = -\frac{h^3}{12}.
+\]</div>
+<p>因此单区间余项为 <span class="arithmatex">\(-\frac{h^3}{12} f''(\xi_k)\)</span>。对 <span class="arithmatex">\(k = 0, 1, \dots, n - 1\)</span> 求和得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = -\frac{h^3}{12}\sum_{k=0}^{n-1} f''(\xi_k) = -\frac{nh^3}{12}\cdot\frac{1}{n}\sum_{k=0}^{n-1} f''(\xi_k).
+\]</div>
+<p>因为 <span class="arithmatex">\(f'' \in C[a, b]\)</span>，算术平均 <span class="arithmatex">\(\frac{1}{n}\sum_{k=0}^{n-1} f''(\xi_k)\)</span> 介于 <span class="arithmatex">\(f''\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上的最小值与最大值之间，由介值定理存在 <span class="arithmatex">\(\xi \in (a, b)\)</span> 使该平均值等于 <span class="arithmatex">\(f''(\xi)\)</span>。再代入 <span class="arithmatex">\(nh = b - a\)</span>，得到</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = -\frac{b - a}{12} h^2 f''(\xi).
+\]</div>
+<p><strong>第 2 部分（Peano 核积分表示）</strong></p>
+<p>在每个子区间 <span class="arithmatex">\([x_{k-1}, x_k]\)</span>（<span class="arithmatex">\(k = 1, \dots, n\)</span>）上，设 <span class="arithmatex">\(K(t) = \frac{x_{k-1} + x_k}{2} - t\)</span>。显然 <span class="arithmatex">\(K'(t) = -1\)</span>，且在端点处 <span class="arithmatex">\(K(x_{k-1}) = \frac{h}{2}\)</span>、<span class="arithmatex">\(K(x_k) = -\frac{h}{2}\)</span>。因 <span class="arithmatex">\(f\)</span> 绝对连续且 <span class="arithmatex">\(f'\)</span> 可积，可作分部积分：</p>
+<div class="arithmatex">\[
+\int_{x_{k-1}}^{x_k} K(t) f'(t)\,dt = \bigl[K(t) f(t)\bigr]_{x_{k-1}}^{x_k} - \int_{x_{k-1}}^{x_k} K'(t) f(t)\,dt.
+\]</div>
+<p>代入端点值与 <span class="arithmatex">\(K'(t) = -1\)</span>，得</p>
+<div class="arithmatex">\[
+\int_{x_{k-1}}^{x_k} K(t) f'(t)\,dt = \left(-\frac{h}{2} f(x_k) - \frac{h}{2} f(x_{k-1})\right) + \int_{x_{k-1}}^{x_k} f(t)\,dt = \int_{x_{k-1}}^{x_k} f(t)\,dt - \frac{h}{2}\bigl[f(x_{k-1}) + f(x_k)\bigr].
+\]</div>
+<p>对 <span class="arithmatex">\(k = 1, \dots, n\)</span> 求和即得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = \int_a^b K(t) f'(t)\,dt.
+\]</div>
+<p>该表示仅需一阶导数 <span class="arithmatex">\(f'\)</span> 可积（比 <span class="arithmatex">\(f \in C^2[a, b]\)</span> 条件更弱）。若进一步 <span class="arithmatex">\(f \in C^2[a, b]\)</span>，再定义 <span class="arithmatex">\(K_2(t) = -\frac{1}{2}(t - x_{k-1})(x_k - t)\)</span>（满足 <span class="arithmatex">\(K_2'(t) = K(t)\)</span> 且在端点 <span class="arithmatex">\(x_{k-1}, x_k\)</span> 处均为 <span class="arithmatex">\(0\)</span>），再次分部积分即得 <span class="arithmatex">\(\int_a^b K_2(t) f''(t)\,dt\)</span>；因 <span class="arithmatex">\(K_2(t) \le 0\)</span> 不变号，积分中值定理再次给出 <span class="arithmatex">\(-\frac{b-a}{12}h^2 f''(\xi)\)</span>。</p>
+<p><strong>第 3 部分（Euler–Maclaurin 偶次幂展开结构说明）</strong></p>
+<p>在 Peano 核表示中持续利用 Bernoulli 多项式 <span class="arithmatex">\(B_m(u)\)</span>（满足 <span class="arithmatex">\(B_m'(u) = m B_{m-1}(u)\)</span>、<span class="arithmatex">\(B_1(u) = u - \frac{1}{2}\)</span>、<span class="arithmatex">\(B_2(u) = u^2 - u + \frac{1}{6}\)</span> 以及偶数次端点对称性 <span class="arithmatex">\(B_{2j}(0) = B_{2j}(1) = B_{2j}\)</span>、奇数次 <span class="arithmatex">\(j \ge 2\)</span> 时 <span class="arithmatex">\(B_{2j-1}(0) = B_{2j-1}(1) = 0\)</span>）对单区间 <span class="arithmatex">\([x_{k-1}, x_k]\)</span> 逐次分部积分。由于内部节点的奇数阶导数边界项正负抵消形成伸缩和，而偶数阶项的端点差为 <span class="arithmatex">\(0\)</span>，所有奇数次幂 <span class="arithmatex">\(h^{2j+1}\)</span> 自动消失，只保留偶次幂项：</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - T_n = -\frac{B_2}{2!} h^2\bigl[f'(b) - f'(a)\bigr] - \frac{B_4}{4!} h^4\bigl[f'''(b) - f'''(a)\bigr] - \cdots - \frac{B_{2p}}{(2p)!} h^{2p}\bigl[f^{(2p-1)}(b) - f^{(2p-1)}(a)\bigr] + O(h^{2p+2}).
+\]</div>
+<p>代入 <span class="arithmatex">\(B_2 = \frac{1}{6}\)</span>、<span class="arithmatex">\(B_4 = -\frac{1}{30}\)</span> 即得首项 <span class="arithmatex">\(-\frac{h^2}{12}[f'(b) - f'(a)]\)</span> 与次项 <span class="arithmatex">\(+\frac{h^4}{720}[f'''(b) - f'''(a)]\)</span>。这个纯偶次幂误差结构正是 Romberg 外推加速的理论根基。</p>
+<hr />
+<h3 id="44-simpson-44">4.4 复化 Simpson 公式误差的证明（定理 4.4）</h3>
+<p>先证单区间 <span class="arithmatex">\([x_0, x_0 + h]\)</span> 上的 Simpson 余项。为对称起见，记中点 <span class="arithmatex">\(m = x_0 + \frac{h}{2}\)</span>，半步长 <span class="arithmatex">\(\delta = \frac{h}{2}\)</span>，作平移 <span class="arithmatex">\(t = x - m \in [-\delta, \delta]\)</span>，令 <span class="arithmatex">\(g(t) = f(m + t)\)</span>。则单区间 Simpson 误差函数定义为（将 <span class="arithmatex">\(\delta\)</span> 视为变量 <span class="arithmatex">\(u \in [0, \delta]\)</span>）：</p>
+<div class="arithmatex">\[
+G(u) = \int_{-u}^u g(t)\,dt - \frac{u}{3}\bigl[g(-u) + 4g(0) + g(u)\bigr].
+\]</div>
+<p>我们要求证 <span class="arithmatex">\(G(\delta) = -\frac{\delta^5}{90} g^{(4)}(\eta) = -\frac{h^5}{2880} f^{(4)}(\xi)\)</span>。对 <span class="arithmatex">\(G(u)\)</span> 连续求导并核验端点 <span class="arithmatex">\(u = 0\)</span> 处的值：</p>
+<ul>
+<li><span class="arithmatex">\(G(0) = 0\)</span>；</li>
+<li>一阶导数：<span class="arithmatex">\(G'(u) = g(u) + g(-u) - \frac{1}{3}\bigl[g(-u) + 4g(0) + g(u)\bigr] - \frac{u}{3}\bigl[-g'(-u) + g'(u)\bigr]\)</span>
+    <span class="arithmatex">\(= \frac{2}{3}\bigl[g(u) + g(-u) - 2g(0)\bigr] - \frac{u}{3}\bigl[g'(u) - g'(-u)\bigr]\)</span>，满足 <span class="arithmatex">\(G'(0) = 0\)</span>；</li>
+<li>二阶导数：<span class="arithmatex">\(G''(u) = \frac{2}{3}\bigl[g'(u) - g'(-u)\bigr] - \frac{1}{3}\bigl[g'(u) - g'(-u)\bigr] - \frac{u}{3}\bigl[g''(u) + g''(-u)\bigr]\)</span>
+    <span class="arithmatex">\(= \frac{1}{3}\bigl[g'(u) - g'(-u)\bigr] - \frac{u}{3}\bigl[g''(u) + g''(-u)\bigr]\)</span>，满足 <span class="arithmatex">\(G''(0) = 0\)</span>；</li>
+<li>三阶导数：<span class="arithmatex">\(G'''(u) = \frac{1}{3}\bigl[g''(u) + g''(-u)\bigr] - \frac{1}{3}\bigl[g''(u) + g''(-u)\bigr] - \frac{u}{3}\bigl[g'''(u) - g'''(-u)\bigr]\)</span>
+    <span class="arithmatex">\(= -\frac{u}{3}\bigl[g'''(u) - g'''(-u)\bigr]\)</span>。</li>
+</ul>
+<p>因为 <span class="arithmatex">\(f \in C^4[a, b]\)</span>，故 <span class="arithmatex">\(g'''\)</span> 在 <span class="arithmatex">\([-u, u]\)</span> 上可微且导数 <span class="arithmatex">\(g^{(4)}\)</span> 连续。对 <span class="arithmatex">\(g'''(u) - g'''(-u)\)</span> 应用 Lagrange 中值定理，存在 <span class="arithmatex">\(\eta_u \in (-u, u)\)</span> 使</p>
+<div class="arithmatex">\[
+g'''(u) - g'''(-u) = 2u\, g^{(4)}(\eta_u).
+\]</div>
+<p>代入三阶导数得</p>
+<div class="arithmatex">\[
+G'''(u) = -\frac{2}{3} u^2 g^{(4)}(\eta_u).
+\]</div>
+<p>设 <span class="arithmatex">\(m_4 = \min_{[-\delta, \delta]} g^{(4)}\)</span>，<span class="arithmatex">\(M_4 = \max_{[-\delta, \delta]} g^{(4)}\)</span>，则对一切 <span class="arithmatex">\(u \in [0, \delta]\)</span> 有</p>
+<div class="arithmatex">\[
+-\frac{2}{3} M_4 u^2 \le G'''(u) \le -\frac{2}{3} m_4 u^2.
+\]</div>
+<p>利用 <span class="arithmatex">\(G''(0) = G'(0) = G(0) = 0\)</span>，在 <span class="arithmatex">\([0, u]\)</span> 上连续三次积分：</p>
+<ol>
+<li><span class="arithmatex">\(-\frac{2}{9} M_4 u^3 \le G''(u) \le -\frac{2}{9} m_4 u^3\)</span>；</li>
+<li><span class="arithmatex">\(-\frac{1}{18} M_4 u^4 \le G'(u) \le -\frac{1}{18} m_4 u^4\)</span>；</li>
+<li><span class="arithmatex">\(-\frac{1}{90} M_4 u^5 \le G(u) \le -\frac{1}{90} m_4 u^5\)</span>。</li>
+</ol>
+<p>取 <span class="arithmatex">\(u = \delta = \frac{h}{2}\)</span>，注意到 <span class="arithmatex">\(90 \times 2^5 = 90 \times 32 = 2880\)</span>，由连续函数 <span class="arithmatex">\(g^{(4)}\)</span> 的介值定理，存在 <span class="arithmatex">\(\xi_0 \in (x_0, x_0 + h)\)</span> 使单区间误差为</p>
+<div class="arithmatex">\[
+G(\delta) = -\frac{\delta^5}{90} f^{(4)}(\xi_0) = -\frac{h^5}{2880} f^{(4)}(\xi_0).
+\]</div>
+<p>（注：若按半步长 <span class="arithmatex">\(\delta\)</span> 写单区间公式 <span class="arithmatex">\(\int_{x_0}^{x_2} f\,dx - \frac{\delta}{3}[f(x_0)+4f(x_1)+f(x_2)]\)</span>，余项即为常见的 <span class="arithmatex">\(-\frac{\delta^5}{90} f^{(4)}(\xi)\)</span>；按整子区间宽度 <span class="arithmatex">\(h = 2\delta\)</span> 写作 <span class="arithmatex">\(-\frac{h^5}{2880} f^{(4)}(\xi)\)</span>。）</p>
+<p>最后对 <span class="arithmatex">\(n\)</span> 个子区间 <span class="arithmatex">\([x_k, x_{k+1}]\)</span>（<span class="arithmatex">\(k = 0, \dots, n - 1\)</span>）求和：</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - S_n = -\frac{h^5}{2880}\sum_{k=0}^{n-1} f^{(4)}(\xi_k) = -\frac{nh^5}{2880}\cdot\frac{1}{n}\sum_{k=0}^{n-1} f^{(4)}(\xi_k).
+\]</div>
+<p>由 <span class="arithmatex">\(f^{(4)} \in C[a, b]\)</span> 及介值定理，存在 <span class="arithmatex">\(\xi \in (a, b)\)</span> 使算术平均等于 <span class="arithmatex">\(f^{(4)}(\xi)\)</span>；再代入 <span class="arithmatex">\(nh = b - a\)</span> 即得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx - S_n = -\frac{b - a}{2880} h^4 f^{(4)}(\xi).
+\]</div>
+<hr />
+<h3 id="45-romberg-45">4.5 事后误差估计与 Romberg 外推加速（定理 4.5）</h3>
+<p><strong>第一步：复化梯形的递推减半公式</strong></p>
+<p>为避免重复计算已有节点上的函数值，当区间等分数从 <span class="arithmatex">\(n\)</span> 翻倍到 <span class="arithmatex">\(2n\)</span>（步长从 <span class="arithmatex">\(h\)</span> 减半为 <span class="arithmatex">\(\frac{h}{2}\)</span>）时，把 <span class="arithmatex">\(T_{2n}\)</span> 中的节点按原有节点 <span class="arithmatex">\(x_k\)</span> 与新增中点 <span class="arithmatex">\(x_{k+1/2} = x_k + \frac{h}{2}\)</span> 拆分：</p>
+<div class="arithmatex">\[
+T_{2n} = \frac{h}{4}\left[f(a) + 2\sum_{k=1}^{n-1} f(x_k) + f(b) + 2\sum_{k=0}^{n-1} f(x_{k+1/2})\right] = \frac{1}{2} T_n + \frac{h}{2}\sum_{k=0}^{n-1} f(x_{k+1/2}).
+\]</div>
+<p>每次步长减半只需新算 <span class="arithmatex">\(n\)</span> 个中点处的函数值。</p>
+<p><strong>第二步：事后误差估计</strong></p>
+<p>由定理 4.3，复化梯形在 <span class="arithmatex">\(n\)</span> 等分与 <span class="arithmatex">\(2n\)</span> 等分时的误差分别为</p>
+<div class="arithmatex">\[
+I - T_n = -\frac{b-a}{12} h^2 f''(\xi_n), \qquad I - T_{2n} = -\frac{b-a}{12}\left(\frac{h}{2}\right)^2 f''(\xi_{2n}).
+\]</div>
+<p>当 <span class="arithmatex">\(h\)</span> 充分小且 <span class="arithmatex">\(f''(\xi_n) \approx f''(\xi_{2n})\)</span> 时，有 <span class="arithmatex">\(I - T_n \approx 4(I - T_{2n})\)</span>。用后者减前者得</p>
+<div class="arithmatex">\[
+T_{2n} - T_n \approx 3(I - T_{2n}) \implies I - T_{2n} \approx \frac{1}{3}(T_{2n} - T_n).
+\]</div>
+<p>同理，由定理 4.4，复化 Simpson 步长减半时误差缩小为约 <span class="arithmatex">\(\left(\frac{1}{2}\right)^4 = \frac{1}{16}\)</span>，故 <span class="arithmatex">\(I - S_n \approx 16(I - S_{2n})\)</span>，从而</p>
+<div class="arithmatex">\[
+S_{2n} - S_n \approx 15(I - S_{2n}) \implies I - S_{2n} \approx \frac{1}{15}(S_{2n} - S_n).
+\]</div>
+<p><strong>第三步：Romberg 外推收敛阶提升的归纳证明</strong></p>
+<p>由定理 4.3 第 3 条的 Euler–Maclaurin 展开，当 <span class="arithmatex">\(f \in C^{2k+2}[a, b]\)</span> 时，记 <span class="arithmatex">\(h_m = \frac{b-a}{2^m}\)</span>，对第 <span class="arithmatex">\(0\)</span> 列 <span class="arithmatex">\(T_{m, 0} = T_{2^m}\)</span> 有</p>
+<div class="arithmatex">\[
+T_{m, 0} = I + d_1 h_m^2 + d_2 h_m^4 + \cdots + d_k h_m^{2k} + O(h_m^{2k+2}),
+\]</div>
+<p>其中 <span class="arithmatex">\(d_j = -c_j\)</span> 与 <span class="arithmatex">\(m\)</span> 无关。我们对列指标 <span class="arithmatex">\(k\)</span> 施归纳法，证明存在与 <span class="arithmatex">\(m\)</span> 无关的常数 <span class="arithmatex">\(d_j^{(k)}\)</span> 使得</p>
+<div class="arithmatex">\[
+T_{m, k} = I + d_{k+1}^{(k)} h_m^{2k+2} + d_{k+2}^{(k)} h_m^{2k+4} + \cdots
+\]</div>
+<p>（若展开截断到 <span class="arithmatex">\(h_m^{2p}\)</span>，余项保持为 <span class="arithmatex">\(O(h_m^{2p+2})\)</span>）。</p>
+<ul>
+<li><strong>基础步（<span class="arithmatex">\(k = 0\)</span>）</strong>：正是上述 Euler–Maclaurin 展开。</li>
+<li>
+<p><strong>归纳步</strong>：假设第 <span class="arithmatex">\(k - 1\)</span> 列满足</p>
+<div class="arithmatex">\[
+T_{m, k-1} = I + d_k^{(k-1)} h_m^{2k} + d_{k+1}^{(k-1)} h_m^{2k+2} + \cdots,
+\]</div>
+<p>因 <span class="arithmatex">\(h_{m-1} = 2 h_m\)</span>，故 <span class="arithmatex">\(h_{m-1}^{2j} = 4^j h_m^{2j}\)</span>，从而</p>
+<div class="arithmatex">\[
+T_{m-1, k-1} = I + 4^k d_k^{(k-1)} h_m^{2k} + 4^{k+1} d_{k+1}^{(k-1)} h_m^{2k+2} + \cdots.
+\]</div>
+<p>将前式乘 <span class="arithmatex">\(4^k\)</span> 再减去后式并除以 <span class="arithmatex">\(4^k - 1\)</span>：</p>
+<div class="arithmatex">\[
+T_{m, k} = \frac{4^k T_{m, k-1} - T_{m-1, k-1}}{4^k - 1} = I + \frac{4^k - 4^{k+1}}{4^k - 1} d_{k+1}^{(k-1)} h_m^{2k+2} + \cdots = I + O(h_m^{2k+2}).
+\]</div>
+<p><span class="arithmatex">\(h_m^{2k}\)</span> 项被精确抵消，余项阶数提高 <span class="arithmatex">\(2\)</span> 阶。当 <span class="arithmatex">\(k = 1\)</span> 时，直接验证</p>
+<div class="arithmatex">\[
+T_{m, 1} = \frac{4 T_{2n} - T_n}{3} = \frac{4\left(\frac{1}{2}T_n + \frac{h}{2}\sum_{k=0}^{n-1} f(x_{k+1/2})\right) - T_n}{3} = \frac{1}{3}T_n + \frac{2h}{3}\sum_{k=0}^{n-1} f(x_{k+1/2}) = S_n,
+\]</div>
+<p>其中 <span class="arithmatex">\(n = 2^{m-1}\)</span> 为外推对应的复化 Simpson 区间数（步长 <span class="arithmatex">\(h = h_{m-1} = 2 h_m\)</span>）。同理验证 <span class="arithmatex">\(k = 2\)</span> 时 <span class="arithmatex">\(T_{m, 2} = \frac{16 S_{2n} - S_n}{15}\)</span> 恰好给出复化 Cotes 公式（<span class="arithmatex">\(C_0^{(4)}:C_1^{(4)}:C_2^{(4)} = 7:32:12\)</span>）。</p>
+</li>
+</ul>
+<hr />
+<h3 id="46-gauss-46">4.6 Gauss 型求积最高精度与正交充要条件（定理 4.6）</h3>
+<p><strong>第 1 部分：代数精度不超过 <span class="arithmatex">\(2n - 1\)</span></strong></p>
+<p>假设某 <span class="arithmatex">\(n\)</span> 点求积公式 <span class="arithmatex">\(Q_n[f] = \sum_{k=1}^n A_k f(x_k)\)</span> 具有至少 <span class="arithmatex">\(2n\)</span> 次代数精度。构造多项式</p>
+<div class="arithmatex">\[
+p(x) = \omega_n^2(x) = \prod_{k=1}^n (x - x_k)^2.
+\]</div>
+<p>由于 <span class="arithmatex">\(\deg p = 2n\)</span>，按假设公式应对 <span class="arithmatex">\(p\)</span> 精确成立：</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) \omega_n^2(x)\,dx = Q_n[\omega_n^2] = \sum_{k=1}^n A_k \omega_n^2(x_k) = 0.
+\]</div>
+<p>但 <span class="arithmatex">\(\omega_n^2(x)\)</span> 连续非负且仅在有限个点 <span class="arithmatex">\(x_1, \dots, x_n\)</span> 处为零，结合权函数 <span class="arithmatex">\(\rho(x)\)</span> 的非负性与正定性假设，必有 <span class="arithmatex">\(\int_a^b \rho(x)\omega_n^2(x)\,dx &gt; 0\)</span>，矛盾。故代数精度至多为 <span class="arithmatex">\(2n - 1\)</span>。</p>
+<p><strong>第 2 部分：充要条件</strong></p>
+<ul>
+<li>
+<p><strong>必要性（<span class="arithmatex">\(\Rightarrow\)</span>）</strong>：设 <span class="arithmatex">\(Q_n\)</span> 具有 <span class="arithmatex">\(2n - 1\)</span> 次代数精度。因 <span class="arithmatex">\(2n - 1 \ge n - 1\)</span>（<span class="arithmatex">\(n \ge 1\)</span>），由定理 4.1，<span class="arithmatex">\(Q_n\)</span> 必为插值型求积公式。再对任意 <span class="arithmatex">\(p \in \mathcal{P}_{n-1}\)</span>，乘积 <span class="arithmatex">\(\omega_n(x) p(x)\)</span> 的次数不超过 <span class="arithmatex">\(n + (n - 1) = 2n - 1\)</span>，故公式对它精确成立：</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) \omega_n(x) p(x)\,dx = \sum_{k=1}^n A_k \omega_n(x_k) p(x_k) = 0,
+\]</div>
+<p>因为每个节点都满足 <span class="arithmatex">\(\omega_n(x_k) = 0\)</span>。即 <span class="arithmatex">\(\omega_n\)</span> 与 <span class="arithmatex">\(\mathcal{P}_{n-1}\)</span> 关于 <span class="arithmatex">\(\rho\)</span> 正交。</p>
+</li>
+<li>
+<p><strong>充分性（<span class="arithmatex">\(\Leftarrow\)</span>）</strong>：设 <span class="arithmatex">\(Q_n\)</span> 为插值型求积公式且 <span class="arithmatex">\(\omega_n \perp \mathcal{P}_{n-1}\)</span>。任取 <span class="arithmatex">\(P \in \mathcal{P}_{2n-1}\)</span>，用带余除法将 <span class="arithmatex">\(P(x)\)</span> 除以 <span class="arithmatex">\(n\)</span> 次多项式 <span class="arithmatex">\(\omega_n(x)\)</span>，存在 <span class="arithmatex">\(q, r \in \mathcal{P}_{n-1}\)</span> 使得</p>
+<div class="arithmatex">\[
+P(x) = q(x)\omega_n(x) + r(x).
+\]</div>
+<p>两边乘 <span class="arithmatex">\(\rho(x)\)</span> 积分，由正交性 <span class="arithmatex">\(\int_a^b \rho(x) q(x) \omega_n(x)\,dx = 0\)</span>；再因 <span class="arithmatex">\(r \in \mathcal{P}_{n-1}\)</span> 且 <span class="arithmatex">\(Q_n\)</span> 为插值型（定理 4.1 保证至少 <span class="arithmatex">\(n-1\)</span> 次精度），同时 <span class="arithmatex">\(\omega_n(x_k) = 0\)</span>，得到</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) P(x)\,dx = \int_a^b \rho(x) r(x)\,dx = \sum_{k=1}^n A_k r(x_k) = \sum_{k=1}^n A_k \bigl[q(x_k)\omega_n(x_k) + r(x_k)\bigr] = Q_n[P].
+\]</div>
+<p>故 <span class="arithmatex">\(Q_n\)</span> 至少具有 <span class="arithmatex">\(2n - 1\)</span> 次代数精度；结合第 1 部分，其代数精度恰好为 <span class="arithmatex">\(2n - 1\)</span>。</p>
+</li>
+</ul>
+<p><strong>第 3 部分：存在唯一性与节点位置</strong></p>
+<p>由第三章定理 3.9，关于权函数 <span class="arithmatex">\(\rho(x)\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上存在唯一的首 <span class="arithmatex">\(1\)</span> 正交多项式 <span class="arithmatex">\(g_n^*(x)\)</span> 满足 <span class="arithmatex">\(g_n^* \perp \mathcal{P}_{n-1}\)</span>。由第三章定理 3.10，<span class="arithmatex">\(g_n^*(x)\)</span> 在开区间 <span class="arithmatex">\((a, b)\)</span> 内恰有 <span class="arithmatex">\(n\)</span> 个互异实单根 <span class="arithmatex">\(x_1, \dots, x_n\)</span>。取这 <span class="arithmatex">\(n\)</span> 个零点为求积节点，则 <span class="arithmatex">\(\omega_n(x) = g_n^*(x)\)</span>，再由定理 4.1 唯一确定插值型权系数 <span class="arithmatex">\(A_k\)</span>，即得唯一的 <span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式。</p>
+<hr />
+<h3 id="47-gauss-47">4.7 Gauss 型求积权系数全正性的证明（定理 4.7）</h3>
+<p>对每个固定指标 <span class="arithmatex">\(k \in \{1, 2, \dots, n\}\)</span>，考虑 <span class="arithmatex">\(n\)</span> 点 Lagrange 基函数</p>
+<div class="arithmatex">\[
+\ell_k(x) = \prod_{\substack{j=1 \\ j \ne k}}^n \frac{x - x_j}{x_k - x_j} \in \mathcal{P}_{n-1}.
+\]</div>
+<p>构造辅助多项式 <span class="arithmatex">\(p(x) = [\ell_k(x)]^2\)</span>。其次数为 <span class="arithmatex">\(2(n - 1) = 2n - 2 \le 2n - 1\)</span>，因此 <span class="arithmatex">\(n\)</span> 点 Gauss 型求积公式对 <span class="arithmatex">\(p(x)\)</span> 精确成立。又因为 <span class="arithmatex">\(\ell_k(x_j) = \delta_{kj}\)</span>，得到</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) [\ell_k(x)]^2\,dx = \sum_{j=1}^n A_j [\ell_k(x_j)]^2 = A_k.
+\]</div>
+<p>由于 <span class="arithmatex">\(\ell_k(x)\)</span> 是非零连续函数（<span class="arithmatex">\(\ell_k(x_k) = 1\)</span>），<span class="arithmatex">\([\ell_k(x)]^2 \ge 0\)</span> 且不恒为零，由权函数正定性条件即得 <span class="arithmatex">\(A_k &gt; 0\)</span>。</p>
+<p>进一步，对 <span class="arithmatex">\(f(x) \equiv 1 \in \mathcal{P}_{2n-1}\)</span> 应用 Gauss 求积公式，结合 <span class="arithmatex">\(A_k &gt; 0\)</span> 得</p>
+<div class="arithmatex">\[
+\sum_{k=1}^n \lvert A_k\rvert = \sum_{k=1}^n A_k = \int_a^b \rho(x)\,dx.
+\]</div>
+<p>若带误差的观测值为 <span class="arithmatex">\(\tilde{f}(x_k)\)</span> 且 <span class="arithmatex">\(\lvert f(x_k) - \tilde{f}(x_k)\rvert \le \varepsilon\)</span>，则三角不等式给出</p>
+<div class="arithmatex">\[
+\lvert Q_n[f] - Q_n[\tilde{f}]\rvert \le \sum_{k=1}^n \lvert A_k\rvert \cdot \lvert f(x_k) - \tilde{f}(x_k)\rvert \le \varepsilon \sum_{k=1}^n A_k = \varepsilon \int_a^b \rho(x)\,dx,
+\]</div>
+<p>误差放大系数被严格控制为常数 <span class="arithmatex">\(\int_a^b \rho(x)\,dx\)</span>，不会像高阶 Newton–Cotes 公式那样因正负权重抵消而失稳。</p>
+<hr />
+<h3 id="48-gauss-48">4.8 Gauss 型求积余项定理的证明（定理 4.8）</h3>
+<p>设 <span class="arithmatex">\(x_1, \dots, x_n \in (a, b)\)</span> 为 <span class="arithmatex">\(n\)</span> 点 Gauss 求积节点。因为 <span class="arithmatex">\(f \in C^{2n}[a, b]\)</span>，存在唯一的次数不超过 <span class="arithmatex">\(2n - 1\)</span> 的 <strong>Hermite 插值多项式</strong> <span class="arithmatex">\(H_{2n-1}(x)\)</span>（见第二章定理 2.6），满足</p>
+<div class="arithmatex">\[
+H_{2n-1}(x_k) = f(x_k), \qquad H'_{2n-1}(x_k) = f'(x_k), \qquad k = 1, 2, \dots, n.
+\]</div>
+<p>下面先验证一般 <span class="arithmatex">\(n\)</span> 点 Hermite 插值余项公式：对任意 <span class="arithmatex">\(x \in [a, b]\)</span>（若 <span class="arithmatex">\(x\)</span> 为某节点则两侧均为 <span class="arithmatex">\(0\)</span>），构造辅助函数</p>
+<div class="arithmatex">\[
+\Phi(t) = f(t) - H_{2n-1}(t) - K\, \omega_n^2(t), \qquad K = \frac{f(x) - H_{2n-1}(x)}{\omega_n^2(x)}.
+\]</div>
+<p><span class="arithmatex">\(\Phi(t)\)</span> 在每个节点 <span class="arithmatex">\(x_k\)</span> 处满足 <span class="arithmatex">\(\Phi(x_k) = \Phi'(x_k) = 0\)</span>（至少二重零点），且 <span class="arithmatex">\(\Phi(x) = 0\)</span>。故 <span class="arithmatex">\(\Phi(t)\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上计重数至少有 <span class="arithmatex">\(2n + 1\)</span> 个零点。由 Rolle 定理（与第二章定理 2.6 两点三次余项的证明路径完全一致）逐阶求导 <span class="arithmatex">\(2n\)</span> 次，每次相邻零点间至少产生一个新零点：<span class="arithmatex">\(\Phi'\)</span> 至少有 <span class="arithmatex">\(2n\)</span> 个零点，…，直至 <span class="arithmatex">\(\Phi^{(2n)}\)</span> 在 <span class="arithmatex">\((a, b)\)</span> 内至少有一个零点 <span class="arithmatex">\(\eta_x\)</span>。由于 <span class="arithmatex">\(\deg H_{2n-1} \le 2n - 1\)</span> 故 <span class="arithmatex">\(H_{2n-1}^{(2n)} \equiv 0\)</span>，且 <span class="arithmatex">\(\omega_n^2(t)\)</span> 是首 <span class="arithmatex">\(1\)</span> 的 <span class="arithmatex">\(2n\)</span> 次多项式故 <span class="arithmatex">\((\omega_n^2)^{(2n)} \equiv (2n)!\)</span>，得</p>
+<div class="arithmatex">\[
+0 = \Phi^{(2n)}(\eta_x) = f^{(2n)}(\eta_x) - K (2n)! \implies f(x) - H_{2n-1}(x) = \frac{f^{(2n)}(\eta_x)}{(2n)!}\omega_n^2(x).
+\]</div>
+<p>两边同乘 <span class="arithmatex">\(\rho(x)\)</span> 并在 <span class="arithmatex">\([a, b]\)</span> 上积分。因为 <span class="arithmatex">\(\deg H_{2n-1} \le 2n - 1\)</span>，而 <span class="arithmatex">\(n\)</span> 点 Gauss 求积对 <span class="arithmatex">\(\mathcal{P}_{2n-1}\)</span> 精确成立，且 <span class="arithmatex">\(H_{2n-1}(x_k) = f(x_k)\)</span>，故</p>
+<div class="arithmatex">\[
+\int_a^b \rho(x) H_{2n-1}(x)\,dx = \sum_{k=1}^n A_k H_{2n-1}(x_k) = \sum_{k=1}^n A_k f(x_k) = Q_n[f].
+\]</div>
+<p>因此</p>
+<div class="arithmatex">\[
+E_n[f] = \int_a^b \rho(x)\bigl[f(x) - H_{2n-1}(x)\bigr]\,dx = \frac{1}{(2n)!}\int_a^b f^{(2n)}(\eta_x)\, \rho(x)\omega_n^2(x)\,dx.
+\]</div>
+<p>因为 <span class="arithmatex">\(\rho(x)\omega_n^2(x) \ge 0\)</span> 在 <span class="arithmatex">\([a, b]\)</span> 上恒不变号且 <span class="arithmatex">\(\int_a^b \rho(x)\omega_n^2(x)\,dx &gt; 0\)</span>，设 <span class="arithmatex">\(m_{2n} = \min_{[a,b]} f^{(2n)}\)</span>、<span class="arithmatex">\(M_{2n} = \max_{[a,b]} f^{(2n)}\)</span>，则</p>
+<div class="arithmatex">\[
+m_{2n}\int_a^b \rho(x)\omega_n^2(x)\,dx \le (2n)!\, E_n[f] \le M_{2n}\int_a^b \rho(x)\omega_n^2(x)\,dx.
+\]</div>
+<p>由 <span class="arithmatex">\(f^{(2n)} \in C[a, b]\)</span> 及介值定理，存在 <span class="arithmatex">\(\xi \in (a, b)\)</span> 使得</p>
+<div class="arithmatex">\[
+E_n[f] = \frac{f^{(2n)}(\xi)}{(2n)!}\int_a^b \rho(x)\omega_n^2(x)\,dx.
+\]</div>
+<p>（注：由第三章定理 3.5 的最小零偏差性质可见，当 <span class="arithmatex">\(f^{(2n)}\)</span> 为常数时，<span class="arithmatex">\(E_n[f]\)</span> 正比于首 <span class="arithmatex">\(1\)</span> 正交多项式 <span class="arithmatex">\(\omega_n\)</span> 的加权 <span class="arithmatex">\(L_\rho^2\)</span> 范数平方。）</p>
+<hr />
+<h3 id="49-gausslegendre-gausschebyshev-49">4.9 Gauss–Legendre 与 Gauss–Chebyshev 公式推导（定理 4.9）</h3>
+<p><strong>第 1 部分：Gauss–Legendre 求积公式（<span class="arithmatex">\(\rho(x) \equiv 1\)</span>，区间 <span class="arithmatex">\([-1, 1]\)</span>）</strong></p>
+<p>记 <span class="arithmatex">\(u(x) = (x^2 - 1)^n\)</span>，则 <span class="arithmatex">\(P_n(x) = \frac{1}{2^n n!} u^{(n)}(x)\)</span> 是 <span class="arithmatex">\(n\)</span> 次多项式。由于 <span class="arithmatex">\(x = \pm 1\)</span> 是 <span class="arithmatex">\(u(x)\)</span> 的 <span class="arithmatex">\(n\)</span> 重零点，故对一切 <span class="arithmatex">\(0 \le j \le n - 1\)</span> 都有</p>
+<div class="arithmatex">\[
+u^{(j)}(-1) = u^{(j)}(1) = 0.
+\]</div>
+<p>对任意 <span class="arithmatex">\(p \in \mathcal{P}_{n-1}\)</span>，连续作 <span class="arithmatex">\(n\)</span> 次分部积分，每次端点项均因 <span class="arithmatex">\(u^{(n-1-r)}(\pm 1) = 0\)</span> 而消失：</p>
+<div class="arithmatex">\[
+\int_{-1}^1 P_n(x) p(x)\,dx = \frac{1}{2^n n!}\int_{-1}^1 u^{(n)}(x) p(x)\,dx = \frac{(-1)^n}{2^n n!}\int_{-1}^1 u(x) p^{(n)}(x)\,dx = 0,
+\]</div>
+<p>因 <span class="arithmatex">\(\deg p \le n - 1\)</span> 故 <span class="arithmatex">\(p^{(n)}(x) \equiv 0\)</span>。这证明了 <span class="arithmatex">\(P_n(x) \perp \mathcal{P}_{n-1}\)</span>。由定理 4.6，<span class="arithmatex">\(P_n(x)\)</span> 的 <span class="arithmatex">\(n\)</span> 个零点正是 <span class="arithmatex">\(n\)</span> 点 Gauss–Legendre 求积节点。</p>
+<p>下面列出最常用的低阶公式（并核验首项与权重）：</p>
+<ul>
+<li><strong><span class="arithmatex">\(n = 1\)</span></strong>：<span class="arithmatex">\(P_1(x) = x\)</span>，节点 <span class="arithmatex">\(x_1 = 0\)</span>，权重 <span class="arithmatex">\(A_1 = 2\)</span>（即中点公式，代数精度 <span class="arithmatex">\(1\)</span>）；</li>
+<li>
+<p><strong><span class="arithmatex">\(n = 2\)</span></strong>：<span class="arithmatex">\(P_2(x) = \frac{1}{2}(3x^2 - 1)\)</span>，零点 <span class="arithmatex">\(x_{1,2} = \pm\frac{1}{\sqrt{3}}\)</span>；由对称性与 <span class="arithmatex">\(f \equiv 1\)</span> 得 <span class="arithmatex">\(A_1 = A_2 = 1\)</span>，即</p>
+<div class="arithmatex">\[
+\int_{-1}^1 f(x)\,dx \approx f\!\left(-\frac{1}{\sqrt{3}}\right) + f\!\left(\frac{1}{\sqrt{3}}\right) \qquad (\text{代数精度 } 3).
+\]</div>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(n = 3\)</span></strong>：<span class="arithmatex">\(P_3(x) = \frac{1}{2}(5x^3 - 3x)\)</span>，零点 <span class="arithmatex">\(x_1 = -\sqrt{\frac{3}{5}},\ x_2 = 0,\ x_3 = \sqrt{\frac{3}{5}}\)</span>；代入 <span class="arithmatex">\(f = 1, x^2\)</span> 得 <span class="arithmatex">\(2A_1 + A_2 = 2\)</span> 与 <span class="arithmatex">\(2A_1 \cdot \frac{3}{5} = \frac{2}{3}\)</span>，解得 <span class="arithmatex">\(A_1 = A_3 = \frac{5}{9}\)</span>、<span class="arithmatex">\(A_2 = \frac{8}{9}\)</span>，即</p>
+<div class="arithmatex">\[
+\int_{-1}^1 f(x)\,dx \approx \frac{5}{9}f\!\left(-\sqrt{\frac{3}{5}}\right) + \frac{8}{9}f(0) + \frac{5}{9}f\!\left(\sqrt{\frac{3}{5}}\right) \qquad (\text{代数精度 } 5).
+\]</div>
+</li>
+</ul>
+<p>对于权系数通式 <span class="arithmatex">\(A_k = \frac{2}{(1 - x_k^2)[P'_n(x_k)]^2}\)</span>：可由 Legendre 多项式在 <span class="arithmatex">\([-1, 1]\)</span> 上的范数 <span class="arithmatex">\(\int_{-1}^1 P_n^2(x)\,dx = \frac{2}{2n+1}\)</span> 与 Christoffel–Darboux 恒等式导出。若需在一般有限区间 <span class="arithmatex">\([a, b]\)</span> 上使用，作仿射变换 <span class="arithmatex">\(x = \frac{a+b}{2} + \frac{b-a}{2}t\)</span>（<span class="arithmatex">\(t \in [-1, 1]\)</span>），即得</p>
+<div class="arithmatex">\[
+\int_a^b f(x)\,dx \approx \frac{b - a}{2}\sum_{k=1}^n A_k f\!\left(\frac{a + b}{2} + \frac{b - a}{2} t_k\right).
+\]</div>
+<p><strong>第 2 部分：Gauss–Chebyshev 求积公式（<span class="arithmatex">\(\rho(x) = \frac{1}{\sqrt{1 - x^2}}\)</span>，区间 <span class="arithmatex">\([-1, 1]\)</span>）</strong></p>
+<p>由第三章定理 3.4，<span class="arithmatex">\(T_n(x) = \cos(n\arccos x)\)</span> 在 <span class="arithmatex">\([-1, 1]\)</span> 上关于权函数 <span class="arithmatex">\(\rho(x) = \frac{1}{\sqrt{1 - x^2}}\)</span> 与 <span class="arithmatex">\(\mathcal{P}_{n-1}\)</span> 正交，且其 <span class="arithmatex">\(n\)</span> 个互异零点为 <span class="arithmatex">\(x_k = \cos\theta_k\)</span>，其中 <span class="arithmatex">\(\theta_k = \frac{(2k - 1)\pi}{2n}\)</span>（<span class="arithmatex">\(k = 1, \dots, n\)</span>）。由定理 4.6，这正是 <span class="arithmatex">\(n\)</span> 点 Gauss–Chebyshev 节点。</p>
+<p>计算权系数 <span class="arithmatex">\(A_k\)</span> 最简洁的方法是利用余弦求和恒等式验证 <span class="arithmatex">\(f(x) = T_j(x)\)</span>（<span class="arithmatex">\(j = 0, 1, \dots, n - 1\)</span>）在等权 <span class="arithmatex">\(A_k = \frac{\pi}{n}\)</span> 下精确成立：</p>
+<ul>
+<li>当 <span class="arithmatex">\(j = 0\)</span>：<span class="arithmatex">\(T_0 \equiv 1\)</span>，<span class="arithmatex">\(\int_{-1}^1 \frac{1}{\sqrt{1-x^2}}\,dx = \int_0^\pi d\theta = \pi = \sum_{k=1}^n \frac{\pi}{n} \cdot 1\)</span>；</li>
+<li>
+<p>当 <span class="arithmatex">\(1 \le j \le n - 1\)</span>：精确积分为 <span class="arithmatex">\(\int_{-1}^1 \frac{T_j(x)}{\sqrt{1-x^2}}\,dx = \int_0^\pi \cos(j\theta)\,d\theta = \left.\frac{\sin(j\theta)}{j}\right|_0^\pi = 0\)</span>。另一方面，求积和利用积化和差恒等式 <span class="arithmatex">\(2\sin\frac{j\pi}{2n}\cos\frac{j(2k-1)\pi}{2n} = \sin\frac{jk\pi}{n} - \sin\frac{j(k-1)\pi}{n}\)</span> 形成伸缩和：</p>
+<div class="arithmatex">\[
+\sum_{k=1}^n \cos(j\theta_k) = \frac{1}{2\sin\frac{j\pi}{2n}}\sum_{k=1}^n \left[\sin\frac{jk\pi}{n} - \sin\frac{j(k-1)\pi}{n}\right] = \frac{\sin(j\pi) - \sin 0}{2\sin\frac{j\pi}{2n}} = 0,
+\]</div>
+<p>其中分母 <span class="arithmatex">\(\sin\frac{j\pi}{2n} \ne 0\)</span> 因 <span class="arithmatex">\(0 &lt; \frac{j\pi}{2n} &lt; \frac{\pi}{2}\)</span>。</p>
+</li>
+</ul>
+<p>因此 <span class="arithmatex">\(A_k = \frac{\pi}{n}\)</span>（<span class="arithmatex">\(k = 1, \dots, n\)</span>）对基函数 <span class="arithmatex">\(T_0, T_1, \dots, T_{n-1}\)</span> 全部精确成立。由定理 4.1 权系数的唯一性，Gauss–Chebyshev 公式的权系数必为常数 <span class="arithmatex">\(\frac{\pi}{n}\)</span>，即</p>
+<div class="arithmatex">\[
+\int_{-1}^1 \frac{f(x)}{\sqrt{1 - x^2}}\,dx \approx \frac{\pi}{n}\sum_{k=1}^n f\!\left(\cos\frac{(2k - 1)\pi}{2n}\right).
+\]</div>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.1 · 带权对称求积公式的最高代数精度与 Gauss 性判定</p>
+<p><strong>题目</strong>：求常数 <span class="arithmatex">\(A_1, A_2\)</span> 和节点 <span class="arithmatex">\(x_1 &gt; 0\)</span>，使得求积公式</p>
+<div class="arithmatex">\[
+Q[f] = A_1 f(x_1) + A_2 f(0) + A_1 f(-x_1) \approx \int_{-1}^1 x^2 f(x)\,dx
+\]</div>
+<p>具有尽可能高的代数精度；求出该公式的最高代数精度，并判断它是否为关于权函数 <span class="arithmatex">\(\rho(x) = x^2\)</span> 在 <span class="arithmatex">\([-1, 1]\)</span> 上的 Gauss 型求积公式。</p>
+<p><strong>思路</strong>：公式共有 <span class="arithmatex">\(3\)</span> 个自由参数（<span class="arithmatex">\(A_1, A_2, x_1\)</span>）。注意到权函数 <span class="arithmatex">\(\rho(x) = x^2\)</span> 为偶函数、积分区间 <span class="arithmatex">\([-1, 1]\)</span> 对称且求积公式本身关于原点对称，故对一切<strong>奇次</strong>单项式 <span class="arithmatex">\(x^{2j+1}\)</span> 两端恒等于 <span class="arithmatex">\(0\)</span>（自动精确）。只需依次令 <span class="arithmatex">\(f(x) = 1, x^2, x^4\)</span> 精确成立，解出 <span class="arithmatex">\(A_1, A_2, x_1\)</span>，再检验 <span class="arithmatex">\(f(x) = x^6\)</span> 是否成立；最后用定理 4.6 的正交多项式判据判定是否为 <span class="arithmatex">\(3\)</span> 点 Gauss 公式。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：列写 <span class="arithmatex">\(f(x) = 1, x^2, x^4\)</span> 的矩方程。精确积分值为</p>
+<div class="arithmatex">\[
+\int_{-1}^1 x^2 \cdot 1\,dx = \frac{2}{3}, \qquad \int_{-1}^1 x^2 \cdot x^2\,dx = \frac{2}{5}, \qquad \int_{-1}^1 x^2 \cdot x^4\,dx = \frac{2}{7}.
+\]</div>
+<p>代入 <span class="arithmatex">\(Q[f]\)</span> 得方程组：</p>
+<div class="arithmatex">\[
+\begin{cases}
+2A_1 + A_2 = \dfrac{2}{3}, \\
+2A_1 x_1^2 = \dfrac{2}{5}, \\
+2A_1 x_1^4 = \dfrac{2}{7}.
+\end{cases}
+\]</div>
+<p><strong>第 2 步</strong>：求解 <span class="arithmatex">\(x_1, A_1, A_2\)</span>。由第二、三式知 <span class="arithmatex">\(A_1 x_1^2 \ne 0\)</span>，将第三式除以第二式得</p>
+<div class="arithmatex">\[
+x_1^2 = \frac{2/7}{2/5} = \frac{5}{7} \implies x_1 = \sqrt{\frac{5}{7}} = \frac{\sqrt{35}}{7} \quad (\text{因 } x_1 &gt; 0).
+\]</div>
+<p>代回第二式得</p>
+<div class="arithmatex">\[
+A_1 = \frac{1}{5 x_1^2} = \frac{1}{5} \cdot \frac{7}{5} = \frac{7}{25}.
+\]</div>
+<p>代回第一式得</p>
+<div class="arithmatex">\[
+A_2 = \frac{2}{3} - 2A_1 = \frac{2}{3} - \frac{14}{25} = \frac{50 - 42}{75} = \frac{8}{75}.
+\]</div>
+<p><strong>第 3 步</strong>：检验更高次单项式。由奇偶对称性，对 <span class="arithmatex">\(f(x) = x, x^3, x^5\)</span> 均精确成立（两端均为 <span class="arithmatex">\(0\)</span>）。检验 <span class="arithmatex">\(f(x) = x^6\)</span>：</p>
+<div class="arithmatex">\[
+I[x^6] = \int_{-1}^1 x^8\,dx = \frac{2}{9},
+\]</div>
+<div class="arithmatex">\[
+Q[x^6] = 2 A_1 x_1^6 = 2 \cdot \frac{7}{25} \cdot \left(\frac{5}{7}\right)^3 = \frac{14}{25} \cdot \frac{125}{343} = \frac{10}{49}.
+\]</div>
+<p>比较误差：</p>
+<div class="arithmatex">\[
+I[x^6] - Q[x^6] = \frac{2}{9} - \frac{10}{49} = \frac{98 - 90}{441} = \frac{8}{441} \ne 0.
+\]</div>
+<p>故最高代数精度为 <span class="arithmatex">\(5\)</span>。</p>
+<p><strong>第 4 步</strong>：判定是否为 Gauss 型求积公式。这里节点数 <span class="arithmatex">\(n = 3\)</span>，最高代数精度恰为 <span class="arithmatex">\(2n - 1 = 5\)</span>。依据定义 4.3，该公式<strong>是</strong>关于权函数 <span class="arithmatex">\(\rho(x) = x^2\)</span> 在 <span class="arithmatex">\([-1, 1]\)</span> 上的 <span class="arithmatex">\(3\)</span> 点 Gauss 型求积公式。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(A_1 = \frac{7}{25}\)</span>，<span class="arithmatex">\(A_2 = \frac{8}{75}\)</span>，<span class="arithmatex">\(x_1 = \sqrt{\frac{5}{7}} = \frac{\sqrt{35}}{7}\)</span>；公式为</p>
+<div class="arithmatex">\[
+\int_{-1}^1 x^2 f(x)\,dx \approx \frac{7}{25} f\!\left(\sqrt{\frac{5}{7}}\right) + \frac{8}{75} f(0) + \frac{7}{25} f\!\left(-\sqrt{\frac{5}{7}}\right),
+\]</div>
+<p>最高代数精度为 <span class="arithmatex">\(5\)</span>，它<strong>是</strong> <span class="arithmatex">\(3\)</span> 点 Gauss 型求积公式。</p>
+<p><strong>验证</strong>：用定理 4.6（正交充要条件）与定理 4.8（余项公式）作双重交叉检验。</p>
+<ol>
+<li>节点多项式为 <span class="arithmatex">\(\omega_3(x) = x\!\left(x - \sqrt{\frac{5}{7}}\right)\!\left(x + \sqrt{\frac{5}{7}}\right) = x^3 - \frac{5}{7}x\)</span>。检验与 <span class="arithmatex">\(\mathcal{P}_2 = \mathrm{span}\{1, x, x^2\}\)</span> 关于 <span class="arithmatex">\(\rho(x) = x^2\)</span> 的正交性：<ul>
+<li><span class="arithmatex">\((\omega_3, 1) = \int_{-1}^1 x^2(x^3 - \frac{5}{7}x)\,dx = 0\)</span>（被积函数为奇函数）；</li>
+<li><span class="arithmatex">\((\omega_3, x) = \int_{-1}^1 x^3(x^3 - \frac{5}{7}x)\,dx = \int_{-1}^1 (x^6 - \frac{5}{7}x^4)\,dx = \frac{2}{7} - \frac{5}{7}\cdot\frac{2}{5} = 0\)</span>；</li>
+<li><span class="arithmatex">\((\omega_3, x^2) = \int_{-1}^1 x^4(x^3 - \frac{5}{7}x)\,dx = 0\)</span>（被积函数为奇函数）。
+故 <span class="arithmatex">\(\omega_3 \perp \mathcal{P}_2\)</span>，印证三节点正是 Gauss 点；且权系数 <span class="arithmatex">\(A_1 = \frac{7}{25} &gt; 0, A_2 = \frac{8}{75} &gt; 0\)</span>，满足定理 4.7 的全正性。</li>
+</ul>
+</li>
+<li>
+<p>对 <span class="arithmatex">\(f(x) = x^6\)</span>，有 <span class="arithmatex">\(f^{(6)}(x) \equiv 6!\)</span>，代入定理 4.8 余项公式：</p>
+<div class="arithmatex">\[
+E_3[x^6] = \frac{6!}{6!}\int_{-1}^1 x^2\left(x^3 - \frac{5}{7}x\right)^2 dx = \int_{-1}^1 \left(x^8 - \frac{10}{7}x^6 + \frac{25}{49}x^4\right)dx = \frac{2}{9} - \frac{20}{49} + \frac{10}{49} = \frac{2}{9} - \frac{10}{49} = \frac{8}{441},
+\]</div>
+<p>与第 3 步直接相减结果完全一致。</p>
+</li>
+</ol>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.2 · Romberg 求积表构造与精度阶检验</p>
+<p><strong>题目</strong>：使用 Romberg 外推算法近似计算定积分</p>
+<div class="arithmatex">\[
+I = \int_0^1 e^x\,dx
+\]</div>
+<p>构造至第 <span class="arithmatex">\(m = 3\)</span> 行（即 <span class="arithmatex">\(n = 8\)</span>，算到 <span class="arithmatex">\(T_{3, 3}\)</span>），并将各列结果与精确值 <span class="arithmatex">\(I = e - 1 \approx 1.7182818285\)</span> 比较，检验收敛阶提升与事后误差估计的准确性。</p>
+<p><strong>思路</strong>：先用梯形递推公式逐次将区间数倍增（<span class="arithmatex">\(n = 1, 2, 4, 8\)</span>）得到第 <span class="arithmatex">\(0\)</span> 列 <span class="arithmatex">\(T_{m, 0}\)</span>；再用定理 4.5 的 Romberg 外推式 <span class="arithmatex">\(T_{m, k} = \frac{4^k T_{m, k-1} - T_{m-1, k-1}}{4^k - 1}\)</span> 逐列向右递推（<span class="arithmatex">\(k = 1, 2, 3\)</span>）；最后计算误差比值与事后误差估计值。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：计算第 <span class="arithmatex">\(0\)</span> 列复化梯形值 <span class="arithmatex">\(T_{m, 0}\)</span>（计算中保留 <span class="arithmatex">\(10\)</span> 位小数以防中间舍入污染外推列）。</p>
+<ul>
+<li>
+<p><span class="arithmatex">\(m = 0\)</span>（<span class="arithmatex">\(n = 1,\ h_0 = 1\)</span>）：</p>
+<div class="arithmatex">\[
+T_{0, 0} = \frac{1}{2}(e^0 + e^1) = \frac{1 + 2.7182818285}{2} = 1.8591409142.
+\]</div>
+</li>
+<li>
+<p><span class="arithmatex">\(m = 1\)</span>（<span class="arithmatex">\(n = 2,\ h_1 = \frac{1}{2}\)</span>，新中点 <span class="arithmatex">\(0.5\)</span>，<span class="arithmatex">\(e^{0.5} \approx 1.6487212707\)</span>）：</p>
+<div class="arithmatex">\[
+T_{1, 0} = \frac{1}{2}T_{0, 0} + \frac{1}{2} e^{0.5} = 0.9295704571 + 0.8243606354 = 1.7539310925.
+\]</div>
+</li>
+<li>
+<p><span class="arithmatex">\(m = 2\)</span>（<span class="arithmatex">\(n = 4,\ h_2 = \frac{1}{4}\)</span>，新中点 <span class="arithmatex">\(0.25, 0.75\)</span>，和 <span class="arithmatex">\(e^{0.25} + e^{0.75} \approx 1.2840254167 + 2.1170000166 = 3.4010254333\)</span>）：</p>
+<div class="arithmatex">\[
+T_{2, 0} = \frac{1}{2}T_{1, 0} + \frac{1}{4}(e^{0.25} + e^{0.75}) = 0.8769655462 + 0.8502563583 = 1.7272219046.
+\]</div>
+</li>
+<li>
+<p><span class="arithmatex">\(m = 3\)</span>（<span class="arithmatex">\(n = 8,\ h_3 = \frac{1}{8}\)</span>，新中点 <span class="arithmatex">\(0.125, 0.375, 0.625, 0.875\)</span>）：
+    四点函数值之和为 <span class="arithmatex">\(1.1331484531 + 1.4549914146 + 1.8682459574 + 2.3988752940 = 6.8552611191\)</span>，故</p>
+<div class="arithmatex">\[
+T_{3, 0} = \frac{1}{2}T_{2, 0} + \frac{1}{8}(6.8552611191) = 0.8636109523 + 0.8569076399 = 1.7205185922.
+\]</div>
+</li>
+</ul>
+<p><strong>第 2 步</strong>：逐列外推构造 <span class="arithmatex">\(k = 1, 2, 3\)</span> 列。</p>
+<ul>
+<li>
+<p><span class="arithmatex">\(k = 1\)</span>（系数 <span class="arithmatex">\(\frac{4}{3}, -\frac{1}{3}\)</span>，即复化 Simpson 值）：</p>
+<ul>
+<li><span class="arithmatex">\(T_{1, 1} = \frac{4 T_{1, 0} - T_{0, 0}}{3} = \frac{4(1.7539310925) - 1.8591409142}{3} = 1.7188611519\)</span>；</li>
+<li><span class="arithmatex">\(T_{2, 1} = \frac{4 T_{2, 0} - T_{1, 0}}{3} = 1.7183188419\)</span>；</li>
+<li><span class="arithmatex">\(T_{3, 1} = \frac{4 T_{3, 0} - T_{2, 0}}{3} = 1.7182841547\)</span>。</li>
+</ul>
+</li>
+<li>
+<p><span class="arithmatex">\(k = 2\)</span>（系数 <span class="arithmatex">\(\frac{16}{15}, -\frac{1}{15}\)</span>，即复化 Cotes 值）：</p>
+<ul>
+<li><span class="arithmatex">\(T_{2, 2} = \frac{16 T_{2, 1} - T_{1, 1}}{15} = 1.7182826879\)</span>；</li>
+<li><span class="arithmatex">\(T_{3, 2} = \frac{16 T_{3, 1} - T_{2, 1}}{15} = 1.7182818422\)</span>。</li>
+</ul>
+</li>
+<li>
+<p><span class="arithmatex">\(k = 3\)</span>（系数 <span class="arithmatex">\(\frac{64}{63}, -\frac{1}{63}\)</span>）：</p>
+<ul>
+<li><span class="arithmatex">\(T_{3, 3} = \frac{64 T_{3, 2} - T_{2, 2}}{63} = 1.7182818288\)</span>。</li>
+</ul>
+</li>
+</ul>
+<p><strong>结果</strong>：完整 Romberg 外推表及误差（<span class="arithmatex">\(I = e - 1 \approx 1.7182818285\)</span>）如下：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(m\)</span> (<span class="arithmatex">\(n\)</span>)</th>
+<th><span class="arithmatex">\(T_{m,0}\)</span>（梯形）</th>
+<th><span class="arithmatex">\(T_{m,1}\)</span></th>
+<th><span class="arithmatex">\(T_{m,2}\)</span></th>
+<th><span class="arithmatex">\(T_{m,3}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(0\)</span> (<span class="arithmatex">\(1\)</span>)</td>
+<td><span class="arithmatex">\(1.8591409142\)</span></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1\)</span> (<span class="arithmatex">\(2\)</span>)</td>
+<td><span class="arithmatex">\(1.7539310925\)</span></td>
+<td><span class="arithmatex">\(1.7188611519\)</span></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2\)</span> (<span class="arithmatex">\(4\)</span>)</td>
+<td><span class="arithmatex">\(1.7272219046\)</span></td>
+<td><span class="arithmatex">\(1.7183188419\)</span></td>
+<td><span class="arithmatex">\(1.7182826879\)</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(3\)</span> (<span class="arithmatex">\(8\)</span>)</td>
+<td><span class="arithmatex">\(1.7205185922\)</span></td>
+<td><span class="arithmatex">\(1.7182841547\)</span></td>
+<td><span class="arithmatex">\(1.7182818422\)</span></td>
+<td><span class="arithmatex">\(1.7182818288\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>最终值 <span class="arithmatex">\(T_{3, 3} \approx 1.7182818288\)</span>，仅需计算 <span class="arithmatex">\(9\)</span> 个函数值即达到绝对误差约 <span class="arithmatex">\(-3.35 \times 10^{-10}\)</span>（<span class="arithmatex">\(9\)</span> 位有效数字准确）。</p>
+<p><strong>验证</strong>：逐项核验收敛阶与事后误差估计。</p>
+<ol>
+<li><strong>误差绝对值对比</strong>：<ul>
+<li><span class="arithmatex">\(T_{m, 0}\)</span> 误差：<span class="arithmatex">\(1.41 \times 10^{-1} \to 3.56 \times 10^{-2} \to 8.94 \times 10^{-3} \to 2.24 \times 10^{-3}\)</span>，相邻比值依次为 <span class="arithmatex">\(3.95, 3.99, 4.00\)</span>，趋近理论值 <span class="arithmatex">\(2^2 = 4\)</span>；</li>
+<li><span class="arithmatex">\(T_{m, 1}\)</span> 误差：<span class="arithmatex">\(5.79 \times 10^{-4} \to 3.70 \times 10^{-5} \to 2.33 \times 10^{-6}\)</span>，相邻比值依次为 <span class="arithmatex">\(15.65, 15.91\)</span>，趋近理论值 <span class="arithmatex">\(2^4 = 16\)</span>；</li>
+<li><span class="arithmatex">\(T_{m, 2}\)</span> 误差：<span class="arithmatex">\(8.59 \times 10^{-7} \to 1.38 \times 10^{-8}\)</span>，比值约 <span class="arithmatex">\(62.4\)</span>，趋近理论值 <span class="arithmatex">\(2^6 = 64\)</span>。</li>
+</ul>
+</li>
+<li><strong>事后误差估计验证</strong>（定理 4.5 第 1 条）：<ul>
+<li><span class="arithmatex">\(\frac{1}{3}\lvert T_{2, 0} - T_{1, 0}\rvert = 0.008903\)</span>，与真误差 <span class="arithmatex">\(\lvert I - T_{2, 0}\rvert = 0.008940\)</span> 几乎重合（相对偏差仅 <span class="arithmatex">\(0.4\%\)</span>）；</li>
+<li><span class="arithmatex">\(\frac{1}{15}\lvert T_{2, 1} - T_{1, 1}\rvert = 3.62 \times 10^{-5}\)</span>，与真误差 <span class="arithmatex">\(\lvert I - T_{2, 1}\rvert = 3.70 \times 10^{-5}\)</span> 高度吻合。</li>
+</ul>
+</li>
+</ol>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<details class="note">
+<summary>卡点一：Simpson 误差分母到底是 90、180 还是 2880？</summary>
+<p><strong>错在哪</strong>：套用复化 Simpson 误差公式时把步长 <span class="arithmatex">\(h\)</span> 混用为子区间全宽与半宽，导致常数差了 <span class="arithmatex">\(16\)</span> 倍或 <span class="arithmatex">\(32\)</span> 倍。</p>
+<p><strong>为什么错</strong>：对单区间 <span class="arithmatex">\([x_0, x_2]\)</span>（共 3 个点）：若记相邻节点间距（半区间宽）为 <span class="arithmatex">\(\delta = \frac{x_2 - x_0}{2}\)</span>，则余项为 <span class="arithmatex">\(-\frac{\delta^5}{90} f^{(4)}(\xi)\)</span>；若记整个子区间宽度为 <span class="arithmatex">\(h = x_2 - x_0 = 2\delta\)</span>，则余项为 <span class="arithmatex">\(-\frac{h^5}{2880} f^{(4)}(\xi)\)</span>。再累加到 <span class="arithmatex">\([a, b]\)</span> 上：当把 <span class="arithmatex">\([a, b]\)</span> 分成 <span class="arithmatex">\(n\)</span> 个子区间（共 <span class="arithmatex">\(2n\)</span> 个半区间，<span class="arithmatex">\(h = \frac{b-a}{n}\)</span>，<span class="arithmatex">\(\delta = \frac{b-a}{2n}\)</span>）时，误差统一为</p>
+<div class="arithmatex">\[
+-\frac{b - a}{2880} h^4 f^{(4)}(\xi) = -\frac{b - a}{180} \delta^4 f^{(4)}(\xi).
+\]</div>
+<p><strong>正确做法</strong>：使用前先确认符号含义：如果中点记为 <span class="arithmatex">\(x_{k+1/2} = x_k + h/2\)</span>，分母必然是 <span class="arithmatex">\(2880\)</span>；如果节点全部记为整数下标 <span class="arithmatex">\(x_0, x_1, \dots, x_{2m}\)</span> 且步长为 <span class="arithmatex">\(h = x_{j+1} - x_j\)</span>，分母是 <span class="arithmatex">\(180\)</span>。用 <span class="arithmatex">\(f(x) = x^4\)</span> 在 <span class="arithmatex">\([0, 1]\)</span> 上代一次即可瞬间自检。</p>
+</details>
+<details class="note">
+<summary>卡点二：以为“<span class="arithmatex">\(n+1\)</span> 个节点一定只能做到 <span class="arithmatex">\(n\)</span> 次代数精度”或“只要解出最高精度就一定是 Gauss 公式”</summary>
+<p><strong>错在哪</strong>：一方面忽视了偶阶 Newton–Cotes 因对称性白赚 <span class="arithmatex">\(1\)</span> 次精度（如 Simpson 3 点有 <span class="arithmatex">\(3\)</span> 次精度）；另一方面遇到带固定节点（如端点或中点）的求积公式时误判其是否为 Gauss 公式。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(n\)</span> 点 Gauss 型求积的判据严格是“<span class="arithmatex">\(n\)</span> 个<strong>自由</strong>节点且达到 <span class="arithmatex">\(2n - 1\)</span> 次代数精度”。如果含有一个固定节点（如例 4.1 固定了 <span class="arithmatex">\(x_2 = 0\)</span>），只有当该固定节点<strong>恰好</strong>也是对应权函数 <span class="arithmatex">\(n\)</span> 次正交多项式的零点时，才能碰巧达到 <span class="arithmatex">\(2n - 1\)</span> 次精度并成为 Gauss 公式；若权函数不对称或固定点不是零点，代数精度必然低于 <span class="arithmatex">\(2n - 1\)</span>。</p>
+<p><strong>正确做法</strong>：永远回到定理 4.6：数清实际节点总数 <span class="arithmatex">\(n\)</span>，检查最高代数精度是否<strong>严格等于 <span class="arithmatex">\(2n - 1\)</span></strong>（或检查节点多项式 <span class="arithmatex">\(\omega_n\)</span> 是否与 <span class="arithmatex">\(\mathcal{P}_{n-1}\)</span> 带权正交）。</p>
+</details>
+<details class="note">
+<summary>卡点三：在非光滑函数上盲目使用 Romberg 外推</summary>
+<p><strong>错在哪</strong>：对 <span class="arithmatex">\(f(x) = \sqrt{x}\)</span> 在 <span class="arithmatex">\([0, 1]\)</span> 上积分或对含角点/奇点的函数直接套用 Romberg 外推表，期待每列提升 <span class="arithmatex">\(2\)</span> 阶，结果收敛极其缓慢甚至与梯形公式相差无几。</p>
+<p><strong>为什么错</strong>：Romberg 外推依赖定理 4.3 第 3 条的 Euler–Maclaurin <strong>偶次幂</strong>展开 <span class="arithmatex">\(I - T_n = d_1 h^2 + d_2 h^4 + \cdots\)</span>，这要求 <span class="arithmatex">\(f \in C^{2k+2}[a, b]\)</span>。当 <span class="arithmatex">\(f\)</span> 在端点存在导数奇性（如 <span class="arithmatex">\(\sqrt{x}\)</span> 在 <span class="arithmatex">\(x = 0\)</span> 处 <span class="arithmatex">\(f'\)</span> 无界）时，误差展开中会出现 <span class="arithmatex">\(h^{3/2}\)</span> 等非偶次幂项，系数为 <span class="arithmatex">\(\frac{4^k}{4^k - 1}\)</span> 的外推根本无法抵消主误差项。</p>
+<p><strong>正确做法</strong>：外推前先检查被积函数在闭区间 <span class="arithmatex">\([a, b]\)</span> 上的光滑度；若端点有 <span class="arithmatex">\(\frac{1}{\sqrt{1-x^2}}\)</span> 或 <span class="arithmatex">\(x^\alpha\)</span> 类奇性，优先吸收进权函数 <span class="arithmatex">\(\rho(x)\)</span> 后改用 Gauss 型求积（如 Gauss–Chebyshev）或作换元消奇。</p>
+</details>
+<details class="note">
+<summary>卡点四：把 <span class="arithmatex">\(n\)</span> 点 Gauss 求积的节点多项式 <span class="arithmatex">\(\omega_n\)</span> 混同为第二章的 <span class="arithmatex">\(\omega_{n+1}\)</span></summary>
+<p><strong>错在哪</strong>：证明定理 4.8（Gauss 余项）时，错把余项中的因子写成 <span class="arithmatex">\(\omega_{n+1}^2(x)\)</span> 或导数阶数写成 <span class="arithmatex">\(f^{(2n+2)}(\xi)/(2n+2)!\)</span>。</p>
+<p><strong>为什么错</strong>：下标差异源于节点计数习惯。第二章插值有 <span class="arithmatex">\(n + 1\)</span> 个节点 <span class="arithmatex">\(x_0, \dots, x_n\)</span>，节点多项式是 <span class="arithmatex">\(n+1\)</span> 次的 <span class="arithmatex">\(\omega_{n+1}(x)\)</span>，对应 <span class="arithmatex">\(2n + 2\)</span> 阶余项；本章 <span class="arithmatex">\(n\)</span> 点 Gauss 求积有 <span class="arithmatex">\(n\)</span> 个节点 <span class="arithmatex">\(x_1, \dots, x_n\)</span>，节点多项式是 <span class="arithmatex">\(n\)</span> 次的 <span class="arithmatex">\(\omega_n(x)\)</span>，对应 Hermite 插值次数 <span class="arithmatex">\(2n - 1\)</span>，因此余项阶数是 <span class="arithmatex">\(2n\)</span> 阶，分母为 <span class="arithmatex">\((2n)!\)</span>。</p>
+<p><strong>正确做法</strong>：先数清求积公式里的<strong>实际节点个数 <span class="arithmatex">\(m\)</span></strong>，余项统一写为 <span class="arithmatex">\(\frac{f^{(2m)}(\xi)}{(2m)!}\int_a^b \rho(x)\omega_m^2(x)\,dx\)</span>，并代入 <span class="arithmatex">\(f(x) = x^{2m}\)</span> 验证（此时 <span class="arithmatex">\(f^{(2m)}/(2m)! = 1\)</span>，误差恰等于 <span class="arithmatex">\(\int_a^b \rho\omega_m^2\,dx\)</span>）。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">一句话概括本章主线</p>
+<p>数值求积的本质是“用多项式插值（或 Hermite 插值）代替被积函数”：固定等距节点时，依靠<strong>复化低阶公式 + Peano 核 / Euler–Maclaurin 偶次幂结构 + Romberg 外推</strong>实现稳定高精度；自由选取节点时，依靠<strong>带权正交多项式零点</strong>构造权系数全正、最高代数精度 <span class="arithmatex">\(2n-1\)</span> 的 <strong>Gauss 型求积公式</strong>。</p>
+<p><strong>做题固定四步法</strong>：
+1. <strong>确定类型</strong>：是常规积分（复化/Romberg）、带权待定系数求积（列矩方程），还是判定 Gauss 性（查最高精度 <span class="arithmatex">\(2n-1\)</span> 或验 <span class="arithmatex">\(\omega_n \perp \mathcal{P}_{n-1}\)</span>）。
+2. <strong>利用对称性降维</strong>：区间对称且权函数为偶函数时，奇次单项式自动成立，只需列偶次方程并核验更高一阶偶次幂以定精确代数精度。
+3. <strong>验算余项与稳定性</strong>：常规公式核查步长含义（<span class="arithmatex">\(h\)</span> 与 <span class="arithmatex">\(\delta\)</span>）及 <span class="arithmatex">\(C^2/C^4\)</span> 条件；Gauss 公式核查 <span class="arithmatex">\(A_k &gt; 0\)</span> 与 <span class="arithmatex">\(\sum A_k = \int_a^b \rho\,dx\)</span>。
+4. <strong>外推必查光滑度</strong>：Romberg 迭代每步只需补算中点，但务必先确认 <span class="arithmatex">\(f\)</span> 在闭区间上足够光滑，并用误差比值 <span class="arithmatex">\(4, 16, 64\)</span> 验证精度阶。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-na-ch3-best-approximation.html"><span class="pager-label">← 上一章</span><span class="pager-title">第三章 最佳逼近、正交多项式与最小二乘法</span></a><a class="pager-item next" href="2027-01-02-na-ch5-matrix-norms-direct.html"><span class="pager-label">下一章 →</span><span class="pager-title">第五章 矩阵范数、条件数与线性方程组直接法</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-41">4.1 插值型求积充要条件的证明（定理 4.1）</a></li>
+<li><a href="#42-newtoncotes-42">4.2 Newton–Cotes 公式性质与偶阶精度证明（定理 4.2）</a></li>
+<li><a href="#43-peano-eulermaclaurin-43">4.3 复化梯形误差、Peano 核与 Euler–Maclaurin 展开（定理 4.3）</a></li>
+<li><a href="#44-simpson-44">4.4 复化 Simpson 公式误差的证明（定理 4.4）</a></li>
+<li><a href="#45-romberg-45">4.5 事后误差估计与 Romberg 外推加速（定理 4.5）</a></li>
+<li><a href="#46-gauss-46">4.6 Gauss 型求积最高精度与正交充要条件（定理 4.6）</a></li>
+<li><a href="#47-gauss-47">4.7 Gauss 型求积权系数全正性的证明（定理 4.7）</a></li>
+<li><a href="#48-gauss-48">4.8 Gauss 型求积余项定理的证明（定理 4.8）</a></li>
+<li><a href="#49-gausslegendre-gausschebyshev-49">4.9 Gauss–Legendre 与 Gauss–Chebyshev 公式推导（定理 4.9）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

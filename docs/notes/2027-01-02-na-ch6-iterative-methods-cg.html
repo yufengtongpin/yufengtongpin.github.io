@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第六章 线性方程组迭代法与共轭梯度法 · 与风同频</title>
+<meta name="description" content="建立线性定常迭代的收敛充要理论与误差估计，推导 Jacobi、Gauss-Seidel 与 SOR 迭代法及对角占优、对称正定矩阵下的收敛判别定理，揭示一般情形 Jacobi 与 G-S 收敛互不蕴含，并完整证明共轭梯度法的正交性、A-共轭性与有限步终止。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/shuzhifenxi.html">数值分析</a><span class="rail-meta">7 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-na-ch1-floating-point-error.html">第一章 引论、浮点表示与误差分析</a></li><li><a href="2027-01-02-na-ch2-interpolation-splines.html">第二章 多项式插值、Hermite 插值与三次样条</a></li><li><a href="2027-01-02-na-ch3-best-approximation.html">第三章 最佳逼近、正交多项式与最小二乘法</a></li><li><a href="2027-01-02-na-ch4-numerical-quadrature.html">第四章 数值求积与 Gauss 型求积公式</a></li><li><a href="2027-01-02-na-ch5-matrix-norms-direct.html">第五章 矩阵范数、条件数与线性方程组直接法</a></li><li class="current"><a href="2027-01-02-na-ch6-iterative-methods-cg.html" aria-current="page">第六章 线性方程组迭代法与共轭梯度法</a></li><li><a href="2027-01-02-na-ch7-nonlinear-ode-ivp.html">第七章 非线性方程求根与常微分方程数值解法</a></li><li class="rail-full"><a href="2027-01-02-na-full-book.html">数值分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/shuzhifenxi.html">数值分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">数值分析</span>
+      <h1 class="note-title">第六章 线性方程组迭代法与共轭梯度法</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 13115 字</span>
+        <span class="dot">·</span>
+        <span>预计 37 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=Jacobi迭代">Jacobi迭代</a><a class="tag tag-click" href="../search.html?tag=Gauss-Seidel迭代">Gauss-Seidel迭代</a><a class="tag tag-click" href="../search.html?tag=SOR方法">SOR方法</a><a class="tag tag-click" href="../search.html?tag=谱半径">谱半径</a><a class="tag tag-click" href="../search.html?tag=对角占优">对角占优</a><a class="tag tag-click" href="../search.html?tag=Ostrowski-Reich定理">Ostrowski-Reich定理</a><a class="tag tag-click" href="../search.html?tag=最速下降法">最速下降法</a><a class="tag tag-click" href="../search.html?tag=共轭梯度法">共轭梯度法</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-na-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>对于大型稀疏线性方程组</p>
+<div class="arithmatex">\[
+Ax = b, \quad A \in \mathbb{R}^{n \times n},\quad b \in \mathbb{R}^n,
+\]</div>
+<p>直接消去法与三角分解法（第五章）需要 <span class="arithmatex">\(O(n^3)\)</span> 次浮点运算，且在消去过程中可能破坏矩阵原有的稀疏结构（产生大量“填充元”），导致存储与计算代价急剧上升。另一条完全不同的思路是<strong>迭代法（iterative methods）</strong>：从某个初始近似向量 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span> 出发，构造迭代序列 <span class="arithmatex">\(\{x^{(k)}\}_{k=0}^\infty\)</span>，使其逐步逼近精确解 <span class="arithmatex">\(x^* = A^{-1}b\)</span>。</p>
+<p>迭代法的核心问题分为两大类：</p>
+<ol>
+<li><strong>线性定常迭代法（stationary iterative methods）</strong>：通过矩阵分裂 <span class="arithmatex">\(A = M - N\)</span>（<span class="arithmatex">\(M\)</span> 非奇异且易于求逆）将 <span class="arithmatex">\(Ax = b\)</span> 等价改写为不动点方程 <span class="arithmatex">\(x = Bx + f\)</span>，其中迭代矩阵 <span class="arithmatex">\(B = M^{-1}N\)</span> 与右端向量 <span class="arithmatex">\(f = M^{-1}b\)</span> 不随迭代步数 <span class="arithmatex">\(k\)</span> 改变。核心问题是：何种矩阵条件能保证 <span class="arithmatex">\(\rho(B) &lt; 1\)</span>（从而对任意初值收敛）？如何通过松弛参数 <span class="arithmatex">\(\omega\)</span> 加速收敛？</li>
+<li><strong>基于变分极小化的下降法（descent methods）</strong>：当 <span class="arithmatex">\(A\)</span> 为实对称正定（SPD）矩阵时，解方程组 <span class="arithmatex">\(Ax = b\)</span> 等价于求二次能量泛函 <span class="arithmatex">\(\varphi(x) = \frac{1}{2}x^T A x - b^T x\)</span> 的全局极小点。沿负梯度方向做精确线搜索得到<strong>最速下降法（steepest descent method）</strong>；改用彼此 <span class="arithmatex">\(A\)</span>-共轭的搜索方向则得到<strong>共轭梯度法（conjugate gradient method, CG）</strong>，在精确算术下至多 <span class="arithmatex">\(n\)</span> 步必命中精确解。</li>
+</ol>
+<p>本章各类方法与适用条件按类型归纳如下：</p>
+<table>
+<thead>
+<tr>
+<th>方法 / 类别</th>
+<th>核心结构或矩阵假设</th>
+<th>迭代形式与关键参数</th>
+<th>收敛判别与特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一般定常迭代</td>
+<td><span class="arithmatex">\(A\)</span> 非奇异，分裂 <span class="arithmatex">\(A = M - N\)</span></td>
+<td><span class="arithmatex">\(x^{(k+1)} = Bx^{(k)} + f\)</span>，<span class="arithmatex">\(B = M^{-1}N\)</span></td>
+<td>充要条件 <span class="arithmatex">\(\rho(B) &lt; 1\)</span>；相容范数 <span class="arithmatex">\(\lVert B\rVert &lt; 1\)</span> 为充分条件</td>
+</tr>
+<tr>
+<td>Jacobi 迭代法</td>
+<td><span class="arithmatex">\(D = \mathrm{diag}(a_{11},\dots,a_{nn})\)</span> 非奇异</td>
+<td><span class="arithmatex">\(B_J = D^{-1}(L+U)\)</span></td>
+<td>严格/不可约对角占优收敛；<span class="arithmatex">\(A\succ 0\)</span> 且 <span class="arithmatex">\(2D-A\succ 0\)</span> 收敛</td>
+</tr>
+<tr>
+<td>Gauss–Seidel（G-S）迭代法</td>
+<td><span class="arithmatex">\(D\)</span> 非奇异</td>
+<td><span class="arithmatex">\(B_{GS} = (D-L)^{-1}U\)</span></td>
+<td>严格/不可约对角占优收敛；<span class="arithmatex">\(A\succ 0\)</span> 必收敛</td>
+</tr>
+<tr>
+<td>SOR 迭代法</td>
+<td><span class="arithmatex">\(D\)</span> 非奇异，松弛因子 <span class="arithmatex">\(\omega \ne 0\)</span></td>
+<td><span class="arithmatex">\(B_\omega = (D-\omega L)^{-1}[(1-\omega)D+\omega U]\)</span></td>
+<td>收敛必要条件 <span class="arithmatex">\(0&lt;\omega&lt;2\)</span>；对角占优取 <span class="arithmatex">\(0&lt;\omega\le 1\)</span>；<span class="arithmatex">\(A\succ 0\)</span> 取 <span class="arithmatex">\(0&lt;\omega&lt;2\)</span></td>
+</tr>
+<tr>
+<td>最速下降法</td>
+<td><span class="arithmatex">\(A = A^T \succ 0\)</span></td>
+<td><span class="arithmatex">\(q^{(k)} = r^{(k)}\)</span>，<span class="arithmatex">\(\alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(r^{(k)})^T A r^{(k)}}\)</span></td>
+<td>全局收敛但相邻残差正交，病态时呈锯齿慢收敛</td>
+</tr>
+<tr>
+<td>共轭梯度法（CG）</td>
+<td><span class="arithmatex">\(A = A^T \succ 0\)</span></td>
+<td><span class="arithmatex">\(q^{(k+1)} = r^{(k+1)} + \beta_k q^{(k)}\)</span>（<span class="arithmatex">\(A\)</span>-共轭）</td>
+<td>残差正交、方向 <span class="arithmatex">\(A\)</span>-共轭，精确算术下至多 <span class="arithmatex">\(n\)</span> 步终止</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<p>本章沿用全册统一记号：对矩阵 <span class="arithmatex">\(A = (a_{ij}) \in \mathbb{R}^{n\times n}\)</span>，向量范数与矩阵从属范数记为 <span class="arithmatex">\(\lVert x\rVert_p\)</span>、<span class="arithmatex">\(\lVert A\rVert_p\)</span>（<span class="arithmatex">\(p=1,2,\infty\)</span>），谱半径记为 <span class="arithmatex">\(\rho(A) = \max_{1\le i\le n}\lvert\lambda_i(A)\rvert\)</span>。实对称矩阵 <span class="arithmatex">\(A\)</span> 正定简记为 <span class="arithmatex">\(A \succ 0\)</span>；复向量 <span class="arithmatex">\(z \in \mathbb{C}^n\)</span> 的共轭转置记为 <span class="arithmatex">\(z^H = \overline{z}^T\)</span>，实向量内积记为 <span class="arithmatex">\((u, v) = u^T v\)</span>。对于 <span class="arithmatex">\(A \succ 0\)</span>，诱导的<strong>能量范数（<span class="arithmatex">\(A\)</span>-范数）</strong>定义为</p>
+<div class="arithmatex">\[
+\lVert x\rVert_A = \sqrt{x^T A x}, \quad x \in \mathbb{R}^n.
+\]</div>
+<p>对非零向量 <span class="arithmatex">\(r^{(0)} \in \mathbb{R}^n\)</span> 与整数 <span class="arithmatex">\(k \ge 1\)</span>，记 <strong><span class="arithmatex">\(k\)</span> 阶 Krylov 子空间</strong>为</p>
+<div class="arithmatex">\[
+\mathcal{K}_k(A, r^{(0)}) = \mathrm{span}\{r^{(0)}, Ar^{(0)}, \dots, A^{k-1}r^{(0)}\}.
+\]</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.1（线性定常迭代格式与收敛性）</p>
+<p>设非奇异线性方程组 <span class="arithmatex">\(Ax = b\)</span>（<span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span>，<span class="arithmatex">\(b \in \mathbb{R}^n\)</span>）有唯一解 <span class="arithmatex">\(x^* = A^{-1}b\)</span>。若将其等价改写为不动点形式 <span class="arithmatex">\(x = Bx + f\)</span>（其中 <span class="arithmatex">\(B \in \mathbb{R}^{n\times n}\)</span> 与 <span class="arithmatex">\(f \in \mathbb{R}^n\)</span> 均与步数 <span class="arithmatex">\(k\)</span> 无关），并由给定初始向量 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span> 按递推格式</p>
+<div class="arithmatex">\[
+x^{(k+1)} = B x^{(k)} + f, \quad k = 0, 1, 2, \dots
+\]</div>
+<p>产生迭代序列 <span class="arithmatex">\(\{x^{(k)}\}_{k=0}^\infty\)</span>，则称该格式为求解 <span class="arithmatex">\(Ax = b\)</span> 的<strong>线性定常迭代法</strong>，矩阵 <span class="arithmatex">\(B\)</span> 称为<strong>迭代矩阵</strong>。</p>
+<ul>
+<li>若对<strong>任意</strong>初始向量 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span>，都有 <span class="arithmatex">\(\lim_{k\to\infty} x^{(k)} = x^*\)</span>（即对任意向量范数有 <span class="arithmatex">\(\lim_{k\to\infty}\lVert x^{(k)} - x^*\rVert = 0\)</span>），则称该迭代法<strong>收敛</strong>；否则称其<strong>发散</strong>。</li>
+<li>记第 <span class="arithmatex">\(k\)</span> 步<strong>误差向量</strong>为 <span class="arithmatex">\(e^{(k)} = x^{(k)} - x^*\)</span>，<strong>残差向量</strong>为 <span class="arithmatex">\(r^{(k)} = b - Ax^{(k)}\)</span>。若 <span class="arithmatex">\(B\)</span> 满足 <span class="arithmatex">\(\rho(B) &gt; 0\)</span>，称 <span class="arithmatex">\(R(B) = -\ln\rho(B)\)</span> 为迭代法的<strong>渐近收敛速度</strong>。</li>
+</ul>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.2（矩阵分裂与 Jacobi、Gauss–Seidel、SOR 迭代法）</p>
+<p>设方阵 <span class="arithmatex">\(A = (a_{ij}) \in \mathbb{R}^{n\times n}\)</span> 的对角元全非零（<span class="arithmatex">\(a_{ii} \ne 0\)</span>，<span class="arithmatex">\(i=1,\dots,n\)</span>）。将其作如下标准三角分裂：</p>
+<div class="arithmatex">\[
+A = D - L - U,
+\]</div>
+<p>其中</p>
+<div class="arithmatex">\[
+D = \mathrm{diag}(a_{11}, a_{22}, \dots, a_{nn}), \quad
+L = \begin{pmatrix}
+0 &amp; &amp; &amp; \\
+-a_{21} &amp; 0 &amp; &amp; \\
+\vdots &amp; \ddots &amp; \ddots &amp; \\
+-a_{n1} &amp; \cdots &amp; -a_{n,n-1} &amp; 0
+\end{pmatrix}, \quad
+U = \begin{pmatrix}
+0 &amp; -a_{12} &amp; \cdots &amp; -a_{1n} \\
+&amp; 0 &amp; \ddots &amp; \vdots \\
+&amp; &amp; \ddots &amp; -a_{n-1,n} \\
+&amp; &amp; &amp; 0
+\end{pmatrix},
+\]</div>
+<p>即 <span class="arithmatex">\(L\)</span>、<span class="arithmatex">\(U\)</span> 分别为 <span class="arithmatex">\(-A\)</span> 的严格下三角部分与严格上三角部分。据此定义三类经典线性定常迭代法：</p>
+<ol>
+<li>
+<p><strong>Jacobi 迭代法</strong>（取 <span class="arithmatex">\(M = D\)</span>，<span class="arithmatex">\(N = L + U\)</span>）：矩阵形式为</p>
+<div class="arithmatex">\[
+D x^{(k+1)} = (L + U)x^{(k)} + b \iff x^{(k+1)} = B_J x^{(k)} + f_J,
+\]</div>
+<p>其中 <span class="arithmatex">\(B_J = D^{-1}(L+U)\)</span>，<span class="arithmatex">\(f_J = D^{-1}b\)</span>。分量形式（全用第 <span class="arithmatex">\(k\)</span> 步旧值）为</p>
+<div class="arithmatex">\[
+x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{\substack{j=1 \\ j \ne i}}^{n} a_{ij} x_j^{(k)}\right), \quad i = 1, 2, \dots, n.
+\]</div>
+</li>
+<li>
+<p><strong>Gauss–Seidel（G-S）迭代法</strong>（取 <span class="arithmatex">\(M = D - L\)</span>，<span class="arithmatex">\(N = U\)</span>）：矩阵形式为</p>
+<div class="arithmatex">\[
+(D - L) x^{(k+1)} = U x^{(k)} + b \iff x^{(k+1)} = B_{GS} x^{(k)} + f_{GS},
+\]</div>
+<p>其中 <span class="arithmatex">\(B_{GS} = (D - L)^{-1}U\)</span>，<span class="arithmatex">\(f_{GS} = (D - L)^{-1}b\)</span>。分量形式（立即使用已更新的前面新值）为</p>
+<div class="arithmatex">\[
+x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j=1}^{i-1} a_{ij} x_j^{(k+1)} - \sum_{j=i+1}^{n} a_{ij} x_j^{(k)}\right), \quad i = 1, 2, \dots, n.
+\]</div>
+</li>
+<li>
+<p><strong>逐次超松弛（SOR）迭代法</strong>：引入非零实参数 <span class="arithmatex">\(\omega \in \mathbb{R}\)</span>（称为<strong>松弛因子</strong>），先按 Gauss–Seidel 规则算出试探值 <span class="arithmatex">\(\tilde{x}_i^{(k+1)}\)</span>，再与旧值 <span class="arithmatex">\(x_i^{(k)}\)</span> 作加权组合：</p>
+<div class="arithmatex">\[
+\tilde{x}_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j=1}^{i-1} a_{ij} x_j^{(k+1)} - \sum_{j=i+1}^{n} a_{ij} x_j^{(k)}\right),
+\]</div>
+<div class="arithmatex">\[
+x_i^{(k+1)} = (1 - \omega) x_i^{(k)} + \omega \tilde{x}_i^{(k+1)} = (1 - \omega) x_i^{(k)} + \frac{\omega}{a_{ii}}\left(b_i - \sum_{j=1}^{i-1} a_{ij} x_j^{(k+1)} - \sum_{j=i+1}^{n} a_{ij} x_j^{(k)}\right), \quad i = 1, 2, \dots, n.
+\]</div>
+<p>写成矩阵形式即 <span class="arithmatex">\(D x^{(k+1)} = (1-\omega)D x^{(k)} + \omega(L x^{(k+1)} + U x^{(k)} + b)\)</span>，整理得</p>
+<div class="arithmatex">\[
+x^{(k+1)} = B_\omega x^{(k)} + f_\omega,
+\]</div>
+<p>其中 <span class="arithmatex">\(B_\omega = (D - \omega L)^{-1}[(1-\omega)D + \omega U]\)</span>，<span class="arithmatex">\(f_\omega = \omega(D - \omega L)^{-1}b\)</span>。注意：当 <span class="arithmatex">\(\omega = 1\)</span> 时 SOR 退化为 Gauss–Seidel 迭代法；<span class="arithmatex">\(0 &lt; \omega &lt; 1\)</span> 称为<strong>低松弛</strong>，<span class="arithmatex">\(\omega &gt; 1\)</span> 称为<strong>超松弛</strong>。</p>
+</li>
+</ol>
+<p>（注：上述 G-S 与 SOR 的分量公式中，右端项均对应第 <span class="arithmatex">\(i\)</span> 个方程的常数项 <span class="arithmatex">\(b_i\)</span>，绝不可误写为与求和指标混淆的 <span class="arithmatex">\(b_j\)</span>。）</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.3（二次能量泛函与 <span class="arithmatex">\(A\)</span>-共轭向量组）</p>
+<p>设 <span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span> 为实对称正定矩阵（<span class="arithmatex">\(A = A^T \succ 0\)</span>），<span class="arithmatex">\(b \in \mathbb{R}^n\)</span>。</p>
+<ol>
+<li>
+<p>定义 <span class="arithmatex">\(n\)</span> 元<strong>二次能量泛函</strong></p>
+<div class="arithmatex">\[
+\varphi(x) = \frac{1}{2} x^T A x - b^T x = \frac{1}{2}(Ax, x) - (b, x), \quad x \in \mathbb{R}^n.
+\]</div>
+</li>
+<li>
+<p>设 <span class="arithmatex">\(u, v \in \mathbb{R}^n\)</span>。若满足 <span class="arithmatex">\((Au, v) = u^T A v = 0\)</span>，则称 <span class="arithmatex">\(u\)</span> 与 <span class="arithmatex">\(v\)</span> 关于 <span class="arithmatex">\(A\)</span> <strong>共轭</strong>（或称 <strong><span class="arithmatex">\(A\)</span>-正交</strong>）。</p>
+</li>
+<li>一组非零向量 <span class="arithmatex">\(\{q^{(0)}, q^{(1)}, \dots, q^{(m)}\} \subset \mathbb{R}^n\)</span> 若对任意 <span class="arithmatex">\(i \ne j\)</span>（<span class="arithmatex">\(0 \le i, j \le m\)</span>）均满足 <span class="arithmatex">\((q^{(i)})^T A q^{(j)} = 0\)</span>，则称其为 <strong><span class="arithmatex">\(A\)</span>-共轭向量组</strong>。</li>
+</ol>
+<p>由定义直接推出，<span class="arithmatex">\(A\)</span>-共轭向量组必然线性无关：若 <span class="arithmatex">\(\sum_{j=0}^m c_j q^{(j)} = 0\)</span>，左乘 <span class="arithmatex">\((q^{(i)})^T A\)</span> 得 <span class="arithmatex">\(c_i (q^{(i)})^T A q^{(i)} = 0\)</span>；因 <span class="arithmatex">\(A \succ 0\)</span> 且 <span class="arithmatex">\(q^{(i)} \ne 0\)</span>，有 <span class="arithmatex">\((q^{(i)})^T A q^{(i)} &gt; 0\)</span>，从而 <span class="arithmatex">\(c_i = 0\)</span>。因此 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中最多有 <span class="arithmatex">\(n\)</span> 个两两 <span class="arithmatex">\(A\)</span>-共轭的非零向量。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.4（共轭梯度法，CG 算法）</p>
+<p>设 <span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span> 为实对称正定矩阵，<span class="arithmatex">\(b \in \mathbb{R}^n\)</span>。任取初始向量 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span>，计算初始残差 <span class="arithmatex">\(r^{(0)} = b - Ax^{(0)}\)</span>；若 <span class="arithmatex">\(r^{(0)} = 0\)</span> 则直接停止并输出 <span class="arithmatex">\(x^* = x^{(0)}\)</span>，否则置初始搜索方向 <span class="arithmatex">\(q^{(0)} = r^{(0)}\)</span>。对 <span class="arithmatex">\(k = 0, 1, 2, \dots\)</span> 依次执行：</p>
+<ol>
+<li>
+<p><strong>步长计算</strong>：</p>
+<div class="arithmatex">\[
+\alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(q^{(k)})^T A q^{(k)}}.
+\]</div>
+</li>
+<li>
+<p><strong>近似解与残差更新</strong>：</p>
+<div class="arithmatex">\[
+x^{(k+1)} = x^{(k)} + \alpha_k q^{(k)}, \qquad r^{(k+1)} = r^{(k)} - \alpha_k A q^{(k)}.
+\]</div>
+</li>
+<li>
+<p><strong>终止判据</strong>：若 <span class="arithmatex">\(r^{(k+1)} = 0\)</span>，停止迭代并输出 <span class="arithmatex">\(x^{(k+1)}\)</span>；否则进入第 4 步。</p>
+</li>
+<li>
+<p><strong>方向更新</strong>：</p>
+<div class="arithmatex">\[
+\beta_k = \frac{(r^{(k+1)})^T r^{(k+1)}}{(r^{(k)})^T r^{(k)}}, \qquad q^{(k+1)} = r^{(k+1)} + \beta_k q^{(k)}.
+\]</div>
+</li>
+</ol>
+<p>注意每步仅需一次矩阵-向量乘法 <span class="arithmatex">\(A q^{(k)}\)</span>，残差按递推公式 <span class="arithmatex">\(r^{(k+1)} = r^{(k)} - \alpha_k A q^{(k)}\)</span> 更新（在精确算术下它与定义 <span class="arithmatex">\(b - Ax^{(k+1)}\)</span> 完全相等）。实际浮点计算中通常设置容差判据 <span class="arithmatex">\(\lVert r^{(k+1)}\rVert_2 \le \varepsilon \lVert b\rVert_2\)</span> 或最大步数上限。</p>
+</div>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.1（线性定常迭代收敛充要条件与误差估计）</p>
+<p>设线性定常迭代格式为 <span class="arithmatex">\(x^{(k+1)} = B x^{(k)} + f\)</span>（<span class="arithmatex">\(B \in \mathbb{R}^{n\times n}\)</span>，<span class="arithmatex">\(f \in \mathbb{R}^n\)</span>）。</p>
+<ol>
+<li>
+<p>（收敛充要条件）该迭代格式对任意初始向量 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span> 均收敛于方程组 <span class="arithmatex">\(x = Bx + f\)</span> 的唯一解 <span class="arithmatex">\(x^*\)</span>，当且仅当</p>
+<div class="arithmatex">\[
+\rho(B) &lt; 1.
+\]</div>
+<p>此时 <span class="arithmatex">\(I - B\)</span> 非奇异，且由第五章定理 5.3 有 Neumann 级数 <span class="arithmatex">\((I - B)^{-1} = \sum_{j=0}^\infty B^j\)</span>。</p>
+</li>
+<li>
+<p>（范数充分条件与误差估计）若存在一种向量范数 <span class="arithmatex">\(\lVert\cdot\rVert\)</span> 及其从属（或与之相容的）矩阵范数（仍记作 <span class="arithmatex">\(\lVert\cdot\rVert\)</span>）满足 <span class="arithmatex">\(\lVert B\rVert &lt; 1\)</span>，则迭代法对任意 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span> 收敛于唯一解 <span class="arithmatex">\(x^*\)</span>，且对所有 <span class="arithmatex">\(k \ge 1\)</span> 成立如下误差估计：</p>
+<ul>
+<li>
+<p><strong>事前误差估计</strong>：</p>
+<div class="arithmatex">\[
+\lVert x^{(k)} - x^*\rVert \le \frac{\lVert B\rVert^k}{1 - \lVert B\rVert} \lVert x^{(1)} - x^{(0)}\rVert;
+\]</div>
+</li>
+<li>
+<p><strong>事后误差估计</strong>：</p>
+<div class="arithmatex">\[
+\lVert x^{(k)} - x^*\rVert \le \frac{\lVert B\rVert}{1 - \lVert B\rVert} \lVert x^{(k)} - x^{(k-1)}\rVert.
+\]</div>
+</li>
+</ul>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.2（Kahan 必要条件）</p>
+<p>设 <span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span> 的对角元全非零（即 <span class="arithmatex">\(D\)</span> 非奇异），<span class="arithmatex">\(\omega \in \mathbb{R}\)</span> 且 <span class="arithmatex">\(\omega \ne 0\)</span>。则 SOR 迭代矩阵 <span class="arithmatex">\(B_\omega = (D - \omega L)^{-1}[(1-\omega)D + \omega U]\)</span> 的谱半径满足</p>
+<div class="arithmatex">\[
+\rho(B_\omega) \ge \lvert \omega - 1 \rvert.
+\]</div>
+<p>因此，SOR 迭代法收敛的必要条件是</p>
+<div class="arithmatex">\[
+0 &lt; \omega &lt; 2.
+\]</div>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.3（对角占优矩阵的迭代收敛性）</p>
+<p>设 <span class="arithmatex">\(A = (a_{ij}) \in \mathbb{R}^{n\times n}\)</span> 为<strong>严格对角占优矩阵</strong>（对所有 <span class="arithmatex">\(i = 1, \dots, n\)</span> 有 <span class="arithmatex">\(\lvert a_{ii}\rvert &gt; \sum_{j\ne i}\lvert a_{ij}\rvert\)</span>）或<strong>不可约对角占优矩阵</strong>（<span class="arithmatex">\(A\)</span> 不可约，对所有 <span class="arithmatex">\(i\)</span> 有 <span class="arithmatex">\(\lvert a_{ii}\rvert \ge \sum_{j\ne i}\lvert a_{ij}\rvert\)</span>，且<strong>至少存在一行</strong>严格不等）。则：</p>
+<ol>
+<li><span class="arithmatex">\(A\)</span> 与 <span class="arithmatex">\(D\)</span> 均非奇异（从而 Jacobi、Gauss–Seidel 与 SOR 迭代矩阵均有良好定义）；</li>
+<li>Jacobi 迭代法收敛，即 <span class="arithmatex">\(\rho(B_J) &lt; 1\)</span>；</li>
+<li>对任意松弛因子 <span class="arithmatex">\(\omega \in (0, 1]\)</span>，SOR 迭代法收敛，即 <span class="arithmatex">\(\rho(B_\omega) &lt; 1\)</span>。特别地，取 <span class="arithmatex">\(\omega = 1\)</span> 可知 Gauss–Seidel 迭代法收敛（<span class="arithmatex">\(\rho(B_{GS}) &lt; 1\)</span>）。</li>
+</ol>
+<p>（注：与第五章定理 5.5 一致，不可约情形必须附加“至少有一行严格对角占优”；仅凭“不可约 + 弱对角占优”不能保证 <span class="arithmatex">\(A\)</span> 非奇异。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.4（实对称正定矩阵的迭代收敛性 / Ostrowski–Reich 定理）</p>
+<p>设 <span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span> 为实对称正定矩阵（<span class="arithmatex">\(A = A^T \succ 0\)</span>），按定义 6.2 分裂为 <span class="arithmatex">\(A = D - L - U\)</span>（此时 <span class="arithmatex">\(D \succ 0\)</span> 且 <span class="arithmatex">\(U = L^T\)</span>）。则：</p>
+<ol>
+<li>若实对称矩阵 <span class="arithmatex">\(2D - A\)</span> 也正定（即 <span class="arithmatex">\(2D - A \succ 0\)</span>），则 Jacobi 迭代法收敛（<span class="arithmatex">\(\rho(B_J) &lt; 1\)</span>）；</li>
+<li>（<strong>Ostrowski–Reich 定理</strong>）对任意 <span class="arithmatex">\(\omega \in (0, 2)\)</span>，SOR 迭代法收敛（<span class="arithmatex">\(\rho(B_\omega) &lt; 1\)</span>）；特别地，取 <span class="arithmatex">\(\omega = 1\)</span> 可知 Gauss–Seidel 迭代法必然收敛（<span class="arithmatex">\(\rho(B_{GS}) &lt; 1\)</span>）。</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.5（二次泛函极小化与线性方程组等价性）</p>
+<p>设 <span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span> 为实对称正定矩阵（<span class="arithmatex">\(A = A^T \succ 0\)</span>），<span class="arithmatex">\(b \in \mathbb{R}^n\)</span>，二次能量泛函 <span class="arithmatex">\(\varphi(x) = \frac{1}{2}x^T A x - b^T x\)</span> 如定义 6.3。则 <span class="arithmatex">\(x^* \in \mathbb{R}^n\)</span> 是线性方程组 <span class="arithmatex">\(Ax = b\)</span> 的唯一解，当且仅当 <span class="arithmatex">\(x^*\)</span> 是 <span class="arithmatex">\(\varphi(x)\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上的唯一全局极小点。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.6（共轭梯度法的核心性质与有限步终止定理）</p>
+<p>设 <span class="arithmatex">\(A \in \mathbb{R}^{n\times n}\)</span> 为实对称正定矩阵，<span class="arithmatex">\(b, x^{(0)} \in \mathbb{R}^n\)</span>。在精确算术下执行共轭梯度法（定义 6.4）。设 <span class="arithmatex">\(m \ge 0\)</span> 为满足 <span class="arithmatex">\(r^{(0)} \ne 0, r^{(1)} \ne 0, \dots, r^{(m)} \ne 0\)</span> 的任意整数，则：</p>
+<ol>
+<li>
+<p>搜索方向 <span class="arithmatex">\(q^{(0)}, \dots, q^{(m)}\)</span> 全非零（故分母 <span class="arithmatex">\((q^{(k)})^T A q^{(k)} &gt; 0\)</span> 与 <span class="arithmatex">\((r^{(k)})^T r^{(k)} &gt; 0\)</span> 始终严格为正，算法良好定义），且对 <span class="arithmatex">\(0 \le k \le m\)</span> 有</p>
+<div class="arithmatex">\[
+(r^{(k)})^T q^{(k)} = (r^{(k)})^T r^{(k)}, \qquad \alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(q^{(k)})^T A q^{(k)}} = \frac{(r^{(k)})^T q^{(k)}}{(q^{(k)})^T A q^{(k)}} &gt; 0,
+\]</div>
+<p>以及（当 <span class="arithmatex">\(r^{(k+1)} \ne 0\)</span> 时）</p>
+<div class="arithmatex">\[
+\beta_k = \frac{(r^{(k+1)})^T r^{(k+1)}}{(r^{(k)})^T r^{(k)}} = -\frac{(r^{(k+1)})^T A q^{(k)}}{(q^{(k)})^T A q^{(k)}} &gt; 0;
+\]</div>
+</li>
+<li>
+<p><strong>Krylov 子空间等价性</strong>：对所有 <span class="arithmatex">\(0 \le k \le m\)</span>，</p>
+<div class="arithmatex">\[
+\mathrm{span}\{r^{(0)}, r^{(1)}, \dots, r^{(k)}\} = \mathrm{span}\{q^{(0)}, q^{(1)}, \dots, q^{(k)}\} = \mathcal{K}_{k+1}(A, r^{(0)});
+\]</div>
+</li>
+<li>
+<p><strong>残差两两正交性</strong>：对所有 <span class="arithmatex">\(0 \le i &lt; j \le m\)</span> 有 <span class="arithmatex">\((r^{(i)})^T r^{(j)} = 0\)</span>，且 <span class="arithmatex">\((r^{(m+1)})^T r^{(i)} = 0\)</span> 对所有 <span class="arithmatex">\(0 \le i \le m\)</span> 成立；</p>
+</li>
+<li><strong>方向两两 <span class="arithmatex">\(A\)</span>-共轭性</strong>：对所有 <span class="arithmatex">\(0 \le i &lt; j \le m\)</span> 有 <span class="arithmatex">\((q^{(i)})^T A q^{(j)} = 0\)</span>;</li>
+<li><strong>子空间最优性与有限步终止</strong>：对所有 <span class="arithmatex">\(0 \le k \le m\)</span>，<span class="arithmatex">\(x^{(k+1)}\)</span> 是二次泛函 <span class="arithmatex">\(\varphi(x)\)</span>（等价地，误差能量范数 <span class="arithmatex">\(\lVert x - x^*\rVert_A\)</span>）在仿射子空间 <span class="arithmatex">\(x^{(0)} + \mathcal{K}_{k+1}(A, r^{(0)})\)</span> 上的唯一全局极小点；且共轭梯度法至多经过 <span class="arithmatex">\(n\)</span> 步迭代必产生 <span class="arithmatex">\(r^{(k)} = 0\)</span>，即在 <span class="arithmatex">\(k \le n\)</span> 步内命中精确解 <span class="arithmatex">\(x^* = A^{-1}b\)</span>。</li>
+</ol>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-61">4.1 定常迭代收敛充要条件与误差估计的证明（定理 6.1）</h3>
+<p><strong>第 1 步：刻画矩阵幂收敛 <span class="arithmatex">\(\lim_{k\to\infty} B^k = 0 \iff \rho(B) &lt; 1\)</span>。</strong></p>
+<p>由第五章定理 5.3 已知 <span class="arithmatex">\(\rho(B) &lt; 1\)</span> 与 <span class="arithmatex">\(\lim_{k\to\infty} B^k = 0\)</span> 等价（且此时 Neumann 级数 <span class="arithmatex">\(\sum_{j=0}^\infty B^j\)</span> 收敛于 <span class="arithmatex">\((I - B)^{-1}\)</span>）。为完整起见，给出 Jordan 标准形上的直接核验：在复数域 <span class="arithmatex">\(\mathbb{C}\)</span> 上存在可逆矩阵 <span class="arithmatex">\(P \in \mathbb{C}^{n\times n}\)</span> 使 <span class="arithmatex">\(B = PJP^{-1}\)</span>，其中 <span class="arithmatex">\(J = \mathrm{diag}(J_{n_1}(\lambda_1), \dots, J_{n_s}(\lambda_s))\)</span> 为 Jordan 块分块对角阵，每个 Jordan 块满足 <span class="arithmatex">\(J_m(\lambda) = \lambda I_m + S_m\)</span>（<span class="arithmatex">\(S_m\)</span> 为仅在第一条超对角线上全为 <span class="arithmatex">\(1\)</span> 的幂零矩阵，<span class="arithmatex">\(S_m^m = 0\)</span>）。因为 <span class="arithmatex">\(I_m\)</span> 与 <span class="arithmatex">\(S_m\)</span> 可交换，对 <span class="arithmatex">\(k \ge m - 1\)</span> 有</p>
+<div class="arithmatex">\[
+J_m(\lambda)^k = \sum_{j=0}^{m-1} \binom{k}{j} \lambda^{k-j} S_m^j.
+\]</div>
+<ul>
+<li>若 <span class="arithmatex">\(\rho(B) &lt; 1\)</span>，则每个特征值满足 <span class="arithmatex">\(\lvert\lambda\rvert &lt; 1\)</span>。若 <span class="arithmatex">\(\lambda = 0\)</span>，当 <span class="arithmatex">\(k \ge m\)</span> 时 <span class="arithmatex">\(J_m(0)^k = 0\)</span>；若 <span class="arithmatex">\(0 &lt; \lvert\lambda\rvert &lt; 1\)</span>，对每个固定 <span class="arithmatex">\(j \in \{0, \dots, m-1\}\)</span>，由 <span class="arithmatex">\(\binom{k}{j} \le \frac{k^j}{j!}\)</span> 与指数衰减快于多项式增长可知 <span class="arithmatex">\(\lim_{k\to\infty} \binom{k}{j}\lvert\lambda\rvert^{k-j} = 0\)</span>。故每个 <span class="arithmatex">\(J_m(\lambda)^k \to 0\)</span>，从而 <span class="arithmatex">\(B^k = PJ^kP^{-1} \to 0\)</span>。</li>
+<li>若 <span class="arithmatex">\(\rho(B) \ge 1\)</span>，则存在某个特征值 <span class="arithmatex">\(\lambda\)</span> 满足 <span class="arithmatex">\(\lvert\lambda\rvert \ge 1\)</span>，其对应 Jordan 块的对角元为 <span class="arithmatex">\(\lambda^k\)</span>，满足 <span class="arithmatex">\(\lvert\lambda^k\rvert = \lvert\lambda\rvert^k \ge 1\)</span>，故 <span class="arithmatex">\(J^k\)</span> 不趋于 <span class="arithmatex">\(0\)</span>，从而 <span class="arithmatex">\(B^k = PJ^kP^{-1}\)</span> 也不趋于 <span class="arithmatex">\(0\)</span>。</li>
+</ul>
+<p><strong>第 2 步：证明收敛的充分性与必要性。</strong></p>
+<ul>
+<li>
+<p><strong>充分性</strong>：设 <span class="arithmatex">\(\rho(B) &lt; 1\)</span>。由第 1 步有 <span class="arithmatex">\(B^k \to 0\)</span>，且由第五章定理 5.3 知 <span class="arithmatex">\(I - B\)</span> 非奇异，故方程组 <span class="arithmatex">\(x = Bx + f\)</span> 存在唯一解 <span class="arithmatex">\(x^* = (I - B)^{-1}f\)</span>。将 <span class="arithmatex">\(x^{(k+1)} = Bx^{(k)} + f\)</span> 与 <span class="arithmatex">\(x^* = Bx^* + f\)</span> 相减得误差递推</p>
+<div class="arithmatex">\[
+e^{(k+1)} = x^{(k+1)} - x^* = B(x^{(k)} - x^*) = B e^{(k)},
+\]</div>
+<p>归纳即得 <span class="arithmatex">\(e^{(k)} = B^k e^{(0)}\)</span>（<span class="arithmatex">\(k = 0, 1, 2, \dots\)</span>）。取任意相容矩阵范数与向量范数，有 <span class="arithmatex">\(\lVert e^{(k)}\rVert \le \lVert B^k\rVert \lVert e^{(0)}\rVert \to 0\)</span>（<span class="arithmatex">\(k \to \infty\)</span>），故对任意 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span> 均有 <span class="arithmatex">\(x^{(k)} \to x^*\)</span>。</p>
+</li>
+<li>
+<p><strong>必要性</strong>：设对任意 <span class="arithmatex">\(x^{(0)} \in \mathbb{R}^n\)</span>，迭代序列均收敛于 <span class="arithmatex">\(x = Bx + f\)</span> 的唯一解 <span class="arithmatex">\(x^*\)</span>。则对任意 <span class="arithmatex">\(e^{(0)} \in \mathbb{R}^n\)</span>，取初值 <span class="arithmatex">\(x^{(0)} = x^* + e^{(0)}\)</span> 可得 <span class="arithmatex">\(\lim_{k\to\infty} B^k e^{(0)} = \lim_{k\to\infty}(x^{(k)} - x^*) = 0\)</span>。依次令 <span class="arithmatex">\(e^{(0)}\)</span> 取标准基向量 <span class="arithmatex">\(e_1, \dots, e_n\)</span>，即知矩阵 <span class="arithmatex">\(B^k\)</span> 的每一列均趋于 <span class="arithmatex">\(0\)</span>，从而 <span class="arithmatex">\(\lim_{k\to\infty} B^k = 0\)</span>。由第 1 步即得 <span class="arithmatex">\(\rho(B) &lt; 1\)</span>。</p>
+</li>
+</ul>
+<p><strong>第 3 步：证明范数充分条件与事前/事后误差估计。</strong></p>
+<p>设存在相容范数满足 <span class="arithmatex">\(q := \lVert B\rVert &lt; 1\)</span>。首先，对 <span class="arithmatex">\(B\)</span> 的任意特征值 <span class="arithmatex">\(\lambda \in \mathbb{C}\)</span> 及对应非零特征向量 <span class="arithmatex">\(v \in \mathbb{C}^n\)</span>，由相容性（扩至复向量空间）有 <span class="arithmatex">\(\lvert\lambda\rvert\lVert v\rVert = \lVert Bv\rVert \le \lVert B\rVert\lVert v\rVert\)</span>，消去 <span class="arithmatex">\(\lVert v\rVert &gt; 0\)</span> 得 <span class="arithmatex">\(\lvert\lambda\rvert \le \lVert B\rVert\)</span>，故 <span class="arithmatex">\(\rho(B) \le \lVert B\rVert &lt; 1\)</span>。由已证的充分性，迭代对任意 <span class="arithmatex">\(x^{(0)}\)</span> 收敛于唯一解 <span class="arithmatex">\(x^*\)</span>。</p>
+<p>其次，观察相邻两步迭代差满足</p>
+<div class="arithmatex">\[
+x^{(j+1)} - x^{(j)} = (Bx^{(j)} + f) - (Bx^{(j-1)} + f) = B(x^{(j)} - x^{(j-1)}), \quad j \ge 1.
+\]</div>
+<p>归纳可得：对所有 <span class="arithmatex">\(m \ge 0\)</span> 与 <span class="arithmatex">\(k \ge 1\)</span>，有</p>
+<div class="arithmatex">\[
+\lVert x^{(k+m+1)} - x^{(k+m)}\rVert \le \lVert B\rVert^m \lVert x^{(k+1)} - x^{(k)}\rVert \le \lVert B\rVert^{m+1} \lVert x^{(k)} - x^{(k-1)}\rVert.
+\]</div>
+<p>对任意正整数 <span class="arithmatex">\(p \ge 1\)</span>，利用伸缩求和与三角不等式：</p>
+<div class="arithmatex">\[
+\lVert x^{(k+p)} - x^{(k)}\rVert = \left\lVert \sum_{m=0}^{p-1} (x^{(k+m+1)} - x^{(k+m)})\right\rVert \le \sum_{m=0}^{p-1} \lVert B\rVert^m \lVert x^{(k+1)} - x^{(k)}\rVert.
+\]</div>
+<p>因 <span class="arithmatex">\(\lVert B\rVert &lt; 1\)</span>，几何级数满足 <span class="arithmatex">\(\sum_{m=0}^{p-1} \lVert B\rVert^m &lt; \frac{1}{1 - \lVert B\rVert}\)</span>。又 <span class="arithmatex">\(\lim_{p\to\infty} x^{(k+p)} = x^*\)</span>，由范数的连续性令 <span class="arithmatex">\(p \to \infty\)</span> 即得</p>
+<div class="arithmatex">\[
+\lVert x^* - x^{(k)}\rVert \le \frac{1}{1 - \lVert B\rVert} \lVert x^{(k+1)} - x^{(k)}\rVert.
+\]</div>
+<p>将 <span class="arithmatex">\(\lVert x^{(k+1)} - x^{(k)}\rVert \le \lVert B\rVert \lVert x^{(k)} - x^{(k-1)}\rVert\)</span> 代入右端，立刻得到<strong>事后误差估计</strong>：</p>
+<div class="arithmatex">\[
+\lVert x^{(k)} - x^*\rVert \le \frac{\lVert B\rVert}{1 - \lVert B\rVert} \lVert x^{(k)} - x^{(k-1)}\rVert.
+\]</div>
+<p>再反复利用 <span class="arithmatex">\(\lVert x^{(k+1)} - x^{(k)}\rVert \le \lVert B\rVert^k \lVert x^{(1)} - x^{(0)}\rVert\)</span> 代入同一不等式，即得<strong>事前误差估计</strong>：</p>
+<div class="arithmatex">\[
+\lVert x^{(k)} - x^*\rVert \le \frac{\lVert B\rVert^k}{1 - \lVert B\rVert} \lVert x^{(1)} - x^{(0)}\rVert. \qquad \square
+\]</div>
+<h3 id="42-kahan-62">4.2 Kahan 必要条件的证明（定理 6.2）</h3>
+<p>由于 <span class="arithmatex">\(D\)</span> 非奇异（所有对角元 <span class="arithmatex">\(a_{ii} \ne 0\)</span>），矩阵 <span class="arithmatex">\(D - \omega L\)</span> 为下三角矩阵且其对角元恰为 <span class="arithmatex">\(a_{11}, \dots, a_{nn}\)</span>，故</p>
+<div class="arithmatex">\[
+\det(D - \omega L) = \det(D) = \prod_{i=1}^n a_{ii} \ne 0.
+\]</div>
+<p>另一方面，矩阵 <span class="arithmatex">\((1 - \omega)D + \omega U\)</span> 为上三角矩阵且其对角元恰为 <span class="arithmatex">\((1-\omega)a_{11}, \dots, (1-\omega)a_{nn}\)</span>，故</p>
+<div class="arithmatex">\[
+\det\bigl[(1 - \omega)D + \omega U\bigr] = \prod_{i=1}^n (1 - \omega)a_{ii} = (1 - \omega)^n \det(D).
+\]</div>
+<p>由行列式的乘法性质，SOR 迭代矩阵 <span class="arithmatex">\(B_\omega = (D - \omega L)^{-1}[(1 - \omega)D + \omega U]\)</span> 的行列式为</p>
+<div class="arithmatex">\[
+\det(B_\omega) = \frac{\det\bigl[(1 - \omega)D + \omega U\bigr]}{\det(D - \omega L)} = \frac{(1 - \omega)^n \det(D)}{\det(D)} = (1 - \omega)^n.
+\]</div>
+<p>设 <span class="arithmatex">\(\lambda_1, \lambda_2, \dots, \lambda_n \in \mathbb{C}\)</span> 为 <span class="arithmatex">\(B_\omega\)</span> 的全部特征值（按代数重数计），则 <span class="arithmatex">\(\prod_{i=1}^n \lambda_i = \det(B_\omega) = (1 - \omega)^n\)</span>。两端取模并用谱半径定义 <span class="arithmatex">\(\lvert\lambda_i\rvert \le \rho(B_\omega)\)</span> 得</p>
+<div class="arithmatex">\[
+\lvert \omega - 1 \rvert^n = \lvert 1 - \omega \rvert^n = \prod_{i=1}^n \lvert \lambda_i \rvert \le \bigl[\rho(B_\omega)\bigr]^n.
+\]</div>
+<p>两端同时开 <span class="arithmatex">\(n\)</span> 次算术根（两边均非负），即得 Kahan 不等式：</p>
+<div class="arithmatex">\[
+\rho(B_\omega) \ge \lvert \omega - 1 \rvert.
+\]</div>
+<p>若 SOR 迭代法收敛，由定理 6.1 必有 <span class="arithmatex">\(\rho(B_\omega) &lt; 1\)</span>，从而 <span class="arithmatex">\(\lvert\omega - 1\rvert \le \rho(B_\omega) &lt; 1\)</span>，即 <span class="arithmatex">\(-1 &lt; \omega - 1 &lt; 1\)</span>，解得 <span class="arithmatex">\(0 &lt; \omega &lt; 2\)</span>。（当 <span class="arithmatex">\(\omega = 0\)</span> 时，<span class="arithmatex">\(B_0 = D^{-1}D = I\)</span>，亦有 <span class="arithmatex">\(\rho(B_0) = 1\)</span>，迭代法不收敛。）<span class="arithmatex">\(\square\)</span></p>
+<h3 id="43-63">4.3 对角占优矩阵迭代收敛性的证明（定理 6.3）</h3>
+<p><strong>第 1 步：验证 <span class="arithmatex">\(A\)</span> 与 <span class="arithmatex">\(D\)</span> 非奇异，并说明复矩阵对角占优非奇异性。</strong></p>
+<p>由第五章定理 5.5 可知，严格对角占优矩阵与不可约对角占优矩阵（强调至少有一行严格不等）均为非奇异矩阵，故 <span class="arithmatex">\(A\)</span> 非奇异。下面核验所有对角元 <span class="arithmatex">\(a_{ii} \ne 0\)</span>：若存在 <span class="arithmatex">\(i\)</span> 使 <span class="arithmatex">\(a_{ii} = 0\)</span>，则在严格情形下 <span class="arithmatex">\(0 = \lvert a_{ii}\rvert &gt; \sum_{j\ne i}\lvert a_{ij}\rvert \ge 0\)</span> 矛盾；在不可约情形下 <span class="arithmatex">\(0 = \lvert a_{ii}\rvert \ge \sum_{j\ne i}\lvert a_{ij}\rvert \ge 0\)</span> 迫使 <span class="arithmatex">\(A\)</span> 的第 <span class="arithmatex">\(i\)</span> 行全为零，这与 <span class="arithmatex">\(A\)</span> 非奇异矛盾。因此 <span class="arithmatex">\(a_{ii} \ne 0\)</span>（<span class="arithmatex">\(i = 1, \dots, n\)</span>），从而对角阵 <span class="arithmatex">\(D\)</span> 及下三角阵 <span class="arithmatex">\(D - \omega L\)</span> 均非奇异。</p>
+<p>以下证明需对<strong>复矩阵</strong> <span class="arithmatex">\(M = (m_{ij}) \in \mathbb{C}^{n\times n}\)</span> 应用非奇异性判别，为此直接给出其四行完整论证：设 <span class="arithmatex">\(M \in \mathbb{C}^{n\times n}\)</span> 为严格对角占优或不可约对角占优（至少有一行严格），若 <span class="arithmatex">\(Mv = 0\)</span> 有非零解 <span class="arithmatex">\(v \in \mathbb{C}^n\)</span>，令 <span class="arithmatex">\(r = \max_{1\le i\le n}\lvert v_i\rvert &gt; 0\)</span>，<span class="arithmatex">\(S = \{i \colon \lvert v_i\rvert = r\} \ne \emptyset\)</span>。对任意 <span class="arithmatex">\(i \in S\)</span>，由 <span class="arithmatex">\(m_{ii}v_i = -\sum_{j\ne i} m_{ij}v_j\)</span> 取模得</p>
+<div class="arithmatex">\[
+\lvert m_{ii}\rvert r \le \sum_{j\ne i} \lvert m_{ij}\rvert \lvert v_j\rvert \le \sum_{j\ne i} \lvert m_{ij}\rvert r.
+\]</div>
+<p>消去 <span class="arithmatex">\(r &gt; 0\)</span> 得 <span class="arithmatex">\(\lvert m_{ii}\rvert \le \sum_{j\ne i}\lvert m_{ij}\rvert\)</span>，在严格情形下立刻矛盾。在不可约情形下，结合 <span class="arithmatex">\(\lvert m_{ii}\rvert \ge \sum_{j\ne i}\lvert m_{ij}\rvert\)</span> 可知上述两处不等号对每个 <span class="arithmatex">\(i \in S\)</span> 均须取等：第一处取等说明 <span class="arithmatex">\(S\)</span> 中不包含任何严格占优行，故 <span class="arithmatex">\(S^c = \{1,\dots,n\}\setminus S \ne \emptyset\)</span>；第二处取等化为 <span class="arithmatex">\(\sum_{j\ne i}\lvert m_{ij}\rvert(r - \lvert v_j\rvert) = 0\)</span>，由于对所有 <span class="arithmatex">\(j \in S^c\)</span> 有 <span class="arithmatex">\(r - \lvert v_j\rvert &gt; 0\)</span>，故必有 <span class="arithmatex">\(m_{ij} = 0\)</span>（<span class="arithmatex">\(\forall i \in S, j \in S^c\)</span>）。将 <span class="arithmatex">\(S^c\)</span> 的指标排在前、<span class="arithmatex">\(S\)</span> 的指标排在后，对应置换矩阵 <span class="arithmatex">\(P\)</span> 使 <span class="arithmatex">\(PMP^T\)</span> 呈分块上三角形式 <span class="arithmatex">\(\begin{pmatrix}M_{11} &amp; M_{12} \\ 0 &amp; M_{22}\end{pmatrix}\)</span>，与 <span class="arithmatex">\(M\)</span> 不可约矛盾。故 <span class="arithmatex">\(M\)</span> 必非奇异。</p>
+<p><strong>第 2 步：证明 Jacobi 迭代法收敛（<span class="arithmatex">\(\rho(B_J) &lt; 1\)</span>）。</strong></p>
+<p>用反证法。假设 <span class="arithmatex">\(B_J\)</span> 存在某个特征值 <span class="arithmatex">\(\lambda \in \mathbb{C}\)</span> 满足 <span class="arithmatex">\(\lvert\lambda\rvert \ge 1\)</span>，则 <span class="arithmatex">\(\det(\lambda I - B_J) = 0\)</span>。构造复矩阵</p>
+<div class="arithmatex">\[
+M(\lambda) = D(\lambda I - B_J) = \lambda D - L - U.
+\]</div>
+<p>因 <span class="arithmatex">\(\det D \ne 0\)</span>，有 <span class="arithmatex">\(\det M(\lambda) = \det(D)\det(\lambda I - B_J) = 0\)</span>，即 <span class="arithmatex">\(M(\lambda)\)</span> 奇异。另一方面，<span class="arithmatex">\(M(\lambda)\)</span> 的对角元为 <span class="arithmatex">\(\lambda a_{ii}\)</span>，非对角元仍为 <span class="arithmatex">\(a_{ij}\)</span>（<span class="arithmatex">\(j \ne i\)</span>）。由于 <span class="arithmatex">\(\lvert\lambda\rvert \ge 1\)</span>，对所有 <span class="arithmatex">\(i = 1, \dots, n\)</span> 有</p>
+<div class="arithmatex">\[
+\lvert \lambda a_{ii}\rvert = \lvert\lambda\rvert \lvert a_{ii}\rvert \ge \lvert a_{ii}\rvert \ge \sum_{j\ne i}\lvert a_{ij}\rvert,
+\]</div>
+<p>且凡是 <span class="arithmatex">\(A\)</span> 中严格对角占优的行，<span class="arithmatex">\(M(\lambda)\)</span> 中该行亦严格不等。此外，<span class="arithmatex">\(M(\lambda)\)</span> 与 <span class="arithmatex">\(A\)</span> 的非对角元素完全相同，故当 <span class="arithmatex">\(A\)</span> 不可约时 <span class="arithmatex">\(M(\lambda)\)</span> 也不可约。由第 1 步的复矩阵判别可知 <span class="arithmatex">\(M(\lambda)\)</span> 非奇异，矛盾！故 <span class="arithmatex">\(B_J\)</span> 的所有特征值均满足 <span class="arithmatex">\(\lvert\lambda\rvert &lt; 1\)</span>，即 <span class="arithmatex">\(\rho(B_J) &lt; 1\)</span>。</p>
+<p><strong>第 3 步：证明对任意 <span class="arithmatex">\(\omega \in (0, 1]\)</span>，SOR 迭代法收敛（<span class="arithmatex">\(\rho(B_\omega) &lt; 1\)</span>）。</strong></p>
+<p>仍用反证法。假设存在 <span class="arithmatex">\(\lambda \in \mathbb{C}\)</span> 为 <span class="arithmatex">\(B_\omega\)</span> 的特征值且 <span class="arithmatex">\(\lvert\lambda\rvert \ge 1\)</span>。构造复矩阵</p>
+<div class="arithmatex">\[
+M_\omega(\lambda) = \frac{1}{\omega}(D - \omega L)(\lambda I - B_\omega) = \frac{1}{\omega}\Bigl[\lambda(D - \omega L) - (1 - \omega)D - \omega U\Bigr] = \frac{\lambda + \omega - 1}{\omega} D - \lambda L - U.
+\]</div>
+<p>因 <span class="arithmatex">\(\omega &gt; 0\)</span> 且 <span class="arithmatex">\(\det(D - \omega L) \ne 0\)</span>，<span class="arithmatex">\(\det(\lambda I - B_\omega) = 0\)</span> 推出 <span class="arithmatex">\(M_\omega(\lambda)\)</span> 奇异。</p>
+<p>观察 <span class="arithmatex">\(M_\omega(\lambda)\)</span> 的元素：对角元为 <span class="arithmatex">\(\frac{\lambda + \omega - 1}{\omega} a_{ii}\)</span>，严格下三角元（<span class="arithmatex">\(j &lt; i\)</span>）为 <span class="arithmatex">\(\lambda a_{ij}\)</span>，严格上三角元（<span class="arithmatex">\(j &gt; i\)</span>）为 <span class="arithmatex">\(a_{ij}\)</span>。因 <span class="arithmatex">\(0 &lt; \omega \le 1\)</span>，有 <span class="arithmatex">\(1 - \omega \ge 0\)</span>；又因 <span class="arithmatex">\(\lvert\lambda\rvert \ge 1\)</span>，由反向三角不等式得</p>
+<div class="arithmatex">\[
+\lvert \lambda + \omega - 1 \rvert = \lvert \lambda - (1 - \omega) \rvert \ge \lvert\lambda\rvert - (1 - \omega) = \omega\lvert\lambda\rvert + (1 - \omega)(\lvert\lambda\rvert - 1) \ge \omega\lvert\lambda\rvert.
+\]</div>
+<p>两端除以 <span class="arithmatex">\(\omega &gt; 0\)</span> 得到关键放缩 <span class="arithmatex">\(\left\lvert\frac{\lambda + \omega - 1}{\omega}\right\rvert \ge \lvert\lambda\rvert \ge 1\)</span>。于是对每一行 <span class="arithmatex">\(i = 1, \dots, n\)</span>，</p>
+<div class="arithmatex">\[
+\left\lvert\frac{\lambda + \omega - 1}{\omega} a_{ii}\right\rvert \ge \lvert\lambda\rvert \lvert a_{ii}\rvert \ge \lvert\lambda\rvert \sum_{j\ne i}\lvert a_{ij}\rvert = \sum_{j=1}^{i-1}\lvert\lambda a_{ij}\rvert + \sum_{j=i+1}^{n}\lvert\lambda\rvert\lvert a_{ij}\rvert \ge \sum_{j=1}^{i-1}\lvert\lambda a_{ij}\rvert + \sum_{j=i+1}^{n}\lvert a_{ij}\rvert.
+\]</div>
+<p>凡是 <span class="arithmatex">\(A\)</span> 中严格对角占优的行，因 <span class="arithmatex">\(\lvert\lambda\rvert \ge 1 &gt; 0\)</span>，第二个不等号严格成立，从而 <span class="arithmatex">\(M_\omega(\lambda)\)</span> 中该行严格对角占优。又由于 <span class="arithmatex">\(\lambda \ne 0\)</span>，对所有 <span class="arithmatex">\(i \ne j\)</span> 均有 <span class="arithmatex">\([M_\omega(\lambda)]_{ij} \ne 0 \iff a_{ij} \ne 0\)</span>，故当 <span class="arithmatex">\(A\)</span> 不可约时 <span class="arithmatex">\(M_\omega(\lambda)\)</span> 也不可约。由第 1 步可知 <span class="arithmatex">\(M_\omega(\lambda)\)</span> 非奇异，与前述奇异性矛盾！</p>
+<p>因此 <span class="arithmatex">\(B_\omega\)</span> 的全部特征值满足 <span class="arithmatex">\(\lvert\lambda\rvert &lt; 1\)</span>，即 <span class="arithmatex">\(\rho(B_\omega) &lt; 1\)</span>。特别地，令 <span class="arithmatex">\(\omega = 1\)</span> 得 <span class="arithmatex">\(B_1 = B_{GS}\)</span>，故 Gauss–Seidel 迭代法收敛。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="44-64">4.4 实对称正定矩阵迭代收敛性的证明（定理 6.4）</h3>
+<p>因 <span class="arithmatex">\(A = A^T \succ 0\)</span>，对每个标准基向量 <span class="arithmatex">\(e_i\)</span> 有 <span class="arithmatex">\(a_{ii} = e_i^T A e_i &gt; 0\)</span>，故对角阵 <span class="arithmatex">\(D\)</span> 实对称正定（<span class="arithmatex">\(D \succ 0\)</span>），且对称正定矩阵 <span class="arithmatex">\(D^{1/2} = \mathrm{diag}(\sqrt{a_{11}}, \dots, \sqrt{a_{nn}})\)</span> 及其逆 <span class="arithmatex">\(D^{-1/2}\)</span> 存在。又由 <span class="arithmatex">\(A^T = A\)</span> 得 <span class="arithmatex">\(U = L^T\)</span>。</p>
+<p><strong>第 1 步：证明结论 (1)（<span class="arithmatex">\(2D - A \succ 0 \implies \rho(B_J) &lt; 1\)</span>）。</strong></p>
+<p>由于 <span class="arithmatex">\(L + U = D - A\)</span>，Jacobi 迭代矩阵可写成 <span class="arithmatex">\(B_J = D^{-1}(D - A) = I - D^{-1}A\)</span>。作相似变换得</p>
+<div class="arithmatex">\[
+\widetilde{B}_J = D^{1/2} B_J D^{-1/2} = I - D^{-1/2} A D^{-1/2}.
+\]</div>
+<p>因为 <span class="arithmatex">\(A^T = A\)</span> 且 <span class="arithmatex">\(D^{-1/2}\)</span> 对称，矩阵 <span class="arithmatex">\(\widetilde{B}_J\)</span> 为实对称矩阵，故 <span class="arithmatex">\(\widetilde{B}_J\)</span>（从而与之相似的 <span class="arithmatex">\(B_J\)</span>）的特征值<strong>全为实数</strong>。设 <span class="arithmatex">\(\lambda \in \mathbb{R}\)</span> 为 <span class="arithmatex">\(\widetilde{B}_J\)</span> 的任意特征值，对应非零实特征向量为 <span class="arithmatex">\(x \in \mathbb{R}^n\)</span>（即 <span class="arithmatex">\(\widetilde{B}_J x = \lambda x\)</span>）。令 <span class="arithmatex">\(y = D^{-1/2}x \ne 0\)</span>，分别计算以下两个二次型：</p>
+<ul>
+<li>
+<p>由 <span class="arithmatex">\(A \succ 0\)</span> 得</p>
+<div class="arithmatex">\[
+(1 - \lambda) x^T x = x^T(I - \widetilde{B}_J)x = x^T D^{-1/2} A D^{-1/2} x = y^T A y &gt; 0,
+\]</div>
+<p>因 <span class="arithmatex">\(x^T x &gt; 0\)</span>，故 <span class="arithmatex">\(1 - \lambda &gt; 0\)</span>，即 <span class="arithmatex">\(\lambda &lt; 1\)</span>。
+- 由 <span class="arithmatex">\(2D - A \succ 0\)</span> 得</p>
+<div class="arithmatex">\[
+(1 + \lambda) x^T x = x^T(I + \widetilde{B}_J)x = x^T(2I - D^{-1/2} A D^{-1/2})x = y^T(2D - A)y &gt; 0,
+\]</div>
+<p>因 <span class="arithmatex">\(x^T x &gt; 0\)</span>，故 <span class="arithmatex">\(1 + \lambda &gt; 0\)</span>，即 <span class="arithmatex">\(\lambda &gt; -1\)</span>。</p>
+</li>
+</ul>
+<p>综合两式得 <span class="arithmatex">\(-1 &lt; \lambda &lt; 1\)</span>，故 <span class="arithmatex">\(\rho(B_J) &lt; 1\)</span>。</p>
+<p>（顺便指出：上述两个二次型等式同时也说明，对实对称正定矩阵 <span class="arithmatex">\(A\)</span>，Jacobi 迭代法收敛<strong>当且仅当</strong> <span class="arithmatex">\(2D - A \succ 0\)</span>。）</p>
+<p><strong>第 2 步：证明结论 (2)（Ostrowski–Reich 定理：<span class="arithmatex">\(0 &lt; \omega &lt; 2 \implies \rho(B_\omega) &lt; 1\)</span>）。</strong></p>
+<p>对任意 <span class="arithmatex">\(\omega \in (0, 2)\)</span>，将 SOR 对应的分裂写为 <span class="arithmatex">\(A = M_\omega - N_\omega\)</span>，其中</p>
+<div class="arithmatex">\[
+M_\omega = \frac{1}{\omega}D - L, \qquad N_\omega = \frac{1 - \omega}{\omega}D + U = \frac{1 - \omega}{\omega}D + L^T.
+\]</div>
+<p>直接验证 <span class="arithmatex">\(M_\omega - N_\omega = \left(\frac{1}{\omega} - \frac{1-\omega}{\omega}\right)D - L - L^T = D - L - U = A\)</span>，且 <span class="arithmatex">\(B_\omega = M_\omega^{-1}N_\omega = M_\omega^{-1}(M_\omega - A) = I - M_\omega^{-1}A\)</span>。进一步计算实对称矩阵 <span class="arithmatex">\(M_\omega + M_\omega^T - A\)</span>：</p>
+<div class="arithmatex">\[
+M_\omega + M_\omega^T - A = \left(\frac{1}{\omega}D - L\right) + \left(\frac{1}{\omega}D - L^T\right) - (D - L - L^T) = \left(\frac{2}{\omega} - 1\right)D = \frac{2 - \omega}{\omega}D.
+\]</div>
+<p>现在设 <span class="arithmatex">\(\lambda \in \mathbb{C}\)</span> 为 <span class="arithmatex">\(B_\omega\)</span> 的任意特征值，对应非零复特征向量 <span class="arithmatex">\(z \in \mathbb{C}^n\)</span> 满足 <span class="arithmatex">\(B_\omega z = \lambda z\)</span>。记</p>
+<div class="arithmatex">\[
+w = z - B_\omega z = (1 - \lambda)z.
+\]</div>
+<p>因 <span class="arithmatex">\(B_\omega = I - M_\omega^{-1}A\)</span>，故 <span class="arithmatex">\(w = M_\omega^{-1}Az\)</span>，即 <span class="arithmatex">\(Az = M_\omega w\)</span>。因 <span class="arithmatex">\(A\)</span>、<span class="arithmatex">\(M_\omega\)</span> 均为实矩阵且 <span class="arithmatex">\(A^T = A\)</span>，取共轭转置得 <span class="arithmatex">\(z^H A = w^H M_\omega^T\)</span>。</p>
+<p>利用 <span class="arithmatex">\(B_\omega z = z - w\)</span> 展开如下能量恒等式：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+z^H A z - (B_\omega z)^H A (B_\omega z)
+&amp;= z^H A z - (z - w)^H A (z - w) \\
+&amp;= z^H A w + w^H A z - w^H A w \\
+&amp;= w^H M_\omega^T w + w^H M_\omega w - w^H A w \\
+&amp;= w^H (M_\omega + M_\omega^T - A) w \\
+&amp;= \frac{2 - \omega}{\omega} w^H D w.
+\end{aligned}
+\]</div>
+<p>将 <span class="arithmatex">\(B_\omega z = \lambda z\)</span> 与 <span class="arithmatex">\(w = (1 - \lambda)z\)</span> 代入上式两端，得到</p>
+<div class="arithmatex">\[
+(1 - \lvert\lambda\rvert^2) z^H A z = \frac{2 - \omega}{\omega} \lvert 1 - \lambda\rvert^2 z^H D z.
+\]</div>
+<p>逐项核验符号：</p>
+<ol>
+<li>若 <span class="arithmatex">\(\lambda = 1\)</span>，则 <span class="arithmatex">\(w = (1 - \lambda)z = 0\)</span>，从而 <span class="arithmatex">\(Az = M_\omega w = 0\)</span>；因 <span class="arithmatex">\(A \succ 0\)</span> 非奇异，推出 <span class="arithmatex">\(z = 0\)</span>，与特征向量非零矛盾。故必有 <span class="arithmatex">\(\lambda \ne 1\)</span>，即 <span class="arithmatex">\(\lvert 1 - \lambda\rvert^2 &gt; 0\)</span>。</li>
+<li>对任意非零复向量 <span class="arithmatex">\(z = u + iv\)</span>（<span class="arithmatex">\(u, v \in \mathbb{R}^n\)</span> 不全为零）与实对称正定矩阵 <span class="arithmatex">\(S\)</span>，有 <span class="arithmatex">\(z^H S z = u^T S u + v^T S v + i(u^T S v - v^T S u) = u^T S u + v^T S v &gt; 0\)</span>（交叉虚部因 <span class="arithmatex">\(S^T = S\)</span> 而抵消）。将其分别应用于 <span class="arithmatex">\(A \succ 0\)</span> 与 <span class="arithmatex">\(D \succ 0\)</span>，得 <span class="arithmatex">\(z^H A z &gt; 0\)</span> 与 <span class="arithmatex">\(z^H D z &gt; 0\)</span>。</li>
+<li>因 <span class="arithmatex">\(0 &lt; \omega &lt; 2\)</span>，有 <span class="arithmatex">\(\frac{2 - \omega}{\omega} &gt; 0\)</span>。</li>
+</ol>
+<p>因此等式右端严格大于 <span class="arithmatex">\(0\)</span>，从而左端必有 <span class="arithmatex">\(1 - \lvert\lambda\rvert^2 &gt; 0\)</span>，即 <span class="arithmatex">\(\lvert\lambda\rvert &lt; 1\)</span>。因 <span class="arithmatex">\(\lambda\)</span> 是 <span class="arithmatex">\(B_\omega\)</span> 的任意特征值，故 <span class="arithmatex">\(\rho(B_\omega) &lt; 1\)</span>。特别地，取 <span class="arithmatex">\(\omega = 1\)</span> 可知 Gauss–Seidel 迭代法必收敛。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="45-65">4.5 二次泛函极小化等价性与最速下降法推导（定理 6.5）</h3>
+<p><strong>第 1 步：定理 6.5 的证明。</strong></p>
+<p>因为 <span class="arithmatex">\(A = A^T \succ 0\)</span> 非奇异，方程组 <span class="arithmatex">\(Ax = b\)</span> 存在唯一解 <span class="arithmatex">\(x^* = A^{-1}b\)</span>。</p>
+<ul>
+<li>
+<p><strong>（<span class="arithmatex">\(Ax^* = b \implies x^*\)</span> 是 <span class="arithmatex">\(\varphi\)</span> 的唯一全局极小点）</strong>：对任意 <span class="arithmatex">\(x \in \mathbb{R}^n\)</span>，令 <span class="arithmatex">\(h = x - x^*\)</span>。利用 <span class="arithmatex">\(A^T = A\)</span>（从而 <span class="arithmatex">\((x^*)^T A h = h^T A x^*\)</span>）与 <span class="arithmatex">\(Ax^* = b\)</span> 展开：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\varphi(x) = \varphi(x^* + h)
+&amp;= \frac{1}{2}(x^* + h)^T A (x^* + h) - b^T(x^* + h) \\
+&amp;= \frac{1}{2}(x^*)^T A x^* - b^T x^* + h^T(Ax^* - b) + \frac{1}{2} h^T A h \\
+&amp;= \varphi(x^*) + \frac{1}{2} h^T A h.
+\end{aligned}
+\]</div>
+<p>由于 <span class="arithmatex">\(A \succ 0\)</span>，对所有 <span class="arithmatex">\(h \ne 0\)</span> 均有 <span class="arithmatex">\(\frac{1}{2}h^T A h &gt; 0\)</span>，仅在 <span class="arithmatex">\(h = 0\)</span>（即 <span class="arithmatex">\(x = x^*\)</span>）时取零。故对一切 <span class="arithmatex">\(x \ne x^*\)</span> 有 <span class="arithmatex">\(\varphi(x) &gt; \varphi(x^*)\)</span>，<span class="arithmatex">\(x^*\)</span> 是 <span class="arithmatex">\(\varphi\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上的唯一全局极小点。</p>
+<p>（顺便注意到 <span class="arithmatex">\(\varphi(x) - \varphi(x^*) = \frac{1}{2}\lVert x - x^*\rVert_A^2\)</span>，这表明<strong>极小化二次泛函 <span class="arithmatex">\(\varphi(x)\)</span> 与极小化误差的能量范数 <span class="arithmatex">\(\lVert x - x^*\rVert_A\)</span> 完全等价</strong>！）</p>
+</li>
+<li>
+<p><strong>（<span class="arithmatex">\(\tilde{x}\)</span> 是 <span class="arithmatex">\(\varphi\)</span> 的全局极小点 <span class="arithmatex">\(\implies A\tilde{x} = b\)</span>）</strong>：设 <span class="arithmatex">\(\tilde{x} \in \mathbb{R}^n\)</span> 为 <span class="arithmatex">\(\varphi\)</span> 的全局极小点。对任意方向 <span class="arithmatex">\(d \in \mathbb{R}^n\)</span>，一元二次函数</p>
+<div class="arithmatex">\[
+g(t) = \varphi(\tilde{x} + td) = \varphi(\tilde{x}) + t\,d^T(A\tilde{x} - b) + \frac{1}{2}t^2\,d^T A d
+\]</div>
+<p>在 <span class="arithmatex">\(t = 0\)</span> 处取得最小值，故其一阶导数满足 <span class="arithmatex">\(g'(0) = d^T(A\tilde{x} - b) = 0\)</span>。依次取 <span class="arithmatex">\(d = e_1, \dots, e_n\)</span> 得 <span class="arithmatex">\(A\tilde{x} - b = 0\)</span>，即 <span class="arithmatex">\(A\tilde{x} = b\)</span>。由解的唯一性知 <span class="arithmatex">\(\tilde{x} = x^*\)</span>。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ul>
+<p><strong>第 2 步：精确线搜索与最速下降法（steepest descent）推导。</strong></p>
+<p>计算二次泛函的梯度：<span class="arithmatex">\(\nabla\varphi(x) = Ax - b\)</span>，故第 <span class="arithmatex">\(k\)</span> 步的负梯度方向恰为当前残差向量</p>
+<div class="arithmatex">\[
+-\nabla\varphi(x^{(k)}) = b - Ax^{(k)} = r^{(k)}.
+\]</div>
+<p>给定当前点 <span class="arithmatex">\(x^{(k)}\)</span> 及任意非零搜索方向 <span class="arithmatex">\(q^{(k)} \in \mathbb{R}^n\)</span>，沿直线 <span class="arithmatex">\(x(\alpha) = x^{(k)} + \alpha q^{(k)}\)</span> 作<strong>精确线搜索</strong>，即求 <span class="arithmatex">\(\alpha_k = \arg\min_{\alpha\in\mathbb{R}} \varphi(x^{(k)} + \alpha q^{(k)})\)</span>。展开</p>
+<div class="arithmatex">\[
+\psi(\alpha) := \varphi(x^{(k)} + \alpha q^{(k)}) = \varphi(x^{(k)}) - \alpha (r^{(k)})^T q^{(k)} + \frac{1}{2}\alpha^2 (q^{(k)})^T A q^{(k)}.
+\]</div>
+<p>因 <span class="arithmatex">\(A \succ 0\)</span> 且 <span class="arithmatex">\(q^{(k)} \ne 0\)</span>，二阶导数 <span class="arithmatex">\(\psi''(\alpha) = (q^{(k)})^T A q^{(k)} &gt; 0\)</span>，故 <span class="arithmatex">\(\psi(\alpha)\)</span> 为开口向上的严格凸二次函数，其唯一全局极小点由 <span class="arithmatex">\(\psi'(\alpha) = -(r^{(k)})^T q^{(k)} + \alpha (q^{(k)})^T A q^{(k)} = 0\)</span> 给出：</p>
+<div class="arithmatex">\[
+\alpha_k = \frac{(r^{(k)})^T q^{(k)}}{(q^{(k)})^T A q^{(k)}}.
+\]</div>
+<p>此时新残差为 <span class="arithmatex">\(r^{(k+1)} = b - A(x^{(k)} + \alpha_k q^{(k)}) = r^{(k)} - \alpha_k A q^{(k)}\)</span>，与上一搜索方向正交：</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T q^{(k)} = (r^{(k)})^T q^{(k)} - \alpha_k (q^{(k)})^T A q^{(k)} = 0.
+\]</div>
+<p>在<strong>最速下降法</strong>中，每步直接选取局部下降最快的负梯度方向 <span class="arithmatex">\(q^{(k)} = r^{(k)}\)</span>（<span class="arithmatex">\(r^{(k)} \ne 0\)</span>），得到步长公式与能量下降量：</p>
+<div class="arithmatex">\[
+\alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(r^{(k)})^T A r^{(k)}} &gt; 0, \qquad
+\varphi(x^{(k+1)}) - \varphi(x^{(k)}) = -\frac{1}{2}\frac{\bigl[(r^{(k)})^T r^{(k)}\bigr]^2}{(r^{(k)})^T A r^{(k)}} &lt; 0.
+\]</div>
+<p>由 <span class="arithmatex">\((r^{(k+1)})^T q^{(k)} = 0\)</span> 知最速下降法的<strong>相邻残差（亦即相邻搜索方向）相互正交</strong>：</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T r^{(k)} = 0.
+\]</div>
+<p>这一局部最优选择在全局上却会产生显著缺陷：当 <span class="arithmatex">\(A\)</span> 的等值面呈狭长椭球形（即条件数 <span class="arithmatex">\(\mathrm{cond}_2(A) = \lambda_{\max}(A)/\lambda_{\min}(A)\)</span> 较大）时，相邻两步不断相互垂直地来回折返，形成典型的<strong>锯齿形下降路径</strong>，收敛极为缓慢。这一现象正是引入 <span class="arithmatex">\(A\)</span>-共轭方向构造共轭梯度法的直接动机。</p>
+<h3 id="46-66">4.6 共轭梯度法核心性质与有限步终止定理的证明（定理 6.6）</h3>
+<p>对整数 <span class="arithmatex">\(k \ge 0\)</span>（满足 <span class="arithmatex">\(r^{(0)}, \dots, r^{(k)}\)</span> 全非零），用<strong>数学归纳法</strong>同时证明如下五项命题 <span class="arithmatex">\(P(k)\)</span>：</p>
+<ul>
+<li><strong>(a)</strong> <span class="arithmatex">\(q^{(0)}, q^{(1)}, \dots, q^{(k)}\)</span> 全非零；</li>
+<li><strong>(b)</strong> <span class="arithmatex">\(\mathrm{span}\{r^{(0)}, \dots, r^{(k)}\} = \mathrm{span}\{q^{(0)}, \dots, q^{(k)}\} = \mathcal{K}_{k+1}(A, r^{(0)})\)</span>；</li>
+<li><strong>(c)</strong> <span class="arithmatex">\((r^{(i)})^T r^{(j)} = 0\)</span>（<span class="arithmatex">\(\forall\, 0 \le i &lt; j \le k\)</span>）；</li>
+<li><strong>(d)</strong> <span class="arithmatex">\((q^{(i)})^T A q^{(j)} = 0\)</span>（<span class="arithmatex">\(\forall\, 0 \le i &lt; j \le k\)</span>）；</li>
+<li><strong>(e)</strong> <span class="arithmatex">\((r^{(k)})^T q^{(j)} = 0\)</span>（<span class="arithmatex">\(\forall\, 0 \le j &lt; k\)</span>），且 <span class="arithmatex">\((r^{(k)})^T q^{(k)} = (r^{(k)})^T r^{(k)}\)</span>。</li>
+</ul>
+<p><strong>基础情形 <span class="arithmatex">\(k = 0\)</span></strong>：已知 <span class="arithmatex">\(r^{(0)} \ne 0\)</span> 且 <span class="arithmatex">\(q^{(0)} = r^{(0)}\)</span>，故 <span class="arithmatex">\(q^{(0)} \ne 0\)</span>，(a) 成立；<span class="arithmatex">\(\mathrm{span}\{r^{(0)}\} = \mathrm{span}\{q^{(0)}\} = \mathcal{K}_1(A, r^{(0)})\)</span>，(b) 成立；(c)、(d) 无指标对，空真成立；(e) 中 <span class="arithmatex">\((r^{(0)})^T q^{(0)} = (r^{(0)})^T r^{(0)}\)</span> 成立。</p>
+<p><strong>归纳步</strong>：假设 <span class="arithmatex">\(P(k)\)</span> 对某个 <span class="arithmatex">\(k \ge 0\)</span> 成立（其中 <span class="arithmatex">\(r^{(0)}, \dots, r^{(k)}\)</span> 全非零）。</p>
+<ol>
+<li>
+<p><strong>验证步长 <span class="arithmatex">\(\alpha_k\)</span> 的良好定义与等价形式</strong>：由 (a) 知 <span class="arithmatex">\(q^{(k)} \ne 0\)</span>，结合 <span class="arithmatex">\(A \succ 0\)</span> 得 <span class="arithmatex">\((q^{(k)})^T A q^{(k)} &gt; 0\)</span>；由假设 <span class="arithmatex">\(r^{(k)} \ne 0\)</span> 得 <span class="arithmatex">\((r^{(k)})^T r^{(k)} &gt; 0\)</span>。故 <span class="arithmatex">\(\alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(q^{(k)})^T A q^{(k)}} &gt; 0\)</span> 良好定义；再由 (e) 知 <span class="arithmatex">\((r^{(k)})^T q^{(k)} = (r^{(k)})^T r^{(k)}\)</span>，故 <span class="arithmatex">\(\alpha_k = \frac{(r^{(k)})^T q^{(k)}}{(q^{(k)})^T A q^{(k)}}\)</span>，说明 CG 每步步长仍是沿 <span class="arithmatex">\(q^{(k)}\)</span> 的精确线搜索步长。</p>
+</li>
+<li>
+<p><strong>证明新残差 <span class="arithmatex">\(r^{(k+1)} = r^{(k)} - \alpha_k A q^{(k)}\)</span> 与旧方向及旧残差全正交</strong>：</p>
+<ul>
+<li>
+<p>对 <span class="arithmatex">\(j = k\)</span>：利用 (e) 与 <span class="arithmatex">\(\alpha_k\)</span> 定义，</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T q^{(k)} = (r^{(k)})^T q^{(k)} - \alpha_k (q^{(k)})^T A q^{(k)} = (r^{(k)})^T r^{(k)} - (r^{(k)})^T r^{(k)} = 0.
+\]</div>
+</li>
+<li>
+<p>对 <span class="arithmatex">\(0 \le j &lt; k\)</span>：利用 (e)（第一项为 <span class="arithmatex">\(0\)</span>）及 <span class="arithmatex">\(A^T = A\)</span> 与 (d)（第二项为 <span class="arithmatex">\(0\)</span>），</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T q^{(j)} = (r^{(k)})^T q^{(j)} - \alpha_k (q^{(k)})^T A q^{(j)} = 0 - \alpha_k \cdot 0 = 0.
+\]</div>
+</li>
+</ul>
+<p>因此 <span class="arithmatex">\(r^{(k+1)}\)</span> 正交于 <span class="arithmatex">\(\mathrm{span}\{q^{(0)}, \dots, q^{(k)}\}\)</span>。由归纳假设 (b)，该子空间等于 <span class="arithmatex">\(\mathrm{span}\{r^{(0)}, \dots, r^{(k)}\}\)</span>，从而</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T r^{(j)} = 0, \qquad \forall\, 0 \le j \le k.
+\]</div>
+<p>（注意此式不依赖于 <span class="arithmatex">\(r^{(k+1)}\)</span> 是否为零，因此即使下一步命中 <span class="arithmatex">\(r^{(k+1)} = 0\)</span> 该正交式依然成立！）</p>
+</li>
+<li>
+<p><strong>在 <span class="arithmatex">\(r^{(k+1)} \ne 0\)</span> 的情形下验证 <span class="arithmatex">\(P(k+1)\)</span></strong>：此时 <span class="arithmatex">\(\beta_k = \frac{(r^{(k+1)})^T r^{(k+1)}}{(r^{(k)})^T r^{(k)}} &gt; 0\)</span>，且 <span class="arithmatex">\(q^{(k+1)} = r^{(k+1)} + \beta_k q^{(k)}\)</span>。</p>
+<ul>
+<li><strong>证明 (c) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：由第 2 步与 (c) 对 <span class="arithmatex">\(k\)</span> 的假设直接得到。</li>
+<li>
+<p><strong>证明 (e) 与 (a) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：对 <span class="arithmatex">\(0 \le j \le k\)</span>，第 2 步已证 <span class="arithmatex">\((r^{(k+1)})^T q^{(j)} = 0\)</span>。再计算</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T q^{(k+1)} = (r^{(k+1)})^T (r^{(k+1)} + \beta_k q^{(k)}) = (r^{(k+1)})^T r^{(k+1)} + \beta_k \cdot 0 = (r^{(k+1)})^T r^{(k+1)} &gt; 0.
+\]</div>
+<p>这既证明了 (e) 对 <span class="arithmatex">\(k+1\)</span> 成立，也因内积严格为正而推出 <span class="arithmatex">\(q^{(k+1)} \ne 0\)</span>，即 (a) 对 <span class="arithmatex">\(k+1\)</span> 成立。
+    - <strong>证明 (b) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：由 (b) 对 <span class="arithmatex">\(k\)</span> 的假设，<span class="arithmatex">\(r^{(k)}, q^{(k)} \in \mathcal{K}_{k+1}(A, r^{(0)})\)</span>，故 <span class="arithmatex">\(Aq^{(k)} \in \mathcal{K}_{k+2}(A, r^{(0)})\)</span>，从而 <span class="arithmatex">\(r^{(k+1)} = r^{(k)} - \alpha_k A q^{(k)} \in \mathcal{K}_{k+2}(A, r^{(0)})\)</span>。结合 <span class="arithmatex">\(\mathrm{span}\{r^{(0)}, \dots, r^{(k)}\} = \mathcal{K}_{k+1}(A, r^{(0)}) \subseteq \mathcal{K}_{k+2}(A, r^{(0)})\)</span>，得包含关系</p>
+<div class="arithmatex">\[
+\mathrm{span}\{r^{(0)}, \dots, r^{(k+1)}\} \subseteq \mathcal{K}_{k+2}(A, r^{(0)}).
+\]</div>
+<p>另一方面，由已证的 (c)，<span class="arithmatex">\(\{r^{(0)}, \dots, r^{(k+1)}\}\)</span> 是 <span class="arithmatex">\(k+2\)</span> 个两两正交的非零向量，故线性无关，维数为 <span class="arithmatex">\(k+2\)</span>；而 <span class="arithmatex">\(\mathcal{K}_{k+2}(A, r^{(0)})\)</span> 由 <span class="arithmatex">\(k+2\)</span> 个向量张成，维数至多为 <span class="arithmatex">\(k+2\)</span>。因此两空间维数必同为 <span class="arithmatex">\(k+2\)</span> 且相等：<span class="arithmatex">\(\mathrm{span}\{r^{(0)}, \dots, r^{(k+1)}\} = \mathcal{K}_{k+2}(A, r^{(0)})\)</span>。再由 <span class="arithmatex">\(q^{(k+1)} = r^{(k+1)} + \beta_k q^{(k)}\)</span> 与 <span class="arithmatex">\(r^{(k+1)} = q^{(k+1)} - \beta_k q^{(k)}\)</span>（且 <span class="arithmatex">\(q^{(k)} \in \mathrm{span}\{q^{(0)}, \dots, q^{(k)}\} = \mathrm{span}\{r^{(0)}, \dots, r^{(k)}\}\)</span>），立刻得 <span class="arithmatex">\(\mathrm{span}\{q^{(0)}, \dots, q^{(k+1)}\} = \mathrm{span}\{r^{(0)}, \dots, r^{(k+1)}\} = \mathcal{K}_{k+2}(A, r^{(0)})\)</span>。
+    - <strong>证明 (d) 对 <span class="arithmatex">\(k+1\)</span> 成立与 <span class="arithmatex">\(\beta_k\)</span> 的等价公式</strong>：因 <span class="arithmatex">\(A\)</span> 对称，只需验证 <span class="arithmatex">\((q^{(k+1)})^T A q^{(j)} = 0\)</span>（<span class="arithmatex">\(0 \le j \le k\)</span>）。由 <span class="arithmatex">\(r^{(j+1)} = r^{(j)} - \alpha_j A q^{(j)}\)</span> 且 <span class="arithmatex">\(\alpha_j &gt; 0\)</span>（<span class="arithmatex">\(0 \le j \le k\)</span>），有</p>
+<div class="arithmatex">\[
+A q^{(j)} = \frac{1}{\alpha_j}(r^{(j)} - r^{(j+1)}).
+\]</div>
+<ul>
+<li>
+<p>当 <span class="arithmatex">\(0 \le j &lt; k\)</span> 时，<span class="arithmatex">\(j &lt; j + 1 \le k\)</span>，由已证的 (c) 有 <span class="arithmatex">\((r^{(k+1)})^T r^{(j)} = (r^{(k+1)})^T r^{(j+1)} = 0\)</span>；再结合 (d) 对 <span class="arithmatex">\(k\)</span> 的假设 <span class="arithmatex">\((q^{(k)})^T A q^{(j)} = 0\)</span>，得</p>
+<div class="arithmatex">\[
+(q^{(k+1)})^T A q^{(j)} = (r^{(k+1)})^T A q^{(j)} + \beta_k (q^{(k)})^T A q^{(j)} = \frac{1}{\alpha_j}\bigl[(r^{(k+1)})^T r^{(j)} - (r^{(k+1)})^T r^{(j+1)}\bigr] + 0 = 0.
+\]</div>
+</li>
+<li>
+<p>当 <span class="arithmatex">\(j = k\)</span> 时，利用 <span class="arithmatex">\((r^{(k+1)})^T r^{(k)} = 0\)</span> 得</p>
+<div class="arithmatex">\[
+(r^{(k+1)})^T A q^{(k)} = \frac{1}{\alpha_k}\bigl[(r^{(k+1)})^T r^{(k)} - (r^{(k+1)})^T r^{(k+1)}\bigr] = -\frac{(r^{(k+1)})^T r^{(k+1)}}{\alpha_k} = -\frac{(r^{(k+1)})^T r^{(k+1)}}{(r^{(k)})^T r^{(k)}} (q^{(k)})^T A q^{(k)}.
+\]</div>
+<p>因此，</p>
+<div class="arithmatex">\[
+(q^{(k+1)})^T A q^{(k)} = (r^{(k+1)})^T A q^{(k)} + \beta_k (q^{(k)})^T A q^{(k)} = (-\beta_k + \beta_k)(q^{(k)})^T A q^{(k)} = 0,
+\]</div>
+<p>且该式同时给出等价表达式 <span class="arithmatex">\(\beta_k = -\frac{(r^{(k+1)})^T A q^{(k)}}{(q^{(k)})^T A q^{(k)}}\)</span>。</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<p>至此归纳闭合，结论 1–4 全部得证。</p>
+<p><strong>最后证明结论 5（子空间最优性与有限步终止）</strong>：</p>
+<ul>
+<li>
+<p><strong>子空间最优性</strong>：由 <span class="arithmatex">\(x^{(k+1)} = x^{(0)} + \sum_{j=0}^k \alpha_j q^{(j)}\)</span> 与 (b) 可知 <span class="arithmatex">\(x^{(k+1)} \in x^{(0)} + \mathcal{K}_{k+1}(A, r^{(0)})\)</span>。对任意非零向量 <span class="arithmatex">\(v \in \mathcal{K}_{k+1}(A, r^{(0)}) = \mathrm{span}\{q^{(0)}, \dots, q^{(k)}\}\)</span>，第 2 步已证 <span class="arithmatex">\(r^{(k+1)}\)</span> 正交于所有 <span class="arithmatex">\(q^{(0)}, \dots, q^{(k)}\)</span>，故 <span class="arithmatex">\(v^T(Ax^{(k+1)} - b) = -v^T r^{(k+1)} = 0\)</span>。于是</p>
+<div class="arithmatex">\[
+\varphi(x^{(k+1)} + v) = \varphi(x^{(k+1)}) + v^T(Ax^{(k+1)} - b) + \frac{1}{2}v^T A v = \varphi(x^{(k+1)}) + \frac{1}{2}v^T A v &gt; \varphi(x^{(k+1)}).
+\]</div>
+<p>由于 <span class="arithmatex">\(\varphi(x) - \varphi(x^*) = \frac{1}{2}\lVert x - x^*\rVert_A^2\)</span>，<span class="arithmatex">\(x^{(k+1)}\)</span> 亦是 <span class="arithmatex">\(\lVert x - x^*\rVert_A\)</span> 在 <span class="arithmatex">\(x^{(0)} + \mathcal{K}_{k+1}(A, r^{(0)})\)</span> 上的唯一全局极小点。
+- <strong>有限步终止</strong>：若 <span class="arithmatex">\(r^{(0)} = 0\)</span>，则 <span class="arithmatex">\(0\)</span> 步终止。若前 <span class="arithmatex">\(n\)</span> 个残差 <span class="arithmatex">\(r^{(0)}, r^{(1)}, \dots, r^{(n-1)}\)</span> 全非零，则由结论 3 它们是 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中 <span class="arithmatex">\(n\)</span> 个两两正交的非零向量，从而线性无关并构成 <span class="arithmatex">\(\mathbb{R}^n\)</span> 的一组基。再由归纳步中的第 2 步（<span class="arithmatex">\(k = n - 1\)</span>），<span class="arithmatex">\(r^{(n)}\)</span> 与 <span class="arithmatex">\(r^{(0)}, \dots, r^{(n-1)}\)</span> 全部正交，故 <span class="arithmatex">\(r^{(n)}\)</span> 正交于 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中一切向量，特别地 <span class="arithmatex">\(\lVert r^{(n)}\rVert_2^2 = (r^{(n)})^T r^{(n)} = 0\)</span>，即 <span class="arithmatex">\(r^{(n)} = 0\)</span>，于是 <span class="arithmatex">\(Ax^{(n)} = b\)</span>，即 <span class="arithmatex">\(x^{(n)} = x^*\)</span>。因此 CG 在精确算术下至多 <span class="arithmatex">\(n\)</span> 步必终止于精确解。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ul>
+<h3 id="47-jacobi-gaussseidel">4.7 一般情形 Jacobi 与 Gauss–Seidel 收敛互不蕴含的反例</h3>
+<p>对一般非奇异矩阵（既不对角占优，也不对称正定），<strong>Jacobi 迭代法与 Gauss–Seidel 迭代法的收敛性互不蕴含</strong>，以下两个 <span class="arithmatex">\(3 \times 3\)</span> 矩阵分别给出严格验证。</p>
+<p><strong>反例 1（Jacobi 收敛，而 Gauss–Seidel 发散）</strong>：考察矩阵</p>
+<div class="arithmatex">\[
+A_1 = \begin{pmatrix}
+1 &amp; -2 &amp; 2 \\
+-1 &amp; 1 &amp; -1 \\
+-2 &amp; -2 &amp; 1
+\end{pmatrix}.
+\]</div>
+<p>其分裂为 <span class="arithmatex">\(D = I_3\)</span>，<span class="arithmatex">\(L = \begin{pmatrix}0&amp;0&amp;0\\1&amp;0&amp;0\\2&amp;2&amp;0\end{pmatrix}\)</span>，<span class="arithmatex">\(U = \begin{pmatrix}0&amp;2&amp;-2\\0&amp;0&amp;1\\0&amp;0&amp;0\end{pmatrix}\)</span>（核验 <span class="arithmatex">\(D - L - U = A_1\)</span>，且 <span class="arithmatex">\(\det A_1 = 1 \ne 0\)</span>）。</p>
+<ul>
+<li>
+<p><strong>Jacobi 迭代矩阵</strong>：</p>
+<div class="arithmatex">\[
+B_J = D^{-1}(L + U) = \begin{pmatrix}
+0 &amp; 2 &amp; -2 \\
+1 &amp; 0 &amp; 1 \\
+2 &amp; 2 &amp; 0
+\end{pmatrix}.
+\]</div>
+<p>直接展开其特征多项式：</p>
+<div class="arithmatex">\[
+\det(\lambda I - B_J) = \det\begin{pmatrix}
+\lambda &amp; -2 &amp; 2 \\
+-1 &amp; \lambda &amp; -1 \\
+-2 &amp; -2 &amp; \lambda
+\end{pmatrix}
+= \lambda(\lambda^2 - 2) + 2(-\lambda - 2) + 2(2 + 2\lambda) = \lambda^3.
+\]</div>
+<p>故 <span class="arithmatex">\(B_J\)</span> 的特征值全为 <span class="arithmatex">\(0\)</span>（三重），谱半径 <span class="arithmatex">\(\rho(B_J) = 0 &lt; 1\)</span>（事实上 <span class="arithmatex">\(B_J^3 = 0\)</span>，任意初值 3 步即命中精确解），<strong>Jacobi 迭代法收敛</strong>。</p>
+</li>
+<li>
+<p><strong>Gauss–Seidel 迭代矩阵</strong>：先求下三角阵 <span class="arithmatex">\(D - L = \begin{pmatrix}1&amp;0&amp;0\\-1&amp;1&amp;0\\-2&amp;-2&amp;1\end{pmatrix}\)</span> 的逆（逐行前代校验）：</p>
+<div class="arithmatex">\[
+(D - L)^{-1} = \begin{pmatrix}
+1 &amp; 0 &amp; 0 \\
+1 &amp; 1 &amp; 0 \\
+4 &amp; 2 &amp; 1
+\end{pmatrix}.
+\]</div>
+<p>核验乘积：<span class="arithmatex">\((D-L)(D-L)^{-1}\)</span> 第 3 行为 <span class="arithmatex">\((-2, -2, 1)\begin{pmatrix}1&amp;0&amp;0\\1&amp;1&amp;0\\4&amp;2&amp;1\end{pmatrix} = (0, 0, 1)\)</span>，其余行同样为单位阵行。于是</p>
+<div class="arithmatex">\[
+B_{GS} = (D - L)^{-1} U = \begin{pmatrix}
+1 &amp; 0 &amp; 0 \\
+1 &amp; 1 &amp; 0 \\
+4 &amp; 2 &amp; 1
+\end{pmatrix}\begin{pmatrix}
+0 &amp; 2 &amp; -2 \\
+0 &amp; 0 &amp; 1 \\
+0 &amp; 0 &amp; 0
+\end{pmatrix} = \begin{pmatrix}
+0 &amp; 2 &amp; -2 \\
+0 &amp; 2 &amp; -1 \\
+0 &amp; 8 &amp; -6
+\end{pmatrix}.
+\]</div>
+<p>展开其特征多项式：</p>
+<div class="arithmatex">\[
+\det(\lambda I - B_{GS}) = \lambda\det\begin{pmatrix}\lambda - 2 &amp; 1 \\ -8 &amp; \lambda + 6\end{pmatrix} = \lambda\bigl(\lambda^2 + 4\lambda - 12 + 8\bigr) = \lambda(\lambda^2 + 4\lambda - 4).
+\]</div>
+<p>解得特征值为 <span class="arithmatex">\(\lambda_1 = 0\)</span>，<span class="arithmatex">\(\lambda_{2,3} = -2 \pm 2\sqrt{2}\)</span>。因此</p>
+<div class="arithmatex">\[
+\rho(B_{GS}) = \lvert -2 - 2\sqrt{2}\rvert = 2 + 2\sqrt{2} \approx 4.8284 &gt; 1,
+\]</div>
+<p>故 <strong>Gauss–Seidel 迭代法发散</strong>。</p>
+</li>
+</ul>
+<p><strong>反例 2（Gauss–Seidel 收敛，而 Jacobi 发散）</strong>：考察矩阵</p>
+<div class="arithmatex">\[
+A_2 = \begin{pmatrix}
+2 &amp; -1 &amp; 1 \\
+2 &amp; 2 &amp; 2 \\
+-1 &amp; -1 &amp; 2
+\end{pmatrix}.
+\]</div>
+<p>其分裂为 <span class="arithmatex">\(D = 2I_3\)</span>，<span class="arithmatex">\(L = \begin{pmatrix}0&amp;0&amp;0\\-2&amp;0&amp;0\\1&amp;1&amp;0\end{pmatrix}\)</span>，<span class="arithmatex">\(U = \begin{pmatrix}0&amp;1&amp;-1\\0&amp;0&amp;-2\\0&amp;0&amp;0\end{pmatrix}\)</span>（核验 <span class="arithmatex">\(D - L - U = A_2\)</span>，且 <span class="arithmatex">\(\det A_2 = 18 \ne 0\)</span>）。</p>
+<ul>
+<li>
+<p><strong>Jacobi 迭代矩阵</strong>：</p>
+<div class="arithmatex">\[
+B_J = D^{-1}(L + U) = \begin{pmatrix}
+0 &amp; \frac{1}{2} &amp; -\frac{1}{2} \\
+-1 &amp; 0 &amp; -1 \\
+\frac{1}{2} &amp; \frac{1}{2} &amp; 0
+\end{pmatrix}.
+\]</div>
+<p>展开特征多项式：</p>
+<div class="arithmatex">\[
+\det(\lambda I - B_J) = \det\begin{pmatrix}
+\lambda &amp; -\frac{1}{2} &amp; \frac{1}{2} \\
+1 &amp; \lambda &amp; 1 \\
+-\frac{1}{2} &amp; -\frac{1}{2} &amp; \lambda
+\end{pmatrix}
+= \lambda\left(\lambda^2 + \frac{1}{2}\right) + \frac{1}{2}\left(\lambda + \frac{1}{2}\right) + \frac{1}{2}\left(-\frac{1}{2} + \frac{1}{2}\lambda\right) = \lambda\left(\lambda^2 + \frac{5}{4}\right).
+\]</div>
+<p>其特征值为 <span class="arithmatex">\(\lambda_1 = 0\)</span>，<span class="arithmatex">\(\lambda_{2,3} = \pm \frac{\sqrt{5}}{2}i\)</span>，谱半径 <span class="arithmatex">\(\rho(B_J) = \frac{\sqrt{5}}{2} \approx 1.1180 &gt; 1\)</span>，故 <strong>Jacobi 迭代法发散</strong>。</p>
+</li>
+<li>
+<p><strong>Gauss–Seidel 迭代矩阵</strong>：计算 <span class="arithmatex">\((D - L)^{-1} = \begin{pmatrix}2&amp;0&amp;0\\2&amp;2&amp;0\\-1&amp;-1&amp;2\end{pmatrix}^{-1} = \begin{pmatrix}\frac{1}{2}&amp;0&amp;0\\-\frac{1}{2}&amp;\frac{1}{2}&amp;0\\0&amp;\frac{1}{4}&amp;\frac{1}{2}\end{pmatrix}\)</span>（核验第 3 行：<span class="arithmatex">\((-1,-1,2)\cdot\text{各列} = (0,0,1)\)</span>），从而</p>
+<div class="arithmatex">\[
+B_{GS} = (D - L)^{-1}U = \begin{pmatrix}
+\frac{1}{2} &amp; 0 &amp; 0 \\
+-\frac{1}{2} &amp; \frac{1}{2} &amp; 0 \\
+0 &amp; \frac{1}{4} &amp; \frac{1}{2}
+\end{pmatrix}\begin{pmatrix}
+0 &amp; 1 &amp; -1 \\
+0 &amp; 0 &amp; -2 \\
+0 &amp; 0 &amp; 0
+\end{pmatrix} = \begin{pmatrix}
+0 &amp; \frac{1}{2} &amp; -\frac{1}{2} \\
+0 &amp; -\frac{1}{2} &amp; -\frac{1}{2} \\
+0 &amp; 0 &amp; -\frac{1}{2}
+\end{pmatrix}.
+\]</div>
+<p>这是一个上三角矩阵，其对角元即全部特征值：<span class="arithmatex">\(0, -\frac{1}{2}, -\frac{1}{2}\)</span>。故 <span class="arithmatex">\(\rho(B_{GS}) = \frac{1}{2} &lt; 1\)</span>，<strong>Gauss–Seidel 迭代法收敛</strong>。</p>
+</li>
+</ul>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 6.1 · （对角占优方程组的 Gauss–Seidel 迭代矩阵与收敛性分析）</p>
+<p><strong>题目</strong></p>
+<p>考虑线性方程组</p>
+<div class="arithmatex">\[
+\begin{cases}
+5x_1 - x_2 + x_3 = 10,\\
+x_1 - 10x_2 - 2x_3 = -10,\\
+-x_1 + 2x_2 + 10x_3 = 10.
+\end{cases}
+\]</div>
+<ol>
+<li>验证系数矩阵 <span class="arithmatex">\(A\)</span> 为严格对角占优矩阵，并求出精确的 Jacobi 迭代矩阵 <span class="arithmatex">\(B_J\)</span> 与 Gauss–Seidel 迭代矩阵 <span class="arithmatex">\(B_{GS} = (D - L)^{-1}U\)</span>（全部化为最简分数）；</li>
+<li>结合定理 6.3 与矩阵无穷范数 <span class="arithmatex">\(\lVert B_{GS}\rVert_\infty\)</span> 分析 Gauss–Seidel 迭代法的收敛性；</li>
+<li>取初值 <span class="arithmatex">\(x^{(0)} = (0, 0, 0)^T\)</span>，用 Gauss–Seidel 迭代法计算 <span class="arithmatex">\(x^{(1)}, x^{(2)}\)</span>，计算各步残差范数 <span class="arithmatex">\(\lVert b - Ax^{(k)}\rVert_\infty\)</span> 与误差估界并检验下降趋势。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>先写出 <span class="arithmatex">\(A = D - L - U\)</span>，逐行检查 <span class="arithmatex">\(\lvert a_{ii}\rvert &gt; \sum_{j\ne i}\lvert a_{ij}\rvert\)</span>；通过前代法逐项求出下三角矩阵 <span class="arithmatex">\(D - L\)</span> 的精确逆 <span class="arithmatex">\((D - L)^{-1}\)</span>，再左乘 <span class="arithmatex">\(U\)</span> 得到 <span class="arithmatex">\(B_{GS}\)</span>；最后利用 <span class="arithmatex">\(\lVert B_{GS}\rVert_\infty &lt; 1\)</span> 结合定理 6.1 的事后误差估计验证数值结果。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：验证严格对角占优并求 <span class="arithmatex">\(B_J\)</span>、<span class="arithmatex">\(B_{GS}\)</span>。</strong></p>
+<p>系数矩阵与右端向量为</p>
+<div class="arithmatex">\[
+A = \begin{pmatrix}
+5 &amp; -1 &amp; 1 \\
+1 &amp; -10 &amp; -2 \\
+-1 &amp; 2 &amp; 10
+\end{pmatrix}, \qquad
+b = \begin{pmatrix}10 \\ -10 \\ 10\end{pmatrix}.
+\]</div>
+<p>逐行验证严格对角占优：</p>
+<ul>
+<li>第 1 行：<span class="arithmatex">\(\lvert 5\rvert = 5 &gt; \lvert -1\rvert + \lvert 1\rvert = 2\)</span>；</li>
+<li>第 2 行：<span class="arithmatex">\(\lvert -10\rvert = 10 &gt; \lvert 1\rvert + \lvert -2\rvert = 3\)</span>；</li>
+<li>第 3 行：<span class="arithmatex">\(\lvert 10\rvert = 10 &gt; \lvert -1\rvert + \lvert 2\rvert = 3\)</span>。</li>
+</ul>
+<p>故 <span class="arithmatex">\(A\)</span> 为严格对角占优矩阵。作分裂 <span class="arithmatex">\(A = D - L - U\)</span>：</p>
+<div class="arithmatex">\[
+D = \begin{pmatrix}5 &amp; 0 &amp; 0 \\ 0 &amp; -10 &amp; 0 \\ 0 &amp; 0 &amp; 10\end{pmatrix}, \quad
+L = \begin{pmatrix}0 &amp; 0 &amp; 0 \\ -1 &amp; 0 &amp; 0 \\ 1 &amp; -2 &amp; 0\end{pmatrix}, \quad
+U = \begin{pmatrix}0 &amp; 1 &amp; -1 \\ 0 &amp; 0 &amp; 2 \\ 0 &amp; 0 &amp; 0\end{pmatrix}.
+\]</div>
+<p>由此直接得 Jacobi 迭代矩阵：</p>
+<div class="arithmatex">\[
+B_J = D^{-1}(L + U) = \begin{pmatrix}
+0 &amp; \frac{1}{5} &amp; -\frac{1}{5} \\
+\frac{1}{10} &amp; 0 &amp; -\frac{1}{5} \\
+\frac{1}{10} &amp; -\frac{1}{5} &amp; 0
+\end{pmatrix}.
+\]</div>
+<p>下面逐步求下三角矩阵 <span class="arithmatex">\(D - L = \begin{pmatrix}5 &amp; 0 &amp; 0 \\ 1 &amp; -10 &amp; 0 \\ -1 &amp; 2 &amp; 10\end{pmatrix}\)</span> 的逆。设 <span class="arithmatex">\(C = (D - L)^{-1} = (c_{ij})\)</span> 为下三角阵，逐列解 <span class="arithmatex">\((D - L)c_j = e_j\)</span>：</p>
+<ul>
+<li>第 1 列（解 <span class="arithmatex">\((D-L)c_1 = (1,0,0)^T\)</span>）：<span class="arithmatex">\(5c_{11}=1 \implies c_{11}=\frac{1}{5}\)</span>；<span class="arithmatex">\(c_{11}-10c_{21}=0 \implies c_{21}=\frac{1}{50}\)</span>；<span class="arithmatex">\(-c_{11}+2c_{21}+10c_{31}=0 \implies 10c_{31}=\frac{1}{5}-\frac{1}{25}=\frac{4}{25} \implies c_{31}=\frac{2}{125}\)</span>。</li>
+<li>第 2 列（解 <span class="arithmatex">\((D-L)c_2 = (0,1,0)^T\)</span>）：<span class="arithmatex">\(c_{12}=0\)</span>；<span class="arithmatex">\(-10c_{22}=1 \implies c_{22}=-\frac{1}{10}\)</span>；<span class="arithmatex">\(2c_{22}+10c_{32}=0 \implies 10c_{32}=\frac{1}{5} \implies c_{32}=\frac{1}{50}\)</span>。</li>
+<li>第 3 列（解 <span class="arithmatex">\((D-L)c_3 = (0,0,1)^T\)</span>）：<span class="arithmatex">\(c_{13}=c_{23}=0\)</span>；<span class="arithmatex">\(10c_{33}=1 \implies c_{33}=\frac{1}{10}\)</span>。</li>
+</ul>
+<p>故</p>
+<div class="arithmatex">\[
+(D - L)^{-1} = \begin{pmatrix}
+\frac{1}{5} &amp; 0 &amp; 0 \\
+\frac{1}{50} &amp; -\frac{1}{10} &amp; 0 \\
+\frac{2}{125} &amp; \frac{1}{50} &amp; \frac{1}{10}
+\end{pmatrix}.
+\]</div>
+<p>作矩阵乘法得 Gauss–Seidel 迭代矩阵 <span class="arithmatex">\(B_{GS} = (D - L)^{-1}U\)</span>：</p>
+<div class="arithmatex">\[
+B_{GS} = \begin{pmatrix}
+\frac{1}{5} &amp; 0 &amp; 0 \\
+\frac{1}{50} &amp; -\frac{1}{10} &amp; 0 \\
+\frac{2}{125} &amp; \frac{1}{50} &amp; \frac{1}{10}
+\end{pmatrix}
+\begin{pmatrix}
+0 &amp; 1 &amp; -1 \\
+0 &amp; 0 &amp; 2 \\
+0 &amp; 0 &amp; 0
+\end{pmatrix}
+= \begin{pmatrix}
+0 &amp; \frac{1}{5} &amp; -\frac{1}{5} \\
+0 &amp; \frac{1}{50} &amp; -\frac{11}{50} \\
+0 &amp; \frac{2}{125} &amp; \frac{3}{125}
+\end{pmatrix}.
+\]</div>
+<p>（逐项核验：第 2 行第 3 列为 <span class="arithmatex">\(\frac{1}{50}(-1) + \left(-\frac{1}{10}\right)(2) = -\frac{1}{50} - \frac{10}{50} = -\frac{11}{50}\)</span>；第 3 行第 3 列为 <span class="arithmatex">\(\frac{2}{125}(-1) + \frac{1}{50}(2) = -\frac{2}{125} + \frac{5}{125} = \frac{3}{125}\)</span>。）</p>
+<p><strong>第 2 步：分析收敛性。</strong></p>
+<p>一方面，因 <span class="arithmatex">\(A\)</span> 严格对角占优，由定理 6.3 直接推出 Jacobi 与 Gauss–Seidel 迭代法均收敛（<span class="arithmatex">\(\rho(B_J) &lt; 1\)</span> 且 <span class="arithmatex">\(\rho(B_{GS}) &lt; 1\)</span>）。</p>
+<p>另一方面，计算矩阵无穷范数（最大绝对行和）：</p>
+<ul>
+<li>第 1 行：<span class="arithmatex">\(0 + \frac{1}{5} + \frac{1}{5} = \frac{2}{5} = 0.4\)</span>；</li>
+<li>第 2 行：<span class="arithmatex">\(0 + \frac{1}{50} + \frac{11}{50} = \frac{12}{50} = \frac{6}{25} = 0.24\)</span>；</li>
+<li>第 3 行：<span class="arithmatex">\(0 + \frac{2}{125} + \frac{3}{125} = \frac{5}{125} = \frac{1}{25} = 0.04\)</span>。</li>
+</ul>
+<p>因此</p>
+<div class="arithmatex">\[
+\lVert B_{GS}\rVert_\infty = \max\left\{\frac{2}{5},\, \frac{6}{25},\, \frac{1}{25}\right\} = \frac{2}{5} = 0.4 &lt; 1.
+\]</div>
+<p>由定理 6.1(2) 亦确认 G-S 迭代法对任意初值收敛，且收缩因子至多为 <span class="arithmatex">\(0.4\)</span>。（对比之下 <span class="arithmatex">\(\lVert B_J\rVert_\infty = \max\{0.4, 0.3, 0.3\} = 0.4\)</span>，G-S 的第 2、3 行行和已大幅小于 Jacobi。）</p>
+<p><strong>第 3 步：从 <span class="arithmatex">\(x^{(0)} = (0,0,0)^T\)</span> 计算 <span class="arithmatex">\(x^{(1)}, x^{(2)}\)</span>。</strong></p>
+<p>写出 G-S 分量迭代公式：</p>
+<div class="arithmatex">\[
+\begin{cases}
+x_1^{(k+1)} = \frac{1}{5}\bigl(10 + x_2^{(k)} - x_3^{(k)}\bigr), \\
+x_2^{(k+1)} = \frac{1}{-10}\bigl(-10 - x_1^{(k+1)} + 2x_3^{(k)}\bigr) = \frac{1}{10}\bigl(10 + x_1^{(k+1)} - 2x_3^{(k)}\bigr), \\
+x_3^{(k+1)} = \frac{1}{10}\bigl(10 + x_1^{(k+1)} - 2x_2^{(k+1)}\bigr).
+\end{cases}
+\]</div>
+<ul>
+<li>
+<p><strong>第 1 步（<span class="arithmatex">\(k = 0\)</span>）</strong>：</p>
+<div class="arithmatex">\[
+x_1^{(1)} = \frac{1}{5}(10 + 0 - 0) = 2,
+\]</div>
+<div class="arithmatex">\[
+x_2^{(1)} = \frac{1}{10}(10 + 2 - 0) = \frac{6}{5} = 1.2,
+\]</div>
+<div class="arithmatex">\[
+x_3^{(1)} = \frac{1}{10}\left(10 + 2 - \frac{12}{5}\right) = \frac{1}{10}\cdot\frac{48}{5} = \frac{24}{25} = 0.96.
+\]</div>
+<p>即 <span class="arithmatex">\(x^{(1)} = \left(2,\; \frac{6}{5},\; \frac{24}{25}\right)^T = (2,\; 1.2,\; 0.96)^T\)</span>。</p>
+</li>
+<li>
+<p><strong>第 2 步（<span class="arithmatex">\(k = 1\)</span>）</strong>：</p>
+<div class="arithmatex">\[
+x_1^{(2)} = \frac{1}{5}\left(10 + \frac{6}{5} - \frac{24}{25}\right) = \frac{1}{5}\cdot\frac{256}{25} = \frac{256}{125} = 2.048,
+\]</div>
+<div class="arithmatex">\[
+x_2^{(2)} = \frac{1}{10}\left(10 + \frac{256}{125} - \frac{48}{25}\right) = \frac{1}{10}\cdot\frac{1266}{125} = \frac{633}{625} = 1.0128,
+\]</div>
+<div class="arithmatex">\[
+x_3^{(2)} = \frac{1}{10}\left(10 + \frac{256}{125} - \frac{1266}{625}\right) = \frac{1}{10}\cdot\frac{6264}{625} = \frac{3132}{3125} = 1.00224.
+\]</div>
+<p>即 <span class="arithmatex">\(x^{(2)} = \left(\frac{256}{125},\; \frac{633}{625},\; \frac{3132}{3125}\right)^T = (2.048,\; 1.0128,\; 1.00224)^T\)</span>。</p>
+</li>
+</ul>
+<p><strong>结果</strong></p>
+<div class="arithmatex">\[
+B_J = \begin{pmatrix}
+0 &amp; \frac{1}{5} &amp; -\frac{1}{5} \\
+\frac{1}{10} &amp; 0 &amp; -\frac{1}{5} \\
+\frac{1}{10} &amp; -\frac{1}{5} &amp; 0
+\end{pmatrix}, \qquad
+B_{GS} = \begin{pmatrix}
+0 &amp; \frac{1}{5} &amp; -\frac{1}{5} \\
+0 &amp; \frac{1}{50} &amp; -\frac{11}{50} \\
+0 &amp; \frac{2}{125} &amp; \frac{3}{125}
+\end{pmatrix}, \qquad
+\lVert B_{GS}\rVert_\infty = \frac{2}{5} = 0.4 &lt; 1,
+\]</div>
+<p>G-S 迭代法收敛，前两步迭代解为 <span class="arithmatex">\(x^{(1)} = (2,\; 1.2,\; 0.96)^T\)</span>、<span class="arithmatex">\(x^{(2)} = (2.048,\; 1.0128,\; 1.00224)^T\)</span>。</p>
+<p><strong>验证</strong></p>
+<ol>
+<li><strong>逆矩阵与迭代式校验</strong>：<span class="arithmatex">\((D-L)(D-L)^{-1}\)</span> 第 3 行第 1 列为 <span class="arithmatex">\((-1)\cdot\frac{1}{5} + 2\cdot\frac{1}{50} + 10\cdot\frac{2}{125} = -\frac{25}{125} + \frac{5}{125} + \frac{20}{125} = 0\)</span>，第 3 行第 2 列为 <span class="arithmatex">\(2\cdot\left(-\frac{1}{10}\right) + 10\cdot\frac{1}{50} = 0\)</span>，第 3 行第 3 列为 <span class="arithmatex">\(1\)</span>，正确。又 <span class="arithmatex">\(f_{GS} = (D-L)^{-1}b = \left(2,\, \frac{6}{5},\, \frac{24}{25}\right)^T = x^{(1)}\)</span>，与分量法一致。</li>
+<li><strong>残差下降检验</strong>：<ul>
+<li><span class="arithmatex">\(r^{(0)} = b = (10, -10, 10)^T\)</span>，<span class="arithmatex">\(\lVert r^{(0)}\rVert_\infty = 10\)</span>；</li>
+<li><span class="arithmatex">\(Ax^{(1)} = \left(10 - \frac{6}{5} + \frac{24}{25},\; 2 - 12 - \frac{48}{25},\; -2 + \frac{12}{5} + \frac{48}{5}\right)^T = \left(\frac{244}{25},\; -\frac{298}{25},\; 10\right)^T\)</span>，故 <span class="arithmatex">\(r^{(1)} = b - Ax^{(1)} = \left(\frac{6}{25},\; \frac{48}{25},\; 0\right)^T\)</span>，<span class="arithmatex">\(\lVert r^{(1)}\rVert_\infty = \frac{48}{25} = 1.92\)</span>（降至原来的 <span class="arithmatex">\(19.2\%\)</span>）；</li>
+<li><span class="arithmatex">\(Ax^{(2)} = \left(\frac{31967}{3125},\; -\frac{31514}{3125},\; 10\right)^T\)</span>，故 <span class="arithmatex">\(r^{(2)} = b - Ax^{(2)} = \left(-\frac{717}{3125},\; \frac{264}{3125},\; 0\right)^T\)</span>，<span class="arithmatex">\(\lVert r^{(2)}\rVert_\infty = \frac{717}{3125} = 0.22944\)</span>（降至初始残差的约 <span class="arithmatex">\(2.29\%\)</span>，且注意到每步第 3 分量残差恒精确为 <span class="arithmatex">\(0\)</span>，恰与 G-S 刚解完第 3 个方程相吻合！）。</li>
+</ul>
+</li>
+<li><strong>精确解与误差估计核对</strong>：直接代入可验证精确解为 <span class="arithmatex">\(x^* = (2, 1, 1)^T\)</span>（<span class="arithmatex">\(5(2)-1+1=10\)</span>，<span class="arithmatex">\(2-10-2=-10\)</span>，<span class="arithmatex">\(-2+2+10=10\)</span>）。实际误差 <span class="arithmatex">\(\lVert x^{(2)} - x^*\rVert_\infty = \max\{0.048, 0.0128, 0.00224\} = 0.048\)</span>；而由定理 6.1(2) 及 <span class="arithmatex">\(q = \lVert B_{GS}\rVert_\infty = \frac{2}{5}\)</span>、<span class="arithmatex">\(\lVert x^{(2)} - x^{(1)}\rVert_\infty = \frac{117}{625} = 0.1872\)</span> 得事后上界 <span class="arithmatex">\(\frac{q}{1-q}\lVert x^{(2)}-x^{(1)}\rVert_\infty = \frac{2}{3}\cdot\frac{117}{625} = \frac{78}{625} = 0.1248\)</span>，事前上界 <span class="arithmatex">\(\frac{q^2}{1-q}\lVert x^{(1)}-x^{(0)}\rVert_\infty = \frac{4}{15}\cdot 2 = \frac{8}{15} \approx 0.5333\)</span>，满足 <span class="arithmatex">\(0.048 \le 0.1248 \le 0.5333\)</span>。</li>
+</ol>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 6.2 · （共轭梯度法三步精确求解）</p>
+<p><strong>题目</strong></p>
+<p>使用共轭梯度法（CG，定义 6.4）从初始向量 <span class="arithmatex">\(x^{(0)} = (0, 0, 0)^T\)</span> 出发，求解三阶实对称正定线性方程组 <span class="arithmatex">\(Ax = b\)</span>，其中</p>
+<div class="arithmatex">\[
+A = \begin{pmatrix}
+2 &amp; -1 &amp; 0 \\
+-1 &amp; 2 &amp; -1 \\
+0 &amp; -1 &amp; 2
+\end{pmatrix}, \qquad
+b = \begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix}.
+\]</div>
+<p>完整算出每一步的 <span class="arithmatex">\(r^{(k)}, q^{(k)}, \alpha_k, \beta_k, x^{(k)}\)</span>，并逐对检验残差正交性与搜索方向 <span class="arithmatex">\(A\)</span>-共轭性。</p>
+<p><strong>思路</strong></p>
+<p>首先用各阶顺序主子式验证 <span class="arithmatex">\(A\)</span> 为实对称正定矩阵（保证定理 6.6 适用，至多 3 步必得精确解）；随后严格按定义 6.4 逐步以精确分数递推至 <span class="arithmatex">\(r^{(3)} = 0\)</span>，最后逐对验证 <span class="arithmatex">\((r^{(i)})^T r^{(j)} = 0\)</span>、<span class="arithmatex">\((q^{(i)})^T A q^{(j)} = 0\)</span> 与 <span class="arithmatex">\(Ax^{(3)} = b\)</span>。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 0 步：正定性检验与初始化。</strong></p>
+<p>观察可知 <span class="arithmatex">\(A^T = A\)</span>，其顺序主子式依次为</p>
+<div class="arithmatex">\[
+\Delta_1 = 2 &gt; 0, \qquad
+\Delta_2 = \det\begin{pmatrix}2 &amp; -1 \\ -1 &amp; 2\end{pmatrix} = 3 &gt; 0, \qquad
+\Delta_3 = \det A = 2(4 - 1) - (-1)(-2) = 4 &gt; 0.
+\]</div>
+<p>故 <span class="arithmatex">\(A \succ 0\)</span>，定理 6.6 适用。取 <span class="arithmatex">\(x^{(0)} = (0, 0, 0)^T\)</span>，则</p>
+<div class="arithmatex">\[
+r^{(0)} = b - Ax^{(0)} = \begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix}, \qquad
+q^{(0)} = r^{(0)} = \begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix}, \qquad
+(r^{(0)})^T r^{(0)} = 16.
+\]</div>
+<p><strong>第 1 步（<span class="arithmatex">\(k = 0\)</span>）：</strong></p>
+<div class="arithmatex">\[
+A q^{(0)} = \begin{pmatrix}2 &amp; -1 &amp; 0 \\ -1 &amp; 2 &amp; -1 \\ 0 &amp; -1 &amp; 2\end{pmatrix}\begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix} = \begin{pmatrix}0 \\ -4 \\ 8\end{pmatrix}, \qquad
+(q^{(0)})^T A q^{(0)} = 0 + 0 + 4\cdot 8 = 32.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\alpha_0 = \frac{(r^{(0)})^T r^{(0)}}{(q^{(0)})^T A q^{(0)}} = \frac{16}{32} = \frac{1}{2},
+\]</div>
+<div class="arithmatex">\[
+x^{(1)} = x^{(0)} + \alpha_0 q^{(0)} = \begin{pmatrix}0 \\ 0 \\ 2\end{pmatrix}, \qquad
+r^{(1)} = r^{(0)} - \alpha_0 A q^{(0)} = \begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix} - \frac{1}{2}\begin{pmatrix}0 \\ -4 \\ 8\end{pmatrix} = \begin{pmatrix}0 \\ 2 \\ 0\end{pmatrix}.
+\]</div>
+<p>因 <span class="arithmatex">\(r^{(1)} \ne 0\)</span>，计算 <span class="arithmatex">\((r^{(1)})^T r^{(1)} = 4\)</span> 与更新方向：</p>
+<div class="arithmatex">\[
+\beta_0 = \frac{(r^{(1)})^T r^{(1)}}{(r^{(0)})^T r^{(0)}} = \frac{4}{16} = \frac{1}{4}, \qquad
+q^{(1)} = r^{(1)} + \beta_0 q^{(0)} = \begin{pmatrix}0 \\ 2 \\ 0\end{pmatrix} + \frac{1}{4}\begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix} = \begin{pmatrix}0 \\ 2 \\ 1\end{pmatrix}.
+\]</div>
+<p><strong>第 2 步（<span class="arithmatex">\(k = 1\)</span>）：</strong></p>
+<div class="arithmatex">\[
+A q^{(1)} = \begin{pmatrix}2 &amp; -1 &amp; 0 \\ -1 &amp; 2 &amp; -1 \\ 0 &amp; -1 &amp; 2\end{pmatrix}\begin{pmatrix}0 \\ 2 \\ 1\end{pmatrix} = \begin{pmatrix}-2 \\ 3 \\ 0\end{pmatrix}, \qquad
+(q^{(1)})^T A q^{(1)} = 0 + 2\cdot 3 + 0 = 6.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\alpha_1 = \frac{(r^{(1)})^T r^{(1)}}{(q^{(1)})^T A q^{(1)}} = \frac{4}{6} = \frac{2}{3},
+\]</div>
+<div class="arithmatex">\[
+x^{(2)} = x^{(1)} + \alpha_1 q^{(1)} = \begin{pmatrix}0 \\ 0 \\ 2\end{pmatrix} + \frac{2}{3}\begin{pmatrix}0 \\ 2 \\ 1\end{pmatrix} = \begin{pmatrix}0 \\ \frac{4}{3} \\ \frac{8}{3}\end{pmatrix}, \qquad
+r^{(2)} = r^{(1)} - \alpha_1 A q^{(1)} = \begin{pmatrix}0 \\ 2 \\ 0\end{pmatrix} - \frac{2}{3}\begin{pmatrix}-2 \\ 3 \\ 0\end{pmatrix} = \begin{pmatrix}\frac{4}{3} \\ 0 \\ 0\end{pmatrix}.
+\]</div>
+<p>因 <span class="arithmatex">\(r^{(2)} \ne 0\)</span>，计算 <span class="arithmatex">\((r^{(2)})^T r^{(2)} = \frac{16}{9}\)</span> 与更新方向：</p>
+<div class="arithmatex">\[
+\beta_1 = \frac{(r^{(2)})^T r^{(2)}}{(r^{(1)})^T r^{(1)}} = \frac{16/9}{4} = \frac{4}{9}, \qquad
+q^{(2)} = r^{(2)} + \beta_1 q^{(1)} = \begin{pmatrix}\frac{4}{3} \\ 0 \\ 0\end{pmatrix} + \frac{4}{9}\begin{pmatrix}0 \\ 2 \\ 1\end{pmatrix} = \begin{pmatrix}\frac{4}{3} \\ \frac{8}{9} \\ \frac{4}{9}\end{pmatrix}.
+\]</div>
+<p><strong>第 3 步（<span class="arithmatex">\(k = 2\)</span>）：</strong></p>
+<div class="arithmatex">\[
+A q^{(2)} = \begin{pmatrix}2 &amp; -1 &amp; 0 \\ -1 &amp; 2 &amp; -1 \\ 0 &amp; -1 &amp; 2\end{pmatrix}\begin{pmatrix}\frac{4}{3} \\ \frac{8}{9} \\ \frac{4}{9}\end{pmatrix} = \begin{pmatrix}\frac{16}{9} \\ 0 \\ 0\end{pmatrix}, \qquad
+(q^{(2)})^T A q^{(2)} = \frac{4}{3}\cdot\frac{16}{9} + 0 + 0 = \frac{64}{27}.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\alpha_2 = \frac{(r^{(2)})^T r^{(2)}}{(q^{(2)})^T A q^{(2)}} = \frac{16/9}{64/27} = \frac{16}{9}\cdot\frac{27}{64} = \frac{3}{4},
+\]</div>
+<div class="arithmatex">\[
+x^{(3)} = x^{(2)} + \alpha_2 q^{(2)} = \begin{pmatrix}0 \\ \frac{4}{3} \\ \frac{8}{3}\end{pmatrix} + \frac{3}{4}\begin{pmatrix}\frac{4}{3} \\ \frac{8}{9} \\ \frac{4}{9}\end{pmatrix} = \begin{pmatrix}1 \\ \frac{4}{3}+\frac{2}{3} \\ \frac{8}{3}+\frac{1}{3}\end{pmatrix} = \begin{pmatrix}1 \\ 2 \\ 3\end{pmatrix},
+\]</div>
+<div class="arithmatex">\[
+r^{(3)} = r^{(2)} - \alpha_2 A q^{(2)} = \begin{pmatrix}\frac{4}{3} \\ 0 \\ 0\end{pmatrix} - \frac{3}{4}\begin{pmatrix}\frac{16}{9} \\ 0 \\ 0\end{pmatrix} = \begin{pmatrix}0 \\ 0 \\ 0\end{pmatrix}.
+\]</div>
+<p>算法恰好在第 3 步满足 <span class="arithmatex">\(r^{(3)} = 0\)</span> 而终止。</p>
+<p><strong>结果</strong></p>
+<p>共轭梯度法经 3 步精确终止于 <span class="arithmatex">\(x^* = x^{(3)} = (1, 2, 3)^T\)</span>，完整参数为：<span class="arithmatex">\(\alpha_0 = \frac{1}{2}, \beta_0 = \frac{1}{4}, \alpha_1 = \frac{2}{3}, \beta_1 = \frac{4}{9}, \alpha_2 = \frac{3}{4}\)</span>。</p>
+<p><strong>验证</strong></p>
+<ol>
+<li>
+<p><strong>直接回代原方程组</strong>：</p>
+<div class="arithmatex">\[
+Ax^{(3)} = \begin{pmatrix}2 &amp; -1 &amp; 0 \\ -1 &amp; 2 &amp; -1 \\ 0 &amp; -1 &amp; 2\end{pmatrix}\begin{pmatrix}1 \\ 2 \\ 3\end{pmatrix} = \begin{pmatrix}2 - 2 + 0 \\ -1 + 4 - 3 \\ 0 - 2 + 6\end{pmatrix} = \begin{pmatrix}0 \\ 0 \\ 4\end{pmatrix} = b,
+\]</div>
+<p>精确命中唯一解。（亦核验每步递推残差与定义一致：<span class="arithmatex">\(b - Ax^{(1)} = (0, 2, 0)^T = r^{(1)}\)</span>，<span class="arithmatex">\(b - Ax^{(2)} = \left(\frac{4}{3}, 0, 0\right)^T = r^{(2)}\)</span>。）</p>
+</li>
+<li>
+<p><strong>残差两两正交性逐对核验</strong>：</p>
+<div class="arithmatex">\[
+(r^{(0)})^T r^{(1)} = 0\cdot 0 + 0\cdot 2 + 4\cdot 0 = 0, \qquad
+(r^{(0)})^T r^{(2)} = 0\cdot\tfrac{4}{3} + 0\cdot 0 + 4\cdot 0 = 0, \qquad
+(r^{(1)})^T r^{(2)} = 0\cdot\tfrac{4}{3} + 2\cdot 0 + 0\cdot 0 = 0.
+\]</div>
+</li>
+<li>
+<p><strong>搜索方向两两 <span class="arithmatex">\(A\)</span>-共轭性逐对核验</strong>（利用已算出的 <span class="arithmatex">\(Aq^{(0)}, Aq^{(1)}, Aq^{(2)}\)</span>）：</p>
+<div class="arithmatex">\[
+(q^{(0)})^T A q^{(1)} = 0(-2) + 0(3) + 4(0) = 0,
+\]</div>
+<div class="arithmatex">\[
+(q^{(0)})^T A q^{(2)} = 0\left(\tfrac{16}{9}\right) + 0(0) + 4(0) = 0,
+\]</div>
+<div class="arithmatex">\[
+(q^{(1)})^T A q^{(2)} = 0\left(\tfrac{16}{9}\right) + 2(0) + 1(0) = 0.
+\]</div>
+</li>
+</ol>
+<p>所有正交与 <span class="arithmatex">\(A\)</span>-共轭关系均精确成立，与定理 6.6 完全吻合。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见卡点</h3>
+<details class="note">
+<summary>卡点一：混用范数充分条件 <span class="arithmatex">\(\lVert B\rVert &lt; 1\)</span> 与收敛充要条件 <span class="arithmatex">\(\rho(B) &lt; 1\)</span></summary>
+<p>很多时候某种常见范数满足 <span class="arithmatex">\(\lVert B\rVert_\infty \ge 1\)</span> 或 <span class="arithmatex">\(\lVert B\rVert_1 \ge 1\)</span>，但这<strong>并不代表</strong>迭代法发散！<span class="arithmatex">\(\lVert B\rVert &lt; 1\)</span> 只是收敛的<strong>充分条件</strong>，因为总是 <span class="arithmatex">\(\rho(B) \le \lVert B\rVert\)</span>。判定迭代法是否真正收敛，唯一充要标准是 <span class="arithmatex">\(\rho(B) &lt; 1\)</span>（定理 6.1）。例如在 4.7 节反例 1 中，<span class="arithmatex">\(\lVert B_J\rVert_\infty = 4 &gt; 1\)</span>、<span class="arithmatex">\(\lVert B_J\rVert_1 = 4 &gt; 1\)</span>，但 <span class="arithmatex">\(\rho(B_J) = 0 &lt; 1\)</span>，Jacobi 迭代依然 3 步精确收敛！</p>
+</details>
+<details class="note">
+<summary>卡点二：误以为“Gauss–Seidel 总是比 Jacobi 收敛更快（或收敛蕴含关系）”</summary>
+<p>因为 G-S 在每一步立即使用了已更新的新分量，直觉上容易以为 G-S 总优于 Jacobi。但 4.7 节的两个 <span class="arithmatex">\(3\times 3\)</span> 反例已经彻底否定了这一点：对一般矩阵，既存在 Jacobi 收敛而 G-S 发散的例子（<span class="arithmatex">\(A_1\)</span>），也存在 G-S 收敛而 Jacobi 发散的例子（<span class="arithmatex">\(A_2\)</span>）。只有在特殊结构下才有更强的比较关系——例如实对称正定矩阵（定理 6.4）保证 G-S 必收敛，而 Jacobi 尚需附加 <span class="arithmatex">\(2D - A \succ 0\)</span>；此外，对于满足特定块三对角/性质 A 结构的矩阵（Stein–Rosenberg 等情形），两者收敛性才有一致的关联。</p>
+</details>
+<details class="note">
+<summary>卡点三：不可约对角占优矩阵漏掉“至少一行严格不等”与 SOR 右端项下标笔误</summary>
+<ul>
+<li>在引用定理 6.3 与第五章定理 5.5 时，<strong>不可约 + 弱对角占优</strong>绝对推不出收敛或非奇异，反例是 <span class="arithmatex">\(A = \begin{pmatrix}1 &amp; -1 \\ -1 &amp; 1\end{pmatrix}\)</span>（不可约、每行 <span class="arithmatex">\(\lvert a_{ii}\rvert = \sum_{j\ne i}\lvert a_{ij}\rvert\)</span>，但奇异且 <span class="arithmatex">\(B_J = \begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\)</span> 有 <span class="arithmatex">\(\rho(B_J)=1\)</span>）。必须显式验证至少有一行满足严格不等 <span class="arithmatex">\(\lvert a_{ii}\rvert &gt; \sum_{j\ne i}\lvert a_{ij}\rvert\)</span>。</li>
+<li>写 SOR 的分量迭代公式时，注意常数项属于第 <span class="arithmatex">\(i\)</span> 个方程，必为 <span class="arithmatex">\(b_i\)</span>（而非求和变量下标 <span class="arithmatex">\(b_j\)</span>）。此外，定理 6.3 对对角占优矩阵只保证了 <span class="arithmatex">\(\omega \in (0, 1]\)</span> 收敛，不能想当然推广到整个 <span class="arithmatex">\((0, 2)\)</span>；要保证整个 <span class="arithmatex">\(\omega \in (0, 2)\)</span> 都收敛，需要的是<strong>实对称正定</strong>条件（定理 6.4）。</li>
+</ul>
+</details>
+<details class="note">
+<summary>卡点四：忽略共轭梯度法（CG）的前提条件与浮点正交性退化</summary>
+<ol>
+<li><strong>CG 严格要求 <span class="arithmatex">\(A\)</span> 实对称正定</strong>：若 <span class="arithmatex">\(A\)</span> 不对称或不定，<span class="arithmatex">\((q^{(k)})^T A q^{(k)}\)</span> 可能为零或为负，既破坏与 <span class="arithmatex">\(\varphi(x)\)</span> 极小化的等价性（定理 6.5），也破坏 <span class="arithmatex">\(A\)</span>-共轭性与有限步终止（定理 6.6）。</li>
+<li><strong>有限步终止只在精确算术下成立</strong>：定理 6.6 的正交性 <span class="arithmatex">\((r^{(i)})^T r^{(j)} = 0\)</span> 与 <span class="arithmatex">\(A\)</span>-共轭性 <span class="arithmatex">\((q^{(i)})^T A q^{(j)} = 0\)</span> 都是基于精确算术归纳得到的。在实际浮点运算中，舍入误差会逐步破坏全局正交性（称为“正交性丧失”），使 CG 无法恰好在第 <span class="arithmatex">\(n\)</span> 步命中精确解，而是被当作高效迭代法使用（其收敛速度由谱条件数 <span class="arithmatex">\(\mathrm{cond}_2(A) = \lambda_{\max}(A)/\lambda_{\min}(A)\)</span> 控制，常配合预处理子降低条件数）。</li>
+<li><strong>辨析 <span class="arithmatex">\(\alpha_k\)</span> 与 <span class="arithmatex">\(\beta_k\)</span> 的记忆</strong>：<span class="arithmatex">\(\alpha_k\)</span> 是当前残差内积除以搜索方向的 <span class="arithmatex">\(A\)</span>-能量 <span class="arithmatex">\((r^{(k)})^T r^{(k)} / (q^{(k)})^T A q^{(k)}\)</span>；<span class="arithmatex">\(\beta_k\)</span> 是新旧残差范数平方之比 <span class="arithmatex">\((r^{(k+1)})^T r^{(k+1)} / (r^{(k)})^T r^{(k)}\)</span>。若将 <span class="arithmatex">\(\alpha_k\)</span> 的分母误写成 <span class="arithmatex">\((r^{(k)})^T A r^{(k)}\)</span>，就会退回最速下降步长而丧失 <span class="arithmatex">\(A\)</span>-共轭性！</li>
+</ol>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第六章核心知识脉络</p>
+<ol>
+<li><strong>定常迭代总纲（定理 6.1）</strong>：<span class="arithmatex">\(x^{(k+1)} = Bx^{(k)} + f\)</span> 对任意初值收敛于唯一解 <span class="arithmatex">\(\iff \rho(B) &lt; 1\)</span>（由第五章定理 5.3 等价于 <span class="arithmatex">\(B^k \to 0\)</span> 且 Neumann 级数收敛于 <span class="arithmatex">\((I-B)^{-1}\)</span>）。若某个相容范数满足 <span class="arithmatex">\(\lVert B\rVert &lt; 1\)</span>，可直接获得事前误差估计 <span class="arithmatex">\(\frac{\lVert B\rVert^k}{1-\lVert B\rVert}\lVert x^{(1)}-x^{(0)}\rVert\)</span> 与事后误差估计 <span class="arithmatex">\(\frac{\lVert B\rVert}{1-\lVert B\rVert}\lVert x^{(k)}-x^{(k-1)}\rVert\)</span>。</li>
+<li><strong>经典分裂与三类迭代法（定义 6.2、定理 6.2）</strong>：由 <span class="arithmatex">\(A = D - L - U\)</span> 衍生出 Jacobi（<span class="arithmatex">\(B_J = D^{-1}(L+U)\)</span>）、Gauss–Seidel（<span class="arithmatex">\(B_{GS} = (D-L)^{-1}U\)</span>）与 SOR（<span class="arithmatex">\(B_\omega = (D-\omega L)^{-1}[(1-\omega)D+\omega U]\)</span>）。利用 <span class="arithmatex">\(\det(B_\omega) = (1-\omega)^n\)</span> 可证 Kahan 必要条件 <span class="arithmatex">\(\rho(B_\omega) \ge \lvert\omega - 1\rvert\)</span>，从而收敛必有 <span class="arithmatex">\(0 &lt; \omega &lt; 2\)</span>。</li>
+<li><strong>两大收敛矩阵类（定理 6.3、定理 6.4）</strong>：<ul>
+<li><strong>严格或不可约对角占优</strong>（至少一行严格，呼应第五章定理 5.5）<span class="arithmatex">\(\implies\)</span> Jacobi、G-S 与 <span class="arithmatex">\(\omega \in (0,1]\)</span> 的 SOR 均收敛；</li>
+<li><strong>实对称正定 <span class="arithmatex">\(A \succ 0\)</span></strong> <span class="arithmatex">\(\implies\)</span> <span class="arithmatex">\(2D - A \succ 0\)</span> 时 Jacobi 收敛；任意 <span class="arithmatex">\(\omega \in (0, 2)\)</span> 时 SOR 必收敛（Ostrowski–Reich 定理），特别地 G-S 必收敛；</li>
+<li>一般情形下 Jacobi 与 G-S 收敛<strong>互不蕴含</strong>（4.7 节反例 <span class="arithmatex">\(A_1, A_2\)</span>）。</li>
+</ul>
+</li>
+<li><strong>变分视角与共轭梯度法（定理 6.5、定理 6.6）</strong>：当 <span class="arithmatex">\(A \succ 0\)</span> 时，解 <span class="arithmatex">\(Ax = b\)</span> 等价于极小化 <span class="arithmatex">\(\varphi(x) = \frac{1}{2}x^T A x - b^T x\)</span>（等价于极小化 <span class="arithmatex">\(\lVert x - x^*\rVert_A\)</span>）。最速下降法沿负梯度 <span class="arithmatex">\(r^{(k)}\)</span> 精确线搜索导致相邻残差正交与锯齿下降；共轭梯度法通过单步递推 <span class="arithmatex">\(q^{(k+1)} = r^{(k+1)} + \beta_k q^{(k)}\)</span> 同时实现残差两两正交、搜索方向两两 <span class="arithmatex">\(A\)</span>-共轭与 Krylov 子空间最优逼近，在精确算术下至多 <span class="arithmatex">\(n\)</span> 步必终止于精确解。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-na-ch5-matrix-norms-direct.html"><span class="pager-label">← 上一章</span><span class="pager-title">第五章 矩阵范数、条件数与线性方程组直接法</span></a><a class="pager-item next" href="2027-01-02-na-ch7-nonlinear-ode-ivp.html"><span class="pager-label">下一章 →</span><span class="pager-title">第七章 非线性方程求根与常微分方程数值解法</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-61">4.1 定常迭代收敛充要条件与误差估计的证明（定理 6.1）</a></li>
+<li><a href="#42-kahan-62">4.2 Kahan 必要条件的证明（定理 6.2）</a></li>
+<li><a href="#43-63">4.3 对角占优矩阵迭代收敛性的证明（定理 6.3）</a></li>
+<li><a href="#44-64">4.4 实对称正定矩阵迭代收敛性的证明（定理 6.4）</a></li>
+<li><a href="#45-65">4.5 二次泛函极小化等价性与最速下降法推导（定理 6.5）</a></li>
+<li><a href="#46-66">4.6 共轭梯度法核心性质与有限步终止定理的证明（定理 6.6）</a></li>
+<li><a href="#47-jacobi-gaussseidel">4.7 一般情形 Jacobi 与 Gauss–Seidel 收敛互不蕴含的反例</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>
