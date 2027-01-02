@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 约束最优化：对偶理论、KKT 条件与罚函数法 · 与风同频</title>
+<meta name="description" content="统一采用非负余量不等式约定，建立 Lagrange 对偶与弱/强对偶定理、从可行方向与 LICQ 推导 KKT 必要条件及凸问题充分性，并证明二次外罚与对数障碍罚函数的聚点收敛性。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/youhualilun.html">最优化方法</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-opt-ch1-convex-analysis.html">第一章 凸分析与最优化预备</a></li><li><a href="2027-01-02-opt-ch2-linear-programming.html">第二章 线性规划与对偶理论</a></li><li><a href="2027-01-02-opt-ch3-integer-programming.html">第三章 整数线性规划</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-1.html">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-2.html">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</a></li><li class="current"><a href="2027-01-02-opt-ch5-constrained-optimization.html" aria-current="page">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</a></li><li class="rail-full"><a href="2027-01-02-opt-full-book.html">最优化方法 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/youhualilun.html">最优化方法</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">最优化方法</span>
+      <h1 class="note-title">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 14341 字</span>
+        <span class="dot">·</span>
+        <span>预计 41 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=约束优化">约束优化</a><a class="tag tag-click" href="../search.html?tag=Lagrange对偶">Lagrange对偶</a><a class="tag tag-click" href="../search.html?tag=Slater条件">Slater条件</a><a class="tag tag-click" href="../search.html?tag=约束资格">约束资格</a><a class="tag tag-click" href="../search.html?tag=LICQ">LICQ</a><a class="tag tag-click" href="../search.html?tag=KKT条件">KKT条件</a><a class="tag tag-click" href="../search.html?tag=外罚函数">外罚函数</a><a class="tag tag-click" href="../search.html?tag=障碍罚函数">障碍罚函数</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-opt-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>在第四章的无约束最优化中，只要当前点梯度 <span class="arithmatex">\(\nabla f(x)\ne 0\)</span>，沿负梯度方向走充分小的一步总能使目标函数严格下降，因此局部最优的标志是驻点条件 <span class="arithmatex">\(\nabla f(x^*)=0\)</span>。然而一旦引入约束，可行点不能再向空间中任意方向移动。以一元问题 <span class="arithmatex">\(\min\{x^2\colon x\ge 1\}\)</span> 为例，唯一最优点 <span class="arithmatex">\(x^*=1\)</span> 处导数 <span class="arithmatex">\(f'(1)=2\ne 0\)</span>，向左移动虽能减小 <span class="arithmatex">\(x^2\)</span>，却会立刻离开可行域；记不等式余量为 <span class="arithmatex">\(c(x)=x-1\ge 0\)</span>，在边界点 <span class="arithmatex">\(x^*=1\)</span> 处允许的可行方向满足 <span class="arithmatex">\(d\ge 0\)</span>，于是 <span class="arithmatex">\(f'(1)d=2d\ge 0\)</span>。若将这一非负性改写为 <span class="arithmatex">\(f'(1)=\lambda c'(1)\)</span>（其中 <span class="arithmatex">\(\lambda=2\ge 0\)</span>），再构造 <span class="arithmatex">\(L(x,\lambda)=x^2-2(x-1)=(x-1)^2+1\)</span>，便同时看到了两件核心事实：其一，目标梯度在最优点处被活跃约束梯度非负线性表示；其二，<span class="arithmatex">\(L(x,2)\ge 1=f(1)\)</span> 对一切 <span class="arithmatex">\(x\in\mathbb{R}\)</span> 成立，乘子直接给出了原问题最优值的紧下界。</p>
+<p>本章围绕一般非线性约束最优化问题，系统回答以下三个问题：</p>
+<ol>
+<li><strong>如何构造下界并在何时取紧？</strong> 通过引入乘子将部分或全部约束并入目标函数，得到 Lagrange 对偶函数 <span class="arithmatex">\(q(\nu,\lambda)\)</span> 与对偶问题；在弱对偶下恒有 <span class="arithmatex">\(d^*\le p^*\)</span>，在凸性与 Slater 严格可行条件下则借助凸集分离定理证明强对偶 <span class="arithmatex">\(d^*=p^*\)</span> 且对偶最优值达到。</li>
+<li><strong>如何刻画最优解的一阶与二阶条件？</strong> 通过区分可行方向 <span class="arithmatex">\(FD\)</span>、序列可行方向 <span class="arithmatex">\(SFD\)</span> 与线性化可行方向 <span class="arithmatex">\(LFD\)</span>，引入线性无关约束资格（linear independence constraint qualification, LICQ）证明 <span class="arithmatex">\(SFD=LFD\)</span>，再结合 Farkas 引理导出 KKT（Karush–Kuhn–Tucker）一阶必要条件；在凸规划中证明 KKT 条件亦为全局最优的充分条件，并给出一般光滑约束问题的二阶必要与充分条件。</li>
+<li><strong>如何将约束问题转化为无约束或更简单的子问题求解？</strong> 分别从可行域外部（二次外罚函数，exterior penalty function）与严格可行域内部（对数障碍函数，logarithmic barrier function）构造参数化子问题，严格证明当正参数 <span class="arithmatex">\(\mu_k\downarrow 0\)</span> 时，精确全局子问题解的任意聚点都是原问题的全局最优解。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>核心概念 / 方法</th>
+<th>解决的核心问题</th>
+<th>关键前提条件</th>
+<th>所得结论</th>
+<th>适用边界或常见陷阱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lagrange 对偶与弱对偶</td>
+<td>为任意原问题构造全局下界</td>
+<td>无需凸性；仅需 <span class="arithmatex">\(\lambda\ge 0\)</span> 与 <span class="arithmatex">\(\nu\)</span> 自由</td>
+<td><span class="arithmatex">\(q(\nu,\lambda)\)</span> 为凹函数，<span class="arithmatex">\(d^*\le p^*\)</span>；零间隙即同时最优</td>
+<td><span class="arithmatex">\(q(\nu,\lambda)\)</span> 的取值依赖保留变量域 <span class="arithmatex">\(X\)</span>，可取 <span class="arithmatex">\(-\infty\)</span></td>
+</tr>
+<tr>
+<td>Slater 强对偶定理</td>
+<td>保证零对偶间隙且对偶达到</td>
+<td><span class="arithmatex">\(f\)</span> 凸、<span class="arithmatex">\(c_i\)</span> 凹、<span class="arithmatex">\(h(x)=Ax-b\)</span> 行满秩、<span class="arithmatex">\(p^*\)</span> 有限、存在严格可行点</td>
+<td><span class="arithmatex">\(d^*=p^*\)</span> 且存在 <span class="arithmatex">\((\nu^*,\lambda^*)\)</span> 使 <span class="arithmatex">\(q(\nu^*,\lambda^*)=p^*\)</span></td>
+<td>不保证原问题最优解达到；无严格可行点时可能失灵</td>
+</tr>
+<tr>
+<td>可行方向与 LICQ</td>
+<td>打通几何可行方向与线性化锥</td>
+<td>函数局部 <span class="arithmatex">\(C^1\)</span>，等式与活跃不等式梯度线性无关</td>
+<td><span class="arithmatex">\(SFD(x^*)=LFD(x^*)\)</span>，保障 KKT 必要性成立</td>
+<td>切线处可能有 <span class="arithmatex">\(FD\subsetneq SFD\)</span>；退化约束下 LICQ 失效</td>
+</tr>
+<tr>
+<td>KKT 一阶条件</td>
+<td>刻画局部最优候选点</td>
+<td>必要性需约束资格；全局充分性需凸规划假设</td>
+<td>驻点、原始可行、对偶可行、互补松弛四组条件</td>
+<td>非凸问题仅满足 KKT 可能是鞍点或最大点</td>
+</tr>
+<tr>
+<td>二次外罚函数法</td>
+<td>从不可行侧逼近原最优解</td>
+<td>数据连续、原问题可行、取全局子问题解、<span class="arithmatex">\(\mu_k\downarrow 0\)</span></td>
+<td>迭代解的任意聚点均可行且全局最优</td>
+<td>有限 <span class="arithmatex">\(\mu&gt;0\)</span> 通常不可行；仅保证聚点而非聚点存在</td>
+</tr>
+<tr>
+<td>对数障碍罚函数法</td>
+<td>从严格可行域内部逼近</td>
+<td>数据连续、<span class="arithmatex">\(D\ne\emptyset\)</span> 且 <span class="arithmatex">\(\overline{D}=F\)</span>、全局解、<span class="arithmatex">\(\mu_k\downarrow 0\)</span></td>
+<td>迭代解的任意聚点均可行且全局最优</td>
+<td>边界不可代入对数；非稠密时极限未必是全局最优</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<p>全册统一采用<strong>等式为零、不等式非负余量</strong>的标准约束写法。向量之间的不等式均理解为逐分量成立；<span class="arithmatex">\(f,h_j,c_i\)</span> 的光滑性条件按各定义与定理的具体声明为准。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.1 · 一般约束优化模型、Lagrange 函数与对偶函数</p>
+<p>设 <span class="arithmatex">\(X\subseteq\mathbb{R}^n\)</span> 为非空保留变量域（常取 <span class="arithmatex">\(X=\mathbb{R}^n\)</span> 或简单约束集如 <span class="arithmatex">\(\mathbb{R}_+^n\)</span>），函数 <span class="arithmatex">\(f\colon\mathbb{R}^n\to\mathbb{R}\)</span>，<span class="arithmatex">\(h=(h_1,\dots,h_m)^T\colon\mathbb{R}^n\to\mathbb{R}^m\)</span>，<span class="arithmatex">\(c=(c_1,\dots,c_p)^T\colon\mathbb{R}^n\to\mathbb{R}^p\)</span>。称</p>
+<div class="arithmatex">\[
+\min_{x\in X}\ f(x) \qquad \text{s.t.}\quad h(x)=0,\quad c(x)\ge 0
+\]</div>
+<p>为<strong>一般约束最优化问题</strong>（原问题，primal problem），其可行域记为 <span class="arithmatex">\(F=\{x\in X\colon h(x)=0,\ c(x)\ge 0\}\)</span>，原问题最优值记为 <span class="arithmatex">\(p^*=\inf_{x\in F}f(x)\)</span>（若 <span class="arithmatex">\(F=\emptyset\)</span>，约定 <span class="arithmatex">\(p^*=+\infty\)</span>）。</p>
+<p>对应于等式乘子 <span class="arithmatex">\(\nu\in\mathbb{R}^m\)</span>（符号自由）与不等式乘子 <span class="arithmatex">\(\lambda\in\mathbb{R}_+^p\)</span>（即 <span class="arithmatex">\(\lambda\ge 0\)</span>），定义<strong>拉格朗日函数</strong>（Lagrangian function）为</p>
+<div class="arithmatex">\[
+L(x,\nu,\lambda)=f(x)-\nu^Th(x)-\lambda^Tc(x)=f(x)-\sum_{j=1}^m\nu_j h_j(x)-\sum_{i=1}^p\lambda_i c_i(x).
+\]</div>
+<p>固定乘子 <span class="arithmatex">\((\nu,\lambda)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span>，在保留变量域 <span class="arithmatex">\(X\)</span> 上对 <span class="arithmatex">\(x\)</span> 取下确界，定义<strong>拉格朗日对偶函数</strong>（Lagrange dual function）为</p>
+<div class="arithmatex">\[
+q(\nu,\lambda)=\inf_{x\in X}L(x,\nu,\lambda)\in[-\infty,+\infty).
+\]</div>
+<p>称</p>
+<div class="arithmatex">\[
+\max_{\nu\in\mathbb{R}^m,\ \lambda\ge 0}\ q(\nu,\lambda)
+\]</div>
+<p>为原问题的<strong>拉格朗日对偶问题</strong>（Lagrange dual problem），其对偶最优值记为 <span class="arithmatex">\(d^*=\sup_{\nu\in\mathbb{R}^m,\ \lambda\ge 0}q(\nu,\lambda)\)</span>。</p>
+<p>若 <span class="arithmatex">\(x^*\in F\)</span> 且存在 <span class="arithmatex">\(\nu^*\in\mathbb{R}^m\)</span>、<span class="arithmatex">\(\lambda^*\in\mathbb{R}_+^p\)</span> 满足以下四组条件，则称 <span class="arithmatex">\((x^*,\nu^*,\lambda^*)\)</span> 为该问题的 <strong>KKT 点</strong>，称 <span class="arithmatex">\(x^*\)</span> 满足 <strong>KKT 条件</strong>：</p>
+<ol>
+<li>驻点条件（stationarity）：<span class="arithmatex">\(\nabla_x L(x^*,\nu^*,\lambda^*)=\nabla f(x^*)-\sum_{j=1}^m\nu_j^*\nabla h_j(x^*)-\sum_{i=1}^p\lambda_i^*\nabla c_i(x^*)=0\)</span>；</li>
+<li>原始可行性（primal feasibility）：<span class="arithmatex">\(h(x^*)=0\)</span>，<span class="arithmatex">\(c(x^*)\ge 0\)</span>；</li>
+<li>对偶可行性（dual feasibility）：<span class="arithmatex">\(\nu^*\in\mathbb{R}^m\)</span>，<span class="arithmatex">\(\lambda^*\ge 0\)</span>；</li>
+<li>互补松弛性（complementary slackness）：<span class="arithmatex">\(\lambda_i^*c_i(x^*)=0\)</span>，<span class="arithmatex">\(i=1,\dots,p\)</span>。</li>
+</ol>
+<p>注：当 <span class="arithmatex">\(X\ne\mathbb{R}^n\)</span> 时，上述驻点条件仅针对被显式对偶化的约束；若保留在 <span class="arithmatex">\(X\)</span> 中的约束也需写入 KKT，则必须将其一并纳入 <span class="arithmatex">\(h\)</span> 或 <span class="arithmatex">\(c\)</span> 中并配以相应乘子。下文讨论 KKT 条件时默认 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.2 · 活跃集与三类可行方向</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，<span class="arithmatex">\(x^*\in F\)</span>，且 <span class="arithmatex">\(h,c\)</span> 在 <span class="arithmatex">\(x^*\)</span> 的某开邻域内连续可微（<span class="arithmatex">\(C^1\)</span>）。定义 <span class="arithmatex">\(x^*\)</span> 处的<strong>活跃集</strong>（active set，又称起作用约束下标集）为</p>
+<div class="arithmatex">\[
+I(x^*)=\{i\in\{1,\dots,p\}\colon c_i(x^*)=0\}.
+\]</div>
+<p>将等式约束梯度按行叠成矩阵 <span class="arithmatex">\(H(x^*)\in\mathbb{R}^{m\times n}\)</span>（第 <span class="arithmatex">\(j\)</span> 行为 <span class="arithmatex">\(\nabla h_j(x^*)^T\)</span>），将活跃不等式约束梯度按行叠成矩阵 <span class="arithmatex">\(C_I(x^*)\in\mathbb{R}^{\lvert I(x^*)\rvert\times n}\)</span>（各行为 <span class="arithmatex">\(\nabla c_i(x^*)^T\)</span>，<span class="arithmatex">\(i\in I(x^*)\)</span>）。比较非零方向时统一略去零向量，在 <span class="arithmatex">\(x^*\)</span> 处定义三类方向集合：</p>
+<ol>
+<li>
+<p><strong>可行方向集</strong>（feasible directions）：</p>
+<div class="arithmatex">\[
+FD(x^*)=\{d\in\mathbb{R}^n\setminus\{0\}\colon \exists\delta&gt;0,\ \forall t\in(0,\delta),\ x^*+td\in F\}.
+\]</div>
+</li>
+<li>
+<p><strong>序列可行方向集</strong>（sequential feasible directions，又称切锥中的非零方向）：</p>
+<div class="arithmatex">\[
+SFD(x^*)=\{d\in\mathbb{R}^n\setminus\{0\}\colon \exists t_k\downarrow 0,\ \exists d_k\to d,\ \forall k,\ x^*+t_kd_k\in F\}.
+\]</div>
+</li>
+<li>
+<p><strong>线性化可行方向集</strong>（linearized feasible directions）：</p>
+<div class="arithmatex">\[
+LFD(x^*)=\{d\in\mathbb{R}^n\setminus\{0\}\colon H(x^*)d=0,\ C_I(x^*)d\ge 0\}.
+\]</div>
+</li>
+</ol>
+<p>三者恒满足包含关系 <span class="arithmatex">\(FD(x^*)\subseteq SFD(x^*)\subseteq LFD(x^*)\)</span>（具体证明见 §4.3）。若把零向量同时并入三集，该包含关系与下文相等判据均保持不变。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.3 · 约束资格（仿射约束资格与 LICQ）</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，<span class="arithmatex">\(x^*\in F\)</span>，且 <span class="arithmatex">\(h,c\)</span> 在 <span class="arithmatex">\(x^*\)</span> 附近连续可微。若 <span class="arithmatex">\(SFD(x^*)=LFD(x^*)\)</span>，称原问题在 <span class="arithmatex">\(x^*\)</span> 处满足<strong>一阶切锥约束资格</strong>（有时亦称 Abadie 约束资格的序列形式）。实践中常用的两类可核验充分条件为：</p>
+<ol>
+<li><strong>仿射约束资格</strong>（affine constraint qualification）：所有等式约束 <span class="arithmatex">\(h_j\)</span>（<span class="arithmatex">\(j=1,\dots,m\)</span>）与所有活跃不等式约束 <span class="arithmatex">\(c_i\)</span>（<span class="arithmatex">\(i\in I(x^*)\)</span>）均为仿射函数（特别地，全部约束为线性/仿射约束时在每个可行点处自动成立）。</li>
+<li>
+<p><strong>线性无关约束资格</strong>（linear independence constraint qualification, LICQ）：梯度向量组</p>
+<div class="arithmatex">\[
+\{\nabla h_1(x^*),\dots,\nabla h_m(x^*)\}\cup\{\nabla c_i(x^*)\colon i\in I(x^*)\}
+\]</div>
+<p>线性无关，即矩阵 <span class="arithmatex">\(\begin{pmatrix}H(x^*)\\C_I(x^*)\end{pmatrix}\in\mathbb{R}^{(m+\lvert I(x^*)\rvert)\times n}\)</span> 行满秩。</p>
+</li>
+</ol>
+<p>注：在讨论 KKT 凸充分性或 Slater 强对偶时，对约束常采用另一类严格可行条件（Slater 条件）：<span class="arithmatex">\(h(x)=Ax-b\)</span> 为仿射等式且存在 <span class="arithmatex">\(\bar{x}\in\mathbb{R}^n\)</span> 使 <span class="arithmatex">\(A\bar{x}=b\)</span> 且 <span class="arithmatex">\(c_i(\bar{x})&gt;0\)</span>（<span class="arithmatex">\(i=1,\dots,p\)</span>）。须注意 Slater 条件与 LICQ 属于不同层次的假设，不可互相替代。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.4 · 二次外罚函数与对数障碍内点罚函数</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，约束优化问题为 <span class="arithmatex">\(\min\{f(x)\colon h(x)=0,\ c(x)\ge 0\}\)</span>，其中参数 <span class="arithmatex">\(\mu&gt;0\)</span> 满足 <span class="arithmatex">\(\mu\downarrow 0\)</span>。</p>
+<ol>
+<li>
+<p>记负部函数 <span class="arithmatex">\([s]_-=\min(s,0)\)</span>，定义约束违反度函数与<strong>二次外罚函数</strong>（quadratic exterior penalty function）为</p>
+<div class="arithmatex">\[
+V(x)=\sum_{j=1}^m h_j(x)^2+\sum_{i=1}^p [c_i(x)]_-^2,\qquad Q_\mu(x)=f(x)+\frac{1}{2\mu}V(x).
+\]</div>
+<p>相应的外罚子问题为无约束优化 <span class="arithmatex">\(\min_{x\in\mathbb{R}^n}Q_\mu(x)\)</span>。（若改用增长参数 <span class="arithmatex">\(\rho=1/\mu\to+\infty\)</span>，则写作 <span class="arithmatex">\(f(x)+\frac{\rho}{2}V(x)\)</span>。）</p>
+</li>
+<li>
+<p>设 <span class="arithmatex">\(p\ge 1\)</span>，定义<strong>严格可行域</strong>（strictly feasible region）为</p>
+<div class="arithmatex">\[
+D=\{x\in\mathbb{R}^n\colon h(x)=0,\ c_i(x)&gt;0,\ i=1,\dots,p\}.
+\]</div>
+<p>当 <span class="arithmatex">\(D\ne\emptyset\)</span> 时，在 <span class="arithmatex">\(D\)</span> 上定义<strong>对数障碍函数</strong>（logarithmic barrier function）与<strong>对数障碍罚函数</strong>为</p>
+<div class="arithmatex">\[
+B(x)=-\sum_{i=1}^p\log c_i(x),\qquad P_\mu(x)=f(x)+\mu B(x)\quad(x\in D).
+\]</div>
+<p>相应的障碍子问题为 <span class="arithmatex">\(\min_{x\in D}P_\mu(x)\)</span>（等式约束 <span class="arithmatex">\(h(x)=0\)</span> 保留在定义域 <span class="arithmatex">\(D\)</span> 中，或先通过消元处理）。若将 <span class="arithmatex">\(-\log c_i(x)\)</span> 替换为 <span class="arithmatex">\(1/c_i(x)\)</span>，则称为<strong>倒数障碍函数</strong>。</p>
+</li>
+</ol>
+</div>
+<p>本章沿用全册约定：对一般（未必对称的）矩阵 <span class="arithmatex">\(C\in\mathbb{R}^{n\times n}\)</span>，二次型 <span class="arithmatex">\(x^TCx\)</span> 的梯度为 <span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>；仅当 <span class="arithmatex">\(G=G^T\)</span> 对称时，才有 <span class="arithmatex">\(\nabla(x^TGx)=2Gx\)</span> 与 <span class="arithmatex">\(\nabla\left(\frac{1}{2}x^TGx\right)=Gx\)</span>。</p>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.1 · Lagrange 对偶函数的凹性与弱对偶</p>
+<p>对定义 5.1 中的任意一般约束优化问题（不要求 <span class="arithmatex">\(f,h,c\)</span> 或 <span class="arithmatex">\(X\)</span> 具有凸性）：</p>
+<ol>
+<li><strong>凹性</strong>：对偶函数 <span class="arithmatex">\(q(\nu,\lambda)\)</span> 在定义域 <span class="arithmatex">\(\mathbb{R}^m\times\mathbb{R}_+^p\)</span> 上为凹函数（扩展实值意义下），且其有效定义域 <span class="arithmatex">\(\operatorname{dom}q=\{(\nu,\lambda)\in\mathbb{R}^m\times\mathbb{R}_+^p\colon q(\nu,\lambda)&gt;-\infty\}\)</span> 为凸集。</li>
+<li>
+<p><strong>弱对偶</strong>：对任意可行点 <span class="arithmatex">\(x\in F\)</span> 与任意合法乘子 <span class="arithmatex">\((\nu,\lambda)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span>，恒有 <span class="arithmatex">\(q(\nu,\lambda)\le f(x)\)</span>，从而</p>
+<div class="arithmatex">\[
+d^*=\sup_{\nu\in\mathbb{R}^m,\ \lambda\ge 0}q(\nu,\lambda)\le \inf_{x\in F}f(x)=p^*.
+\]</div>
+</li>
+<li>
+<p><strong>零对偶间隙即同时最优</strong>：若存在 <span class="arithmatex">\(x^*\in F\)</span> 与 <span class="arithmatex">\((\nu^*,\lambda^*)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span> 使得 <span class="arithmatex">\(q(\nu^*,\lambda^*)=f(x^*)\)</span>，则 <span class="arithmatex">\(x^*\)</span> 为原问题全局最优解，<span class="arithmatex">\((\nu^*,\lambda^*)\)</span> 为对偶问题全局最优解，<span class="arithmatex">\(d^*=p^*\)</span>，且必有互补松弛 <span class="arithmatex">\(\lambda_i^*c_i(x^*)=0\)</span>（<span class="arithmatex">\(i=1,\dots,p\)</span>）与 <span class="arithmatex">\(x^*\in\arg\min_{x\in X}L(x,\nu^*,\lambda^*)\)</span>。</p>
+</li>
+</ol>
+<p>（证明见 §4.1。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.2 · Slater 条件下的强对偶定理</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，<span class="arithmatex">\(f\colon\mathbb{R}^n\to\mathbb{R}\)</span> 在全空间有限且凸，<span class="arithmatex">\(c_i\colon\mathbb{R}^n\to\mathbb{R}\)</span>（<span class="arithmatex">\(i=1,\dots,p\)</span>）在全空间有限且凹（即 <span class="arithmatex">\(-c_i\)</span> 凸），等式约束为仿射形式 <span class="arithmatex">\(h(x)=Ax-b\)</span>（其中 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩，<span class="arithmatex">\(b\in\mathbb{R}^m\)</span>；若 <span class="arithmatex">\(m=0\)</span> 则无等式约束）。假设原问题最优值 <span class="arithmatex">\(p^*\)</span> 有限，且满足 <strong>Slater 严格可行条件</strong>：存在 <span class="arithmatex">\(\bar{x}\in\mathbb{R}^n\)</span> 使得</p>
+<div class="arithmatex">\[
+A\bar{x}=b,\qquad c_i(\bar{x})&gt;0\quad(i=1,\dots,p).
+\]</div>
+<p>则强对偶成立且对偶最优值达到，即存在 <span class="arithmatex">\(\nu^*\in\mathbb{R}^m\)</span> 与 <span class="arithmatex">\(\lambda^*\in\mathbb{R}_+^p\)</span> 使得</p>
+<div class="arithmatex">\[
+q(\nu^*,\lambda^*)=d^*=p^*.
+\]</div>
+<p>（证明见 §4.2。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.3 · 可行方向、LICQ 与 KKT 一阶必要条件</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，<span class="arithmatex">\(x^*\in F\)</span> 为原问题的局部极小点，且 <span class="arithmatex">\(f,h,c\)</span> 在 <span class="arithmatex">\(x^*\)</span> 的某开邻域内连续可微（<span class="arithmatex">\(C^1\)</span>）。</p>
+<ol>
+<li><strong>序列可行一阶必要条件</strong>：对任意 <span class="arithmatex">\(d\in SFD(x^*)\)</span>，有 <span class="arithmatex">\(\nabla f(x^*)^Td\ge 0\)</span>。</li>
+<li><strong>约束资格下的集合相等</strong>：若 <span class="arithmatex">\(x^*\)</span> 处满足仿射约束资格或 LICQ，则 <span class="arithmatex">\(SFD(x^*)=LFD(x^*)\)</span>。</li>
+<li><strong>KKT 一阶必要条件</strong>：若 <span class="arithmatex">\(SFD(x^*)=LFD(x^*)\)</span>（特别地，当仿射约束资格或 LICQ 成立时），则存在乘子 <span class="arithmatex">\(\nu^*\in\mathbb{R}^m\)</span> 与 <span class="arithmatex">\(\lambda^*\in\mathbb{R}_+^p\)</span> 使得 <span class="arithmatex">\((x^*,\nu^*,\lambda^*)\)</span> 满足定义 5.1 中的四组 KKT 条件；此外，当 LICQ 成立时，该乘子对 <span class="arithmatex">\((\nu^*,\lambda^*)\)</span> 唯一。</li>
+</ol>
+<p>（证明见 §4.3。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.4 · 凸规划的 KKT 充分性与一般二阶条件</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>。</p>
+<ol>
+<li><strong>凸规划全局最优充分性</strong>：设 <span class="arithmatex">\(\Omega\subseteq\mathbb{R}^n\)</span> 为包含可行域 <span class="arithmatex">\(F\)</span> 的开凸集，<span class="arithmatex">\(f,h,c\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上连续可微，且 <span class="arithmatex">\(f\)</span> 凸、每个 <span class="arithmatex">\(c_i\)</span> 凹、每个 <span class="arithmatex">\(h_j\)</span> 仿射。若 <span class="arithmatex">\((x^*,\nu^*,\lambda^*)\)</span> 满足 KKT 条件（无需任何约束资格），则 <span class="arithmatex">\(x^*\)</span> 为原问题的全局最优解；若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(F\)</span> 上严格凸，则 <span class="arithmatex">\(x^*\)</span> 为唯一全局最优解。</li>
+<li>
+<p><strong>一般约束优化的二阶条件</strong>：设 <span class="arithmatex">\(f,h,c\)</span> 在 <span class="arithmatex">\(x^*\in F\)</span> 附近二阶连续可微（<span class="arithmatex">\(C^2\)</span>），<span class="arithmatex">\((x^*,\nu^*,\lambda^*)\)</span> 为 KKT 点。定义该处的<strong>临界锥</strong>（critical cone）为</p>
+<div class="arithmatex">\[
+\mathcal{C}(x^*,\lambda^*)=\left\{d\in\mathbb{R}^n\colon
+\begin{aligned}
+&amp;\nabla h_j(x^*)^Td=0\ (j=1,\dots,m),\\
+&amp;\nabla c_i(x^*)^Td=0\ (i\in I(x^*),\ \lambda_i^*&gt;0),\\
+&amp;\nabla c_i(x^*)^Td\ge 0\ (i\in I(x^*),\ \lambda_i^*=0)
+\end{aligned}
+\right\}.
+\]</div>
+<ul>
+<li><strong>二阶必要条件</strong>：若 <span class="arithmatex">\(x^*\)</span> 为局部极小点且满足 LICQ，则对任意 <span class="arithmatex">\(d\in\mathcal{C}(x^*,\lambda^*)\)</span>，有 <span class="arithmatex">\(d^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)d\ge 0\)</span>。</li>
+<li><strong>二阶充分条件</strong>：若对任意 <span class="arithmatex">\(d\in\mathcal{C}(x^*,\lambda^*)\setminus\{0\}\)</span>，有 <span class="arithmatex">\(d^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)d&gt;0\)</span>（无需约束资格），则 <span class="arithmatex">\(x^*\)</span> 为原问题的严格局部极小点。</li>
+</ul>
+</li>
+</ol>
+<p>（证明见 §4.4。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.5 · 二次外罚与对数障碍罚函数的聚点收敛性</p>
+<p>设 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，<span class="arithmatex">\(f,h_1,\dots,h_m,c_1,\dots,c_p\)</span> 均在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上连续，正参数列 <span class="arithmatex">\(\mu_k&gt;0\)</span> 满足 <span class="arithmatex">\(\mu_k\downarrow 0\)</span>。</p>
+<ol>
+<li><strong>二次外罚函数法</strong>：设原问题可行域 <span class="arithmatex">\(F\ne\emptyset\)</span>，对每个 <span class="arithmatex">\(k\)</span>，设 <span class="arithmatex">\(x_k\)</span> 是 <span class="arithmatex">\(Q_{\mu_k}(x)=f(x)+\frac{1}{2\mu_k}V(x)\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上的精确全局最小点。若 <span class="arithmatex">\(\bar{x}\)</span> 是 <span class="arithmatex">\(\{x_k\}\)</span> 的任一聚点（即存在子列 <span class="arithmatex">\(x_{k_j}\to\bar{x}\)</span>），则 <span class="arithmatex">\(\bar{x}\in F\)</span> 且 <span class="arithmatex">\(\bar{x}\)</span> 为原问题的全局最优解；进一步有 <span class="arithmatex">\(\frac{V(x_{k_j})}{2\mu_{k_j}}\to 0\)</span> 与 <span class="arithmatex">\(f(x_{k_j})\to f(\bar{x})\)</span>。</li>
+<li><strong>对数障碍罚函数法</strong>：设 <span class="arithmatex">\(p\ge 1\)</span>，严格可行域 <span class="arithmatex">\(D=\{x\in\mathbb{R}^n\colon h(x)=0,\ c_i(x)&gt;0,\ i=1,\dots,p\}\)</span> 非空且在可行域 <span class="arithmatex">\(F\)</span> 中稠密，即 <span class="arithmatex">\(\overline{D}=F\)</span>。对每个 <span class="arithmatex">\(k\)</span>，设 <span class="arithmatex">\(x_k\)</span> 是 <span class="arithmatex">\(P_{\mu_k}(x)=f(x)-\mu_k\sum_{i=1}^p\log c_i(x)\)</span> 在 <span class="arithmatex">\(D\)</span> 上的精确全局最小点。若 <span class="arithmatex">\(\bar{x}\)</span> 是 <span class="arithmatex">\(\{x_k\}\)</span> 的任一聚点（即存在子列 <span class="arithmatex">\(x_{k_j}\to\bar{x}\)</span>），则 <span class="arithmatex">\(\bar{x}\in F\)</span> 且 <span class="arithmatex">\(\bar{x}\)</span> 为原问题的全局最优解。此外，若 <span class="arithmatex">\(h\)</span> 仿射且每个 <span class="arithmatex">\(c_i\)</span> 凹，则只要 <span class="arithmatex">\(D\ne\emptyset\)</span> 即自动满足 <span class="arithmatex">\(\overline{D}=F\)</span>。</li>
+</ol>
+<p>（证明见 §4.5。）</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-51">4.1 凹性与弱对偶的证明（定理 5.1）</h3>
+<p><strong>第 1 步（凹性与有效域凸性）。</strong> 固定任意 <span class="arithmatex">\(x\in X\)</span>，函数 <span class="arithmatex">\((\nu,\lambda)\mapsto L(x,\nu,\lambda)=f(x)-\nu^Th(x)-\lambda^Tc(x)\)</span> 是关于 <span class="arithmatex">\((\nu,\lambda)\)</span> 的仿射函数。任取两组乘子 <span class="arithmatex">\(u=(\nu_1,\lambda_1),\,v=(\nu_2,\lambda_2)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span> 及 <span class="arithmatex">\(\theta\in(0,1)\)</span>。由于 <span class="arithmatex">\(\mathbb{R}^m\times\mathbb{R}_+^p\)</span> 是凸集，凸组合 <span class="arithmatex">\(w=\theta u+(1-\theta)v\)</span> 仍属其中。对每一个 <span class="arithmatex">\(x\in X\)</span>，</p>
+<div class="arithmatex">\[
+L(x,w)=\theta L(x,u)+(1-\theta)L(x,v)\ge \theta\inf_{z\in X}L(z,u)+(1-\theta)\inf_{z\in X}L(z,v)=\theta q(u)+(1-\theta)q(v).
+\]</div>
+<p>上式右端与 <span class="arithmatex">\(x\)</span> 无关，且在 <span class="arithmatex">\(q(u),q(v)\in\mathbb{R}\)</span> 时为有限实数（若两者之一为 <span class="arithmatex">\(-\infty\)</span>，凹性不等式在扩展实数意义下平凡成立）。对左端关于 <span class="arithmatex">\(x\in X\)</span> 取下确界，得到</p>
+<div class="arithmatex">\[
+q(\theta u+(1-\theta)v)=\inf_{x\in X}L(x,w)\ge \theta q(u)+(1-\theta)q(v),
+\]</div>
+<p>故 <span class="arithmatex">\(q\)</span> 为凹函数。若 <span class="arithmatex">\(u,v\in\operatorname{dom}q\)</span>，则右端 <span class="arithmatex">\(&gt;-\infty\)</span>，从而 <span class="arithmatex">\(q(\theta u+(1-\theta)v)&gt;-\infty\)</span>，即 <span class="arithmatex">\(\theta u+(1-\theta)v\in\operatorname{dom}q\)</span>，因此有效定义域为凸集。注：两项 <span class="arithmatex">\(L(x,u)\)</span> 与 <span class="arithmatex">\(L(x,v)\)</span> 各自的极小点未必相同，一般不能把上述不等号改为等号。</p>
+<p><strong>第 2 步（弱对偶）。</strong> 任取可行点 <span class="arithmatex">\(x\in F\)</span>（即 <span class="arithmatex">\(x\in X\)</span>，<span class="arithmatex">\(h(x)=0\)</span>，<span class="arithmatex">\(c(x)\ge 0\)</span>）及任意合法乘子 <span class="arithmatex">\((\nu,\lambda)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span>。由下确界的定义及 <span class="arithmatex">\(\nu^Th(x)=0\)</span>、<span class="arithmatex">\(\lambda^Tc(x)\ge 0\)</span>，得</p>
+<div class="arithmatex">\[
+q(\nu,\lambda)=\inf_{z\in X}L(z,\nu,\lambda)\le L(x,\nu,\lambda)=f(x)-\nu^Th(x)-\lambda^Tc(x)\le f(x).
+\]</div>
+<p>固定 <span class="arithmatex">\((\nu,\lambda)\)</span> 对 <span class="arithmatex">\(x\in F\)</span> 取下确界得 <span class="arithmatex">\(q(\nu,\lambda)\le p^*\)</span>；再对 <span class="arithmatex">\((\nu,\lambda)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span> 取上确界，即得 <span class="arithmatex">\(d^*\le p^*\)</span>。若 <span class="arithmatex">\(F=\emptyset\)</span>，约定 <span class="arithmatex">\(p^*=+\infty\)</span>，不等式仍成立。</p>
+<p><strong>第 3 步（零对偶间隙即同时最优）。</strong> 若 <span class="arithmatex">\(x^*\in F\)</span> 与 <span class="arithmatex">\((\nu^*,\lambda^*)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span> 满足 <span class="arithmatex">\(q(\nu^*,\lambda^*)=f(x^*)\)</span>，则由第 2 步的夹逼链</p>
+<div class="arithmatex">\[
+f(x^*)=q(\nu^*,\lambda^*)\le d^*\le p^*\le f(x^*)
+\]</div>
+<p>可知所有不等号均取等号，从而 <span class="arithmatex">\(q(\nu^*,\lambda^*)=d^*\)</span> 且 <span class="arithmatex">\(f(x^*)=p^*\)</span>，双方同时达到全局最优。同时，将第 2 步中对 <span class="arithmatex">\(x^*\)</span> 的不等式链写出：</p>
+<div class="arithmatex">\[
+f(x^*)=q(\nu^*,\lambda^*)=\inf_{z\in X}L(z,\nu^*,\lambda^*)\le L(x^*,\nu^*,\lambda^*)=f(x^*)-(\lambda^*)^Tc(x^*)\le f(x^*).
+\]</div>
+<p>于是所有不等号均取等号：一方面 <span class="arithmatex">\(L(x^*,\nu^*,\lambda^*)=\inf_{z\in X}L(z,\nu^*,\lambda^*)\)</span>，即 <span class="arithmatex">\(x^*\in\arg\min_{z\in X}L(z,\nu^*,\lambda^*)\)</span>；另一方面 <span class="arithmatex">\((\lambda^*)^Tc(x^*)=\sum_{i=1}^p\lambda_i^*c_i(x^*)=0\)</span>，由于每一项 <span class="arithmatex">\(\lambda_i^*\ge 0\)</span> 且 <span class="arithmatex">\(c_i(x^*)\ge 0\)</span>，故逐项有 <span class="arithmatex">\(\lambda_i^*c_i(x^*)=0\)</span>。定理 5.1 证毕。</p>
+<h3 id="42-slater-52">4.2 Slater 条件下的强对偶定理的证明（定理 5.2）</h3>
+<p>若 <span class="arithmatex">\(p=0\)</span> 且 <span class="arithmatex">\(m=0\)</span>，原问题为无约束凸优化，结论平凡。以下主要讨论 <span class="arithmatex">\(p\ge 1\)</span> 与 <span class="arithmatex">\(m\ge 1\)</span> 的一般情形，并在排除 <span class="arithmatex">\(\tau=0\)</span> 处顺便指出 <span class="arithmatex">\(m=0\)</span> 或 <span class="arithmatex">\(p=0\)</span> 时的退化核验。</p>
+<p><strong>第 1 步（构造不交凸集）。</strong> 在空间 <span class="arithmatex">\(\mathbb{R}^p\times\mathbb{R}^m\times\mathbb{R}\)</span> 中定义两个集合：</p>
+<div class="arithmatex">\[
+S=\{(u,v,t)\in\mathbb{R}^p\times\mathbb{R}^m\times\mathbb{R}\colon \exists x\in\mathbb{R}^n,\ -c(x)\le u,\ Ax-b=v,\ f(x)\le t\},
+\]</div>
+<div class="arithmatex">\[
+D=\{(0,0,s)\in\mathbb{R}^p\times\mathbb{R}^m\times\mathbb{R}\colon s&lt;p^*\}.
+\]</div>
+<p>首先验证二者非空：Slater 点 <span class="arithmatex">\(\bar{x}\)</span> 满足 <span class="arithmatex">\(-c(\bar{x})&lt;0\)</span> 与 <span class="arithmatex">\(A\bar{x}-b=0\)</span>，故 <span class="arithmatex">\((0,0,f(\bar{x}))\in S\)</span>；因 <span class="arithmatex">\(p^*\in\mathbb{R}\)</span> 有限，故 <span class="arithmatex">\((0,0,p^*-1)\in D\)</span>。</p>
+<p>其次验证 <span class="arithmatex">\(S\)</span> 为凸集：任取 <span class="arithmatex">\((u_1,v_1,t_1),(u_2,v_2,t_2)\in S\)</span> 及 <span class="arithmatex">\(\theta\in[0,1]\)</span>，按定义存在见证点 <span class="arithmatex">\(x_1,x_2\in\mathbb{R}^n\)</span> 满足 <span class="arithmatex">\(-c(x_k)\le u_k\)</span>、<span class="arithmatex">\(Ax_k-b=v_k\)</span>、<span class="arithmatex">\(f(x_k)\le t_k\)</span>（<span class="arithmatex">\(k=1,2\)</span>）。令 <span class="arithmatex">\(x_\theta=\theta x_1+(1-\theta)x_2\in\mathbb{R}^n\)</span>。由 <span class="arithmatex">\(-c_i\)</span> 凸、<span class="arithmatex">\(Ax-b\)</span> 仿射、<span class="arithmatex">\(f\)</span> 凸，有</p>
+<div class="arithmatex">\[
+-c(x_\theta)\le \theta(-c(x_1))+(1-\theta)(-c(x_2))\le \theta u_1+(1-\theta)u_2,
+\]</div>
+<div class="arithmatex">\[
+Ax_\theta-b=\theta(Ax_1-b)+(1-\theta)(Ax_2-b)=\theta v_1+(1-\theta)v_2,
+\]</div>
+<div class="arithmatex">\[
+f(x_\theta)\le \theta f(x_1)+(1-\theta)f(x_2)\le \theta t_1+(1-\theta)t_2.
+\]</div>
+<p>故 <span class="arithmatex">\(\theta(u_1,v_1,t_1)+(1-\theta)(u_2,v_2,t_2)\in S\)</span>（见证点为 <span class="arithmatex">\(x_\theta\)</span>），<span class="arithmatex">\(S\)</span> 为凸集。对于 <span class="arithmatex">\(D\)</span>，任取 <span class="arithmatex">\((0,0,s_1),(0,0,s_2)\in D\)</span> 与 <span class="arithmatex">\(\theta\in[0,1]\)</span>，有 <span class="arithmatex">\(\theta s_1+(1-\theta)s_2&lt;p^*\)</span>，故 <span class="arithmatex">\(D\)</span> 亦为凸集。</p>
+<p>再验证 <span class="arithmatex">\(S\cap D=\emptyset\)</span>：若存在 <span class="arithmatex">\((0,0,s)\in S\cap D\)</span>，则存在 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 使 <span class="arithmatex">\(-c(x)\le 0\)</span>（即 <span class="arithmatex">\(c(x)\ge 0\)</span>）、<span class="arithmatex">\(Ax-b=0\)</span> 且 <span class="arithmatex">\(f(x)\le s&lt;p^*\)</span>。这说明 <span class="arithmatex">\(x\)</span> 可行且目标值严格小于 <span class="arithmatex">\(p^*=\inf_{z\in F}f(z)\)</span>，矛盾。</p>
+<p><strong>第 2 步（凸集分离与符号判定）。</strong> 两个非空不交凸集 <span class="arithmatex">\(S,D\)</span> 满足第一章定理 1.4（凸集分离定理）的条件，因此存在非零法向量 <span class="arithmatex">\((a,w,\tau)\in\mathbb{R}^p\times\mathbb{R}^m\times\mathbb{R}\)</span>（即 <span class="arithmatex">\((a,w,\tau)\ne 0\)</span>）及实数 <span class="arithmatex">\(\beta\in\mathbb{R}\)</span>，使得</p>
+<div class="arithmatex">\[
+a^Tu+w^Tv+\tau t\ge \beta\ge \tau s,\qquad \forall (u,v,t)\in S,\ \forall s&lt;p^*.
+\]</div>
+<p>固定一点 <span class="arithmatex">\((u_0,v_0,t_0)\in S\)</span>。对任意 <span class="arithmatex">\(i\in\{1,\dots,p\}\)</span> 和任意 <span class="arithmatex">\(r\ge 0\)</span>，由于 <span class="arithmatex">\(-c(x_0)\le u_0\le u_0+re_i\)</span>（<span class="arithmatex">\(e_i\)</span> 为第 <span class="arithmatex">\(i\)</span> 个标准基向量），仍有 <span class="arithmatex">\((u_0+re_i,v_0,t_0)\in S\)</span>，代入分离不等式得</p>
+<div class="arithmatex">\[
+a^Tu_0+ra_i+w^Tv_0+\tau t_0\ge \beta,\qquad \forall r\ge 0.
+\]</div>
+<p>若 <span class="arithmatex">\(a_i&lt;0\)</span>，令 <span class="arithmatex">\(r\to+\infty\)</span> 左端趋于 <span class="arithmatex">\(-\infty\)</span>，矛盾，故 <span class="arithmatex">\(a_i\ge 0\)</span>（即 <span class="arithmatex">\(a\ge 0\)</span>）。按同样论证，对任意 <span class="arithmatex">\(r\ge 0\)</span> 有 <span class="arithmatex">\((u_0,v_0,t_0+r)\in S\)</span>，代入得 <span class="arithmatex">\(a^Tu_0+w^Tv_0+\tau t_0+r\tau\ge\beta\)</span>；若 <span class="arithmatex">\(\tau&lt;0\)</span>，令 <span class="arithmatex">\(r\to+\infty\)</span> 左端趋于 <span class="arithmatex">\(-\infty\)</span> 矛盾，从而 <span class="arithmatex">\(\tau\ge 0\)</span>。</p>
+<p>对任意 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span>，取实际残差与函数值 <span class="arithmatex">\((-c(x),Ax-b,f(x))\in S\)</span>，并对任意 <span class="arithmatex">\(s&lt;p^*\)</span> 得</p>
+<div class="arithmatex">\[
+-a^Tc(x)+w^T(Ax-b)+\tau f(x)\ge \tau s.
+\]</div>
+<p>令 <span class="arithmatex">\(s\uparrow p^*\)</span>，得到对一切 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 成立的关键不等式</p>
+<div class="arithmatex">\[
+-a^Tc(x)+w^T(Ax-b)+\tau f(x)\ge \tau p^*,\qquad \forall x\in\mathbb{R}^n.
+\]</div>
+<p><strong>第 3 步（利用 Slater 条件与行满秩排除 <span class="arithmatex">\(\tau=0\)</span>）。</strong> 用反证法，假设 <span class="arithmatex">\(\tau=0\)</span>。则上述不等式化为</p>
+<div class="arithmatex">\[
+-a^Tc(x)+w^T(Ax-b)\ge 0,\qquad \forall x\in\mathbb{R}^n.
+\]</div>
+<p>先代入 Slater 严格可行点 <span class="arithmatex">\(x=\bar{x}\)</span>，由 <span class="arithmatex">\(A\bar{x}-b=0\)</span> 得</p>
+<div class="arithmatex">\[
+\sum_{i=1}^p a_i c_i(\bar{x})=a^Tc(\bar{x})\le 0.
+\]</div>
+<p>因为 <span class="arithmatex">\(a_i\ge 0\)</span> 且 <span class="arithmatex">\(c_i(\bar{x})&gt;0\)</span> 对所有 <span class="arithmatex">\(i=1,\dots,p\)</span> 成立，每一项均非负，故必有 <span class="arithmatex">\(a_i=0\)</span>（<span class="arithmatex">\(\forall i\)</span>），即 <span class="arithmatex">\(a=0\)</span>。（若 <span class="arithmatex">\(m=0\)</span>，此时无 <span class="arithmatex">\(w\)</span> 分量，已与法向量非零矛盾，故 <span class="arithmatex">\(\tau&gt;0\)</span>。）</p>
+<p>将 <span class="arithmatex">\(a=0\)</span> 代回，并用 <span class="arithmatex">\(b=A\bar{x}\)</span>，得到 <span class="arithmatex">\(w^TA(x-\bar{x})\ge 0\)</span> 对所有 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 成立。特别选取 <span class="arithmatex">\(x=\bar{x}-A^Tw\in\mathbb{R}^n\)</span>，有</p>
+<div class="arithmatex">\[
+-\lVert A^Tw\rVert^2=-w^TAA^Tw\ge 0\implies A^Tw=0.
+\]</div>
+<p>由于 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩，其转置 <span class="arithmatex">\(A^T\in\mathbb{R}^{n\times m}\)</span> 列满秩，故 <span class="arithmatex">\(A^Tw=0\)</span> 蕴含 <span class="arithmatex">\(w=0\)</span>。于是 <span class="arithmatex">\((a,w,\tau)=0\)</span>，与分离法向量非零矛盾。因此必有 <span class="arithmatex">\(\tau&gt;0\)</span>。（若 <span class="arithmatex">\(p=0\)</span>，则无 <span class="arithmatex">\(a\)</span> 分量，直接从 <span class="arithmatex">\(w^TA(x-\bar{x})\ge 0\)</span> 推得 <span class="arithmatex">\(w=0\)</span>，同样矛盾。）</p>
+<p><strong>第 4 步（归一化与闭合）。</strong> 因 <span class="arithmatex">\(\tau&gt;0\)</span>，令 <span class="arithmatex">\(\lambda^*=a/\tau\in\mathbb{R}_+^p\)</span> 与 <span class="arithmatex">\(\nu^*=-w/\tau\in\mathbb{R}^m\)</span>。将第 2 步的关键不等式两端同除以 <span class="arithmatex">\(\tau\)</span>，得到</p>
+<div class="arithmatex">\[
+L(x,\nu^*,\lambda^*)=f(x)-(\nu^*)^T(Ax-b)-(\lambda^*)^Tc(x)\ge p^*,\qquad \forall x\in\mathbb{R}^n.
+\]</div>
+<p>对左端关于 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 取下确界，得 <span class="arithmatex">\(q(\nu^*,\lambda^*)\ge p^*\)</span>。再结合定理 5.1 的弱对偶 <span class="arithmatex">\(q(\nu^*,\lambda^*)\le d^*\le p^*\)</span>，即证 <span class="arithmatex">\(q(\nu^*,\lambda^*)=d^*=p^*\)</span>。定理 5.2 证毕。</p>
+<h3 id="43-licq-kkt-53">4.3 可行方向、LICQ 与 KKT 必要条件的证明（定理 5.3）</h3>
+<p>记 <span class="arithmatex">\(g=\nabla f(x^*)\)</span>，<span class="arithmatex">\(H=H(x^*)\in\mathbb{R}^{m\times n}\)</span>，<span class="arithmatex">\(C_I=C_I(x^*)\in\mathbb{R}^{\lvert I\rvert\times n}\)</span>，简记 <span class="arithmatex">\(I=I(x^*)\)</span>。</p>
+<p><strong>第 1 步（包含关系 <span class="arithmatex">\(FD\subseteq SFD\subseteq LFD\)</span> 与结论 1）。</strong> 若 <span class="arithmatex">\(d\in FD(x^*)\)</span>，取任意 <span class="arithmatex">\(t_k\downarrow 0\)</span>（充分小使 <span class="arithmatex">\(x^*+t_kd\in F\)</span>）与常序列 <span class="arithmatex">\(d_k=d\)</span>，即得 <span class="arithmatex">\(d\in SFD(x^*)\)</span>，故 <span class="arithmatex">\(FD(x^*)\subseteq SFD(x^*)\)</span>。</p>
+<p>若 <span class="arithmatex">\(d\in SFD(x^*)\)</span>，存在 <span class="arithmatex">\(t_k\downarrow 0\)</span> 与 <span class="arithmatex">\(d_k\to d\)</span> 使 <span class="arithmatex">\(x^*+t_kd_k\in F\)</span>。因 <span class="arithmatex">\(d_k\)</span> 收敛故有界，从而 <span class="arithmatex">\(t_kd_k\to 0\)</span> 且 <span class="arithmatex">\(\lVert t_kd_k\rVert=O(t_k)\)</span>。由 <span class="arithmatex">\(h_j,c_i\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处可微，对每个等式约束 <span class="arithmatex">\(j\in\{1,\dots,m\}\)</span> 作一阶展开：</p>
+<div class="arithmatex">\[
+0=h_j(x^*+t_kd_k)=h_j(x^*)+t_k\nabla h_j(x^*)^Td_k+o(\lVert t_kd_k\rVert)=t_k\nabla h_j(x^*)^Td_k+o(t_k).
+\]</div>
+<p>两端除以 <span class="arithmatex">\(t_k&gt;0\)</span> 后令 <span class="arithmatex">\(k\to\infty\)</span>，得 <span class="arithmatex">\(\nabla h_j(x^*)^Td=0\)</span>，即 <span class="arithmatex">\(Hd=0\)</span>。对每个活跃不等式 <span class="arithmatex">\(i\in I\)</span>，有 <span class="arithmatex">\(c_i(x^*)=0\)</span> 且 <span class="arithmatex">\(c_i(x^*+t_kd_k)\ge 0\)</span>，同样展开得</p>
+<div class="arithmatex">\[
+0\le c_i(x^*+t_kd_k)=t_k\nabla c_i(x^*)^Td_k+o(t_k).
+\]</div>
+<p>除以 <span class="arithmatex">\(t_k&gt;0\)</span> 后令 <span class="arithmatex">\(k\to\infty\)</span>，得 <span class="arithmatex">\(\nabla c_i(x^*)^Td\ge 0\)</span>，即 <span class="arithmatex">\(C_Id\ge 0\)</span>。故 <span class="arithmatex">\(d\in LFD(x^*)\)</span>，证明 <span class="arithmatex">\(SFD(x^*)\subseteq LFD(x^*)\)</span>。</p>
+<p>若 <span class="arithmatex">\(x^*\)</span> 为局部极小点，存在邻域 <span class="arithmatex">\(U\)</span> 使 <span class="arithmatex">\(x\in F\cap U\implies f(x)\ge f(x^*)\)</span>。对任一 <span class="arithmatex">\(d\in SFD(x^*)\)</span>，因 <span class="arithmatex">\(x^*+t_kd_k\to x^*\)</span> 且可行，对充分大的 <span class="arithmatex">\(k\)</span> 有 <span class="arithmatex">\(x^*+t_kd_k\in F\cap U\)</span>，故</p>
+<div class="arithmatex">\[
+0\le \frac{f(x^*+t_kd_k)-f(x^*)}{t_k}=\frac{t_kg^Td_k+o(t_k)}{t_k}=g^Td_k+o(1)\longrightarrow g^Td.
+\]</div>
+<p>于是 <span class="arithmatex">\(g^Td\ge 0\)</span> 对所有 <span class="arithmatex">\(d\in SFD(x^*)\)</span> 成立，结论 1 得证。</p>
+<p><strong>第 2 步（仿射约束资格与 LICQ 蕴含 <span class="arithmatex">\(SFD=LFD\)</span>，即结论 2）。</strong> 因 <span class="arithmatex">\(SFD(x^*)\subseteq LFD(x^*)\)</span> 已证，只需证明反向包含 <span class="arithmatex">\(LFD(x^*)\subseteq SFD(x^*)\)</span>。任取 <span class="arithmatex">\(d\in LFD(x^*)\)</span>，即 <span class="arithmatex">\(d\ne 0\)</span>，<span class="arithmatex">\(Hd=0\)</span>，<span class="arithmatex">\(C_Id\ge 0\)</span>。</p>
+<p><em>情形 A（仿射约束资格）。</em> 当所有 <span class="arithmatex">\(h_j\)</span> 与所有 <span class="arithmatex">\(c_i\)</span>（<span class="arithmatex">\(i\in I\)</span>）均为仿射函数时，其一阶 Taylor 展开精确无余项：对任意 <span class="arithmatex">\(t&gt;0\)</span>，</p>
+<div class="arithmatex">\[
+h_j(x^*+td)=h_j(x^*)+t\nabla h_j(x^*)^Td=0,\qquad c_i(x^*+td)=c_i(x^*)+t\nabla c_i(x^*)^Td\ge 0\quad(i\in I).
+\]</div>
+<p>对非活跃约束 <span class="arithmatex">\(i\notin I\)</span>，有 <span class="arithmatex">\(c_i(x^*)&gt;0\)</span>。因约束个数有限且各 <span class="arithmatex">\(c_i\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处连续，存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\(c_i(x^*+td)&gt;0\)</span> 对所有 <span class="arithmatex">\(t\in(0,\delta)\)</span> 及 <span class="arithmatex">\(i\notin I\)</span> 成立。故 <span class="arithmatex">\(x^*+td\in F\)</span>，即 <span class="arithmatex">\(d\in FD(x^*)\subseteq SFD(x^*)\)</span>。</p>
+<p><em>情形 B（LICQ，利用局部可逆坐标/逆函数定理）。</em> 设 <span class="arithmatex">\(h,c\)</span> 在开邻域 <span class="arithmatex">\(U\)</span> 内 <span class="arithmatex">\(C^1\)</span>，记 <span class="arithmatex">\(r=m+\lvert I\rvert\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(r=0\)</span>（无等式且无活跃不等式），所有 <span class="arithmatex">\(c_i(x^*)&gt;0\)</span>，由连续性存在小球 <span class="arithmatex">\(B(x^*,\varepsilon)\subseteq F\)</span>，故对任意 <span class="arithmatex">\(d\ne 0\)</span> 有 <span class="arithmatex">\(d\in FD(x^*)\subseteq SFD(x^*)\)</span>。</li>
+<li>若 <span class="arithmatex">\(r\ge 1\)</span>，记向量映射 <span class="arithmatex">\(F_I\colon U\to\mathbb{R}^r\)</span> 为 <span class="arithmatex">\(F_I(x)=(h(x),c_I(x))\)</span>，其 Jacobian 矩阵 <span class="arithmatex">\(DF_I(x^*)=J:=\begin{pmatrix}H\\C_I\end{pmatrix}\in\mathbb{R}^{r\times n}\)</span> 由 LICQ 行满秩，故 <span class="arithmatex">\(r\le n\)</span>。
+  若 <span class="arithmatex">\(r&lt;n\)</span>，则 <span class="arithmatex">\(\dim\ker J=n-r\ge 1\)</span>，选取矩阵 <span class="arithmatex">\(R\in\mathbb{R}^{(n-r)\times n}\)</span> 使其各行构成 <span class="arithmatex">\(\ker J\)</span> 的一组基（从而 <span class="arithmatex">\(R\)</span> 的行空间与 <span class="arithmatex">\(J\)</span> 的行空间正交直和，拼接矩阵 <span class="arithmatex">\(\begin{pmatrix}J\\R\end{pmatrix}\in\mathbb{R}^{n\times n}\)</span> 非奇异）；若 <span class="arithmatex">\(r=n\)</span>，则 <span class="arithmatex">\(J\)</span> 本身已为可逆方阵，省去 <span class="arithmatex">\(R\)</span> 分块即可。</li>
+</ul>
+<p>构造映射 <span class="arithmatex">\(\Psi\colon U\to\mathbb{R}^n\)</span>：</p>
+<div class="arithmatex">\[
+\Psi(x)=\begin{pmatrix}F_I(x)\\Rx\end{pmatrix}=\begin{pmatrix}h(x)\\c_I(x)\\Rx\end{pmatrix}.
+\]</div>
+<p>则 <span class="arithmatex">\(\Psi\in C^1(U,\mathbb{R}^n)\)</span>，且 <span class="arithmatex">\(D\Psi(x^*)=\begin{pmatrix}J\\R\end{pmatrix}\)</span> 可逆。由多元微积分中的逆函数定理（隐函数定理的等价形式），存在开邻域 <span class="arithmatex">\(V\subseteq U\)</span>（含 <span class="arithmatex">\(x^*\)</span>）与开邻域 <span class="arithmatex">\(W\subseteq\mathbb{R}^n\)</span>（含 <span class="arithmatex">\(y^*:=\Psi(x^*)\)</span>），使 <span class="arithmatex">\(\Psi\colon V\to W\)</span> 为 <span class="arithmatex">\(C^1\)</span> 微分同胚，其逆映射 <span class="arithmatex">\(\Psi^{-1}\colon W\to V\)</span> 亦为 <span class="arithmatex">\(C^1\)</span> 且满足 <span class="arithmatex">\(D(\Psi^{-1})(y^*)=D\Psi(x^*)^{-1}\)</span>。</p>
+<p>对给定的 <span class="arithmatex">\(d\in LFD(x^*)\)</span>，记</p>
+<div class="arithmatex">\[
+v:=D\Psi(x^*)d=\begin{pmatrix}Hd\\C_Id\\Rd\end{pmatrix}=\begin{pmatrix}0\\C_Id\\Rd\end{pmatrix}\in\mathbb{R}^n.
+\]</div>
+<p>因 <span class="arithmatex">\(W\)</span> 为包含 <span class="arithmatex">\(y^*\)</span> 的开集，存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\(y^*+tv\in W\)</span> 对所有 <span class="arithmatex">\(t\in[0,\delta]\)</span> 成立。定义 <span class="arithmatex">\(C^1\)</span> 曲线</p>
+<div class="arithmatex">\[
+x(t):=\Psi^{-1}(y^*+tv)\in V,\qquad t\in[0,\delta].
+\]</div>
+<p>于是 <span class="arithmatex">\(x(0)=\Psi^{-1}(y^*)=x^*\)</span>，且对一切 <span class="arithmatex">\(t\in[0,\delta]\)</span> 有 <span class="arithmatex">\(\Psi(x(t))=y^*+tv\)</span>。注意到 <span class="arithmatex">\(y^*=(h(x^*),c_I(x^*),Rx^*)=(0,0,Rx^*)\)</span>，逐块比较得</p>
+<div class="arithmatex">\[
+h(x(t))=0,\qquad c_I(x(t))=tC_Id\ge 0,\qquad Rx(t)=Rx^*+tRd.
+\]</div>
+<p>对有限个非活跃约束 <span class="arithmatex">\(i\notin I\)</span>，由 <span class="arithmatex">\(c_i(x(0))=c_i(x^*)&gt;0\)</span> 与 <span class="arithmatex">\(t\mapsto c_i(x(t))\)</span> 的连续性，必要时缩小 <span class="arithmatex">\(\delta&gt;0\)</span> 可使 <span class="arithmatex">\(c_i(x(t))&gt;0\)</span> 对一切 <span class="arithmatex">\(t\in[0,\delta]\)</span> 及 <span class="arithmatex">\(i\notin I\)</span> 成立。故对所有 <span class="arithmatex">\(t\in(0,\delta]\)</span> 均有 <span class="arithmatex">\(x(t)\in F\)</span>。</p>
+<p>再由链式法则计算曲线在 <span class="arithmatex">\(t=0\)</span> 处的切向量：</p>
+<div class="arithmatex">\[
+x'(0)=D(\Psi^{-1})(y^*)\,v=D\Psi(x^*)^{-1}D\Psi(x^*)d=d.
+\]</div>
+<p>任取序列 <span class="arithmatex">\(t_k\downarrow 0\)</span>（满足 <span class="arithmatex">\(t_k\le\delta\)</span>）并定义 <span class="arithmatex">\(d_k:=(x(t_k)-x^*)/t_k\)</span>，则 <span class="arithmatex">\(x^*+t_kd_k=x(t_k)\in F\)</span> 且 <span class="arithmatex">\(\lim_{k\to\infty}d_k=x'(0)=d\)</span>。因此 <span class="arithmatex">\(d\in SFD(x^*)\)</span>。结论 2 证毕。</p>
+<p><strong>第 3 步（应用 Farkas 引理导出 KKT 与乘子唯一性，即结论 3）。</strong> 假设 <span class="arithmatex">\(SFD(x^*)=LFD(x^*)\)</span>。结合结论 1，对一切 <span class="arithmatex">\(d\in LFD(x^*)\)</span> 均有 <span class="arithmatex">\(g^Td\ge 0\)</span>。也就是说，线性系统</p>
+<div class="arithmatex">\[
+Hd=0,\qquad C_Id\ge 0,\qquad g^Td&lt;0
+\]</div>
+<p>在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中无解（注意 <span class="arithmatex">\(d=0\)</span> 也不满足 <span class="arithmatex">\(g^Td&lt;0\)</span>）。若 <span class="arithmatex">\(m=0\)</span> 且 <span class="arithmatex">\(I=\emptyset\)</span>，则 <span class="arithmatex">\(g^Td\ge 0\)</span> 对所有 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 成立，直接得 <span class="arithmatex">\(g=0\)</span>，取全部非活跃乘子为零即可。</p>
+<p>一般地，将矩阵 <span class="arithmatex">\(H,-H,C_I\)</span> 按行拼接为 <span class="arithmatex">\(M=\begin{pmatrix}H\\-H\\C_I\end{pmatrix}\in\mathbb{R}^{(2m+\lvert I\rvert)\times n}\)</span>。上述系统无解等价于系统</p>
+<div class="arithmatex">\[
+(-M)d\le 0,\qquad (-g)^Td&gt;0
+\]</div>
+<p>无解。应用第一章定理 1.3（Farkas 引理：对任意矩阵 <span class="arithmatex">\(P\)</span> 与向量 <span class="arithmatex">\(q\)</span>，系统 <span class="arithmatex">\(Pd\le 0,\,q^Td&gt;0\)</span> 与系统 <span class="arithmatex">\(P^Tu=q,\,u\ge 0\)</span> 恰有一个有解），取 <span class="arithmatex">\(P=-M\)</span>、<span class="arithmatex">\(q=-g\)</span>，可知存在 <span class="arithmatex">\(u\in\mathbb{R}_+^{2m+\lvert I\rvert}\)</span> 满足 <span class="arithmatex">\((-M)^Tu=-g\)</span>，即</p>
+<div class="arithmatex">\[
+M^Tu=g,\qquad u\ge 0.
+\]</div>
+<p>按 <span class="arithmatex">\(M\)</span> 的行分块将 <span class="arithmatex">\(u\)</span> 写成 <span class="arithmatex">\(u=(u^+,u^-,\lambda_I^*)\)</span>，其中 <span class="arithmatex">\(u^+,u^-\in\mathbb{R}_+^m\)</span>、<span class="arithmatex">\(\lambda_I^*\in\mathbb{R}_+^{\lvert I\rvert}\)</span>，展开得</p>
+<div class="arithmatex">\[
+g=H^Tu^+-H^Tu^-+C_I^T\lambda_I^*=H^T(u^+-u^-)+C_I^T\lambda_I^*.
+\]</div>
+<p>令 <span class="arithmatex">\(\nu^*:=u^+-u^-\in\mathbb{R}^m\)</span>（各分量可正可负，故自由），并将非活跃约束的乘子补零（对 <span class="arithmatex">\(i\notin I\)</span> 令 <span class="arithmatex">\(\lambda_i^*=0\)</span>），则得到：</p>
+<ol>
+<li>驻点条件：<span class="arithmatex">\(g-\sum_{j=1}^m\nu_j^*\nabla h_j(x^*)-\sum_{i=1}^p\lambda_i^*\nabla c_i(x^*)=0\)</span>；</li>
+<li>原始可行性：<span class="arithmatex">\(x^*\in F\)</span>（已知前提）；</li>
+<li>对偶可行性：<span class="arithmatex">\(\nu^*\in\mathbb{R}^m\)</span>，<span class="arithmatex">\(\lambda^*\ge 0\)</span>；</li>
+<li>互补松弛性：对 <span class="arithmatex">\(i\in I\)</span> 有 <span class="arithmatex">\(c_i(x^*)=0\)</span>，对 <span class="arithmatex">\(i\notin I\)</span> 有 <span class="arithmatex">\(\lambda_i^*=0\)</span>，故 <span class="arithmatex">\(\lambda_i^*c_i(x^*)=0\)</span>（<span class="arithmatex">\(\forall i\)</span>）。</li>
+</ol>
+<p>最后验证 LICQ 下的乘子唯一性：设 <span class="arithmatex">\((\nu^{(1)},\lambda^{(1)})\)</span> 与 <span class="arithmatex">\((\nu^{(2)},\lambda^{(2)})\)</span> 均为 <span class="arithmatex">\(x^*\)</span> 处的 KKT 乘子。由互补松弛，对一切 <span class="arithmatex">\(i\notin I\)</span>（因 <span class="arithmatex">\(c_i(x^*)&gt;0\)</span>）必有 <span class="arithmatex">\(\lambda_i^{(1)}=\lambda_i^{(2)}=0\)</span>。将两式驻点条件相减，得</p>
+<div class="arithmatex">\[
+H^T(\nu^{(1)}-\nu^{(2)})+C_I^T(\lambda_I^{(1)}-\lambda_I^{(2)})=0.
+\]</div>
+<p>因 <span class="arithmatex">\(\begin{pmatrix}H\\C_I\end{pmatrix}\)</span> 行满秩，其转置 <span class="arithmatex">\(\begin{pmatrix}H^T &amp; C_I^T\end{pmatrix}\)</span> 列满秩，故必有 <span class="arithmatex">\(\nu^{(1)}=\nu^{(2)}\)</span> 且 <span class="arithmatex">\(\lambda_I^{(1)}=\lambda_I^{(2)}\)</span>，乘子唯一。</p>
+<p>注：也可从带目标权重的 Fritz John 必要条件 <span class="arithmatex">\(\alpha g-H^T\nu-C_I^T\lambda_I=0\)</span>（<span class="arithmatex">\(\alpha\ge 0\)</span>、<span class="arithmatex">\(\lambda_I\ge 0\)</span>、<span class="arithmatex">\((\alpha,\nu,\lambda_I)\ne 0\)</span>）理解 LICQ 的作用：若 <span class="arithmatex">\(\alpha=0\)</span>，则 <span class="arithmatex">\(H^T\nu+C_I^T\lambda_I=0\)</span>，由 LICQ 蕴含 <span class="arithmatex">\((\nu,\lambda_I)=0\)</span>，矛盾；故必有 <span class="arithmatex">\(\alpha&gt;0\)</span>，除以 <span class="arithmatex">\(\alpha\)</span> 即得 KKT。定理 5.3 的证明直接通过 Farkas 引理获得单位目标系数。定理 5.3 证毕。</p>
+<h3 id="44-kkt-54">4.4 凸规划 KKT 充分性与二阶条件的证明（定理 5.4）</h3>
+<p><strong>第 1 步（凸规划 KKT 充分性）。</strong> 固定 KKT 乘子 <span class="arithmatex">\((\nu^*,\lambda^*)\in\mathbb{R}^m\times\mathbb{R}_+^p\)</span>。在开凸集 <span class="arithmatex">\(\Omega\)</span> 上考虑函数 <span class="arithmatex">\(\phi(x):=L(x,\nu^*,\lambda^*)=f(x)-\sum_{j=1}^m\nu_j^*h_j(x)-\sum_{i=1}^p\lambda_i^*c_i(x)\)</span>。因 <span class="arithmatex">\(f\)</span> 凸、每个 <span class="arithmatex">\(h_j\)</span> 仿射（故 <span class="arithmatex">\(-\nu_j^*h_j\)</span> 对任意 <span class="arithmatex">\(\nu_j^*\in\mathbb{R}\)</span> 均凸）、每个 <span class="arithmatex">\(c_i\)</span> 凹且 <span class="arithmatex">\(\lambda_i^*\ge 0\)</span>（故 <span class="arithmatex">\(-\lambda_i^*c_i\)</span> 凸），正非负线性组合保持凸性，所以 <span class="arithmatex">\(\phi\)</span> 在 <span class="arithmatex">\(\Omega\)</span> 上是 <span class="arithmatex">\(C^1\)</span> 凸函数。</p>
+<p>由 KKT 驻点条件知 <span class="arithmatex">\(\nabla\phi(x^*)=\nabla_x L(x^*,\nu^*,\lambda^*)=0\)</span>。应用第一章定理 1.5（可微凸函数的一阶支撑不等式判别），对一切 <span class="arithmatex">\(x\in\Omega\)</span> 有</p>
+<div class="arithmatex">\[
+\phi(x)\ge \phi(x^*)+\nabla\phi(x^*)^T(x-x^*)=\phi(x^*).
+\]</div>
+<p>现任取可行点 <span class="arithmatex">\(x\in F\subseteq\Omega\)</span>，利用 <span class="arithmatex">\(h(x)=0\)</span>、<span class="arithmatex">\(c(x)\ge 0\)</span>、<span class="arithmatex">\(\lambda^*\ge 0\)</span> 以及 <span class="arithmatex">\(x^*\)</span> 处的 <span class="arithmatex">\(h(x^*)=0\)</span> 与互补松弛 <span class="arithmatex">\((\lambda^*)^Tc(x^*)=0\)</span>，得</p>
+<div class="arithmatex">\[
+f(x)\ge f(x)-(\nu^*)^Th(x)-(\lambda^*)^Tc(x)=\phi(x)\ge \phi(x^*)=f(x^*).
+\]</div>
+<p>故 <span class="arithmatex">\(x^*\)</span> 是原问题的全局最优解。</p>
+<p>若进一步 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(F\)</span> 上严格凸：首先 <span class="arithmatex">\(F=\{x\in\Omega\colon h(x)=0,\ c_i(x)\ge 0\}\)</span> 为凸集（仿射等式解集与凹函数上水平集之交）。假设存在另一全局最优解 <span class="arithmatex">\(y^*\in F\)</span> 且 <span class="arithmatex">\(y^*\ne x^*\)</span>，则中点 <span class="arithmatex">\(z=\frac{1}{2}(x^*+y^*)\in F\)</span>，由严格凸性得</p>
+<div class="arithmatex">\[
+f(z)&lt;\frac{1}{2}f(x^*)+\frac{1}{2}f(y^*)=f(x^*),
+\]</div>
+<p>与 <span class="arithmatex">\(x^*\)</span> 全局最优矛盾。因此 <span class="arithmatex">\(x^*\)</span> 为唯一全局最优解。</p>
+<p><strong>第 2 步（二阶必要条件）。</strong> 设 <span class="arithmatex">\(f,h,c\)</span> 在 <span class="arithmatex">\(x^*\)</span> 附近 <span class="arithmatex">\(C^2\)</span>，<span class="arithmatex">\(x^*\)</span> 为局部极小点且满足 LICQ。任取 <span class="arithmatex">\(d\in\mathcal{C}(x^*,\lambda^*)\)</span>。若 <span class="arithmatex">\(d=0\)</span>，不等式平凡成立。设 <span class="arithmatex">\(d\ne 0\)</span>，因 <span class="arithmatex">\(\mathcal{C}(x^*,\lambda^*)\subseteq\{d\colon Hd=0,\ C_Id\ge 0\}\)</span>，复用 §4.3 第 2 步情形 B 的局部微分同胚 <span class="arithmatex">\(\Psi(x)=(h(x),c_I(x),Rx)\)</span>（此时 <span class="arithmatex">\(F_I\)</span> 为 <span class="arithmatex">\(C^2\)</span>，故 <span class="arithmatex">\(\Psi\)</span> 与 <span class="arithmatex">\(\Psi^{-1}\)</span> 均为 <span class="arithmatex">\(C^2\)</span>），构造 <span class="arithmatex">\(C^2\)</span> 曲线 <span class="arithmatex">\(x(t)=\Psi^{-1}(y^*+tD\Psi(x^*)d)\)</span>（<span class="arithmatex">\(t\in[0,\delta]\)</span>），满足 <span class="arithmatex">\(x(0)=x^*\)</span>、<span class="arithmatex">\(x'(0)=d\)</span> 且对充分小的 <span class="arithmatex">\(\delta&gt;0\)</span>，所有 <span class="arithmatex">\(t\in[0,\delta]\)</span> 均满足：</p>
+<ul>
+<li><span class="arithmatex">\(h(x(t))=0\)</span>；</li>
+<li>对 <span class="arithmatex">\(i\in I(x^*)\)</span> 且 <span class="arithmatex">\(\lambda_i^*&gt;0\)</span>，有 <span class="arithmatex">\(\nabla c_i(x^*)^Td=0\)</span>，故 <span class="arithmatex">\(c_i(x(t))=t\nabla c_i(x^*)^Td=0\)</span>；</li>
+<li>对 <span class="arithmatex">\(i\in I(x^*)\)</span> 且 <span class="arithmatex">\(\lambda_i^*=0\)</span>，有 <span class="arithmatex">\(c_i(x(t))=t\nabla c_i(x^*)^Td\ge 0\)</span>；</li>
+<li>对 <span class="arithmatex">\(i\notin I(x^*)\)</span>，有 <span class="arithmatex">\(\lambda_i^*=0\)</span> 且 <span class="arithmatex">\(c_i(x(t))&gt;0\)</span>。</li>
+</ul>
+<p>由此可见，不仅 <span class="arithmatex">\(x(t)\in F\)</span>，而且 <span class="arithmatex">\((\nu^*)^Th(x(t))=0\)</span> 与 <span class="arithmatex">\((\lambda^*)^Tc(x(t))=0\)</span> 对一切 <span class="arithmatex">\(t\in[0,\delta]\)</span> 恒成立，故 <span class="arithmatex">\(f(x(t))=L(x(t),\nu^*,\lambda^*)\)</span>。定义一元 <span class="arithmatex">\(C^2\)</span> 函数 <span class="arithmatex">\(\psi(t):=L(x(t),\nu^*,\lambda^*)\)</span>。因 <span class="arithmatex">\(x^*\)</span> 局部最优，缩小 <span class="arithmatex">\(\delta\)</span> 后对所有 <span class="arithmatex">\(t\in[0,\delta]\)</span> 有 <span class="arithmatex">\(\psi(t)\ge\psi(0)\)</span>。由链式法则及 KKT 驻点条件 <span class="arithmatex">\(\nabla_x L(x^*,\nu^*,\lambda^*)=0\)</span>：</p>
+<div class="arithmatex">\[
+\psi'(0)=\nabla_x L(x^*,\nu^*,\lambda^*)^Tx'(0)=0,
+\]</div>
+<div class="arithmatex">\[
+\psi''(0)=x'(0)^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)x'(0)+\nabla_x L(x^*,\nu^*,\lambda^*)^Tx''(0)=d^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)d.
+\]</div>
+<p>由 Taylor 展开得 <span class="arithmatex">\(0\le\psi(t)-\psi(0)=\frac{t^2}{2}\psi''(0)+o(t^2)\)</span>。两端除以 <span class="arithmatex">\(t^2/2\)</span> 并令 <span class="arithmatex">\(t\downarrow 0\)</span>，即得 <span class="arithmatex">\(d^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)d\ge 0\)</span>。</p>
+<p><strong>第 3 步（二阶充分条件）。</strong> 用反证法。假设对一切 <span class="arithmatex">\(d\in\mathcal{C}(x^*,\lambda^*)\setminus\{0\}\)</span> 有 <span class="arithmatex">\(d^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)d&gt;0\)</span>，但 <span class="arithmatex">\(x^*\)</span> 不是严格局部极小点。则存在可行点列 <span class="arithmatex">\(\{x_k\}\subset F\)</span> 满足 <span class="arithmatex">\(x_k\ne x^*\)</span>、<span class="arithmatex">\(x_k\to x^*\)</span> 且 <span class="arithmatex">\(f(x_k)\le f(x^*)\)</span>。令 <span class="arithmatex">\(t_k:=\lVert x_k-x^*\rVert&gt;0\)</span>、<span class="arithmatex">\(d_k:=(x_k-x^*)/t_k\)</span>。因 <span class="arithmatex">\(\lVert d_k\rVert=1\)</span>，单位球面紧致，抽取子列（仍记为 <span class="arithmatex">\(d_k\)</span>）使 <span class="arithmatex">\(d_k\to d\)</span>，且 <span class="arithmatex">\(\lVert d\rVert=1\)</span>（故 <span class="arithmatex">\(d\ne 0\)</span>）。</p>
+<p>与 §4.3 第 1 步完全相同的展开可得 <span class="arithmatex">\(\nabla h_j(x^*)^Td=0\)</span>（<span class="arithmatex">\(\forall j\)</span>）与 <span class="arithmatex">\(\nabla c_i(x^*)^Td\ge 0\)</span>（<span class="arithmatex">\(\forall i\in I(x^*)\)</span>）。又由 <span class="arithmatex">\(f(x_k)\le f(x^*)\)</span> 除以 <span class="arithmatex">\(t_k\)</span> 取极限得 <span class="arithmatex">\(\nabla f(x^*)^Td\le 0\)</span>。利用 KKT 驻点与互补松弛 <span class="arithmatex">\(\lambda_i^*=0\)</span>（<span class="arithmatex">\(i\notin I(x^*)\)</span>），有</p>
+<div class="arithmatex">\[
+0\ge \nabla f(x^*)^Td=\sum_{j=1}^m\nu_j^*\nabla h_j(x^*)^Td+\sum_{i\in I(x^*)}\lambda_i^*\nabla c_i(x^*)^Td=\sum_{i\in I(x^*)}\lambda_i^*\nabla c_i(x^*)^Td\ge 0.
+\]</div>
+<p>于是和式为零，每一非负项 <span class="arithmatex">\(\lambda_i^*\nabla c_i(x^*)^Td=0\)</span>。特别地，若 <span class="arithmatex">\(i\in I(x^*)\)</span> 且 <span class="arithmatex">\(\lambda_i^*&gt;0\)</span>，必有 <span class="arithmatex">\(\nabla c_i(x^*)^Td=0\)</span>。故 <span class="arithmatex">\(d\in\mathcal{C}(x^*,\lambda^*)\setminus\{0\}\)</span>。</p>
+<p>另一方面，因 <span class="arithmatex">\(x_k\in F\)</span> 且 <span class="arithmatex">\(\lambda^*\ge 0\)</span>，有</p>
+<div class="arithmatex">\[
+L(x_k,\nu^*,\lambda^*)=f(x_k)-(\lambda^*)^Tc(x_k)\le f(x_k)\le f(x^*)=L(x^*,\nu^*,\lambda^*).
+\]</div>
+<p>对 <span class="arithmatex">\(L(\cdot,\nu^*,\lambda^*)\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处作带 Lagrange 余项的二阶 Taylor 展开，利用 <span class="arithmatex">\(\nabla_x L(x^*,\nu^*,\lambda^*)=0\)</span>，存在 <span class="arithmatex">\(\xi_k\in(0,1)\)</span> 使得</p>
+<div class="arithmatex">\[
+0\ge L(x_k,\nu^*,\lambda^*)-L(x^*,\nu^*,\lambda^*)=\frac{t_k^2}{2}d_k^T\nabla_{xx}^2 L(x^*+\xi_k t_k d_k,\nu^*,\lambda^*)d_k.
+\]</div>
+<p>两端除以 <span class="arithmatex">\(t_k^2/2&gt;0\)</span>，利用 <span class="arithmatex">\(x^*+\xi_k t_k d_k\to x^*\)</span>、<span class="arithmatex">\(d_k\to d\)</span> 与 <span class="arithmatex">\(\nabla_{xx}^2 L\)</span> 的连续性取极限 <span class="arithmatex">\(k\to\infty\)</span>，得到</p>
+<div class="arithmatex">\[
+d^T\nabla_{xx}^2 L(x^*,\nu^*,\lambda^*)d\le 0,
+\]</div>
+<p>与假设矛盾。因此 <span class="arithmatex">\(x^*\)</span> 为严格局部极小点。定理 5.4 证毕。</p>
+<h3 id="45-55">4.5 二次外罚与对数障碍罚函数收敛性的证明（定理 5.5）</h3>
+<p><strong>第 1 步（二次外罚函数法的聚点收敛性）。</strong> 注意到违反度函数 <span class="arithmatex">\(V(x)=\sum_{j=1}^m h_j(x)^2+\sum_{i=1}^p[c_i(x)]_-^2\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上连续、处处非负，且 <span class="arithmatex">\(V(x)=0\)</span> 当且仅当 <span class="arithmatex">\(x\in F\)</span>。</p>
+<p>任取固定可行点 <span class="arithmatex">\(z\in F\)</span>，则 <span class="arithmatex">\(V(z)=0\)</span>。因为 <span class="arithmatex">\(x_k\)</span> 是 <span class="arithmatex">\(Q_{\mu_k}\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上的全局最小点，故对一切 <span class="arithmatex">\(k\)</span> 有</p>
+<div class="arithmatex">\[
+f(x_k)+\frac{V(x_k)}{2\mu_k}=Q_{\mu_k}(x_k)\le Q_{\mu_k}(z)=f(z).
+\]</div>
+<p>由 <span class="arithmatex">\(V(x_k)\ge 0\)</span> 与 <span class="arithmatex">\(\mu_k&gt;0\)</span>，立即可分离出两条关键不等式：</p>
+<div class="arithmatex">\[
+f(x_k)\le f(z),\qquad 0\le V(x_k)\le 2\mu_k[f(z)-f(x_k)].
+\]</div>
+<p>设 <span class="arithmatex">\(\bar{x}\)</span> 为 <span class="arithmatex">\(\{x_k\}\)</span> 的聚点，即存在子列 <span class="arithmatex">\(x_{k_j}\to\bar{x}\)</span>。由 <span class="arithmatex">\(f\)</span> 与 <span class="arithmatex">\(V\)</span> 的连续性，<span class="arithmatex">\(f(x_{k_j})\to f(\bar{x})\)</span>、<span class="arithmatex">\(V(x_{k_j})\to V(\bar{x})\)</span>。特别是序列 <span class="arithmatex">\(\{f(z)-f(x_{k_j})\}\)</span> 收敛从而有界，结合 <span class="arithmatex">\(\mu_{k_j}\downarrow 0\)</span>，令 <span class="arithmatex">\(j\to\infty\)</span> 得</p>
+<div class="arithmatex">\[
+0\le V(\bar{x})\le 0\implies V(\bar{x})=0\implies \bar{x}\in F.
+\]</div>
+<p>再在 <span class="arithmatex">\(f(x_{k_j})\le f(z)\)</span> 中令 <span class="arithmatex">\(j\to\infty\)</span>，得 <span class="arithmatex">\(f(\bar{x})\le f(z)\)</span>。由于 <span class="arithmatex">\(z\in F\)</span> 是任意选取的可行点，故 <span class="arithmatex">\(\bar{x}\)</span> 是原问题的全局最优解。最后，在前述不等式中取 <span class="arithmatex">\(z=\bar{x}\in F\)</span>，得</p>
+<div class="arithmatex">\[
+0\le \frac{V(x_{k_j})}{2\mu_{k_j}}\le f(\bar{x})-f(x_{k_j})\longrightarrow 0,
+\]</div>
+<p>故不仅 <span class="arithmatex">\(V(x_{k_j})\to 0\)</span>，连放大后的罚项 <span class="arithmatex">\(\frac{V(x_{k_j})}{2\mu_{k_j}}\)</span> 也沿该子列趋于 <span class="arithmatex">\(0\)</span>。</p>
+<p><em>补充单调性（便于验证）：</em> 若 <span class="arithmatex">\(0&lt;\mu_2&lt;\mu_1\)</span>，将 <span class="arithmatex">\(Q_{\mu_1}(x_1)\le Q_{\mu_1}(x_2)\)</span> 与 <span class="arithmatex">\(Q_{\mu_2}(x_2)\le Q_{\mu_2}(x_1)\)</span> 相加得 <span class="arithmatex">\(\left(\frac{1}{2\mu_2}-\frac{1}{2\mu_1}\right)(V(x_2)-V(x_1))\le 0\)</span>，故 <span class="arithmatex">\(V(x_2)\le V(x_1)\)</span>，代回首式得 <span class="arithmatex">\(f(x_1)\le f(x_2)\)</span>，同时 <span class="arithmatex">\(Q_{\mu_1}(x_1)\le Q_{\mu_2}(x_2)\le p^*\)</span>。</p>
+<p><strong>第 2 步（对数障碍罚函数法的聚点收敛性）。</strong> 设 <span class="arithmatex">\(\bar{x}\)</span> 为 <span class="arithmatex">\(\{x_k\}\subset D\)</span> 的聚点，存在子列 <span class="arithmatex">\(x_{k_j}\to\bar{x}\)</span>。因 <span class="arithmatex">\(h,c\)</span> 连续，可行域 <span class="arithmatex">\(F=\{x\colon h(x)=0,\ c_i(x)\ge 0\}\)</span> 为闭集；又 <span class="arithmatex">\(x_{k_j}\in D\subseteq F\)</span>，故极限点满足 <span class="arithmatex">\(\bar{x}\in F\)</span>。</p>
+<p>由于 <span class="arithmatex">\(x_{k_j}\to\bar{x}\)</span> 且每个 <span class="arithmatex">\(c_i\)</span> 连续，每个正数列 <span class="arithmatex">\(\{c_i(x_{k_j})\}\)</span> 均收敛至 <span class="arithmatex">\(c_i(\bar{x})\ge 0\)</span>，从而有界。因不等式个数 <span class="arithmatex">\(p\)</span> 有限，存在统一常数 <span class="arithmatex">\(M\ge 1\)</span> 使得</p>
+<div class="arithmatex">\[
+0&lt;c_i(x_{k_j})\le M,\qquad \forall i=1,\dots,p,\ \forall j\ge 1.
+\]</div>
+<p>于是对所有 <span class="arithmatex">\(j\)</span> 有 <span class="arithmatex">\(\log c_i(x_{k_j})\le\log M\)</span>（注意这里绝不将 <span class="arithmatex">\(\bar{x}\)</span> 直接代入可能无定义的 <span class="arithmatex">\(\log c_i(\bar{x})\)</span>），从而障碍项具有一致下界：</p>
+<div class="arithmatex">\[
+B(x_{k_j})=-\sum_{i=1}^p\log c_i(x_{k_j})\ge -p\log M.
+\]</div>
+<p>现任取固定的严格可行点 <span class="arithmatex">\(z\in D\)</span>（此时 <span class="arithmatex">\(c_i(z)&gt;0\)</span> 对所有 <span class="arithmatex">\(i\)</span> 成立，故 <span class="arithmatex">\(B(z)\in\mathbb{R}\)</span> 有限）。因为 <span class="arithmatex">\(x_{k_j}\)</span> 是 <span class="arithmatex">\(P_{\mu_{k_j}}\)</span> 在 <span class="arithmatex">\(D\)</span> 上的全局最小点，故</p>
+<div class="arithmatex">\[
+f(x_{k_j})+\mu_{k_j}B(x_{k_j})\le f(z)+\mu_{k_j}B(z).
+\]</div>
+<p>利用 <span class="arithmatex">\(B(x_{k_j})\ge -p\log M\)</span> 及 <span class="arithmatex">\(\mu_{k_j}&gt;0\)</span>，移项得</p>
+<div class="arithmatex">\[
+f(x_{k_j})\le f(z)+\mu_{k_j}[B(z)+p\log M].
+\]</div>
+<p>因方括号内 <span class="arithmatex">\(B(z)+p\log M\)</span> 是与 <span class="arithmatex">\(j\)</span> 无关的有限常数，令 <span class="arithmatex">\(j\to\infty\)</span> 并利用 <span class="arithmatex">\(f\)</span> 的连续性与 <span class="arithmatex">\(\mu_{k_j}\downarrow 0\)</span>，得到</p>
+<div class="arithmatex">\[
+f(\bar{x})\le f(z),\qquad \forall z\in D.
+\]</div>
+<p>最后任取任意可行点 <span class="arithmatex">\(y\in F\)</span>（可以位于边界上）。由严格可行域稠密性假设 <span class="arithmatex">\(\overline{D}=F\)</span>，存在严格可行点列 <span class="arithmatex">\(\{z_\ell\}\subset D\)</span> 满足 <span class="arithmatex">\(z_\ell\to y\)</span>。由于对每个 <span class="arithmatex">\(\ell\)</span> 均有 <span class="arithmatex">\(f(\bar{x})\le f(z_\ell)\)</span>，令 <span class="arithmatex">\(\ell\to\infty\)</span> 并由 <span class="arithmatex">\(f\)</span> 的连续性得 <span class="arithmatex">\(f(\bar{x})\le f(y)\)</span>。故 <span class="arithmatex">\(\bar{x}\)</span> 为原问题的全局最优解。</p>
+<p><strong>第 3 步（凸问题自动满足 <span class="arithmatex">\(\overline{D}=F\)</span>）。</strong> 设 <span class="arithmatex">\(h\)</span> 仿射、每个 <span class="arithmatex">\(c_i\)</span> 凹且 <span class="arithmatex">\(D\ne\emptyset\)</span>。取定一个严格可行点 <span class="arithmatex">\(\hat{x}\in D\)</span>（满足 <span class="arithmatex">\(h(\hat{x})=0\)</span>、<span class="arithmatex">\(c_i(\hat{x})&gt;0\)</span>）。对任意 <span class="arithmatex">\(y\in F\)</span> 及任意 <span class="arithmatex">\(t\in(0,1)\)</span>，构造线段内点 <span class="arithmatex">\(z_t=(1-t)y+t\hat{x}\)</span>。由 <span class="arithmatex">\(h\)</span> 仿射得 <span class="arithmatex">\(h(z_t)=(1-t)h(y)+th(\hat{x})=0\)</span>；由 <span class="arithmatex">\(c_i\)</span> 凹及 <span class="arithmatex">\(c_i(y)\ge 0\)</span>、<span class="arithmatex">\(c_i(\hat{x})&gt;0\)</span> 得</p>
+<div class="arithmatex">\[
+c_i(z_t)\ge (1-t)c_i(y)+tc_i(\hat{x})\ge tc_i(\hat{x})&gt;0,\qquad i=1,\dots,p.
+\]</div>
+<p>故 <span class="arithmatex">\(z_t\in D\)</span>（<span class="arithmatex">\(\forall t\in(0,1)\)</span>）。令 <span class="arithmatex">\(t\downarrow 0\)</span> 有 <span class="arithmatex">\(z_t\to y\)</span>，故 <span class="arithmatex">\(y\in\overline{D}\)</span>。再由 <span class="arithmatex">\(F\)</span> 闭及 <span class="arithmatex">\(D\subseteq F\)</span> 知 <span class="arithmatex">\(\overline{D}\subseteq F\)</span>，因此 <span class="arithmatex">\(\overline{D}=F\)</span>。定理 5.5 证毕。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 5.1 · 标准形线性规划的 Lagrange 对偶函数与非对称二次型 KKT 书写</p>
+<p><strong>题目</strong></p>
+<ol>
+<li>求标准形线性规划 <span class="arithmatex">\(\min\{c^Tx\colon Ax=b,\ x\ge 0\}\)</span>（其中 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span>，<span class="arithmatex">\(b\in\mathbb{R}^m\)</span>，成本向量 <span class="arithmatex">\(c\in\mathbb{R}^n\)</span>）的 Lagrange 对偶函数，分别在“保留 <span class="arithmatex">\(X=\mathbb{R}_+^n\)</span>”与“全部约束对偶化（<span class="arithmatex">\(X=\mathbb{R}^n\)</span>）”两种变量域约定下求解，并对比有界盒约束 <span class="arithmatex">\(0\le x\le u\)</span>（<span class="arithmatex">\(0&lt;u_j&lt;+\infty\)</span>）的情形。</li>
+<li>
+<p>设 <span class="arithmatex">\(G,C\in\mathbb{R}^{n\times n}\)</span> 且仅已知 <span class="arithmatex">\(G=G^T\)</span> 对称，<span class="arithmatex">\(g,d\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(A\in\mathbb{R}^{p\times n}\)</span>（第 <span class="arithmatex">\(i\)</span> 行为 <span class="arithmatex">\(a_i^T\)</span>），<span class="arithmatex">\(b\in\mathbb{R}^p\)</span>。按统一约定完整写出下列问题的四组 KKT 条件：</p>
+<div class="arithmatex">\[
+\min_{x\in\mathbb{R}^n}\ x^TGx+g^Tx \qquad \text{s.t.}\quad Ax-b\ge 0,\quad x^TCx-d^Tx=0,
+\]</div>
+<p>并以二阶非对称矩阵 <span class="arithmatex">\(C=\begin{pmatrix}0&amp;2\\0&amp;0\end{pmatrix}\)</span> 核验二次型梯度公式。</p>
+</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第 (1) 问的关键是先明确哪些约束留在保留变量域 <span class="arithmatex">\(X\)</span> 中，再对线性项 <span class="arithmatex">\(r^Tx\)</span> 在 <span class="arithmatex">\(X\)</span> 上分类讨论：存在严格负系数且允许沿对应射线无限延伸时下确界为 <span class="arithmatex">\(-\infty\)</span>，否则取到边界极值。第 (2) 问的关键是用方向导数严格求出未假定对称的一般矩阵二次型梯度 <span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>，并检查目标无 <span class="arithmatex">\(\frac{1}{2}\)</span> 因子、等式乘子 <span class="arithmatex">\(\nu\)</span> 自由、不等式乘子 <span class="arithmatex">\(\lambda\ge 0\)</span> 及全部四组条件不漏项。</p>
+<p><strong>关键步骤</strong></p>
+<p><em>第 (1) 问：两种变量域约定下的对偶函数</em></p>
+<ul>
+<li>
+<p><strong>约定一（保留 <span class="arithmatex">\(X=\mathbb{R}_+^n\)</span>，只对偶化等式 <span class="arithmatex">\(Ax-b=0\)</span>）。</strong> 配自由乘子 <span class="arithmatex">\(y\in\mathbb{R}^m\)</span>，Lagrange 函数为</p>
+<div class="arithmatex">\[
+L(x,y)=c^Tx-y^T(Ax-b)=b^Ty+(c-A^Ty)^Tx.
+\]</div>
+<p>记 <span class="arithmatex">\(r:=c-A^Ty\in\mathbb{R}^n\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(r\ge 0\)</span>（即 <span class="arithmatex">\(A^Ty\le c\)</span>），对一切 <span class="arithmatex">\(x\ge 0\)</span> 有 <span class="arithmatex">\(r^Tx=\sum_{j=1}^n r_jx_j\ge 0\)</span>，且在 <span class="arithmatex">\(x=0\in X\)</span> 处取到 <span class="arithmatex">\(0\)</span>（等式已并入 <span class="arithmatex">\(L\)</span>，取下确界时无需检验 <span class="arithmatex">\(A\cdot 0=b\)</span>），故 <span class="arithmatex">\(\inf_{x\ge 0}L(x,y)=b^Ty\)</span>。</li>
+<li>若存在下标 <span class="arithmatex">\(j\)</span> 使 <span class="arithmatex">\(r_j&lt;0\)</span>，取非负射线 <span class="arithmatex">\(x(t)=te_j\in X\)</span>（<span class="arithmatex">\(t\ge 0\)</span>），则 <span class="arithmatex">\(L(te_j,y)=b^Ty+tr_j\to-\infty\)</span>（<span class="arithmatex">\(t\to+\infty\)</span>）。例如若 <span class="arithmatex">\(r_j=-2\)</span>，则 <span class="arithmatex">\(L(te_j,y)=b^Ty-2t\to-\infty\)</span>。</li>
+</ul>
+<p>因此</p>
+<div class="arithmatex">\[
+q(y)=\begin{cases}
+b^Ty, &amp; A^Ty\le c,\\
+-\infty, &amp; \text{其他情形}.
+\end{cases}
+\]</div>
+</li>
+<li>
+<p><strong>约定二（保留 <span class="arithmatex">\(X=\mathbb{R}^n\)</span>，全部约束对偶化）。</strong> 为等式配自由乘子 <span class="arithmatex">\(y\in\mathbb{R}^m\)</span>，为不等式 <span class="arithmatex">\(x\ge 0\)</span> 配非负乘子 <span class="arithmatex">\(s\in\mathbb{R}_+^n\)</span>，则</p>
+<div class="arithmatex">\[
+\widetilde{L}(x,y,s)=c^Tx-y^T(Ax-b)-s^Tx=b^Ty+(c-A^Ty-s)^Tx.
+\]</div>
+<p>记 <span class="arithmatex">\(w:=c-A^Ty-s\)</span>。若 <span class="arithmatex">\(w=0\)</span>，线性项恒零，下确界为 <span class="arithmatex">\(b^Ty\)</span>；若 <span class="arithmatex">\(w\ne 0\)</span>，取 <span class="arithmatex">\(x(t)=-tw\in\mathbb{R}^n\)</span>（<span class="arithmatex">\(t&gt;0\)</span>），则 <span class="arithmatex">\(\widetilde{L}(-tw,y,s)=b^Ty-t\lVert w\rVert^2\to-\infty\)</span>（<span class="arithmatex">\(t\to+\infty\)</span>）。因此</p>
+<div class="arithmatex">\[
+\tilde{q}(y,s)=\begin{cases}
+b^Ty, &amp; A^Ty+s=c\ (\text{其中 } s\ge 0),\\
+-\infty, &amp; \text{其他情形}.
+\end{cases}
+\]</div>
+</li>
+<li>
+<p><strong>有界盒对比（<span class="arithmatex">\(X=\{x\in\mathbb{R}^n\colon 0\le x\le u\}\)</span>，只对偶化等式）。</strong> 仍记 <span class="arithmatex">\(r=c-A^Ty\)</span>，因各分量独立，在 <span class="arithmatex">\([0,u_j]\)</span> 上最小化 <span class="arithmatex">\(r_jx_j\)</span>：当 <span class="arithmatex">\(r_j\ge 0\)</span> 时最小点为 <span class="arithmatex">\(0\)</span>（值 <span class="arithmatex">\(0\)</span>），当 <span class="arithmatex">\(r_j&lt;0\)</span> 时最小点为 <span class="arithmatex">\(u_j\)</span>（值 <span class="arithmatex">\(u_jr_j\)</span>）。上界阻断了趋向无穷的射线，故</p>
+<div class="arithmatex">\[
+q_{\text{box}}(y)=b^Ty+\sum_{j=1}^n u_j\min\bigl(0,\,c_j-(A^Ty)_j\bigr),
+\]</div>
+<p>对每个有限的 <span class="arithmatex">\(y\in\mathbb{R}^m\)</span> 均取有限实值。</p>
+</li>
+</ul>
+<p><em>第 (2) 问：非对称二次型梯度与 KKT 条件</em></p>
+<ul>
+<li>
+<p><strong>计算梯度。</strong> 对任意 <span class="arithmatex">\(x,p\in\mathbb{R}^n\)</span> 展开</p>
+<div class="arithmatex">\[
+(x+tp)^TC(x+tp)=x^TCx+t(p^TCx+x^TCp)+t^2p^TCp.
+\]</div>
+<p>因为 <span class="arithmatex">\(x^TCp\)</span> 是标量，等于其转置 <span class="arithmatex">\(p^TC^Tx\)</span>，故一次项系数为 <span class="arithmatex">\(p^T(C+C^T)x\)</span>，从而 <span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>。对对称矩阵 <span class="arithmatex">\(G=G^T\)</span>，特别有 <span class="arithmatex">\(\nabla(x^TGx)=(G+G^T)x=2Gx\)</span>（注意目标中无 <span class="arithmatex">\(\frac{1}{2}\)</span> 因子）。</p>
+</li>
+<li>
+<p><strong>构造 Lagrange 函数并列四组 KKT 条件。</strong> 令 <span class="arithmatex">\(h(x)=x^TCx-d^Tx\)</span>，<span class="arithmatex">\(c(x)=Ax-b\)</span>，引入自由乘子 <span class="arithmatex">\(\nu\in\mathbb{R}\)</span> 与非负乘子 <span class="arithmatex">\(\lambda\in\mathbb{R}_+^p\)</span>：</p>
+<div class="arithmatex">\[
+L(x,\nu,\lambda)=x^TGx+g^Tx-\nu(x^TCx-d^Tx)-\lambda^T(Ax-b).
+\]</div>
+<p>四组 KKT 条件依次为：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+2Gx+g-A^T\lambda-\nu\bigl[(C+C^T)x-d\bigr]&amp;=0,\\
+Ax-b\ge 0,\quad x^TCx-d^Tx&amp;=0,\\
+\lambda\ge 0,\quad \nu&amp;\in\mathbb{R},\\
+\lambda_i(a_i^Tx-b_i)&amp;=0\quad(i=1,\dots,p).
+\end{aligned}
+\]</div>
+</li>
+</ul>
+<p><strong>结果</strong></p>
+<ol>
+<li>保留 <span class="arithmatex">\(X=\mathbb{R}_+^n\)</span> 时 <span class="arithmatex">\(q(y)=b^Ty\)</span>（<span class="arithmatex">\(A^Ty\le c\)</span>），其余为 <span class="arithmatex">\(-\infty\)</span>；全部对偶化时 <span class="arithmatex">\(\tilde{q}(y,s)=b^Ty\)</span>（<span class="arithmatex">\(A^Ty+s=c,\ s\ge 0\)</span>），其余为 <span class="arithmatex">\(-\infty\)</span>；消去 <span class="arithmatex">\(s\ge 0\)</span> 后两者给出同一对偶规划 <span class="arithmatex">\(\max\{b^Ty\colon A^Ty\le c\}\)</span>（与第二章标准形线性规划的对偶完全一致），但 <span class="arithmatex">\(q(y)\)</span> 与 <span class="arithmatex">\(\tilde{q}(y,s)\)</span> 自变量不同，不可混写。有界盒约束下 <span class="arithmatex">\(q_{\text{box}}(y)\)</span> 处处有限。</li>
+<li>非对称二次型等式约束问题的 KKT 条件即为上述四组方程与不等式；因一般二次等式未必定义凸集且题设未给出约束资格，KKT 仅作为候选条件，不能直接断言其解一定最优，也不能断言局部最优必满足之。</li>
+</ol>
+<p><strong>验证</strong></p>
+<ul>
+<li>对第 (1) 问约定一与约定二：固定 <span class="arithmatex">\(y\)</span> 后对 <span class="arithmatex">\(s\ge 0\)</span> 求 <span class="arithmatex">\(\sup_{s\ge 0}\tilde{q}(y,s)\)</span>，存在 <span class="arithmatex">\(s\ge 0\)</span> 使 <span class="arithmatex">\(A^Ty+s=c\)</span> 当且仅当 <span class="arithmatex">\(c-A^Ty\ge 0\)</span>（即 <span class="arithmatex">\(A^Ty\le c\)</span>），此时上确界恰为 <span class="arithmatex">\(b^Ty\)</span>，否则为 <span class="arithmatex">\(-\infty\)</span>，故 <span class="arithmatex">\(\sup_{s\ge 0}\tilde{q}(y,s)=q(y)\)</span>，两约定完全等价。</li>
+<li>对第 (2) 问梯度公式：取 <span class="arithmatex">\(C=\begin{pmatrix}0&amp;2\\0&amp;0\end{pmatrix}\)</span>、<span class="arithmatex">\(x=(x_1,x_2)^T\)</span>。直接展开得 <span class="arithmatex">\(x^TCx=2x_1x_2\)</span>，其梯度为 <span class="arithmatex">\((2x_2,2x_1)^T\)</span>；代入对称化公式得 <span class="arithmatex">\((C+C^T)x=\begin{pmatrix}0&amp;2\\2&amp;0\end{pmatrix}\binom{x_1}{x_2}=\binom{2x_2}{2x_1}\)</span>，完全吻合。若误写为 <span class="arithmatex">\(2Cx\)</span>，则会得到错误结果 <span class="arithmatex">\((4x_2,0)^T\)</span>。</li>
+</ul>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.2 · 混合约束二次凸规划的 KKT 分支求解与外罚/障碍法对比</p>
+<p><strong>题目</strong></p>
+<ol>
+<li>求解混合约束二次规划 <span class="arithmatex">\(\min\{x_1^2+x_2^2\colon x_1+x_2=1,\ x_1\ge 0\}\)</span>，说明为何 KKT 既必要又充分且解唯一；再将下界改为 <span class="arithmatex">\(x_1\ge 3/4\)</span> 重解并核验。</li>
+<li>对一元约束问题 <span class="arithmatex">\(\min\{x^2\colon x\ge 1\}\)</span>（参数 <span class="arithmatex">\(\mu&gt;0\)</span>，<span class="arithmatex">\(\mu\downarrow 0\)</span>），分别写出二次外罚子问题 <span class="arithmatex">\(Q_\mu(x)\)</span> 与对数障碍子问题 <span class="arithmatex">\(P_\mu(x)\)</span> 的定义域、唯一全局最小点闭式解与对应乘子估计，并在 <span class="arithmatex">\(\mu=\frac{3}{2},\,\frac{9}{32},\,\frac{21}{200}\)</span> 处给出精确数值对比。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第 (1) 问所有约束均仿射，KKT 必要；目标 Hessian 正定，由定理 5.4 知 KKT 亦为唯一全局最优的充分条件。按不等式 <span class="arithmatex">\(x_1\ge 0\)</span> 的非活跃/活跃两分支求解，逐支检验可行性与乘子非负性。第 (2) 问分别在 <span class="arithmatex">\(\mathbb{R}\)</span>（分段）与严格可行域 <span class="arithmatex">\((1,+\infty)\)</span> 上求一阶驻点、验证二阶导数严格正以确认全局最小点，并利用驻点等式读取乘子估计与收敛方向。</p>
+<p><strong>关键步骤</strong></p>
+<p><em>第 (1) 问：混合约束二次凸规划的 KKT 全分支求解</em></p>
+<p>记 <span class="arithmatex">\(f(x)=x_1^2+x_2^2\)</span>，<span class="arithmatex">\(h(x)=x_1+x_2-1=0\)</span>（配自由乘子 <span class="arithmatex">\(\nu\in\mathbb{R}\)</span>），<span class="arithmatex">\(c(x)=x_1\ge 0\)</span>（配非负乘子 <span class="arithmatex">\(\lambda\ge 0\)</span>）。Lagrange 函数为</p>
+<div class="arithmatex">\[
+L(x,\nu,\lambda)=x_1^2+x_2^2-\nu(x_1+x_2-1)-\lambda x_1.
+\]</div>
+<p>四组 KKT 条件为</p>
+<div class="arithmatex">\[
+2x_1-\nu-\lambda=0,\quad 2x_2-\nu=0,\quad x_1+x_2=1,\quad x_1\ge 0,\quad \lambda\ge 0,\quad \lambda x_1=0.
+\]</div>
+<ul>
+<li><strong>分支一（不等式非活跃：<span class="arithmatex">\(x_1&gt;0\)</span>）。</strong> 由互补松弛得 <span class="arithmatex">\(\lambda=0\)</span>。前两式给出 <span class="arithmatex">\(2x_1=\nu=2x_2\)</span>，故 <span class="arithmatex">\(x_1=x_2\)</span>。代入等式得 <span class="arithmatex">\(x_1=x_2=1/2\)</span>，从而 <span class="arithmatex">\(\nu=1\)</span>、<span class="arithmatex">\(\lambda=0\)</span>。检查：<span class="arithmatex">\(x_1=1/2&gt;0\)</span> 符合分支前提，全部 KKT 条件满足。</li>
+<li><strong>分支二（不等式活跃：<span class="arithmatex">\(x_1=0\)</span>）。</strong> 由等式得 <span class="arithmatex">\(x_2=1\)</span>；由第二式得 <span class="arithmatex">\(\nu=2x_2=2\)</span>；由第一式得 <span class="arithmatex">\(\lambda=2x_1-\nu=-2\)</span>，违反 <span class="arithmatex">\(\lambda\ge 0\)</span>，舍去。</li>
+</ul>
+<p>由于 <span class="arithmatex">\(\nabla^2 f(x)=2I\succ 0\)</span>（故 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathbb{R}^2\)</span> 上严格凸），<span class="arithmatex">\(h\)</span> 与 <span class="arithmatex">\(c\)</span> 均为仿射函数（故 <span class="arithmatex">\(c\)</span> 凹），由定理 5.4 第 1 部分知候选点 <span class="arithmatex">\(x^*=(1/2,1/2)\)</span> 是唯一全局最优解，最优值 <span class="arithmatex">\(p^*=1/2\)</span>。</p>
+<p><em>变式（下界改为 <span class="arithmatex">\(x_1\ge 3/4\)</span>）：</em> 记 <span class="arithmatex">\(c(x)=x_1-3/4\ge 0\)</span>，驻点方程不变，互补改为 <span class="arithmatex">\(\lambda(x_1-3/4)=0\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(x_1&gt;3/4\)</span>，则 <span class="arithmatex">\(\lambda=0\)</span> 仍得 <span class="arithmatex">\(x_1=1/2\)</span>，违反 <span class="arithmatex">\(x_1&gt;3/4\)</span>，舍去。</li>
+<li>若 <span class="arithmatex">\(x_1=3/4\)</span>，则 <span class="arithmatex">\(x_2=1/4\)</span>，<span class="arithmatex">\(\nu=2x_2=1/2\)</span>，<span class="arithmatex">\(\lambda=2x_1-\nu=3/2-1/2=1\ge 0\)</span>，全部 KKT 条件满足，唯一全局最优解为 <span class="arithmatex">\((3/4,1/4)\)</span>，最优值 <span class="arithmatex">\((3/4)^2+(1/4)^2=5/8\)</span>。</li>
+</ul>
+<p><em>第 (2) 问：一元问题 <span class="arithmatex">\(\min\{x^2\colon x\ge 1\}\)</span> 的二次外罚与对数障碍闭式解</em></p>
+<p>原问题唯一全局最优解为 <span class="arithmatex">\(x^*=1\)</span>，最优值 <span class="arithmatex">\(p^*=1\)</span>，由 <span class="arithmatex">\(2x^*-\lambda^*=0\)</span> 得唯一最优乘子 <span class="arithmatex">\(\lambda^*=2\)</span>。</p>
+<ul>
+<li>
+<p><strong>二次外罚子问题（定义域 <span class="arithmatex">\(\mathbb{R}\)</span>）。</strong></p>
+<div class="arithmatex">\[
+Q_\mu(x)=x^2+\frac{1}{2\mu}\bigl[\min(0,x-1)\bigr]^2=\begin{cases}
+x^2, &amp; x\ge 1,\\
+x^2+\dfrac{(x-1)^2}{2\mu}, &amp; x&lt;1.
+\end{cases}
+\]</div>
+<p>在 <span class="arithmatex">\(x\ge 1\)</span> 上最小值为 <span class="arithmatex">\(Q_\mu(1)=1\)</span>。在 <span class="arithmatex">\(x&lt;1\)</span> 上，<span class="arithmatex">\(Q_\mu'(x)=2x+\frac{x-1}{\mu}=0\)</span>，解得</p>
+<div class="arithmatex">\[
+x_\mu^{\text{ext}}=\frac{1}{1+2\mu}&lt;1.
+\]</div>
+<p>因 <span class="arithmatex">\(Q_\mu''(x)=2+\frac{1}{\mu}&gt;0\)</span>，该点在 <span class="arithmatex">\((-\infty,1)\)</span> 上严格最小，其值为</p>
+<div class="arithmatex">\[
+Q_\mu(x_\mu^{\text{ext}})=\frac{1}{(1+2\mu)^2}+\frac{1}{2\mu}\left(\frac{-2\mu}{1+2\mu}\right)^2=\frac{1+2\mu}{(1+2\mu)^2}=\frac{1}{1+2\mu}&lt;1.
+\]</div>
+<p>故 <span class="arithmatex">\(x_\mu^{\text{ext}}=\frac{1}{1+2\mu}\)</span> 是 <span class="arithmatex">\(Q_\mu\)</span> 在全实线上的唯一全局最小点。将驻点式改写为 <span class="arithmatex">\(2x_\mu^{\text{ext}}-\left(-\frac{x_\mu^{\text{ext}}-1}{\mu}\right)=0\)</span>，可读出罚乘子估计</p>
+<div class="arithmatex">\[
+\lambda_\mu^{\text{ext}}=-\frac{x_\mu^{\text{ext}}-1}{\mu}=\frac{2}{1+2\mu}.
+\]</div>
+</li>
+<li>
+<p><strong>对数障碍子问题（定义域 <span class="arithmatex">\(D=(1,+\infty)\)</span>）。</strong></p>
+<div class="arithmatex">\[
+P_\mu(x)=x^2-\mu\log(x-1),\qquad x&gt;1.
+\]</div>
+<p>求导得 <span class="arithmatex">\(P_\mu'(x)=2x-\frac{\mu}{x-1}=0\)</span>，通分整理为 <span class="arithmatex">\(2x^2-2x-\mu=0\)</span>，两根为 <span class="arithmatex">\(\frac{1\pm\sqrt{1+2\mu}}{2}\)</span>。因 <span class="arithmatex">\(\mu&gt;0\)</span> 时 <span class="arithmatex">\(\sqrt{1+2\mu}&gt;1\)</span>，负根 <span class="arithmatex">\(&lt;0&lt;1\)</span> 越出定义域 <span class="arithmatex">\(D\)</span>，正根严格大于 <span class="arithmatex">\(1\)</span>。又 <span class="arithmatex">\(P_\mu''(x)=2+\frac{\mu}{(x-1)^2}&gt;0\)</span> 在 <span class="arithmatex">\(D\)</span> 上恒成立，故 <span class="arithmatex">\(P_\mu\)</span> 在 <span class="arithmatex">\(D\)</span> 上严格凸，唯一全局最小点为</p>
+<div class="arithmatex">\[
+x_\mu^{\text{bar}}=\frac{1+\sqrt{1+2\mu}}{2}&gt;1.
+\]</div>
+<p>由驻点式 <span class="arithmatex">\(2x_\mu^{\text{bar}}-\frac{\mu}{x_\mu^{\text{bar}}-1}=0\)</span>，读出障碍乘子估计</p>
+<div class="arithmatex">\[
+\lambda_\mu^{\text{bar}}=\frac{\mu}{x_\mu^{\text{bar}}-1}=2x_\mu^{\text{bar}}=1+\sqrt{1+2\mu}.
+\]</div>
+</li>
+</ul>
+<p><strong>结果</strong></p>
+<ol>
+<li>当约束为 <span class="arithmatex">\(x_1\ge 0\)</span> 时唯一全局最优解为 <span class="arithmatex">\((1/2,1/2)\)</span>（<span class="arithmatex">\(\nu=1,\lambda=0,p^*=1/2\)</span>）；当约束改为 <span class="arithmatex">\(x_1\ge 3/4\)</span> 时唯一全局最优解为 <span class="arithmatex">\((3/4,1/4)\)</span>（<span class="arithmatex">\(\nu=1/2,\lambda=1,p^*=5/8\)</span>）。</li>
+<li>
+<p>对 <span class="arithmatex">\(\min\{x^2\colon x\ge 1\}\)</span>，随 <span class="arithmatex">\(\mu\downarrow 0\)</span>，二次外罚从<strong>不可行侧</strong>逼近（<span class="arithmatex">\(x_\mu^{\text{ext}}=\frac{1}{1+2\mu}\uparrow 1\)</span>，<span class="arithmatex">\(\lambda_\mu^{\text{ext}}=\frac{2}{1+2\mu}\uparrow 2\)</span>），对数障碍从<strong>严格可行侧</strong>逼近（<span class="arithmatex">\(x_\mu^{\text{bar}}=\frac{1+\sqrt{1+2\mu}}{2}\downarrow 1\)</span>，<span class="arithmatex">\(\lambda_\mu^{\text{bar}}=1+\sqrt{1+2\mu}\downarrow 2\)</span>）。选取三组使 <span class="arithmatex">\(\sqrt{1+2\mu}\)</span> 为有理数的参数对比如下：</p>
+<table>
+<thead>
+<tr>
+<th>参数 <span class="arithmatex">\(\mu\)</span></th>
+<th>外罚解 <span class="arithmatex">\(x_\mu^{\text{ext}}\)</span></th>
+<th>外罚乘子 <span class="arithmatex">\(\lambda_\mu^{\text{ext}}\)</span></th>
+<th>障碍解 <span class="arithmatex">\(x_\mu^{\text{bar}}\)</span></th>
+<th>障碍乘子 <span class="arithmatex">\(\lambda_\mu^{\text{bar}}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(3/2\)</span></td>
+<td><span class="arithmatex">\(1/4\)</span></td>
+<td><span class="arithmatex">\(1/2\)</span></td>
+<td><span class="arithmatex">\(3/2\)</span></td>
+<td><span class="arithmatex">\(3\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(9/32\)</span></td>
+<td><span class="arithmatex">\(16/25\)</span></td>
+<td><span class="arithmatex">\(32/25\)</span></td>
+<td><span class="arithmatex">\(9/8\)</span></td>
+<td><span class="arithmatex">\(9/4\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(21/200\)</span></td>
+<td><span class="arithmatex">\(100/121\)</span></td>
+<td><span class="arithmatex">\(200/121\)</span></td>
+<td><span class="arithmatex">\(21/20\)</span></td>
+<td><span class="arithmatex">\(21/10\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mu\downarrow 0\)</span></td>
+<td><span class="arithmatex">\(\uparrow 1\)</span></td>
+<td><span class="arithmatex">\(\uparrow 2\)</span></td>
+<td><span class="arithmatex">\(\downarrow 1\)</span></td>
+<td><span class="arithmatex">\(\downarrow 2\)</span></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+<p><strong>验证</strong></p>
+<ul>
+<li><strong>第 (1) 问消元独立核验</strong>：代入 <span class="arithmatex">\(x_2=1-x_1\)</span> 得 <span class="arithmatex">\(f(x_1,1-x_1)=x_1^2+(1-x_1)^2=2(x_1-1/2)^2+1/2\)</span>。在 <span class="arithmatex">\(x_1\ge 0\)</span> 上于 <span class="arithmatex">\(x_1=1/2\)</span> 取唯一最小值 <span class="arithmatex">\(1/2\)</span>；在 <span class="arithmatex">\(x_1\ge 3/4\)</span> 上单调递增，于 <span class="arithmatex">\(x_1=3/4\)</span> 取唯一最小值 <span class="arithmatex">\(2(1/4)^2+1/2=5/8\)</span>，与 KKT 分支结果完全一致。</li>
+<li><strong>第 (2) 问逐项代回驻点与值检验</strong>：</li>
+<li><span class="arithmatex">\(\mu=3/2\)</span>：<span class="arithmatex">\(Q_{3/2}'(1/4)=2(1/4)+(1/4-1)/(3/2)=1/2-1/2=0\)</span>，<span class="arithmatex">\(Q_{3/2}(1/4)=1/4&lt;1\)</span>；<span class="arithmatex">\(P_{3/2}'(3/2)=2(3/2)-(3/2)/(3/2-1)=3-3=0\)</span>。</li>
+<li><span class="arithmatex">\(\mu=9/32\)</span>：<span class="arithmatex">\(Q_{9/32}'(16/25)=32/25+(-9/25)/(9/32)=0\)</span>；<span class="arithmatex">\(P_{9/32}'(9/8)=9/4-(9/32)/(1/8)=0\)</span>。</li>
+<li><span class="arithmatex">\(\mu=21/200\)</span>：<span class="arithmatex">\(Q_{21/200}'(100/121)=200/121+(-21/121)/(21/200)=0\)</span>；<span class="arithmatex">\(P_{21/200}'(21/20)=21/10-(21/200)/(1/20)=0\)</span>。</li>
+<li>亦可检验同一可行域不同障碍表达式的差异：对于 <span class="arithmatex">\(\min\{x^2\colon x\ge 0\}\)</span>，对数障碍 <span class="arithmatex">\(-\mu\log x\)</span> 的唯一解为 <span class="arithmatex">\(\sqrt{\mu/2}\)</span>；若改写约束为 <span class="arithmatex">\(x^3\ge 0\)</span>，障碍项变为 <span class="arithmatex">\(-\mu\log x^3=-3\mu\log x\)</span>，解变为 <span class="arithmatex">\(\sqrt{3\mu/2}\)</span>（倒数障碍 <span class="arithmatex">\(\mu/x\)</span> 解为 <span class="arithmatex">\((\mu/2)^{1/3}\)</span>）。有限 <span class="arithmatex">\(\mu&gt;0\)</span> 下的子问题解随约束写法改变，但参数趋零时的极限均为原问题最优解 <span class="arithmatex">\(0\)</span>。</li>
+</ul>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见易错点</h3>
+<details class="note">
+<summary>卡点一：对偶函数的取值依赖保留变量域 <span class="arithmatex">\(X\)</span></summary>
+<p>对偶函数 <span class="arithmatex">\(q(\nu,\lambda)=\inf_{x\in X}L(x,\nu,\lambda)\)</span> 必须先明确哪些约束留在 <span class="arithmatex">\(X\)</span> 中、哪些约束被并入 <span class="arithmatex">\(L\)</span>。在例 5.1 的标准形线性规划中，若保留 <span class="arithmatex">\(X=\mathbb{R}_+^n\)</span>，对偶函数是一元块向量函数 <span class="arithmatex">\(q(y)\)</span>（在 <span class="arithmatex">\(A^Ty\le c\)</span> 上等于 <span class="arithmatex">\(b^Ty\)</span>）；若保留 <span class="arithmatex">\(X=\mathbb{R}^n\)</span> 并为 <span class="arithmatex">\(x\ge 0\)</span> 引入 <span class="arithmatex">\(s\ge 0\)</span>，对偶函数则是二元块函数 <span class="arithmatex">\(\tilde{q}(y,s)\)</span>（在 <span class="arithmatex">\(A^Ty+s=c\)</span> 上等于 <span class="arithmatex">\(b^Ty\)</span>）。</p>
+<p>另外两个高频误区是：</p>
+<ol>
+<li><strong>误在取下确界时强加已对偶化的等式</strong>：在 <span class="arithmatex">\(X=\mathbb{R}_+^n\)</span> 上求 <span class="arithmatex">\(\inf_{x\ge 0}[b^Ty+(c-A^Ty)^Tx]\)</span> 时，当 <span class="arithmatex">\(c-A^Ty\ge 0\)</span> 可直接取 <span class="arithmatex">\(x=0\)</span> 得到 <span class="arithmatex">\(b^Ty\)</span>，无需检查 <span class="arithmatex">\(A\cdot 0=b\)</span>，因为 <span class="arithmatex">\(Ax=b\)</span> 已经被乘子放进 <span class="arithmatex">\(L\)</span> 里了。</li>
+<li><strong>混淆对偶函数 <span class="arithmatex">\(q\)</span> 与对偶问题 <span class="arithmatex">\(\max q\)</span></strong>：求对偶函数时要把所有定义域分情况写全（包括取 <span class="arithmatex">\(-\infty\)</span> 的分支），不能只写出有限分支并把它直接叫做 <span class="arithmatex">\(q\)</span>。</li>
+</ol>
+</details>
+<details class="note">
+<summary>卡点二：<span class="arithmatex">\(FD\subsetneq SFD\)</span> 边界切线反例与无约束资格时 KKT 失效</summary>
+<p>许多人误以为只要活跃约束梯度非零，就有 <span class="arithmatex">\(FD=LFD\)</span>。考虑单位圆盘可行域 <span class="arithmatex">\(c(x)=1-\lVert x\rVert^2\ge 0\)</span> 在边界点 <span class="arithmatex">\(x^*=(1,0)^T\)</span> 处的情形：此时 <span class="arithmatex">\(\nabla c(x^*)=(-2,0)^T\ne 0\)</span>（满足 LICQ），线性化可行方向满足 <span class="arithmatex">\(-2d_1\ge 0\)</span>，即 <span class="arithmatex">\(d_1\le 0\)</span>。取切线方向 <span class="arithmatex">\(d=(0,1)^T\in LFD(x^*)\)</span>：</p>
+<ul>
+<li>沿直线走：<span class="arithmatex">\(\lVert x^*+td\rVert^2=1+t^2&gt;1\)</span> 对一切 <span class="arithmatex">\(t&gt;0\)</span> 成立，故 <span class="arithmatex">\(d\notin FD(x^*)\)</span>；</li>
+<li>沿圆周曲线走：令 <span class="arithmatex">\(x(t)=(\cos t,\sin t)^T\in F\)</span>，<span class="arithmatex">\(d_k=(x(t_k)-x^*)/t_k\to(0,1)^T=d\)</span>，故 <span class="arithmatex">\(d\in SFD(x^*)\)</span>。</li>
+</ul>
+<p>由此可见，一般非线性约束下只能期待 <span class="arithmatex">\(SFD=LFD\)</span>，而不能指望直线方向 <span class="arithmatex">\(FD=LFD\)</span>。</p>
+<p>另一方面，<strong>没有约束资格时局部最优未必满足 KKT</strong>。考虑 <span class="arithmatex">\(\min\{x\colon -x^2\ge 0\}\)</span>，唯一可行点（因而全局最优解）为 <span class="arithmatex">\(x^*=0\)</span>，活跃约束梯度 <span class="arithmatex">\(c'(0)=0\)</span>（LICQ 失效）。KKT 驻点要求 <span class="arithmatex">\(1-\lambda\cdot 0=0\)</span>，无解；此时只有退化的 Fritz John 条件 <span class="arithmatex">\(\alpha\cdot 1-\lambda\cdot 0=0\)</span>（<span class="arithmatex">\(\alpha=0,\lambda=1\)</span>）成立。更进一步，甚至<strong>零对偶间隙也不能推出有限最优乘子存在</strong>：考虑 <span class="arithmatex">\(\min\{x\colon x^2=0\}\)</span>，唯一可行点 <span class="arithmatex">\(x^*=0\)</span> 且 <span class="arithmatex">\(p^*=0\)</span>，KKT 驻点 <span class="arithmatex">\(1-2\nu\cdot 0=0\)</span> 无解；对 <span class="arithmatex">\(L(x,\nu)=x-\nu x^2\)</span>，当 <span class="arithmatex">\(\nu\ge 0\)</span> 时 <span class="arithmatex">\(q(\nu)=-\infty\)</span>，当 <span class="arithmatex">\(\nu&lt;0\)</span> 时在 <span class="arithmatex">\(x=1/(2\nu)\)</span> 处取到 <span class="arithmatex">\(q(\nu)=1/(4\nu)&lt;0\)</span>。故 <span class="arithmatex">\(d^*=\sup_{\nu&lt;0}\frac{1}{4\nu}=0=p^*\)</span>（零间隙），却没有任何有限 <span class="arithmatex">\(\nu\)</span> 能达到上确界。</p>
+</details>
+<details class="note">
+<summary>卡点三：一般矩阵二次型求导遗漏对称化 <span class="arithmatex">\((C+C^T)x\)</span></summary>
+<p>写二次型梯度前必须先检查两件事：<strong>系数矩阵是否声明对称</strong>、<strong>前方是否有 <span class="arithmatex">\(\frac{1}{2}\)</span> 因子</strong>。</p>
+<ul>
+<li>对 <span class="arithmatex">\(\frac{1}{2}x^TGx\)</span> 且 <span class="arithmatex">\(G=G^T\)</span>：梯度为 <span class="arithmatex">\(Gx\)</span>；</li>
+<li>对 <span class="arithmatex">\(x^TGx\)</span> 且 <span class="arithmatex">\(G=G^T\)</span>：梯度为 <span class="arithmatex">\(2Gx\)</span>（常漏系数 <span class="arithmatex">\(2\)</span>）；</li>
+<li>对一般未必对称的 <span class="arithmatex">\(C\in\mathbb{R}^{n\times n}\)</span>：<span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>，不可错写成 <span class="arithmatex">\(2Cx\)</span>（仅当 <span class="arithmatex">\(C=C^T\)</span> 时二者相等）。</li>
+</ul>
+<p>以 <span class="arithmatex">\(C=\begin{pmatrix}0&amp;2\\0&amp;0\end{pmatrix}\)</span> 为例，<span class="arithmatex">\(x^TCx=2x_1x_2\)</span> 的真实梯度是 <span class="arithmatex">\((2x_2,2x_1)^T\)</span>，与 <span class="arithmatex">\((C+C^T)x\)</span> 完全一致，而 <span class="arithmatex">\(2Cx=(4x_2,0)^T\)</span> 错误。求导时最稳妥的做法是展开 <span class="arithmatex">\((x+tp)^TC(x+tp)\)</span> 的一次项 <span class="arithmatex">\(t(p^TCx+x^TCp)=tp^T(C+C^T)x\)</span>，或者先将 <span class="arithmatex">\(x^TCx\)</span> 等价改写为 <span class="arithmatex">\(\frac{1}{2}x^T(C+C^T)x\)</span> 再对对称矩阵求导。</p>
+</details>
+<details class="note">
+<summary>卡点四：非凸问题仅由 KKT 不能断定全局最优，互补松弛只能单向推</summary>
+<p>KKT 充分性（定理 5.4 第 1 部分）高度依赖“<span class="arithmatex">\(f\)</span> 凸、<span class="arithmatex">\(c_i\)</span> 凹、<span class="arithmatex">\(h_j\)</span> 仿射”这组凸性假设。一旦去掉凸性，KKT 候选点完全可能不是最小点：例如 <span class="arithmatex">\(\min\{-x^2\colon 1-x^2\ge 0\}\)</span>，点 <span class="arithmatex">\(x^*=0\)</span> 处 <span class="arithmatex">\(f'(0)=0\)</span>、<span class="arithmatex">\(c(0)=1&gt;0\)</span>、<span class="arithmatex">\(\lambda^*=0\)</span>，完美满足全部四组 KKT 条件，但它实际上是全局<strong>最大</strong>点。非凸问题求解时，必须结合二阶条件（定理 5.4 第 2 部分）判定局部性，并在全部候选点与不可微/资格失效边界点之间比较函数值才能谈全局最优。</p>
+<p>另一个常见逻辑错误是<strong>逆用互补松弛</strong>：条件 <span class="arithmatex">\(\lambda_i^*c_i(x^*)=0\)</span> 只能从“严格松弛 <span class="arithmatex">\(c_i(x^*)&gt;0\)</span>”推出“乘子为零 <span class="arithmatex">\(\lambda_i^*=0\)</span>”；当约束活跃 <span class="arithmatex">\(c_i(x^*)=0\)</span> 时，乘子完全可能为零！例如在例 5.2 第 (1) 问中，若将不等式下界恰好设为 <span class="arithmatex">\(x_1\ge 1/2\)</span>，则唯一最优解 <span class="arithmatex">\((1/2,1/2)\)</span> 处约束 <span class="arithmatex">\(x_1-1/2=0\)</span> 活跃，但从驻点式解出的乘子恰为 <span class="arithmatex">\(\lambda^*=0\)</span>。正确做法是在活跃分支中把 <span class="arithmatex">\(\lambda_i^*\)</span> 视为未知数代入驻点方程求解，再检查 <span class="arithmatex">\(\lambda_i^*\ge 0\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：障碍罚函数的定义域与稠密条件，及聚点前提与乘子无界现象</summary>
+<p>使用外罚函数与对数障碍罚函数时，至少须核对四条边界：</p>
+<ol>
+<li><strong>严格可行内点与稠密条件 <span class="arithmatex">\(\overline{D}=F\)</span></strong>：对数 <span class="arithmatex">\(-\log c_i(x)\)</span> 在边界 <span class="arithmatex">\(c_i(x)=0\)</span> 处无定义，不能直接代入边界点求值或比较。定理 5.5 第 2 部分必须先与任意固定严格可行点 <span class="arithmatex">\(z\in D\)</span> 比较，再用 <span class="arithmatex">\(\overline{D}=F\)</span> 逼近边界点。若可行域含有孤立边界点（如 <span class="arithmatex">\(c_1(x)=x\ge 0\)</span>、<span class="arithmatex">\(c_2(x)=-x\ge 0\)</span> 时 <span class="arithmatex">\(D=\emptyset\)</span>，或可行域为 <span class="arithmatex">\(D\)</span> 与某个孤立更优点之并），障碍法根本无法构造或会遗漏全局最优解。</li>
+<li><strong>子问题必须取全局最小点</strong>：定理 5.5 的核心比较式 <span class="arithmatex">\(Q_{\mu_k}(x_k)\le Q_{\mu_k}(z)\)</span> 与 <span class="arithmatex">\(P_{\mu_k}(x_k)\le P_{\mu_k}(z)\)</span> 都依赖于 <span class="arithmatex">\(x_k\)</span> 是全局最小点；如果数值求解器只返回非凸子问题的一个局部驻点，上述证明不再成立。</li>
+<li><strong>结论针对“已有聚点”，不保证聚点存在</strong>：若原问题水平集无界，迭代列 <span class="arithmatex">\(\{x_k\}\)</span> 可能发散到无穷远而无聚点；证明聚点存在通常需附加可行域紧致或 <span class="arithmatex">\(f\)</span> 的矫顽性等条件。</li>
+<li>
+<p><strong>原变量收敛不保证乘子估计收敛</strong>：以 <span class="arithmatex">\(\min\{x\colon x^2=0\}\)</span> 的四次外罚子问题 <span class="arithmatex">\(Q_\mu(x)=x+\frac{x^4}{2\mu}\)</span> 为例，导数 <span class="arithmatex">\(1+\frac{2x^3}{\mu}=0\)</span> 给出唯一全局最小点 <span class="arithmatex">\(x_\mu=-(\mu/2)^{1/3}\to 0=x^*\)</span>，但对比原驻点式 <span class="arithmatex">\(1-2\nu x=0\)</span> 读出的等式乘子估计为</p>
+<div class="arithmatex">\[
+\nu_\mu=-\frac{x_\mu^2}{\mu}=-2^{-2/3}\mu^{-1/3}\longrightarrow -\infty.
+\]</div>
+<p>原因是约束梯度在极限点 <span class="arithmatex">\(x^*=0\)</span> 处退化（LICQ 失效），因此不能从原变量逼近最优解反推有限乘子存在或乘子估计有界。</p>
+</li>
+</ol>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第五章核心脉络</p>
+<ul>
+<li><strong>统一记号</strong>：全章固定 <span class="arithmatex">\(h(x)=0\)</span>、<span class="arithmatex">\(c(x)\ge 0\)</span> 与 <span class="arithmatex">\(L(x,\nu,\lambda)=f(x)-\nu^Th(x)-\lambda^Tc(x)\)</span>（<span class="arithmatex">\(\nu\)</span> 自由，<span class="arithmatex">\(\lambda\ge 0\)</span>），避免换号错误；对一般矩阵 <span class="arithmatex">\(C\)</span> 记住 <span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>。</li>
+<li><strong>对偶线</strong>：弱对偶 <span class="arithmatex">\(d^*\le p^*\)</span> 与凹性无需凸性（定理 5.1）；凸目标、凹非负余量、行满秩仿射等式、有限最优值加 Slater 条件，通过第一章定理 1.4 凸集分离并排除 <span class="arithmatex">\(\tau=0\)</span> 得到强对偶且对偶达到（定理 5.2）。</li>
+<li><strong>KKT 线</strong>：局部最优给出 <span class="arithmatex">\(g^Td\ge 0\)</span>（<span class="arithmatex">\(d\in SFD\)</span>）；仿射约束资格或 LICQ（用局部可逆坐标与逆函数定理）保障 <span class="arithmatex">\(SFD=LFD\)</span>，再由第一章定理 1.3 Farkas 引理导出 KKT 必要条件（定理 5.3）；凸规划中 KKT 无需约束资格即为全局最优充分条件（由第一章定理 1.5 一阶支撑不等式导出），一般 <span class="arithmatex">\(C^2\)</span> 约束问题则需在临界锥 <span class="arithmatex">\(\mathcal{C}(x^*,\lambda^*)\)</span> 上检查 <span class="arithmatex">\(\nabla_{xx}^2 L\)</span> 的半正定/正定性（定理 5.4）。</li>
+<li><strong>罚函数线</strong>：二次外罚通过只惩罚违反量 <span class="arithmatex">\(V(x)=\sum h_j^2+\sum[c_i]_-^2\)</span> 从不可行侧逼近；对数障碍通过 <span class="arithmatex">\(-\mu\sum\log c_i\)</span> 从严格可行域 <span class="arithmatex">\(D\)</span> 内部逼近；在数据连续、取精确全局子问题解、<span class="arithmatex">\(\mu_k\downarrow 0\)</span>（及障碍法附加 <span class="arithmatex">\(\overline{D}=F\)</span>）下，任意聚点均为原问题全局最优解（定理 5.5）。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-opt-ch4-unconstrained-2.html"><span class="pager-label">← 上一章</span><span class="pager-title">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-51">4.1 凹性与弱对偶的证明（定理 5.1）</a></li>
+<li><a href="#42-slater-52">4.2 Slater 条件下的强对偶定理的证明（定理 5.2）</a></li>
+<li><a href="#43-licq-kkt-53">4.3 可行方向、LICQ 与 KKT 必要条件的证明（定理 5.3）</a></li>
+<li><a href="#44-kkt-54">4.4 凸规划 KKT 充分性与二阶条件的证明（定理 5.4）</a></li>
+<li><a href="#45-55">4.5 二次外罚与对数障碍罚函数收敛性的证明（定理 5.5）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见易错点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

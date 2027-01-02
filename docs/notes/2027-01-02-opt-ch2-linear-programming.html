@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 线性规划与对偶理论 · 与风同频</title>
+<meta name="description" content="阐明标准形多面体顶点与基本可行解的等价性及分解定理，推导单纯形检验数判据、两阶段与大 M 初始化、基于 Farkas 引理的强对偶与互补松弛，以及对偶单纯形法的枢轴保持规则。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/youhualilun.html">最优化方法</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-opt-ch1-convex-analysis.html">第一章 凸分析与最优化预备</a></li><li class="current"><a href="2027-01-02-opt-ch2-linear-programming.html" aria-current="page">第二章 线性规划与对偶理论</a></li><li><a href="2027-01-02-opt-ch3-integer-programming.html">第三章 整数线性规划</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-1.html">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-2.html">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</a></li><li><a href="2027-01-02-opt-ch5-constrained-optimization.html">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</a></li><li class="rail-full"><a href="2027-01-02-opt-full-book.html">最优化方法 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/youhualilun.html">最优化方法</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">最优化方法</span>
+      <h1 class="note-title">第二章 线性规划与对偶理论</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 14144 字</span>
+        <span class="dot">·</span>
+        <span>预计 40 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=线性规划">线性规划</a><a class="tag tag-click" href="../search.html?tag=基本可行解">基本可行解</a><a class="tag tag-click" href="../search.html?tag=单纯形法">单纯形法</a><a class="tag tag-click" href="../search.html?tag=两阶段法">两阶段法</a><a class="tag tag-click" href="../search.html?tag=大M法">大M法</a><a class="tag tag-click" href="../search.html?tag=强对偶">强对偶</a><a class="tag tag-click" href="../search.html?tag=互补松弛">互补松弛</a><a class="tag tag-click" href="../search.html?tag=对偶单纯形">对偶单纯形</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-opt-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>线性规划（Linear Programming, LP）研究在一组线性等式与线性不等式约束下最小化（或最大化）一个线性目标函数的问题。尽管它是约束优化中最简单的一类模型，但它完整呈现了整个最优化理论的核心结构：可行域的几何极值点如何与代数可解结构对应、如何沿着可行下降方向迭代换基、如何从不可行起点构造初始基，以及如何通过乘子构造全局最优性的可验证证书。</p>
+<p>本章贯穿一条主线：<strong>顶点为何等价于基本可行解 → 为何只需在顶点上寻找有限最优值 → 单纯形换基判据与初始化为何合法 → 对偶证书如何从 Farkas 引理产生 → 对偶单纯形法如何保持检验数非负</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>核心问题</th>
+<th>关键对象 / 判据</th>
+<th>主要方法与结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几何与代数如何对应？</td>
+<td>顶点与基本可行解（正支撑补基）</td>
+<td>等价性（定理 2.1）与多面体分解（定理 2.2）</td>
+</tr>
+<tr>
+<td>何时达到有限最优值？</td>
+<td>衰退方向 <span class="arithmatex">\(Ar=0,\ r\ge 0\)</span> 与目标下界</td>
+<td>分解直接蕴含在某顶点达到（定理 2.2）</td>
+</tr>
+<tr>
+<td>如何沿顶点系统寻优？</td>
+<td>检验数 <span class="arithmatex">\(r_N=c_N-N^TB^{-T}c_B\)</span> 与最小比值</td>
+<td>单纯形最优、无界与合法换基（定理 2.3）</td>
+</tr>
+<tr>
+<td>无明显初始基怎么办？</td>
+<td>人工变量 <span class="arithmatex">\(a\ge 0\)</span> 与惩罚参数 <span class="arithmatex">\(M\)</span></td>
+<td>两阶段法与有限大 <span class="arithmatex">\(M\)</span> 阈值（定理 2.4）</td>
+</tr>
+<tr>
+<td>最优性证书从何而来？</td>
+<td>对偶变量 <span class="arithmatex">\(y\)</span> 与互补松弛 <span class="arithmatex">\(s^Tx=0\)</span></td>
+<td>弱对偶、基于第一章定理 1.3 的强对偶（定理 2.5）</td>
+</tr>
+<tr>
+<td>已知检验数非负但右端为负？</td>
+<td>负右端行与最小负列比值 <span class="arithmatex">\(\theta\)</span></td>
+<td>对偶单纯形枢轴保持与原不可行判据（定理 2.6）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<p>第一章已定义欧氏空间、内积、范数、凸集与凸组合，本章直接引用而不重复定义。本章所有向量默认为列向量，矩阵范数与符号约定与全册保持一致；全章统一采用最小化标准形：</p>
+<div class="arithmatex">\[\mathrm{(P)}\quad \min c^Tx \qquad \text{s.t.}\quad Ax=b,\quad x\ge 0,\]</div>
+<p>其中 <span class="arithmatex">\(c\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(b\in\mathbb{R}^m\)</span>，<span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span>，不等式逐分量理解。除非特别说明（如预处理阶段），均假定 <span class="arithmatex">\(A\)</span> 行满秩，即 <span class="arithmatex">\(\operatorname{rank}(A)=m\le n\)</span>。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.1 · 线性规划标准形与化标准形规则</p>
+<p>称问题 <span class="arithmatex">\(\min c^Tx\ \text{s.t.}\ Ax=b,\ x\ge 0\)</span>（<span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩）为<strong>线性规划标准形</strong>（standard form）。任意线性规划均可按如下等价规则化为标准形：</p>
+<ol>
+<li><strong>目标方向</strong>：<span class="arithmatex">\(\max c^Tx\)</span> 改写为 <span class="arithmatex">\(-\min (-c)^Tx\)</span>，最优解集不变，最优值取相反数。</li>
+<li><strong>变量符号</strong>：<ul>
+<li>若 <span class="arithmatex">\(x_j\le 0\)</span>，令 <span class="arithmatex">\(x_j'=-x_j\ge 0\)</span>，并把对应列系数与目标系数变号；</li>
+<li>若 <span class="arithmatex">\(x_j\in\mathbb{R}\)</span> 为自由变量（free variable），拆分为 <span class="arithmatex">\(x_j=x_j^+-x_j^-\)</span>，其中 <span class="arithmatex">\(x_j^+,x_j^-\ge 0\)</span>。</li>
+</ul>
+</li>
+<li><strong>不等式约束</strong>：<ul>
+<li>对 <span class="arithmatex">\(a_i^Tx\le b_i\)</span>，引入<strong>松弛变量</strong>（slack variable）<span class="arithmatex">\(s_i\ge 0\)</span> 化为 <span class="arithmatex">\(a_i^Tx+s_i=b_i\)</span>；</li>
+<li>对 <span class="arithmatex">\(a_i^Tx\ge b_i\)</span>，引入<strong>剩余变量</strong>（surplus variable）<span class="arithmatex">\(s_i\ge 0\)</span> 化为 <span class="arithmatex">\(a_i^Tx-s_i=b_i\)</span>。</li>
+</ul>
+</li>
+<li><strong>右端项与行满秩</strong>：若某行 <span class="arithmatex">\(b_i&lt;0\)</span>，整行乘 <span class="arithmatex">\(-1\)</span> 使 <span class="arithmatex">\(b\ge 0\)</span>；对等式约束组 <span class="arithmatex">\(Ax=b\)</span>，通过初等行变换检验相容性：若出现 <span class="arithmatex">\(0=d\)</span>（<span class="arithmatex">\(d\ne 0\)</span>）则原问题不可行，若出现冗余行 <span class="arithmatex">\(0=0\)</span> 则予以删除，直至 <span class="arithmatex">\(A\)</span> 行满秩。</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.2 · 基矩阵、基本可行解、退化与检验数</p>
+<p>设 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩，将 <span class="arithmatex">\(A\)</span> 按列分块为 <span class="arithmatex">\(A=(B\ N)\)</span>，其中 <span class="arithmatex">\(B\in\mathbb{R}^{m\times m}\)</span> 可逆（称为<strong>基矩阵</strong>，basis matrix），<span class="arithmatex">\(N\in\mathbb{R}^{m\times(n-m)}\)</span> 为非基矩阵；对应地把变量与目标系数分块为 <span class="arithmatex">\(x=(x_B,x_N)\)</span>、<span class="arithmatex">\(c=(c_B,c_N)\)</span>，基指标集记为 <span class="arithmatex">\(\mathcal{B}\)</span>，非基指标集记为 <span class="arithmatex">\(\mathcal{N}\)</span>。</p>
+<ol>
+<li>令 <span class="arithmatex">\(x_N=0\)</span> 并解 <span class="arithmatex">\(Bx_B=b\)</span> 得 <span class="arithmatex">\(x_B=B^{-1}b\)</span>，称 <span class="arithmatex">\(\bar x=(x_B,x_N)=(B^{-1}b,0)\)</span> 为对应于基 <span class="arithmatex">\(B\)</span> 的<strong>基本解</strong>（basic solution）。</li>
+<li>若基本解还满足 <span class="arithmatex">\(B^{-1}b\ge 0\)</span>，则称其为<strong>基本可行解</strong>（basic feasible solution, BFS），称 <span class="arithmatex">\(B\)</span> 为<strong>可行基</strong>。</li>
+<li>若基本可行解 <span class="arithmatex">\(\bar x\)</span> 的某个基本分量满足 <span class="arithmatex">\((B^{-1}b)_i=0\)</span>，称 <span class="arithmatex">\(\bar x\)</span>（或基 <span class="arithmatex">\(B\)</span>）是<strong>退化的</strong>（degenerate）；否则（<span class="arithmatex">\(B^{-1}b&gt;0\)</span>）称为<strong>非退化的</strong>（nondegenerate）。</li>
+<li>
+<p>对应于基 <span class="arithmatex">\(B\)</span> 的<strong>检验数向量</strong>（reduced cost vector）定义为列向量</p>
+<div class="arithmatex">\[r_N = c_N - N^TB^{-T}c_B \in \mathbb{R}^{n-m},\]</div>
+<p>其对应于非基列 <span class="arithmatex">\(a_j\)</span>（<span class="arithmatex">\(j\in\mathcal{N}\)</span>）的分量为 <span class="arithmatex">\(r_j=c_j-c_B^TB^{-1}a_j\)</span>；若把检验数扩展到全部坐标，则基变量分量恒为 <span class="arithmatex">\(r_j=c_j-c_B^TB^{-1}a_j=0\)</span>（<span class="arithmatex">\(j\in\mathcal{B}\)</span>）。</p>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.3 · 多面体顶点与衰退方向</p>
+<p>记标准形可行域（多面体）为 <span class="arithmatex">\(F=\{x\in\mathbb{R}^n\colon Ax=b,\ x\ge 0\}\)</span>，其中 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩。</p>
+<ol>
+<li>点 <span class="arithmatex">\(x\in F\)</span> 称为 <span class="arithmatex">\(F\)</span> 的<strong>顶点</strong>（vertex / extreme point），如果不存在两个不同的点 <span class="arithmatex">\(u,v\in F\)</span> 及 <span class="arithmatex">\(t\in(0,1)\)</span> 使得 <span class="arithmatex">\(x=tu+(1-t)v\)</span>。</li>
+<li>设 <span class="arithmatex">\(F\)</span> 非空。非零或零向量 <span class="arithmatex">\(r\in\mathbb{R}^n\)</span> 称为 <span class="arithmatex">\(F\)</span> 的<strong>衰退方向</strong>（recession direction），如果对任意 <span class="arithmatex">\(x\in F\)</span> 及任意 <span class="arithmatex">\(t\ge 0\)</span> 都有 <span class="arithmatex">\(x+tr\in F\)</span>。</li>
+</ol>
+<p>对非空标准形多面体 <span class="arithmatex">\(F\)</span>，<span class="arithmatex">\(r\)</span> 是衰退方向当且仅当 <span class="arithmatex">\(Ar=0\)</span> 且 <span class="arithmatex">\(r\ge 0\)</span>。事实上，充分性由 <span class="arithmatex">\(A(x+tr)=Ax+tAr=b\)</span> 与 <span class="arithmatex">\(x+tr\ge 0\)</span> 直接得到；必要性取某 <span class="arithmatex">\(x\in F\)</span>，由对所有 <span class="arithmatex">\(t\ge 0\)</span> 有 <span class="arithmatex">\(A(x+tr)=b\)</span> 得 <span class="arithmatex">\(tAr=0\)</span> 故 <span class="arithmatex">\(Ar=0\)</span>，再由 <span class="arithmatex">\(x+tr\ge 0\)</span> 两边除以 <span class="arithmatex">\(t&gt;0\)</span> 并令 <span class="arithmatex">\(t\to +\infty\)</span> 得 <span class="arithmatex">\(r\ge 0\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.4 · 标准形与混合形式的对偶规划</p>
+<ol>
+<li>
+<p>称标准形原问题 <span class="arithmatex">\(\mathrm{(P)}\ \min c^Tx\ \text{s.t.}\ Ax=b,\ x\ge 0\)</span> 的<strong>对偶规划</strong>（dual linear program）为</p>
+<div class="arithmatex">\[\mathrm{(D)}\quad \max b^Ty \qquad \text{s.t.}\quad A^Ty\le c,\quad y\in\mathbb{R}^m,\]</div>
+<p>其中 <span class="arithmatex">\(y\in\mathbb{R}^m\)</span> 称为<strong>对偶变量</strong>（dual variable）。</p>
+</li>
+<li>
+<p>更一般地，对于混合形式最小化原问题，将约束按行写成 <span class="arithmatex">\(a_i^Tx\ (=,\ \ge,\ \le)\ b_i\)</span>，变量按分量限定符号（<span class="arithmatex">\(x_j\ge 0,\ x_j\le 0,\ x_j\in\mathbb{R}\)</span>），其对偶规划为 <span class="arithmatex">\(\max b^Ty\)</span>，各约束与变量的符号对应关系由下表给出。</p>
+</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr>
+<th>原问题（<span class="arithmatex">\(\min c^Tx\)</span>）</th>
+<th>对偶问题（<span class="arithmatex">\(\max b^Ty\)</span>）</th>
+<th>推导来源（Lagrange 下界 <span class="arithmatex">\(L(x,y)=c^Tx+y^T(b-Ax)\)</span>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 <span class="arithmatex">\(i\)</span> 行等式 <span class="arithmatex">\(a_i^Tx=b_i\)</span></td>
+<td><span class="arithmatex">\(y_i\in\mathbb{R}\)</span>（自由）</td>
+<td><span class="arithmatex">\(b_i-a_i^Tx=0\)</span>，任何 <span class="arithmatex">\(y_i\)</span> 均不破坏 <span class="arithmatex">\(L\le c^Tx\)</span></td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(i\)</span> 行不等式 <span class="arithmatex">\(a_i^Tx\ge b_i\)</span></td>
+<td><span class="arithmatex">\(y_i\ge 0\)</span></td>
+<td><span class="arithmatex">\(b_i-a_i^Tx\le 0\)</span>，需 <span class="arithmatex">\(y_i\ge 0\)</span> 保 <span class="arithmatex">\(y_i(b_i-a_i^Tx)\le 0\)</span></td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(i\)</span> 行不等式 <span class="arithmatex">\(a_i^Tx\le b_i\)</span></td>
+<td><span class="arithmatex">\(y_i\le 0\)</span></td>
+<td><span class="arithmatex">\(b_i-a_i^Tx\ge 0\)</span>，需 <span class="arithmatex">\(y_i\le 0\)</span> 保 <span class="arithmatex">\(y_i(b_i-a_i^Tx)\le 0\)</span></td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(j\)</span> 个变量 <span class="arithmatex">\(x_j\ge 0\)</span></td>
+<td>第 <span class="arithmatex">\(j\)</span> 条约束 <span class="arithmatex">\(A_{\cdot j}^Ty\le c_j\)</span></td>
+<td>系数 <span class="arithmatex">\((c_j-A_{\cdot j}^Ty)\ge 0\)</span> 保 <span class="arithmatex">\(\inf_{x_j\ge 0}\)</span> 有限</td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(j\)</span> 个变量 <span class="arithmatex">\(x_j\le 0\)</span></td>
+<td>第 <span class="arithmatex">\(j\)</span> 条约束 <span class="arithmatex">\(A_{\cdot j}^Ty\ge c_j\)</span></td>
+<td>系数 <span class="arithmatex">\((c_j-A_{\cdot j}^Ty)\le 0\)</span> 保 <span class="arithmatex">\(\inf_{x_j\le 0}\)</span> 有限</td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(j\)</span> 个变量 <span class="arithmatex">\(x_j\in\mathbb{R}\)</span></td>
+<td>第 <span class="arithmatex">\(j\)</span> 条约束 <span class="arithmatex">\(A_{\cdot j}^Ty=c_j\)</span></td>
+<td>系数 <span class="arithmatex">\((c_j-A_{\cdot j}^Ty)=0\)</span> 保 <span class="arithmatex">\(\inf_{x_j\in\mathbb{R}}\)</span> 有限</td>
+</tr>
+</tbody>
+</table>
+<p>记号汇总表如下，便于对照阅读与查表验算：</p>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(A_{\cdot j}\)</span> 或 <span class="arithmatex">\(a_j\)</span></td>
+<td>矩阵 <span class="arithmatex">\(A\)</span> 的第 <span class="arithmatex">\(j\)</span> 列</td>
+<td>当与行向量区分时优先写 <span class="arithmatex">\(a_j\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(J(x)=\{j\colon x_j&gt;0\}\)</span></td>
+<td>向量 <span class="arithmatex">\(x\)</span> 的正支撑集</td>
+<td>顶点处 <span class="arithmatex">\(A_{J(x)}\)</span> 必列线性无关</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T=B^{-1}N\)</span>、<span class="arithmatex">\(\bar b=B^{-1}b\)</span></td>
+<td>规范单纯形表的系数与右端</td>
+<td>对应方程组 <span class="arithmatex">\(x_B+Tx_N=\bar b\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(q=B^{-1}a_k\)</span></td>
+<td>入基列 <span class="arithmatex">\(a_k\)</span> 在规范表中的列向量</td>
+<td>决定无界射线或最小比值出基行</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{1}=(1,\dots,1)^T\)</span></td>
+<td>全 <span class="arithmatex">\(1\)</span> 列向量</td>
+<td>人工变量和写为 <span class="arithmatex">\(\mathbf{1}^Ta\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<p>本章六个核心定理的逻辑依赖为：定理 2.1（顶点 <span class="arithmatex">\(\iff\)</span> BFS）→ 定理 2.2（分解与最优值达到）→ 定理 2.5（弱/强对偶与互补松弛，独立借助第一章定理 1.3 Farkas 引理，不依赖非退化基）；定理 2.3（单纯形判据）与定理 2.5 共同支撑定理 2.4（两阶段与有限大 <span class="arithmatex">\(M\)</span> 阈值）及定理 2.6（对偶单纯形保持规则），全程无循环论证。</p>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.1 · 顶点与基本可行解的等价性</p>
+<p>设 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩，<span class="arithmatex">\(F=\{x\in\mathbb{R}^n\colon Ax=b,\ x\ge 0\}\)</span>。则 <span class="arithmatex">\(x\in F\)</span> 是 <span class="arithmatex">\(F\)</span> 的顶点，当且仅当 <span class="arithmatex">\(x\)</span> 是对应某个可行基的基本可行解。特别地，若顶点的正支撑集 <span class="arithmatex">\(J=\{j\colon x_j&gt;0\}\)</span> 满足 <span class="arithmatex">\(\lvert J\rvert&lt;m\)</span>，则子矩阵 <span class="arithmatex">\(A_J\)</span> 的列向量线性无关，且可从 <span class="arithmatex">\(A\)</span> 的其余列中补入 <span class="arithmatex">\(m-\lvert J\rvert\)</span> 列构成可逆基矩阵 <span class="arithmatex">\(B\)</span>，补入基变量对应的分量取值全为 <span class="arithmatex">\(0\)</span>。（证明见 §4.1。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.2 · 标准形多面体的存在性、分解定理与有限最优值达到</p>
+<p>设 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩，<span class="arithmatex">\(F=\{x\in\mathbb{R}^n\colon Ax=b,\ x\ge 0\}\)</span> 非空。则：</p>
+<ol>
+<li><span class="arithmatex">\(F\)</span> 至少存在一个顶点（基本可行解），且顶点的个数有限（对应可行基至多 <span class="arithmatex">\(\binom{n}{m}\)</span> 个）；</li>
+<li>
+<p>任意 <span class="arithmatex">\(x\in F\)</span> 都可写成有限个顶点的凸组合与一个衰退方向之和：</p>
+<div class="arithmatex">\[x = \sum_{i=1}^p \alpha_i v_i + r,\qquad \alpha_i\ge 0,\quad \sum_{i=1}^p \alpha_i = 1,\quad Ar=0,\quad r\ge 0,\]</div>
+<p>其中 <span class="arithmatex">\(v_1,\dots,v_p\)</span> 为 <span class="arithmatex">\(F\)</span> 的顶点；若 <span class="arithmatex">\(F\)</span> 有界，则必有 <span class="arithmatex">\(r=0\)</span>；</p>
+</li>
+<li>
+<p>若线性目标 <span class="arithmatex">\(c^Tx\)</span> 在 <span class="arithmatex">\(F\)</span> 上有下界，则必存在某个顶点 <span class="arithmatex">\(v_*\)</span>（基本可行解）达到全局有限最优值，即 <span class="arithmatex">\(c^Tv_*=\min_{x\in F} c^Tx\)</span>。（证明见 §4.2。）</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.3 · 单纯形检验数判据、无界射线与合法换基</p>
+<p>设 <span class="arithmatex">\(B\)</span> 为标准形 <span class="arithmatex">\(\mathrm{(P)}\)</span> 的一个可行基，对应基本可行解 <span class="arithmatex">\(\bar x=(B^{-1}b,0)\)</span>，检验数 <span class="arithmatex">\(r_N=c_N-N^TB^{-T}c_B\)</span>。则：</p>
+<ol>
+<li><strong>目标恒等式与最优判据</strong>：对任意 <span class="arithmatex">\(x\in F\)</span>，恒有 <span class="arithmatex">\(c^Tx=c^T\bar x+r_N^Tx_N\)</span>。若 <span class="arithmatex">\(r_N\ge 0\)</span>，则 <span class="arithmatex">\(\bar x\)</span> 为 <span class="arithmatex">\(\mathrm{(P)}\)</span> 的全局最优解；若进一步 <span class="arithmatex">\(\bar x\)</span> 非退化（<span class="arithmatex">\(B^{-1}b&gt;0\)</span>），则 <span class="arithmatex">\(\bar x\)</span> 全局最优当且仅当 <span class="arithmatex">\(r_N\ge 0\)</span>。</li>
+<li><strong>无界射线判据</strong>：若存在非基指标 <span class="arithmatex">\(k\in\mathcal{N}\)</span> 使 <span class="arithmatex">\(r_k&lt;0\)</span> 且 <span class="arithmatex">\(q=B^{-1}a_k\le 0\)</span>，则定义 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 为 <span class="arithmatex">\(d_B=-q\)</span>、<span class="arithmatex">\(d_k=1\)</span>、其余非基分量为 <span class="arithmatex">\(0\)</span>，有 <span class="arithmatex">\(\bar x+td\in F\)</span>（<span class="arithmatex">\(\forall t\ge 0\)</span>）且 <span class="arithmatex">\(c^T(\bar x+td)=c^T\bar x+tr_k\to -\infty\)</span>（<span class="arithmatex">\(t\to +\infty\)</span>），故 <span class="arithmatex">\(\mathrm{(P)}\)</span> 无界。</li>
+<li>
+<p><strong>最小比值与新基可逆性</strong>：若 <span class="arithmatex">\(r_k&lt;0\)</span> 且 <span class="arithmatex">\(q=B^{-1}a_k\)</span> 至少含一个正分量，取最小比值</p>
+<div class="arithmatex">\[t_* = \min_{1\le i\le m,\, q_i&gt;0}\frac{(B^{-1}b)_i}{q_i}\ge 0,\]</div>
+<p>任选达到该最小值的行 <span class="arithmatex">\(r\)</span>，用 <span class="arithmatex">\(a_k\)</span> 替换 <span class="arithmatex">\(B\)</span> 的第 <span class="arithmatex">\(r\)</span> 列得 <span class="arithmatex">\(\widehat B\)</span>。记 <span class="arithmatex">\(E\)</span> 为单位阵 <span class="arithmatex">\(I_m\)</span> 的第 <span class="arithmatex">\(r\)</span> 列替换为 <span class="arithmatex">\(q\)</span> 所得矩阵，则 <span class="arithmatex">\(\widehat B=BE\)</span> 且 <span class="arithmatex">\(\det E=q_r\ne 0\)</span>，从而 <span class="arithmatex">\(\widehat B\)</span> 可逆，对应新点 <span class="arithmatex">\(\widehat x=\bar x+t_*d\)</span> 为基本可行解，且 <span class="arithmatex">\(c^T\widehat x=c^T\bar x+t_*r_k\le c^T\bar x\)</span>。</p>
+</li>
+<li>
+<p><strong>有限终止边界</strong>：若迭代中访问的所有基均非退化，则每步目标值严格下降、基不重复，算法有限步终止于最优基或检出无界；在可能出现退化时，采用 <strong>Bland 防循环规则</strong>（入基选负检验数中变量下标最小者，出基比值并列时选变量下标最小者）可保证有限步终止。（证明见 §4.3。）</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.4 · 两阶段法可行性判据与大 <span class="arithmatex">\(M\)</span> 法的有限阈值</p>
+<p>对标准形约束 <span class="arithmatex">\(Ax=b,\ x\ge 0\)</span>（已预处理使 <span class="arithmatex">\(b\ge 0\)</span> 且 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩）：</p>
+<ol>
+<li>
+<p><strong>两阶段法</strong>：引入人工变量 <span class="arithmatex">\(a\in\mathbb{R}^m\)</span>，构造第一阶段问题</p>
+<div class="arithmatex">\[\mathrm{(P_I)}\quad \min \mathbf{1}^Ta \qquad \text{s.t.}\quad Ax+a=b,\quad x\ge 0,\quad a\ge 0.\]</div>
+<p>则 <span class="arithmatex">\(\mathrm{(P_I)}\)</span> 必存在有限最优解且最优值非负；原约束 <span class="arithmatex">\(Ax=b,\ x\ge 0\)</span> 可行，当且仅当 <span class="arithmatex">\(\mathrm{(P_I)}\)</span> 的最优值为 <span class="arithmatex">\(0\)</span>。若最优值为 <span class="arithmatex">\(0\)</span> 但某零值人工变量仍在基的第 <span class="arithmatex">\(r\)</span> 行：若该行存在非零的非人工非基系数，可通过零步长枢轴将该人工变量换出且保持其余基变量值非负；若该行所有非人工非基系数均为 <span class="arithmatex">\(0\)</span>，则该行对原变量为冗余等式 <span class="arithmatex">\(0=0\)</span>，可安全删除。</p>
+</li>
+<li>
+<p><strong>大 <span class="arithmatex">\(M\)</span> 法与有限下界</strong>：考虑增广问题</p>
+<div class="arithmatex">\[\mathrm{(P_M)}\quad \min c^Tx+M\mathbf{1}^Ta \qquad \text{s.t.}\quad Ax+a=b,\quad x\ge 0,\quad a\ge 0.\]</div>
+<p>若原问题 <span class="arithmatex">\(\mathrm{(P)}\)</span> 可行且具有有限最优值，设 <span class="arithmatex">\(y_*\in\mathbb{R}^m\)</span> 为其对偶最优解，则当</p>
+<div class="arithmatex">\[M &gt; \max\left\{0,\ \max_{1\le i\le m}(y_*)_i\right\}\]</div>
+<p>时，<span class="arithmatex">\(\mathrm{(P_M)}\)</span> 必有最优解，且 <span class="arithmatex">\(\mathrm{(P_M)}\)</span> 的每一个最优解均满足 <span class="arithmatex">\(a=0\)</span>，其 <span class="arithmatex">\(x\)</span> 分量恰为 <span class="arithmatex">\(\mathrm{(P)}\)</span> 的最优解。（证明见 §4.4。）</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.5 · 线性规划弱对偶、强对偶、互补松弛与唯一性</p>
+<p>考虑标准形原问题 <span class="arithmatex">\(\mathrm{(P)}\ \min c^Tx\ \text{s.t.}\ Ax=b,\ x\ge 0\)</span> 及其对偶 <span class="arithmatex">\(\mathrm{(D)}\ \max b^Ty\ \text{s.t.}\ A^Ty\le c,\ y\in\mathbb{R}^m\)</span>。</p>
+<ol>
+<li><strong>弱对偶</strong>：对任意原可行 <span class="arithmatex">\(x\)</span> 与对偶可行 <span class="arithmatex">\(y\)</span>，恒有 <span class="arithmatex">\(b^Ty\le c^Tx\)</span>；若等号成立，则 <span class="arithmatex">\(x\)</span> 与 <span class="arithmatex">\(y\)</span> 分别为 <span class="arithmatex">\(\mathrm{(P)}\)</span> 与 <span class="arithmatex">\(\mathrm{(D)}\)</span> 的全局最优解。</li>
+<li><strong>强对偶</strong>：若 <span class="arithmatex">\(\mathrm{(P)}\)</span> 存在最优解 <span class="arithmatex">\(x_*\)</span>（不要求非退化），则 <span class="arithmatex">\(\mathrm{(D)}\)</span> 存在最优解 <span class="arithmatex">\(y_*\)</span> 且 <span class="arithmatex">\(b^Ty_*=c^Tx_*\)</span>。此外，若 <span class="arithmatex">\(\mathrm{(P)}\)</span> 与 <span class="arithmatex">\(\mathrm{(D)}\)</span> 均可行，则二者均存在有限最优解且最优值相等。</li>
+<li><strong>互补松弛</strong>：设 <span class="arithmatex">\(x\)</span> 原可行、<span class="arithmatex">\(y\)</span> 对偶可行，记对偶松弛向量 <span class="arithmatex">\(s=c-A^Ty\ge 0\)</span>。则 <span class="arithmatex">\(x,y\)</span> 分别为原、对偶最优解，当且仅当 <span class="arithmatex">\(s^Tx=0\)</span>，即对每个 <span class="arithmatex">\(j=1,\dots,n\)</span> 有 <span class="arithmatex">\(s_jx_j=0\)</span>。</li>
+<li>
+<p><strong>最优解唯一性</strong>：设可行基 <span class="arithmatex">\(B\)</span> 满足 <span class="arithmatex">\(r_N\ge 0\)</span>，对应基本可行解 <span class="arithmatex">\(\bar x=(B^{-1}b,0)\)</span>。则 <span class="arithmatex">\(\bar x\)</span> 是 <span class="arithmatex">\(\mathrm{(P)}\)</span> 的唯一最优解，当且仅当不存在非零向量 <span class="arithmatex">\(z_N\in\mathbb{R}^{n-m}\)</span> 同时满足</p>
+<div class="arithmatex">\[z_N\ge 0,\qquad B^{-1}b - B^{-1}Nz_N\ge 0,\qquad r_N^Tz_N=0.\]</div>
+<p>特别地，<span class="arithmatex">\(r_N&gt;0\)</span> 是 <span class="arithmatex">\(\bar x\)</span> 唯一最优的充分条件。（证明见 §4.5。）</p>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.6 · 对偶单纯形法的枢轴保持规则与原不可行判据</p>
+<p>设标准形 <span class="arithmatex">\(\mathrm{(P)}\)</span> 对应基 <span class="arithmatex">\(B\)</span> 的规范单纯形表满足 <span class="arithmatex">\(x_B+Tx_N=\bar b\)</span>、<span class="arithmatex">\(c^Tx=f_0+r_N^Tx_N\)</span>（其中 <span class="arithmatex">\(T=B^{-1}N\)</span>，<span class="arithmatex">\(\bar b=B^{-1}b\)</span>，<span class="arithmatex">\(f_0=c_B^T\bar b\)</span>），且当前满足<strong>对偶可行性</strong> <span class="arithmatex">\(r_N\ge 0\)</span>。则：</p>
+<ol>
+<li><strong>最优判据</strong>：若 <span class="arithmatex">\(\bar b\ge 0\)</span>，则 <span class="arithmatex">\(\bar x=(\bar b,0)\)</span> 与 <span class="arithmatex">\(y=B^{-T}c_B\)</span> 分别是 <span class="arithmatex">\(\mathrm{(P)}\)</span> 与 <span class="arithmatex">\(\mathrm{(D)}\)</span> 的最优解。</li>
+<li><strong>原不可行判据</strong>：若存在行 <span class="arithmatex">\(r\)</span> 使得 <span class="arithmatex">\(\bar b_r&lt;0\)</span> 且该行所有非基系数满足 <span class="arithmatex">\(T_{rj}\ge 0\)</span>（<span class="arithmatex">\(\forall j\in\mathcal{N}\)</span>），则原问题 <span class="arithmatex">\(\mathrm{(P)}\)</span> 不可行。</li>
+<li>
+<p><strong>枢轴保持规则</strong>：若存在行 <span class="arithmatex">\(r\)</span> 使得 <span class="arithmatex">\(\bar b_r&lt;0\)</span> 且集合 <span class="arithmatex">\(\mathcal{N}_r^-=\{j\in\mathcal{N}\colon T_{rj}&lt;0\}\)</span> 非空，选取入基指标</p>
+<div class="arithmatex">\[k \in \arg\min_{j\in\mathcal{N}_r^-}\frac{r_j}{-T_{rj}},\]</div>
+<p>以负主元 <span class="arithmatex">\(T_{rk}&lt;0\)</span> 执行枢轴换基（<span class="arithmatex">\(x_k\)</span> 入基、<span class="arithmatex">\(x_{B_r}\)</span> 出基），并记 <span class="arithmatex">\(\theta=r_k/(-T_{rk})\ge 0\)</span>。则新基可逆，枢轴后的新检验数满足</p>
+<div class="arithmatex">\[r_j' = r_j + \theta T_{rj}\quad (j\in\mathcal{N}\setminus\{k\}),\qquad r_{B_r}' = \theta,\]</div>
+<p>从而新检验数向量依然保持非负（<span class="arithmatex">\(r_N'\ge 0\)</span>），且新目标值常数项满足 <span class="arithmatex">\(f_0'=f_0+\theta(-\bar b_r)\ge f_0\)</span>（当 <span class="arithmatex">\(r_k&gt;0\)</span> 时严格增大）。（证明见 §4.6。）</p>
+</li>
+</ol>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-21">4.1 顶点与基本可行解等价性的证明（定理 2.1）</h3>
+<p><strong>充分性（基本可行解 <span class="arithmatex">\(\Rightarrow\)</span> 顶点）。</strong>设 <span class="arithmatex">\(x=(x_B,x_N)\)</span> 为对应基 <span class="arithmatex">\(B\)</span> 的基本可行解，即 <span class="arithmatex">\(x_N=0\)</span> 且 <span class="arithmatex">\(x_B=B^{-1}b\ge 0\)</span>。设 <span class="arithmatex">\(x=tu+(1-t)v\)</span>，其中 <span class="arithmatex">\(u,v\in F\)</span> 且 <span class="arithmatex">\(t\in(0,1)\)</span>。限制到非基坐标上得到</p>
+<div class="arithmatex">\[0 = x_N = tu_N + (1-t)v_N.\]</div>
+<p>因为 <span class="arithmatex">\(u_N\ge 0,\ v_N\ge 0\)</span> 且 <span class="arithmatex">\(t&gt;0,\ 1-t&gt;0\)</span>，逐分量必有 <span class="arithmatex">\(u_N=v_N=0\)</span>。代入等式约束 <span class="arithmatex">\(Ax=Bu_B+Nu_N=b\)</span> 与 <span class="arithmatex">\(Bv_B+Nv_N=b\)</span>，得 <span class="arithmatex">\(Bu_B=Bv_B=b\)</span>。由于基矩阵 <span class="arithmatex">\(B\)</span> 可逆，左乘 <span class="arithmatex">\(B^{-1}\)</span> 给出 <span class="arithmatex">\(u_B=v_B=B^{-1}b=x_B\)</span>。于是 <span class="arithmatex">\(u=v=x\)</span>，故 <span class="arithmatex">\(x\)</span> 是 <span class="arithmatex">\(F\)</span> 的顶点。</p>
+<p><strong>必要性（顶点 <span class="arithmatex">\(\Rightarrow\)</span> 基本可行解）。</strong>设 <span class="arithmatex">\(x\in F\)</span> 为顶点，定义正支撑集 <span class="arithmatex">\(J=\{j\colon x_j&gt;0\}\)</span>（若 <span class="arithmatex">\(J=\emptyset\)</span>，即 <span class="arithmatex">\(x=0\)</span>，空列组按线性无关处理）。</p>
+<p>先证子矩阵 <span class="arithmatex">\(A_J\)</span> 的列向量线性无关。反设 <span class="arithmatex">\(A_J\)</span> 列线性相关，则存在非零向量 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 满足 <span class="arithmatex">\(d_j=0\)</span>（<span class="arithmatex">\(\forall j\notin J\)</span>）且 <span class="arithmatex">\(Ad=0\)</span>。由于 <span class="arithmatex">\(J\)</span> 是有限集且对所有 <span class="arithmatex">\(j\in J\)</span> 有 <span class="arithmatex">\(x_j&gt;0\)</span>，可取</p>
+<div class="arithmatex">\[\varepsilon = \frac{1}{2}\min_{j\in J,\,d_j\ne 0}\frac{x_j}{\lvert d_j\rvert} &gt; 0.\]</div>
+<p>（因 <span class="arithmatex">\(d\ne 0\)</span> 且支撑于 <span class="arithmatex">\(J\)</span>，最小值的指标集非空。）令 <span class="arithmatex">\(u=x+\varepsilon d\)</span>，<span class="arithmatex">\(v=x-\varepsilon d\)</span>。则 <span class="arithmatex">\(Au=Ax+\varepsilon Ad=b\)</span>，<span class="arithmatex">\(Av=b\)</span>；对 <span class="arithmatex">\(j\notin J\)</span> 有 <span class="arithmatex">\(u_j=v_j=x_j=0\)</span>，对 <span class="arithmatex">\(j\in J\)</span> 有 <span class="arithmatex">\(x_j\pm\varepsilon d_j\ge x_j-\frac{1}{2}x_j=\frac{1}{2}x_j&gt;0\)</span>。故 <span class="arithmatex">\(u,v\in F\)</span>，且因 <span class="arithmatex">\(\varepsilon&gt;0,\ d\ne 0\)</span> 知 <span class="arithmatex">\(u\ne v\)</span>，而 <span class="arithmatex">\(x=\frac{1}{2}u+\frac{1}{2}v\)</span>，与 <span class="arithmatex">\(x\)</span> 为顶点矛盾。</p>
+<p>因此 <span class="arithmatex">\(A_J\)</span> 列线性无关，从而 <span class="arithmatex">\(\lvert J\rvert\le\operatorname{rank}(A)=m\)</span>。由于 <span class="arithmatex">\(A\)</span> 行满秩，其列向量张成整个 <span class="arithmatex">\(\mathbb{R}^m\)</span>；由线性代数基扩充定理，当 <span class="arithmatex">\(\lvert J\rvert&lt;m\)</span> 时可从 <span class="arithmatex">\(A\)</span> 的其余列中选出 <span class="arithmatex">\(m-\lvert J\rvert\)</span> 列补入 <span class="arithmatex">\(A_J\)</span>，得到由 <span class="arithmatex">\(m\)</span> 个线性无关列构成的可逆方阵 <span class="arithmatex">\(B\in\mathbb{R}^{m\times m}\)</span>。记对应基指标集为 <span class="arithmatex">\(\mathcal{B}\supseteq J\)</span>，则所有基外变量及新补入的基变量（在 <span class="arithmatex">\(\mathcal{B}\setminus J\)</span> 中）取值均为 <span class="arithmatex">\(0\)</span>，且 <span class="arithmatex">\(Bx_B=Ax=b\)</span>，同时 <span class="arithmatex">\(x_B\ge 0\)</span>。因此 <span class="arithmatex">\(x\)</span> 是对应基 <span class="arithmatex">\(B\)</span> 的基本可行解。证毕。</p>
+<div class="admonition note">
+<p class="admonition-title">补充：一般不等式多面体的顶点刻画</p>
+<p>若多面体写成不等式形式 <span class="arithmatex">\(P=\{x\in\mathbb{R}^n\colon Gx\ge h\}\)</span>，点 <span class="arithmatex">\(\bar x\in P\)</span> 的活跃约束集为 <span class="arithmatex">\(I=\{i\colon G_i\bar x=h_i\}\)</span>。用完全平行的双向扰动论证可得：<span class="arithmatex">\(\bar x\)</span> 是 <span class="arithmatex">\(P\)</span> 的顶点，当且仅当活跃约束行向量 <span class="arithmatex">\(\{G_i\colon i\in I\}\)</span> 张成 <span class="arithmatex">\(\mathbb{R}^n\)</span>（即 <span class="arithmatex">\(G_I\)</span> 列满秩，不要求行数恰好等于 <span class="arithmatex">\(n\)</span>）。</p>
+</div>
+<hr />
+<h3 id="42-22">4.2 标准形多面体分解与有限最优值达到的证明（定理 2.2）</h3>
+<h4 id="1_1">(1) 顶点的存在性与有限性</h4>
+<p>因 <span class="arithmatex">\(F\)</span> 非空，任取 <span class="arithmatex">\(x\in F\)</span>，记其正支撑 <span class="arithmatex">\(J(x)=\{j\colon x_j&gt;0\}\)</span>。若 <span class="arithmatex">\(A_{J(x)}\)</span> 列线性无关，则由定理 2.1 证明的必要性部分可补基知 <span class="arithmatex">\(x\)</span> 已为顶点。若 <span class="arithmatex">\(A_{J(x)}\)</span> 列相关，则存在 <span class="arithmatex">\(d\ne 0\)</span> 支撑于 <span class="arithmatex">\(J(x)\)</span> 且 <span class="arithmatex">\(Ad=0\)</span>；必要时将 <span class="arithmatex">\(d\)</span> 取反，使得至少有一个分量 <span class="arithmatex">\(d_j&gt;0\)</span>。令</p>
+<div class="arithmatex">\[t_* = \min_{j\in J(x),\, d_j&gt;0}\frac{x_j}{d_j} &gt; 0,\qquad \widehat x = x - t_*d.\]</div>
+<p>校验可行性与支撑变化：</p>
+<ul>
+<li><span class="arithmatex">\(A\widehat x = Ax - t_*Ad = b\)</span>；</li>
+<li>对 <span class="arithmatex">\(d_j&gt;0\)</span>，由 <span class="arithmatex">\(t_*\)</span> 的定义有 <span class="arithmatex">\(\widehat x_j=x_j-t_*d_j\ge 0\)</span>，且至少在达到最小值的指标 <span class="arithmatex">\(j_0\)</span> 处有 <span class="arithmatex">\(\widehat x_{j_0}=0\)</span>；</li>
+<li>对 <span class="arithmatex">\(d_j\le 0\)</span>，有 <span class="arithmatex">\(\widehat x_j=x_j-t_*d_j\ge x_j\ge 0\)</span>；</li>
+<li>对 <span class="arithmatex">\(j\notin J(x)\)</span>，有 <span class="arithmatex">\(d_j=0\)</span>，故 <span class="arithmatex">\(\widehat x_j=0\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\widehat x\in F\)</span> 且 <span class="arithmatex">\(J(\widehat x)\subsetneq J(x)\)</span>，正支撑基数至少减少 <span class="arithmatex">\(1\)</span>。由于初始 <span class="arithmatex">\(\lvert J(x)\rvert\le n\)</span> 有限，重复上述支撑消元至多 <span class="arithmatex">\(n\)</span> 次必得到正支撑列线性无关的可行点，即 <span class="arithmatex">\(F\)</span> 的一个顶点。这一构造沿用了有限生成锥闭性中的“支撑压缩”思想（第一章定理 1.3 的前置步骤），但额外保持了相同的右端向量 <span class="arithmatex">\(b\)</span>。</p>
+<p>又由定理 2.1，每个顶点至少对应一个从 <span class="arithmatex">\(n\)</span> 列中选取 <span class="arithmatex">\(m\)</span> 列的可逆基 <span class="arithmatex">\(B\)</span>，而不同组合数至多 <span class="arithmatex">\(\binom{n}{m}\)</span>，故 <span class="arithmatex">\(F\)</span> 的顶点个数有限（同一退化顶点可能对应多个基，因此顶点数甚至不超过 <span class="arithmatex">\(\binom{n}{m}\)</span>）。</p>
+<h4 id="2_1">(2) 分解定理（正支撑基数强归纳）</h4>
+<p>对任意 <span class="arithmatex">\(x\in F\)</span>，关于正支撑基数 <span class="arithmatex">\(p=\lvert J(x)\rvert\in\{0,1,\dots,n\}\)</span> 作强归纳，证明存在有限个顶点 <span class="arithmatex">\(v_1,\dots,v_k\)</span> 及 <span class="arithmatex">\(\alpha_i\ge 0,\ \sum_{i=1}^k\alpha_i=1\)</span> 和 <span class="arithmatex">\(r\in\mathbb{R}^n\)</span>（<span class="arithmatex">\(Ar=0,\ r\ge 0\)</span>），使 <span class="arithmatex">\(x=\sum_{i=1}^k\alpha_iv_i+r\)</span>。</p>
+<ul>
+<li><strong>基础情形与独立情形</strong>：若 <span class="arithmatex">\(A_{J(x)}\)</span> 列线性无关（特别地包含 <span class="arithmatex">\(p=0\)</span>），则由定理 2.1 知 <span class="arithmatex">\(x\)</span> 本身即为顶点，取 <span class="arithmatex">\(k=1,\ \alpha_1=1,\ v_1=x,\ r=0\)</span> 即可。</li>
+<li>
+<p><strong>归纳步骤</strong>：设命题对所有正支撑基数严格小于 <span class="arithmatex">\(\lvert J(x)\rvert\)</span> 的可行点成立。若 <span class="arithmatex">\(A_{J(x)}\)</span> 列线性相关，取 <span class="arithmatex">\(d\ne 0\)</span> 支撑于 <span class="arithmatex">\(J(x)\)</span> 且 <span class="arithmatex">\(Ad=0\)</span>。分两种情形讨论：</p>
+<ul>
+<li>
+<p><strong>情形一：<span class="arithmatex">\(d\)</span> 同时含有正分量和负分量。</strong>定义两个严格正的步长</p>
+<div class="arithmatex">\[t_+ = \min_{d_j&lt;0}\frac{x_j}{-d_j} &gt; 0,\qquad t_- = \min_{d_j&gt;0}\frac{x_j}{d_j} &gt; 0,\]</div>
+<p>以及两端点 <span class="arithmatex">\(u = x + t_+d\)</span>、<span class="arithmatex">\(v = x - t_-d\)</span>。与 (1) 中同样的核验可知 <span class="arithmatex">\(u,v\in F\)</span>，且 <span class="arithmatex">\(u\)</span> 在达到 <span class="arithmatex">\(t_+\)</span> 的指标处变 <span class="arithmatex">\(0\)</span>、<span class="arithmatex">\(v\)</span> 在达到 <span class="arithmatex">\(t_-\)</span> 的指标处变 <span class="arithmatex">\(0\)</span>，同时支撑外坐标仍为 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(\lvert J(u)\rvert&lt;\lvert J(x)\rvert\)</span> 且 <span class="arithmatex">\(\lvert J(v)\rvert&lt;\lvert J(x)\rvert\)</span>。直接代数校验得</p>
+<div class="arithmatex">\[\frac{t_-}{t_++t_-}u + \frac{t_+}{t_++t_-}v = x + \frac{t_-t_+-t_+t_-}{t_++t_-}d = x.\]</div>
+<p>设 <span class="arithmatex">\(\lambda=\frac{t_-}{t_++t_-}\in(0,1)\)</span>。由归纳假设，<span class="arithmatex">\(u=\sum_i \beta_i v_i^{(1)}+r^{(1)}\)</span>，<span class="arithmatex">\(v=\sum_j \gamma_j v_j^{(2)}+r^{(2)}\)</span>，其中权重非负且各自和为 <span class="arithmatex">\(1\)</span>，<span class="arithmatex">\(r^{(1)},r^{(2)}\)</span> 均为衰退方向。代入得</p>
+<div class="arithmatex">\[x = \sum_i (\lambda\beta_i)v_i^{(1)} + \sum_j \bigl((1-\lambda)\gamma_j\bigr)v_j^{(2)} + \bigl(\lambda r^{(1)}+(1-\lambda)r^{(2)}\bigr).\]</div>
+<p>合并后所有顶点权重非负且总和为 <span class="arithmatex">\(\lambda\cdot 1+(1-\lambda)\cdot 1=1\)</span>，而 <span class="arithmatex">\(r=\lambda r^{(1)}+(1-\lambda)r^{(2)}\)</span> 仍满足 <span class="arithmatex">\(Ar=0,\ r\ge 0\)</span>。</p>
+</li>
+<li>
+<p><strong>情形二：<span class="arithmatex">\(d\)</span> 的非零分量全部同号。</strong>必要时将 <span class="arithmatex">\(d\)</span> 反号，使得 <span class="arithmatex">\(d\ge 0\)</span> 且 <span class="arithmatex">\(d\ne 0\)</span>。取</p>
+<div class="arithmatex">\[t_* = \min_{d_j&gt;0}\frac{x_j}{d_j} &gt; 0,\qquad v = x - t_*d.\]</div>
+<p>则 <span class="arithmatex">\(v\in F\)</span> 且 <span class="arithmatex">\(\lvert J(v)\rvert&lt;\lvert J(x)\rvert\)</span>，同时 <span class="arithmatex">\(x = v + t_*d\)</span>。由归纳假设将 <span class="arithmatex">\(v\)</span> 写为 <span class="arithmatex">\(\sum_i\alpha_i v_i + r_0\)</span>，则 <span class="arithmatex">\(x=\sum_i\alpha_i v_i + (r_0+t_*d)\)</span>。因 <span class="arithmatex">\(Ar_0=0,\ Ad=0\)</span> 且 <span class="arithmatex">\(r_0,d\ge 0,\ t_*&gt;0\)</span>，向量 <span class="arithmatex">\(r=r_0+t_*d\)</span> 仍满足 <span class="arithmatex">\(Ar=0,\ r\ge 0\)</span>。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>归纳完成。若 <span class="arithmatex">\(F\)</span> 有界，假若存在非零衰退方向 <span class="arithmatex">\(r\ne 0\)</span>，取任一 <span class="arithmatex">\(x_0\in F\)</span>，则 <span class="arithmatex">\(\lVert x_0+tr\rVert\ge t\lVert r\rVert-\lVert x_0\rVert\to +\infty\)</span>（<span class="arithmatex">\(t\to +\infty\)</span>），与有界性矛盾，故必有 <span class="arithmatex">\(r=0\)</span>。</p>
+<h4 id="3_1">(3) 有限最优值在某顶点达到</h4>
+<p>设 <span class="arithmatex">\(c^Tx\)</span> 在 <span class="arithmatex">\(F\)</span> 上有下界 <span class="arithmatex">\(L\in\mathbb{R}\)</span>。首先断言：对任意衰退方向 <span class="arithmatex">\(r\)</span>（<span class="arithmatex">\(Ar=0,\ r\ge 0\)</span>），必有 <span class="arithmatex">\(c^Tr\ge 0\)</span>。否则若 <span class="arithmatex">\(c^Tr&lt;0\)</span>，任取 <span class="arithmatex">\(x_0\in F\)</span>，对所有 <span class="arithmatex">\(t\ge 0\)</span> 有 <span class="arithmatex">\(x_0+tr\in F\)</span>，但 <span class="arithmatex">\(c^T(x_0+tr)=c^Tx_0+tc^Tr\to -\infty\)</span>（<span class="arithmatex">\(t\to +\infty\)</span>），与存在下界 <span class="arithmatex">\(L\)</span> 矛盾。</p>
+<p>由 (1)，<span class="arithmatex">\(F\)</span> 的顶点集合 <span class="arithmatex">\(\{v_1,\dots,v_K\}\)</span> 非空且有限，故必可取到使目标函数值最小的顶点 <span class="arithmatex">\(v_*\)</span>，即 <span class="arithmatex">\(c^Tv_*=\min_{1\le l\le K}c^Tv_l\)</span>。对任意 <span class="arithmatex">\(x\in F\)</span>，代入 (2) 的分解式得</p>
+<div class="arithmatex">\[c^Tx = \sum_{i=1}^p \alpha_i c^Tv_i + c^Tr \ge \sum_{i=1}^p \alpha_i c^Tv_* + 0 = c^Tv_*.\]</div>
+<p>又因 <span class="arithmatex">\(v_*\in F\)</span>，故 <span class="arithmatex">\(c^Tv_*=\min_{x\in F}c^Tx\)</span>，有限全局最优值在顶点 <span class="arithmatex">\(v_*\)</span>（即某个基本可行解）处达到。注意，该论证不预先假设或依赖强对偶定理，也不像一般连续函数在无界闭集上那样可能出现“有下界但达不到”（例如 <span class="arithmatex">\(f(t)=e^t\)</span> 在 <span class="arithmatex">\(\mathbb{R}\)</span> 上下确界为 <span class="arithmatex">\(0\)</span> 却无极小点）。证毕。</p>
+<hr />
+<h3 id="43-23">4.3 单纯形判据与合法换基的证明（定理 2.3）</h3>
+<h4 id="1_2">(1) 目标恒等式与最优判据</h4>
+<p>对任意可行点 <span class="arithmatex">\(x=(x_B,x_N)\in F\)</span>，等式约束 <span class="arithmatex">\(Bx_B+Nx_N=b\)</span> 左乘 <span class="arithmatex">\(B^{-1}\)</span> 得</p>
+<div class="arithmatex">\[x_B = B^{-1}b - B^{-1}Nx_N.\]</div>
+<p>将其代入目标函数 <span class="arithmatex">\(c^Tx=c_B^Tx_B+c_N^Tx_N\)</span>，整理得到核心目标恒等式：</p>
+<div class="arithmatex">\[c^Tx = c_B^TB^{-1}b + \bigl(c_N^T - c_B^TB^{-1}N\bigr)x_N = c^T\bar x + r_N^Tx_N.\]</div>
+<p>若 <span class="arithmatex">\(r_N\ge 0\)</span>，由于任意 <span class="arithmatex">\(x\in F\)</span> 满足 <span class="arithmatex">\(x_N\ge 0\)</span>，故 <span class="arithmatex">\(r_N^Tx_N\ge 0\)</span>，即 <span class="arithmatex">\(c^Tx\ge c^T\bar x\)</span> 对所有 <span class="arithmatex">\(x\in F\)</span> 成立，从而 <span class="arithmatex">\(\bar x\)</span> 全局最优。</p>
+<p>反之，假设 <span class="arithmatex">\(\bar x\)</span> 非退化（<span class="arithmatex">\(B^{-1}b&gt;0\)</span>）且存在某个 <span class="arithmatex">\(k\in\mathcal{N}\)</span> 使 <span class="arithmatex">\(r_k&lt;0\)</span>。取方向 <span class="arithmatex">\(d\)</span> 为 <span class="arithmatex">\(d_B=-B^{-1}a_k\)</span>、<span class="arithmatex">\(d_k=1\)</span>、其余非基分量为 <span class="arithmatex">\(0\)</span>，则 <span class="arithmatex">\(Ad=-BB^{-1}a_k+a_k=0\)</span>。由于 <span class="arithmatex">\(B^{-1}b\)</span> 的每个分量严格正，取足够小的 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 可使 <span class="arithmatex">\(\bar x_B-\varepsilon B^{-1}a_k\ge 0\)</span>，而 <span class="arithmatex">\(\bar x_k+\varepsilon=\varepsilon&gt;0\)</span>，其余坐标保持 <span class="arithmatex">\(0\)</span>。于是 <span class="arithmatex">\(\bar x+\varepsilon d\in F\)</span>，且由目标恒等式</p>
+<div class="arithmatex">\[c^T(\bar x+\varepsilon d) = c^T\bar x + \varepsilon r_k &lt; c^T\bar x,\]</div>
+<p>说明 <span class="arithmatex">\(\bar x\)</span> 非最优。逆否命题即给出非退化时的必要性。</p>
+<h4 id="2_2">(2) 无界射线判据</h4>
+<p>设存在 <span class="arithmatex">\(k\in\mathcal{N}\)</span> 使 <span class="arithmatex">\(r_k&lt;0\)</span> 且 <span class="arithmatex">\(q=B^{-1}a_k\le 0\)</span>。构造方向 <span class="arithmatex">\(d\)</span>：<span class="arithmatex">\(d_B=-q\)</span>，<span class="arithmatex">\(d_k=1\)</span>，其余非基分量为 <span class="arithmatex">\(0\)</span>。于是：</p>
+<ul>
+<li><span class="arithmatex">\(Ad = Bd_B + a_kd_k = -B(B^{-1}a_k) + a_k = 0\)</span>；</li>
+<li>因 <span class="arithmatex">\(q\le 0\)</span>，有 <span class="arithmatex">\(d_B=-q\ge 0\)</span>，又 <span class="arithmatex">\(d_k=1&gt;0\)</span>、其余分量为 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(d\ge 0\)</span>。</li>
+</ul>
+<p>因此对任意 <span class="arithmatex">\(t\ge 0\)</span> 都有 <span class="arithmatex">\(\bar x+td\in F\)</span>，且由目标恒等式</p>
+<div class="arithmatex">\[c^T(\bar x+td) = c^T\bar x + tr_k \longrightarrow -\infty\qquad (t\to +\infty).\]</div>
+<p>故 <span class="arithmatex">\(\mathrm{(P)}\)</span> 无界。</p>
+<h4 id="3_2">(3) 最小比值与新基可逆性</h4>
+<p>设 <span class="arithmatex">\(r_k&lt;0\)</span> 且 <span class="arithmatex">\(q=B^{-1}a_k\)</span> 至少有一个正分量。仍沿上述方向 <span class="arithmatex">\(d\)</span>（<span class="arithmatex">\(d_B=-q,\ d_k=1\)</span>，其余非基分量为 <span class="arithmatex">\(0\)</span>）移动，新点 <span class="arithmatex">\(\widehat x=\bar x+td\)</span> 的基分量为 <span class="arithmatex">\(\bar x_B-tq\)</span>，第 <span class="arithmatex">\(k\)</span> 分量为 <span class="arithmatex">\(t\)</span>，其余分量为 <span class="arithmatex">\(0\)</span>。可行性 <span class="arithmatex">\(\widehat x\ge 0\)</span> 等价于 <span class="arithmatex">\(t\ge 0\)</span> 且对每个 <span class="arithmatex">\(i=1,\dots,m\)</span> 有 <span class="arithmatex">\(\bar x_{B_i}-tq_i\ge 0\)</span>。对于 <span class="arithmatex">\(q_i\le 0\)</span> 该式对所有 <span class="arithmatex">\(t\ge 0\)</span> 自动成立；对于 <span class="arithmatex">\(q_i&gt;0\)</span> 等价于 <span class="arithmatex">\(t\le \bar x_{B_i}/q_i\)</span>。因此最大可行步长为</p>
+<div class="arithmatex">\[t_* = \min_{1\le i\le m,\,q_i&gt;0}\frac{\bar x_{B_i}}{q_i} \ge 0.\]</div>
+<p>选取达到最小比值的行 <span class="arithmatex">\(r\)</span>，必有 <span class="arithmatex">\(q_r&gt;0\)</span> 且新点在第 <span class="arithmatex">\(r\)</span> 个原基变量位置上满足 <span class="arithmatex">\(\widehat x_{B_r}=\bar x_{B_r}-t_*q_r=0\)</span>。</p>
+<p>令 <span class="arithmatex">\(\widehat B\)</span> 为将 <span class="arithmatex">\(B\)</span> 的第 <span class="arithmatex">\(r\)</span> 列替换为 <span class="arithmatex">\(a_k\)</span> 所得矩阵，令 <span class="arithmatex">\(E\)</span> 为将单位阵 <span class="arithmatex">\(I_m\)</span> 的第 <span class="arithmatex">\(r\)</span> 列替换为 <span class="arithmatex">\(q=B^{-1}a_k\)</span> 所得矩阵。逐列计算矩阵乘积 <span class="arithmatex">\(BE\)</span>：</p>
+<ul>
+<li>对 <span class="arithmatex">\(j\ne r\)</span>，<span class="arithmatex">\(BE\)</span> 的第 <span class="arithmatex">\(j\)</span> 列为 <span class="arithmatex">\(Be_j=B_{\cdot j}\)</span>；</li>
+<li>对 <span class="arithmatex">\(j=r\)</span>，<span class="arithmatex">\(BE\)</span> 的第 <span class="arithmatex">\(r\)</span> 列为 <span class="arithmatex">\(Bq=BB^{-1}a_k=a_k\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\widehat B = BE\)</span>。将 <span class="arithmatex">\(E\)</span> 按第 <span class="arithmatex">\(r\)</span> 行展开计算行列式：第 <span class="arithmatex">\(r\)</span> 行仅在对角元 <span class="arithmatex">\((r,r)\)</span> 处为 <span class="arithmatex">\(q_r\)</span>，其余元素均为 <span class="arithmatex">\(0\)</span>，其代数余子式对应 <span class="arithmatex">\((m-1)\)</span> 阶单位阵，故 <span class="arithmatex">\(\det E=q_r&gt;0\)</span>。于是</p>
+<div class="arithmatex">\[\det \widehat B = \det B \cdot \det E = q_r \det B \ne 0,\]</div>
+<p>所以 <span class="arithmatex">\(\widehat B\)</span> 可逆。同时，新点 <span class="arithmatex">\(\widehat x=\bar x+t_*d\)</span> 满足 <span class="arithmatex">\(A\widehat x=b,\ \widehat x\ge 0\)</span> 且所有非新基变量（原非基变量除 <span class="arithmatex">\(x_k\)</span> 外，加上被换出的 <span class="arithmatex">\(x_{B_r}\)</span>）均为 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(\widehat x\)</span> 是对应基 <span class="arithmatex">\(\widehat B\)</span> 的基本可行解。由目标恒等式，新目标值为 <span class="arithmatex">\(c^T\widehat x=c^T\bar x+t_*r_k\le c^T\bar x\)</span>（非退化时 <span class="arithmatex">\(t_*&gt;0\)</span>，故严格下降）。</p>
+<blockquote>
+<p><strong>枢轴消元与左乘 <span class="arithmatex">\(E^{-1}\)</span></strong>：单纯形表中以 <span class="arithmatex">\(q_r\)</span> 为主元进行的 Gauss–Jordan 行变换（第 <span class="arithmatex">\(r\)</span> 行除 <span class="arithmatex">\(q_r\)</span>，其余第 <span class="arithmatex">\(i\)</span> 行减去 <span class="arithmatex">\(q_i\)</span> 倍新第 <span class="arithmatex">\(r\)</span> 行），其代数本质正是左乘初等矩阵 <span class="arithmatex">\(E^{-1}\)</span>；由于 <span class="arithmatex">\(\widehat B^{-1}=E^{-1}B^{-1}\)</span>，必须对系数列与右端 <span class="arithmatex">\(\bar b\)</span> 同步执行该行变换。</p>
+</blockquote>
+<h4 id="4_1">(4) 有限终止边界</h4>
+<p>在非退化假定下，每次迭代的最小比值满足 <span class="arithmatex">\(t_*&gt;0\)</span>，又因入基变量 <span class="arithmatex">\(r_k&lt;0\)</span>，故目标值严格下降：<span class="arithmatex">\(c^T\widehat x&lt;c^T\bar x\)</span>。因为同一个基 <span class="arithmatex">\(B\)</span> 唯一确定目标值 <span class="arithmatex">\(c_B^TB^{-1}b\)</span>，严格下降保证了迭代绝不会重复访问同一个基。由于所有可能的基至多有 <span class="arithmatex">\(\binom{n}{m}\)</span> 个，单纯形法必在有限步内终止于满足 <span class="arithmatex">\(r_N\ge 0\)</span> 的最优基，或检出无界射线。</p>
+<p>当出现退化时，<span class="arithmatex">\(t_*\)</span> 可能为 <span class="arithmatex">\(0\)</span>，目标值保持不变，上述“严格下降排除重复基”的论证失效，确实可能出现基序列循环。采用 Bland 最小下标防循环规则（在 <span class="arithmatex">\(\{j\in\mathcal{N}\colon r_j&lt;0\}\)</span> 中选最小下标入基；在达到最小比值的行对应的基变量中选最小下标出基）可严格证明有限步终止（该专门组合防循环证明在此作为算法结论引用，不在此展开）。证毕。</p>
+<hr />
+<h3 id="44-m-24">4.4 两阶段法与大 <span class="arithmatex">\(M\)</span> 法的证明（定理 2.4）</h3>
+<h4 id="1_3">(1) 两阶段法可行性判据与零值人工变量处理</h4>
+<p>经定义 2.1 预处理后 <span class="arithmatex">\(b\ge 0\)</span>。第一阶段问题 <span class="arithmatex">\(\mathrm{(P_I)}\ \min \mathbf{1}^Ta\ \text{s.t.}\ Ax+a=b,\ x\ge 0,\ a\ge 0\)</span> 具有明显的初始可行基 <span class="arithmatex">\(B_0=I_m\)</span>（对应 <span class="arithmatex">\(a=b\ge 0,\ x=0\)</span>），且增广矩阵 <span class="arithmatex">\((A\ I_m)\)</span> 包含单位子阵 <span class="arithmatex">\(I_m\)</span>，故行满秩。因 <span class="arithmatex">\(a\ge 0\)</span>，目标函数 <span class="arithmatex">\(\mathbf{1}^Ta\ge 0\)</span> 有下界 <span class="arithmatex">\(0\)</span>。由定理 2.2(3)，<span class="arithmatex">\(\mathrm{(P_I)}\)</span> 必存在有限最优解 <span class="arithmatex">\((x_*,a_*)\)</span> 且 <span class="arithmatex">\(\mathbf{1}^Ta_*\ge 0\)</span>。</p>
+<ul>
+<li><strong>原可行 <span class="arithmatex">\(\Rightarrow\)</span> 最优值为 <span class="arithmatex">\(0\)</span></strong>：若存在 <span class="arithmatex">\(x\ge 0\)</span> 满足 <span class="arithmatex">\(Ax=b\)</span>，则 <span class="arithmatex">\((x,0)\)</span> 对 <span class="arithmatex">\(\mathrm{(P_I)}\)</span> 可行且目标值为 <span class="arithmatex">\(0\)</span>，因下界为 <span class="arithmatex">\(0\)</span>，最优值必为 <span class="arithmatex">\(0\)</span>。</li>
+<li><strong>最优值为 <span class="arithmatex">\(0\Rightarrow\)</span> 原可行</strong>：若 <span class="arithmatex">\(\mathbf{1}^Ta_*=0\)</span>，由于每个分量 <span class="arithmatex">\(a_{*i}\ge 0\)</span>，必有 <span class="arithmatex">\(a_*=0\)</span>；代入等式约束得 <span class="arithmatex">\(Ax_*=b\)</span> 且 <span class="arithmatex">\(x_*\ge 0\)</span>，故 <span class="arithmatex">\(x_*\)</span> 是原约束的可行解。</li>
+</ul>
+<p>若 <span class="arithmatex">\(\mathrm{(P_I)}\)</span> 结束时最优值为 <span class="arithmatex">\(0\)</span>，但某个零值人工变量 <span class="arithmatex">\(a_i\)</span> 仍在基的第 <span class="arithmatex">\(r\)</span> 行，则该行在规范单纯形表中为</p>
+<div class="arithmatex">\[a_i + \sum_{j\in\mathcal{N}_{\text{orig}}} t_{rj} x_j + \sum_{l\in\mathcal{N}_{\text{art}}} t_{rl} a_l = 0,\]</div>
+<p>其中 <span class="arithmatex">\(\mathcal{N}_{\text{orig}}\)</span> 为非基原变量指标集，<span class="arithmatex">\(\mathcal{N}_{\text{art}}\)</span> 为非基人工变量指标集。因后续将永久删除全部人工列（令所有 <span class="arithmatex">\(a_l=0\)</span>），讨论两类情况：</p>
+<ol>
+<li><strong>存在某个 <span class="arithmatex">\(k\in\mathcal{N}_{\text{orig}}\)</span> 使 <span class="arithmatex">\(t_{rk}\ne 0\)</span></strong>（允许 <span class="arithmatex">\(t_{rk}&lt;0\)</span>）：以 <span class="arithmatex">\(t_{rk}\)</span> 为主元执行枢轴换基（<span class="arithmatex">\(x_k\)</span> 入基、<span class="arithmatex">\(a_i\)</span> 出基）。由于该行右端项为 <span class="arithmatex">\(0\)</span>，消元时对其余任意行 <span class="arithmatex">\(p\ne r\)</span> 右端项的更新为 <span class="arithmatex">\(\bar b_p' = \bar b_p - \frac{t_{pk}}{t_{rk}}\cdot 0 = \bar b_p\ge 0\)</span>，新基变量 <span class="arithmatex">\(x_k\)</span> 取值为 <span class="arithmatex">\(0/t_{rk}=0\)</span>。因此所有基变量取值不变、非负性完好保持，同时零值人工变量成功退出基。</li>
+<li><strong>对所有 <span class="arithmatex">\(j\in\mathcal{N}_{\text{orig}}\)</span> 均有 <span class="arithmatex">\(t_{rj}=0\)</span></strong>：由于其他基变量列在该行元素为 <span class="arithmatex">\(0\)</span>，故在删去所有人工变量后，该行方程化为 <span class="arithmatex">\(0=0\)</span>，即它是原等式约束组经可逆行变换得到的冗余方程。删除该行及其人工列不改变原约束的可行域，且剩余基矩阵仍可逆。</li>
+</ol>
+<p>重复处理完所有留在基中的人工变量后，删去全部人工列，恢复原目标系数 <span class="arithmatex">\(c\)</span> 并重新消去基变量项以重算检验数，即可进入第二阶段。</p>
+<h4 id="2-m">(2) 大 <span class="arithmatex">\(M\)</span> 法的有限阈值</h4>
+<blockquote>
+<p>以下证明调用定理 2.5（强对偶与弱对偶）；§4.5 对定理 2.5 的证明仅依赖第一章定理 1.3（Farkas 引理）与定理 2.2，完全不使用大 <span class="arithmatex">\(M\)</span> 法，因此不存在循环论证。</p>
+</blockquote>
+<p>设原问题 <span class="arithmatex">\(\mathrm{(P)}\)</span> 可行且具有有限最优值。由定理 2.2(3)，<span class="arithmatex">\(\mathrm{(P)}\)</span> 存在最优解 <span class="arithmatex">\(x_*\)</span>；由定理 2.5(2)（强对偶），对偶问题 <span class="arithmatex">\(\mathrm{(D)}\)</span> 存在最优解 <span class="arithmatex">\(y_*\in\mathbb{R}^m\)</span>，满足 <span class="arithmatex">\(A^Ty_*\le c\)</span> 且 <span class="arithmatex">\(b^Ty_*=c^Tx_*\)</span>。</p>
+<p>现在选取任意满足 <span class="arithmatex">\(M &gt; \max\{0,\ \max_{1\le i\le m}(y_*)_i\}\)</span> 的有限实数 <span class="arithmatex">\(M\)</span>。对增广问题 <span class="arithmatex">\(\mathrm{(P_M)}\)</span> 的任意可行解 <span class="arithmatex">\((x,a)\)</span>（即 <span class="arithmatex">\(Ax+a=b,\ x\ge 0,\ a\ge 0\)</span>），利用 <span class="arithmatex">\(c\ge A^Ty_*\)</span> 与 <span class="arithmatex">\(x\ge 0\)</span> 得</p>
+<div class="arithmatex">\[c^Tx + M\mathbf{1}^Ta \ge y_*^TAx + M\mathbf{1}^Ta = y_*^T(b-a) + M\mathbf{1}^Ta = b^Ty_* + (M\mathbf{1}-y_*)^Ta.\]</div>
+<p>代入 <span class="arithmatex">\(b^Ty_*=c^Tx_*\)</span>，得到统一控制不等式：</p>
+<div class="arithmatex">\[c^Tx + M\mathbf{1}^Ta \ge c^Tx_* + \sum_{i=1}^m \bigl(M - (y_*)_i\bigr)a_i.\]</div>
+<p>由 <span class="arithmatex">\(M\)</span> 的选取，对每个 <span class="arithmatex">\(i=1,\dots,m\)</span> 都有 <span class="arithmatex">\(M-(y_*)_i&gt;0\)</span>。因为 <span class="arithmatex">\(a_i\ge 0\)</span>，故右端总是不低于 <span class="arithmatex">\(c^Tx_*\)</span>；且一旦某个 <span class="arithmatex">\(a_i&gt;0\)</span>，不等式严格成立：<span class="arithmatex">\(c^Tx+M\mathbf{1}^Ta&gt;c^Tx_*\)</span>。另一方面，原最优解补零后的 <span class="arithmatex">\((x_*,0)\)</span> 对 <span class="arithmatex">\(\mathrm{(P_M)}\)</span> 可行，且恰好达到下界 <span class="arithmatex">\(c^Tx_*\)</span>。因此：</p>
+<ul>
+<li><span class="arithmatex">\(\mathrm{(P_M)}\)</span> 的有限最优值等于 <span class="arithmatex">\(c^Tx_*\)</span>（由可行点 <span class="arithmatex">\((x_*,0)\)</span> 达到）；</li>
+<li><span class="arithmatex">\(\mathrm{(P_M)}\)</span> 的任意最优解 <span class="arithmatex">\((x,a)\)</span> 必满足 <span class="arithmatex">\(a=0\)</span>，此时 <span class="arithmatex">\(Ax=b,\ x\ge 0\)</span> 且 <span class="arithmatex">\(c^Tx=c^Tx_*\)</span>，故 <span class="arithmatex">\(x\)</span> 必为 <span class="arithmatex">\(\mathrm{(P)}\)</span> 的最优解。</li>
+</ul>
+<p>这一证明用对偶最优乘子 <span class="arithmatex">\(y_*\)</span> 统一控制了所有可能随 <span class="arithmatex">\(M\)</span> 变化的增广可行点，避免了“固定一个含正人工变量的候选点再令 <span class="arithmatex">\(M\to\infty\)</span>”的量词错误。同时须注意，该有限阈值仅在原问题<strong>可行且有限最优</strong>的前提下成立；若原问题不可行或无界，任何有限的 <span class="arithmatex">\(M\)</span> 都不能单独替代符号字典序规则。证毕。</p>
+<hr />
+<h3 id="45-25">4.5 弱对偶、强对偶、互补松弛与唯一性的证明（定理 2.5）</h3>
+<h4 id="1_4">(1) 弱对偶</h4>
+<p>设 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 原可行（<span class="arithmatex">\(Ax=b,\ x\ge 0\)</span>），<span class="arithmatex">\(y\in\mathbb{R}^m\)</span> 对偶可行（<span class="arithmatex">\(A^Ty\le c\)</span>）。因为 <span class="arithmatex">\(x\ge 0\)</span> 且 <span class="arithmatex">\(c-A^Ty\ge 0\)</span>，逐项非负内积给出</p>
+<div class="arithmatex">\[c^Tx - b^Ty = c^Tx - (Ax)^Ty = c^Tx - y^TAx = (c-A^Ty)^Tx \ge 0,\]</div>
+<p>即 <span class="arithmatex">\(b^Ty\le c^Tx\)</span>。若等号成立，则对任意其他原可行点 <span class="arithmatex">\(x'\)</span> 有 <span class="arithmatex">\(c^Tx'\ge b^Ty=c^Tx\)</span>，对任意其他对偶可行点 <span class="arithmatex">\(y'\)</span> 有 <span class="arithmatex">\(b^Ty'\le c^Tx=b^Ty\)</span>，故 <span class="arithmatex">\(x,y\)</span> 分别为原、对偶最优解。</p>
+<h4 id="2-13-farkas">(2) 强对偶（基于第一章定理 1.3 Farkas 引理，不依赖非退化）</h4>
+<p>设原问题 <span class="arithmatex">\(\mathrm{(P)}\)</span> 存在最优解 <span class="arithmatex">\(x_*\)</span>。定义 <span class="arithmatex">\(x_*\)</span> 的<strong>零坐标集</strong>（活跃非负约束集）为</p>
+<div class="arithmatex">\[J_0 = \{j\in\{1,\dots,n\}\colon x_{*j}=0\}.\]</div>
+<p>构造矩阵 <span class="arithmatex">\(E_0\in\mathbb{R}^{\lvert J_0\rvert\times n}\)</span>，其每一行为对应下标 <span class="arithmatex">\(j\in J_0\)</span> 的标准单位行向量 <span class="arithmatex">\(e_j^T\)</span>；从而条件 <span class="arithmatex">\(E_0d\ge 0\)</span> 恰表示 <span class="arithmatex">\(d_j\ge 0\)</span>（<span class="arithmatex">\(\forall j\in J_0\)</span>）。（若 <span class="arithmatex">\(J_0=\emptyset\)</span>，即 <span class="arithmatex">\(x_*&gt;0\)</span>，则在下方系统中省略 <span class="arithmatex">\(E_0\)</span> 行块与乘子 <span class="arithmatex">\(\mu\)</span>，推导完全适用。）</p>
+<p><strong>第一步：排除可行下降方向。</strong>断言线性系统</p>
+<div class="arithmatex">\[Ad=0,\qquad E_0d\ge 0,\qquad c^Td&lt;0 \tag{1}\]</div>
+<p>无解。反设存在 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 满足 (1)。对正坐标集 <span class="arithmatex">\(J_+=\{1,\dots,n\}\setminus J_0\)</span> 上的每个指标 <span class="arithmatex">\(j\)</span>，都有 <span class="arithmatex">\(x_{*j}&gt;0\)</span>。若 <span class="arithmatex">\(J_+\)</span> 上不存在 <span class="arithmatex">\(d_j&lt;0\)</span> 的分量，取任意 <span class="arithmatex">\(\varepsilon&gt;0\)</span>；否则因 <span class="arithmatex">\(J_+\)</span> 有限，取</p>
+<div class="arithmatex">\[\varepsilon = \frac{1}{2}\min_{j\in J_+,\,d_j&lt;0}\frac{x_{*j}}{-d_j} &gt; 0.\]</div>
+<p>令 <span class="arithmatex">\(\widehat x = x_*+\varepsilon d\)</span>。逐项验证：</p>
+<ul>
+<li><span class="arithmatex">\(A\widehat x = Ax_*+\varepsilon Ad = b\)</span>；</li>
+<li>对 <span class="arithmatex">\(j\in J_0\)</span>，因 <span class="arithmatex">\(x_{*j}=0\)</span> 且 <span class="arithmatex">\(d_j\ge 0\)</span>，有 <span class="arithmatex">\(\widehat x_j=\varepsilon d_j\ge 0\)</span>；</li>
+<li>对 <span class="arithmatex">\(j\in J_+\)</span>，若 <span class="arithmatex">\(d_j\ge 0\)</span> 则 <span class="arithmatex">\(\widehat x_j\ge x_{*j}&gt;0\)</span>；若 <span class="arithmatex">\(d_j&lt;0\)</span> 则 <span class="arithmatex">\(\widehat x_j\ge x_{*j}-\frac{1}{2}x_{*j}=\frac{1}{2}x_{*j}&gt;0\)</span>。</li>
+</ul>
+<p>故 <span class="arithmatex">\(\widehat x\in F\)</span>。然而 <span class="arithmatex">\(c^T\widehat x = c^Tx_*+\varepsilon c^Td &lt; c^Tx_*\)</span>，与 <span class="arithmatex">\(x_*\)</span> 的最优性矛盾。故系统 (1) 无解。</p>
+<p><strong>第二步：转化为 Farkas 引理的标准形式。</strong>回顾第一章定理 1.3（Farkas 引理）：给定矩阵 <span class="arithmatex">\(M\)</span> 与向量 <span class="arithmatex">\(v\)</span>，以下两个系统恰有一个有解：</p>
+<div class="arithmatex">\[\text{(i)}\ Md\le 0,\ v^Td&gt;0;\qquad \text{(ii)}\ M^Tw=v,\ w\ge 0.\]</div>
+<p>为了把 (1) 写成“全部非严格 <span class="arithmatex">\(\le 0\)</span>，加一个严格 <span class="arithmatex">\(&gt;0\)</span>”，将等式 <span class="arithmatex">\(Ad=0\)</span> 拆为 <span class="arithmatex">\(Ad\le 0\)</span> 与 <span class="arithmatex">\(-Ad\le 0\)</span>，将 <span class="arithmatex">\(E_0d\ge 0\)</span> 改写为 <span class="arithmatex">\(-E_0d\le 0\)</span>，将 <span class="arithmatex">\(c^Td&lt;0\)</span> 改写为 <span class="arithmatex">\((-c)^Td&gt;0\)</span>。即令</p>
+<div class="arithmatex">\[M = \begin{pmatrix} A \\ -A \\ -E_0 \end{pmatrix},\qquad v = -c.\]</div>
+<p>此时系统 (i) 与 (1) 完全等价，故 (i) 无解。由第一章定理 1.3，系统 (ii) 必有解 <span class="arithmatex">\(w=(u,v_0,\mu)\)</span>，其中 <span class="arithmatex">\(u\ge 0,\ v_0\ge 0,\ \mu\ge 0\)</span>，使得</p>
+<div class="arithmatex">\[M^Tw = A^Tu - A^Tv_0 - E_0^T\mu = -c.\]</div>
+<p>（若 <span class="arithmatex">\(J_0=\emptyset\)</span>，则无 <span class="arithmatex">\(-E_0^T\mu\)</span> 项，令下方 <span class="arithmatex">\(s=0\)</span> 即可。）两侧同时乘 <span class="arithmatex">\(-1\)</span> 并整理：</p>
+<div class="arithmatex">\[c = A^T(v_0-u) + E_0^T\mu.\]</div>
+<p><strong>第三步：提取对偶最优证书。</strong>令</p>
+<div class="arithmatex">\[y_* = v_0 - u \in \mathbb{R}^m,\qquad s = E_0^T\mu \in \mathbb{R}^n.\]</div>
+<p>则：</p>
+<ol>
+<li>因 <span class="arithmatex">\(\mu\ge 0\)</span> 且 <span class="arithmatex">\(E_0^T\)</span> 每列为标准基向量，故 <span class="arithmatex">\(s\ge 0\)</span>，从而 <span class="arithmatex">\(A^Ty_*=c-s\le c\)</span>，即 <span class="arithmatex">\(y_*\)</span> 对偶可行；</li>
+<li>向量 <span class="arithmatex">\(s=E_0^T\mu\)</span> 仅可能在 <span class="arithmatex">\(J_0\)</span> 的坐标上非零，而在所有 <span class="arithmatex">\(j\in J_0\)</span> 处均有 <span class="arithmatex">\(x_{*j}=0\)</span>，故 <span class="arithmatex">\(s^Tx_*=\sum_{j\in J_0}s_jx_{*j}=0\)</span>；</li>
+<li>
+<p>计算对偶目标值：</p>
+<div class="arithmatex">\[b^Ty_* = (Ax_*)^Ty_* = y_*^TAx_* = (A^Ty_*)^Tx_* = (c-s)^Tx_* = c^Tx_* - s^Tx_* = c^Tx_*.\]</div>
+</li>
+</ol>
+<p>由已证的弱对偶 (1)，<span class="arithmatex">\(y_*\)</span> 为对偶规划 <span class="arithmatex">\(\mathrm{(D)}\)</span> 的全局最优解，且原、对偶最优值相等。</p>
+<p><strong>补充情形（原、对偶均可行）。</strong>若 <span class="arithmatex">\(\mathrm{(P)}\)</span> 与 <span class="arithmatex">\(\mathrm{(D)}\)</span> 均可行，任取对偶可行点 <span class="arithmatex">\(\bar y\)</span>，由弱对偶知对所有原可行 <span class="arithmatex">\(x\)</span> 有 <span class="arithmatex">\(c^Tx\ge b^T\bar y\)</span>，故 <span class="arithmatex">\(c^Tx\)</span> 在非空多面体 <span class="arithmatex">\(F\)</span> 上有下界。由定理 2.2(3)，<span class="arithmatex">\(\mathrm{(P)}\)</span> 存在有限最优解 <span class="arithmatex">\(x_*\)</span>；再由刚刚证毕的强对偶前半部分，<span class="arithmatex">\(\mathrm{(D)}\)</span> 亦存在有限最优解 <span class="arithmatex">\(y_*\)</span> 且 <span class="arithmatex">\(b^Ty_*=c^Tx_*\)</span>。</p>
+<div class="admonition warning">
+<p class="admonition-title">常见误推：原不可行不蕴含对偶无界</p>
+<p>弱对偶与强对偶不能推出“原不可行 <span class="arithmatex">\(\Rightarrow\)</span> 对偶一定无界”，事实上还可能出现<strong>原、对偶双双不可行</strong>。例如取行满秩标准形 <span class="arithmatex">\(\min (-x_2)\ \text{s.t.}\ x_1=-1,\ x_1,x_2\ge 0\)</span>，约束 <span class="arithmatex">\(x_1=-1\)</span> 与 <span class="arithmatex">\(x_1\ge 0\)</span> 直接矛盾故原不可行；其对偶为 <span class="arithmatex">\(\max (-y)\ \text{s.t.}\ y\le 0,\ 0\le -1\)</span>，同样不可行。</p>
+</div>
+<h4 id="3_3">(3) 互补松弛</h4>
+<p>设 <span class="arithmatex">\(x\)</span> 原可行、<span class="arithmatex">\(y\)</span> 对偶可行，记 <span class="arithmatex">\(s=c-A^Ty\ge 0\)</span>。由 (1) 中的恒等式，对偶间隙为</p>
+<div class="arithmatex">\[c^Tx - b^Ty = (c-A^Ty)^Tx = s^Tx = \sum_{j=1}^n s_jx_j.\]</div>
+<p>因每一项 <span class="arithmatex">\(s_jx_j\ge 0\)</span>，其和为 <span class="arithmatex">\(0\)</span> 当且仅当对每个 <span class="arithmatex">\(j=1,\dots,n\)</span> 都有 <span class="arithmatex">\(s_jx_j=0\)</span>。</p>
+<ul>
+<li><strong>必要性</strong>：若 <span class="arithmatex">\(x,y\)</span> 分别为原、对偶最优解，由强对偶 (2) 有 <span class="arithmatex">\(c^Tx=b^Ty\)</span>，故 <span class="arithmatex">\(s^Tx=0\)</span>，即逐项 <span class="arithmatex">\(s_jx_j=0\)</span>。</li>
+<li><strong>充分性</strong>：若逐项 <span class="arithmatex">\(s_jx_j=0\)</span>，则 <span class="arithmatex">\(c^Tx-b^Ty=s^Tx=0\)</span>，由弱对偶 (1) 即得 <span class="arithmatex">\(x,y\)</span> 分别为原、对偶最优解。</li>
+</ul>
+<h4 id="4_2">(4) 最优解唯一性</h4>
+<p>固定可行基 <span class="arithmatex">\(B\)</span> 且 <span class="arithmatex">\(r_N\ge 0\)</span>，由定理 2.3(1) 知 <span class="arithmatex">\(\bar x=(B^{-1}b,0)\)</span> 全局最优。任意可行点 <span class="arithmatex">\(x=(x_B,x_N)\in F\)</span> 由其非基分量 <span class="arithmatex">\(z_N=x_N\)</span> 唯一确定：<span class="arithmatex">\(x_B=B^{-1}b-B^{-1}Nz_N\)</span>。且 <span class="arithmatex">\(x\ne\bar x\)</span> 当且仅当 <span class="arithmatex">\(z_N\ne 0\)</span>（因为 <span class="arithmatex">\(z_N=0\)</span> 强制 <span class="arithmatex">\(x_B=B^{-1}b\)</span>）。</p>
+<p>另一方面，由目标恒等式 <span class="arithmatex">\(c^Tx=c^T\bar x+r_N^Tz_N\)</span>，<span class="arithmatex">\(x\)</span> 与 <span class="arithmatex">\(\bar x\)</span> 同为最优解当且仅当 <span class="arithmatex">\(r_N^Tz_N=0\)</span>。因此，存在不同于 <span class="arithmatex">\(\bar x\)</span> 的另一个最优解，当且仅当存在 <span class="arithmatex">\(z_N\ne 0\)</span> 满足 <span class="arithmatex">\(z_N\ge 0\)</span>、<span class="arithmatex">\(B^{-1}b-B^{-1}Nz_N\ge 0\)</span> 且 <span class="arithmatex">\(r_N^Tz_N=0\)</span>。取否定即得唯一最优的充要条件。</p>
+<p>特别地，若 <span class="arithmatex">\(r_N&gt;0\)</span>，则对任何 <span class="arithmatex">\(z_N\ge 0\)</span> 且 <span class="arithmatex">\(z_N\ne 0\)</span>，至少有一个分量 <span class="arithmatex">\(z_j&gt;0\)</span>，乘以 <span class="arithmatex">\(r_j&gt;0\)</span> 得 <span class="arithmatex">\(r_N^Tz_N&gt;0\)</span>，故不存在满足条件的非零 <span class="arithmatex">\(z_N\)</span>，从而 <span class="arithmatex">\(\bar x\)</span> 唯一最优。证毕。</p>
+<hr />
+<h3 id="46-26">4.6 对偶单纯形保持规则与原不可行判据的证明（定理 2.6）</h3>
+<p>规范单纯形表对应方程组</p>
+<div class="arithmatex">\[x_{B_i} + \sum_{j\in\mathcal{N}} T_{ij} x_j = \bar b_i\quad (i=1,\dots,m),\qquad c^Tx = f_0 + \sum_{j\in\mathcal{N}} r_j x_j,\]</div>
+<p>其中 <span class="arithmatex">\(T=B^{-1}N\)</span>、<span class="arithmatex">\(\bar b=B^{-1}b\)</span>、<span class="arithmatex">\(f_0=c_B^T\bar b\)</span>，且已知 <span class="arithmatex">\(r_N\ge 0\)</span>。</p>
+<h4 id="1_5">(1) 最优判据</h4>
+<p>若 <span class="arithmatex">\(\bar b\ge 0\)</span>，则 <span class="arithmatex">\(\bar x=(\bar b,0)\)</span> 原可行。同时取 <span class="arithmatex">\(y=B^{-T}c_B\)</span>，检验 <span class="arithmatex">\(A^Ty\le c\)</span>：</p>
+<ul>
+<li>在基坐标上，<span class="arithmatex">\(B^Ty = B^TB^{-T}c_B = c_B\)</span>；</li>
+<li>在非基坐标上，<span class="arithmatex">\(c_N - N^Ty = c_N - N^TB^{-T}c_B = r_N \ge 0\)</span>，即 <span class="arithmatex">\(N^Ty\le c_N\)</span>。</li>
+</ul>
+<p>故 <span class="arithmatex">\(y\)</span> 对偶可行。又 <span class="arithmatex">\(b^Ty = b^TB^{-T}c_B = c_B^TB^{-1}b = c^T\bar x\)</span>，由定理 2.5(1)（弱对偶），<span class="arithmatex">\(\bar x\)</span> 与 <span class="arithmatex">\(y\)</span> 分别为原、对偶最优解。</p>
+<h4 id="2_3">(2) 原不可行判据</h4>
+<p>若存在行 <span class="arithmatex">\(r\)</span> 使得 <span class="arithmatex">\(\bar b_r&lt;0\)</span> 且对所有 <span class="arithmatex">\(j\in\mathcal{N}\)</span> 有 <span class="arithmatex">\(T_{rj}\ge 0\)</span>，假设存在原可行解 <span class="arithmatex">\(x\ge 0\)</span>。由于 <span class="arithmatex">\(x\)</span> 必满足原方程组经可逆矩阵 <span class="arithmatex">\(B^{-1}\)</span> 左乘后的第 <span class="arithmatex">\(r\)</span> 行方程，即</p>
+<div class="arithmatex">\[x_{B_r} + \sum_{j\in\mathcal{N}} T_{rj} x_j = \bar b_r,\]</div>
+<p>但左侧每一项均非负（<span class="arithmatex">\(x_{B_r}\ge 0\)</span>、<span class="arithmatex">\(x_j\ge 0\)</span>、<span class="arithmatex">\(T_{rj}\ge 0\)</span>），故左侧 <span class="arithmatex">\(\ge 0\)</span>，而右侧 <span class="arithmatex">\(\bar b_r&lt;0\)</span>，产生直接矛盾。因此原问题 <span class="arithmatex">\(\mathrm{(P)}\)</span> 不可行。</p>
+<h4 id="3_4">(3) 枢轴后的检验数保持与目标变化</h4>
+<p>设 <span class="arithmatex">\(\bar b_r&lt;0\)</span> 且 <span class="arithmatex">\(\mathcal{N}_r^-=\{j\in\mathcal{N}\colon T_{rj}&lt;0\}\ne\emptyset\)</span>，选取</p>
+<div class="arithmatex">\[k \in \arg\min_{j\in\mathcal{N}_r^-}\frac{r_j}{-T_{rj}},\]</div>
+<p>并令 <span class="arithmatex">\(\theta = \frac{r_k}{-T_{rk}} = -\frac{r_k}{T_{rk}}\)</span>。因 <span class="arithmatex">\(r_k\ge 0\)</span> 且 <span class="arithmatex">\(-T_{rk}&gt;0\)</span>，有 <span class="arithmatex">\(\theta\ge 0\)</span>。</p>
+<p>首先，将 <span class="arithmatex">\(B\)</span> 的第 <span class="arithmatex">\(r\)</span> 列替换为 <span class="arithmatex">\(a_k\)</span> 得到新基 <span class="arithmatex">\(\widehat B\)</span>。与 §4.3(3) 完全相同的分解给出 <span class="arithmatex">\(\widehat B=BE\)</span>，其中 <span class="arithmatex">\(E\)</span> 为单位阵 <span class="arithmatex">\(I_m\)</span> 的第 <span class="arithmatex">\(r\)</span> 列换为 <span class="arithmatex">\(q=B^{-1}a_k=T_{\cdot k}\)</span>，故 <span class="arithmatex">\(\det E=T_{rk}&lt;0\)</span>，从而 <span class="arithmatex">\(\det\widehat B\ne 0\)</span>，新基可逆。</p>
+<p>其次，从规范表的第 <span class="arithmatex">\(r\)</span> 行解出入基变量 <span class="arithmatex">\(x_k\)</span>：</p>
+<div class="arithmatex">\[x_k = \frac{\bar b_r}{T_{rk}} - \frac{1}{T_{rk}}x_{B_r} - \sum_{j\in\mathcal{N}\setminus\{k\}}\frac{T_{rj}}{T_{rk}}x_j.\]</div>
+<p>将其代入目标函数表达式 <span class="arithmatex">\(c^Tx = f_0 + r_kx_k + \sum_{j\in\mathcal{N}\setminus\{k\}}r_jx_j\)</span>，合并同类项得</p>
+<div class="arithmatex">\[c^Tx = \left(f_0 + \frac{r_k\bar b_r}{T_{rk}}\right) + \left(-\frac{r_k}{T_{rk}}\right)x_{B_r} + \sum_{j\in\mathcal{N}\setminus\{k\}}\left(r_j - \frac{r_k}{T_{rk}}T_{rj}\right)x_j.\]</div>
+<p>代入 <span class="arithmatex">\(\theta = -r_k/T_{rk}\ge 0\)</span>，新目标常数项与新非基检验数分别为：</p>
+<ul>
+<li><strong>新目标常数项</strong>：<span class="arithmatex">\(f_0' = f_0 + \theta(-\bar b_r)\)</span>。因 <span class="arithmatex">\(\theta\ge 0\)</span> 且 <span class="arithmatex">\(-\bar b_r&gt;0\)</span>，故 <span class="arithmatex">\(f_0'\ge f_0\)</span>；当 <span class="arithmatex">\(r_k&gt;0\)</span> 时严格增大（这恰好对应对偶目标 <span class="arithmatex">\(b^Ty=f_0\)</span> 的单调上升）。</li>
+<li><strong>出基变量的新检验数</strong>：<span class="arithmatex">\(r_{B_r}' = \theta \ge 0\)</span>。</li>
+<li><strong>其余非基变量的新检验数</strong>（<span class="arithmatex">\(j\in\mathcal{N}\setminus\{k\}\)</span>）：<span class="arithmatex">\(r_j' = r_j + \theta T_{rj}\)</span>。<ul>
+<li>若 <span class="arithmatex">\(T_{rj}\ge 0\)</span>，由 <span class="arithmatex">\(r_j\ge 0\)</span> 与 <span class="arithmatex">\(\theta\ge 0\)</span> 得 <span class="arithmatex">\(r_j'\ge 0\)</span>；</li>
+<li>若 <span class="arithmatex">\(T_{rj}&lt;0\)</span>，则 <span class="arithmatex">\(j\in\mathcal{N}_r^-\)</span>，由 <span class="arithmatex">\(k\)</span> 的最小比值选择知 <span class="arithmatex">\(\theta = \frac{r_k}{-T_{rk}}\le \frac{r_j}{-T_{rj}}\)</span>，两边乘正数 <span class="arithmatex">\(-T_{rj}\)</span> 得 <span class="arithmatex">\(\theta(-T_{rj})\le r_j\)</span>，即 <span class="arithmatex">\(r_j'=r_j+\theta T_{rj}\ge 0\)</span>。</li>
+</ul>
+</li>
+</ul>
+<p>因此新表继续保持对偶可行性 <span class="arithmatex">\(r_N'\ge 0\)</span>。与原始单纯形法类似，若在某次退化（<span class="arithmatex">\(r_k=0\)</span>）迭代中出现比值并列，仍需防循环规则保证有限步终止，不能仅凭基的数目有限就断言无条件终止。证毕。</p>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 2.1 · 大 M 法求解含剩余与人工变量的二元线性规划</p>
+<p><strong>题目</strong></p>
+<p>用大 <span class="arithmatex">\(M\)</span> 法求解下列线性规划问题：</p>
+<div class="arithmatex">\[\min x_1+x_2 \qquad \text{s.t.}\quad x_1+2x_2\ge 4,\quad 2x_1+x_2\ge 5,\quad x_1,x_2\ge 0.\]</div>
+<p>并在得出最优解后，给出该问题有限惩罚参数 <span class="arithmatex">\(M\)</span> 足够大的精确下界。</p>
+<p><strong>思路</strong></p>
+<p>两条约束均为 <span class="arithmatex">\(\ge\)</span> 型且右端为正，分别减去剩余变量 <span class="arithmatex">\(s_1,s_2\ge 0\)</span> 后仍无现成单位基，因此各引入一个人工变量 <span class="arithmatex">\(a_1,a_2\ge 0\)</span>。最小化问题在目标中添加 <span class="arithmatex">\(+M(a_1+a_2)\)</span>，先按符号充分大（取 <span class="arithmatex">\(M&gt;1\)</span>）完成目标行规范化并迭代换基。终表检验数全非负且人工变量均非基为零时即得原最优解；最后利用增广等式的线性组合验证精确的有限 <span class="arithmatex">\(M\)</span> 门槛，并与定理 2.4(2) 对照。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（化增广标准形与初表）。</strong>固定列序 <span class="arithmatex">\((x_1,x_2,s_1,s_2,a_1,a_2)\)</span>，目标系数为 <span class="arithmatex">\(c=(1,1,0,0,M,M)^T\)</span>，约束为</p>
+<div class="arithmatex">\[x_1+2x_2-s_1+a_1=4,\qquad 2x_1+x_2-s_2+a_2=5,\qquad x_1,x_2,s_1,s_2,a_1,a_2\ge 0.\]</div>
+<p>取 <span class="arithmatex">\(M&gt;1\)</span>。初始基为 <span class="arithmatex">\((a_1,a_2)\)</span>，<span class="arithmatex">\(c_B=(M,M)^T\)</span>。检验数按 <span class="arithmatex">\(r_j=c_j-c_B^T\bar a_j\)</span> 计算（而非直接照抄原始目标系数）：</p>
+<ul>
+<li><span class="arithmatex">\(r_{x_1}=1-M(1+2)=1-3M\)</span>，　<span class="arithmatex">\(r_{x_2}=1-M(2+1)=1-3M\)</span>；</li>
+<li><span class="arithmatex">\(r_{s_1}=0-M(-1+0)=M\)</span>，　<span class="arithmatex">\(r_{s_2}=0-M(0-1)=M\)</span>；</li>
+<li><span class="arithmatex">\(r_{a_1}=r_{a_2}=0\)</span>，　当前目标值 <span class="arithmatex">\(f_0=M(4+5)=9M\)</span>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>基</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th><span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(s_2\)</span></th>
+<th><span class="arithmatex">\(a_1\)</span></th>
+<th><span class="arithmatex">\(a_2\)</span></th>
+<th>右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(a_1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(4\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a_2\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(5\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td><span class="arithmatex">\(1-3M\)</span></td>
+<td><span class="arithmatex">\(1-3M\)</span></td>
+<td><span class="arithmatex">\(M\)</span></td>
+<td><span class="arithmatex">\(M\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(f_0=9M\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="arithmatex">\(x_1\)</span> 与 <span class="arithmatex">\(x_2\)</span> 检验数并列为 <span class="arithmatex">\(1-3M&lt;0\)</span>，选下标最小者 <span class="arithmatex">\(x_1\)</span> 入基。最小比值为 <span class="arithmatex">\(\min\{4/1,\ 5/2\}=5/2\)</span>，故 <span class="arithmatex">\(a_2\)</span> 出基，主元为第 2 行第 1 列的 <span class="arithmatex">\(2\)</span>。</p>
+<p><strong>第 2 步（第一次换基：基为 <span class="arithmatex">\((a_1,x_1)\)</span>）。</strong>第 2 行除以 <span class="arithmatex">\(2\)</span>，第 1 行减去新第 2 行；检验数按 <span class="arithmatex">\(r'=r-(1-3M)R_2^{\text{new}}\)</span> 更新：</p>
+<ul>
+<li>新第 2 行（<span class="arithmatex">\(x_1\)</span>）：<span class="arithmatex">\((1,\ 1/2,\ 0,\ -1/2,\ 0,\ 1/2\mid 5/2)\)</span>；</li>
+<li>新第 1 行（<span class="arithmatex">\(a_1\)</span>）：<span class="arithmatex">\((0,\ 3/2,\ -1,\ 1/2,\ 1,\ -1/2\mid 3/2)\)</span>；</li>
+<li><span class="arithmatex">\(r_{x_2}=(1-3M)-(1-3M)\cdot\frac{1}{2}=\frac{1-3M}{2}\)</span>，　<span class="arithmatex">\(r_{s_1}=M-0=M\)</span>；</li>
+<li><span class="arithmatex">\(r_{s_2}=M-(1-3M)\left(-\frac{1}{2}\right)=\frac{1-M}{2}\)</span>，　<span class="arithmatex">\(r_{a_2}=0-(1-3M)\cdot\frac{1}{2}=\frac{3M-1}{2}\)</span>；</li>
+<li>当前目标值 <span class="arithmatex">\(f_0=9M+(1-3M)\cdot\frac{5}{2}=\frac{3M+5}{2}\)</span>。</li>
+</ul>
+<p>用 <span class="arithmatex">\(c_B=(M,1)^T\)</span> 独立核验：<span class="arithmatex">\(r_{s_2}=0-\bigl(\frac{M}{2}-\frac{1}{2}\bigr)=\frac{1-M}{2}\)</span>，<span class="arithmatex">\(f_0=\frac{3M}{2}+\frac{5}{2}=\frac{3M+5}{2}\)</span>，完全一致。</p>
+<table>
+<thead>
+<tr>
+<th>基</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th><span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(s_2\)</span></th>
+<th><span class="arithmatex">\(a_1\)</span></th>
+<th><span class="arithmatex">\(a_2\)</span></th>
+<th>右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(a_1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(3/2\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(1/2\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(-1/2\)</span></td>
+<td><span class="arithmatex">\(3/2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(1/2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(-1/2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1/2\)</span></td>
+<td><span class="arithmatex">\(5/2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\((1-3M)/2\)</span></td>
+<td><span class="arithmatex">\(M\)</span></td>
+<td><span class="arithmatex">\((1-M)/2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\((3M-1)/2\)</span></td>
+<td><span class="arithmatex">\(f_0=(3M+5)/2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>因 <span class="arithmatex">\(M&gt;1\)</span>，负检验数有 <span class="arithmatex">\(\frac{1-3M}{2}&lt;\frac{1-M}{2}&lt;0\)</span>，选最负的 <span class="arithmatex">\(x_2\)</span> 入基。比值检验为 <span class="arithmatex">\(\frac{3/2}{3/2}=1\)</span> 与 <span class="arithmatex">\(\frac{5/2}{1/2}=5\)</span>，故 <span class="arithmatex">\(a_1\)</span> 出基，主元为第 1 行第 2 列的 <span class="arithmatex">\(3/2\)</span>。</p>
+<p><strong>第 3 步（第二次换基：终表基为 <span class="arithmatex">\((x_2,x_1)\)</span>）。</strong>第 1 行乘 <span class="arithmatex">\(2/3\)</span>，第 2 行减去新第 1 行的 <span class="arithmatex">\(1/2\)</span>：</p>
+<ul>
+<li>新第 1 行（<span class="arithmatex">\(x_2\)</span>）：<span class="arithmatex">\((0,\ 1,\ -2/3,\ 1/3,\ 2/3,\ -1/3\mid 1)\)</span>；</li>
+<li>新第 2 行（<span class="arithmatex">\(x_1\)</span>）：<span class="arithmatex">\((1,\ 0,\ 1/3,\ -2/3,\ -1/3,\ 2/3\mid 2)\)</span>；</li>
+<li>用 <span class="arithmatex">\(c_B=(1,1)^T\)</span> 逐格算检验数：<ul>
+<li><span class="arithmatex">\(r_{s_1}=0-\left(-\frac{2}{3}+\frac{1}{3}\right)=\frac{1}{3}\)</span>，　<span class="arithmatex">\(r_{s_2}=0-\left(\frac{1}{3}-\frac{2}{3}\right)=\frac{1}{3}\)</span>；</li>
+<li><span class="arithmatex">\(r_{a_1}=M-\left(\frac{2}{3}-\frac{1}{3}\right)=M-\frac{1}{3}\)</span>，　<span class="arithmatex">\(r_{a_2}=M-\left(-\frac{1}{3}+\frac{2}{3}\right)=M-\frac{1}{3}\)</span>；</li>
+<li>当前目标值 <span class="arithmatex">\(f_0=1\cdot 1+1\cdot 2=3\)</span>。</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>基</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th><span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(s_2\)</span></th>
+<th><span class="arithmatex">\(a_1\)</span></th>
+<th><span class="arithmatex">\(a_2\)</span></th>
+<th>右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(-2/3\)</span></td>
+<td><span class="arithmatex">\(1/3\)</span></td>
+<td><span class="arithmatex">\(2/3\)</span></td>
+<td><span class="arithmatex">\(-1/3\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1/3\)</span></td>
+<td><span class="arithmatex">\(-2/3\)</span></td>
+<td><span class="arithmatex">\(-1/3\)</span></td>
+<td><span class="arithmatex">\(2/3\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1/3\)</span></td>
+<td><span class="arithmatex">\(1/3\)</span></td>
+<td><span class="arithmatex">\(M-1/3\)</span></td>
+<td><span class="arithmatex">\(M-1/3\)</span></td>
+<td><span class="arithmatex">\(f_0=3\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>所有非基检验数均严格正，人工变量全为非基且取值为 <span class="arithmatex">\(0\)</span>。</p>
+<p><strong>第 4 步（有限 <span class="arithmatex">\(M\)</span> 的精确下界）。</strong>将两条增广约束相加得 <span class="arithmatex">\(3(x_1+x_2)-(s_1+s_2)+(a_1+a_2)=9\)</span>，解出 <span class="arithmatex">\(x_1+x_2=3+\frac{s_1+s_2}{3}-\frac{a_1+a_2}{3}\)</span>，代入增广目标得恒等式</p>
+<div class="arithmatex">\[x_1+x_2+M(a_1+a_2) = 3 + \frac{s_1+s_2}{3} + \left(M-\frac{1}{3}\right)(a_1+a_2).\]</div>
+<p><strong>结果</strong></p>
+<p>原问题唯一最优解为 <span class="arithmatex">\((x_1^*,x_2^*)=(2,1)\)</span>，最优值为 <span class="arithmatex">\(3\)</span>（剩余与人工变量全为 <span class="arithmatex">\(0\)</span>）。有限惩罚参数的精确充分必要门槛为 <span class="arithmatex">\(M&gt;1/3\)</span>（若 <span class="arithmatex">\(M=1/3\)</span>，增广问题会出现人工变量为正的并列最优解）。</p>
+<p><strong>验证</strong></p>
+<ul>
+<li><strong>原约束回代</strong>：<span class="arithmatex">\(x_1^*+2x_2^*=2+2=4\ge 4\)</span>，<span class="arithmatex">\(2x_1^*+x_2^*=4+1=5\ge 5\)</span>，<span class="arithmatex">\(x_1^*,x_2^*\ge 0\)</span>，目标值为 <span class="arithmatex">\(2+1=3\)</span>。</li>
+<li><strong>独立对偶证书</strong>：原问题对偶为 <span class="arithmatex">\(\max 4y_1+5y_2\ \text{s.t.}\ y_1+2y_2\le 1,\ 2y_1+y_2\le 1,\ y_1,y_2\ge 0\)</span>。取 <span class="arithmatex">\(y_*=(1/3,1/3)^T\)</span>，两约束均取等且 <span class="arithmatex">\(y_*\ge 0\)</span>，对偶目标为 <span class="arithmatex">\(4\cdot\frac{1}{3}+5\cdot\frac{1}{3}=3=c^Tx_*\)</span>。由弱对偶（定理 2.5(1)）确证全局最优；且 <span class="arithmatex">\(M&gt;\max\{0,\max_i(y_*)_i\}=1/3\)</span> 与定理 2.4(2) 完全吻合。</li>
+</ul>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.2 · 混合形式对偶转换、互补松弛与对偶单纯形换基</p>
+<p><strong>题目</strong></p>
+<ol>
+<li>
+<p>写出下列混合形式线性规划的对偶问题，并由 Lagrange 下界逐项推导每个不等号与变量符号：</p>
+<div class="arithmatex">\[\begin{aligned}
+\min\quad &amp; 2x_1 - 5x_2 + 3x_3 - 6x_4 \\
+\text{s.t.}\quad &amp; -8x_1 + 7x_2 + 3x_3 + 4x_4 = 13, \\
+&amp; 7x_1 + 6x_2 + 2x_3 + 3x_4 \ge 24, \\
+&amp; 3x_1 + 2x_2 + 4x_3 + 7x_4 \le 5, \\
+&amp; x_1 \le 0,\quad x_2 \in \mathbb{R},\quad x_3 \ge 0,\quad x_4 \ge 0.
+\end{aligned}\]</div>
+</li>
+<li>
+<p>用对偶单纯形法求解</p>
+<div class="arithmatex">\[\min 3x_1+2x_2 \qquad \text{s.t.}\quad x_1+x_2\ge 2,\quad x_1+3x_2\ge 3,\quad x_1,x_2\ge 0,\]</div>
+<p>再写出其对偶规划并用互补松弛条件核验最优性。</p>
+</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第 (1) 问严格按定义 2.4 中的 <span class="arithmatex">\(L(x,y)=c^Tx+y^T(b-Ax)\)</span> 出发：先定 <span class="arithmatex">\(y_i\)</span> 符号使 <span class="arithmatex">\(L(x,y)\le c^Tx\)</span> 对所有可行 <span class="arithmatex">\(x\)</span> 成立，再按 <span class="arithmatex">\(x_j\)</span> 的取值域定对偶约束方向使 <span class="arithmatex">\(\inf_x L(x,y)\)</span> 有限。第 (2) 问目标系数已全非负，减去剩余变量并整行乘 <span class="arithmatex">\(-1\)</span> 即得天然的对偶可行初始基 <span class="arithmatex">\((s_1,s_2)\)</span>，按定理 2.6 执行两次负主元枢轴换基直至右端全非负，最后从终表检验数读取对偶解并逐项验证互补松弛。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（混合形式对偶推导）。</strong>构造 Lagrange 函数：</p>
+<div class="arithmatex">\[\begin{aligned}
+L(x,y) &amp;= (2x_1-5x_2+3x_3-6x_4) + y_1\bigl(13-(-8x_1+7x_2+3x_3+4x_4)\bigr) \\
+&amp;\quad + y_2\bigl(24-(7x_1+6x_2+2x_3+3x_4)\bigr) + y_3\bigl(5-(3x_1+2x_2+4x_3+7x_4)\bigr).
+\end{aligned}\]</div>
+<p>保证对任意原可行 <span class="arithmatex">\(x\)</span> 均有 <span class="arithmatex">\(L(x,y)\le c^Tx\)</span>：</p>
+<ul>
+<li>第 1 行等式括号项恒为 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(y_1\in\mathbb{R}\)</span> 自由；</li>
+<li>第 2 行 <span class="arithmatex">\(\ge\)</span> 约束括号项 <span class="arithmatex">\(\le 0\)</span>，故需 <span class="arithmatex">\(y_2\ge 0\)</span>；</li>
+<li>第 3 行 <span class="arithmatex">\(\le\)</span> 约束括号项 <span class="arithmatex">\(\ge 0\)</span>，故需 <span class="arithmatex">\(y_3\le 0\)</span>。</li>
+</ul>
+<p>将 <span class="arithmatex">\(L(x,y)\)</span> 按变量 <span class="arithmatex">\(x_1,x_2,x_3,x_4\)</span> 整理系数：</p>
+<div class="arithmatex">\[\begin{aligned}
+L(x,y) &amp;= (13y_1+24y_2+5y_3) + (2+8y_1-7y_2-3y_3)x_1 + (-5-7y_1-6y_2-2y_3)x_2 \\
+&amp;\quad + (3-3y_1-2y_2-4y_3)x_3 + (-6-4y_1-3y_2-7y_3)x_4.
+\end{aligned}\]</div>
+<p>要求在指定变量域上 <span class="arithmatex">\(\inf_x L(x,y)&gt;-\infty\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(x_1\le 0\)</span>：需系数 <span class="arithmatex">\(2+8y_1-7y_2-3y_3\le 0\)</span>，即 <span class="arithmatex">\(-8y_1+7y_2+3y_3\ge 2\)</span>；</li>
+<li><span class="arithmatex">\(x_2\in\mathbb{R}\)</span>：需系数 <span class="arithmatex">\(-5-7y_1-6y_2-2y_3=0\)</span>，即 <span class="arithmatex">\(7y_1+6y_2+2y_3=-5\)</span>；</li>
+<li><span class="arithmatex">\(x_3\ge 0\)</span>：需系数 <span class="arithmatex">\(3-3y_1-2y_2-4y_3\ge 0\)</span>，即 <span class="arithmatex">\(3y_1+2y_2+4y_3\le 3\)</span>；</li>
+<li><span class="arithmatex">\(x_4\ge 0\)</span>：需系数 <span class="arithmatex">\(-6-4y_1-3y_2-7y_3\ge 0\)</span>，即 <span class="arithmatex">\(4y_1+3y_2+7y_3\le -6\)</span>。</li>
+</ul>
+<p><strong>第 2 步（对偶单纯形初表与第一次换基）。</strong>减去剩余变量 <span class="arithmatex">\(s_1,s_2\ge 0\)</span> 后将两行同乘 <span class="arithmatex">\(-1\)</span>，得</p>
+<div class="arithmatex">\[-x_1 - x_2 + s_1 = -2,\qquad -x_1 - 3x_2 + s_2 = -3,\qquad x_1,x_2,s_1,s_2\ge 0.\]</div>
+<p>初始基为 <span class="arithmatex">\((s_1,s_2)\)</span>，检验数全非负（<span class="arithmatex">\(r=(3,2,0,0)^T\ge 0\)</span>），满足对偶可行性。</p>
+<table>
+<thead>
+<tr>
+<th>基</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th><span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(s_2\)</span></th>
+<th>右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(s_1\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(-2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(s_2\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(-3\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(-3\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td><span class="arithmatex">\(3\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(f_0=0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>选最负右端行 <span class="arithmatex">\(s_2\)</span>（<span class="arithmatex">\(-3&lt;0\)</span>）出基。负系数列为 <span class="arithmatex">\(x_1,x_2\)</span>，比值检验为 <span class="arithmatex">\(\frac{3}{-(-1)}=3\)</span> 与 <span class="arithmatex">\(\frac{2}{-(-3)}=\frac{2}{3}\)</span>，最小为 <span class="arithmatex">\(\theta=\frac{2}{3}\)</span>，故 <span class="arithmatex">\(x_2\)</span> 入基，主元为 <span class="arithmatex">\(-3\)</span>。</p>
+<p>第 2 行除以 <span class="arithmatex">\(-3\)</span>，第 1 行加上新第 2 行；检验数按 <span class="arithmatex">\(r_j'=r_j+\frac{2}{3}T_{2j}^{\text{old}}\)</span> 更新（<span class="arithmatex">\(f_0'=0+\frac{2}{3}\cdot 3=2\)</span>）：</p>
+<ul>
+<li>新第 2 行（<span class="arithmatex">\(x_2\)</span>）：<span class="arithmatex">\((1/3,\ 1,\ 0,\ -1/3\mid 1)\)</span>；</li>
+<li>新第 1 行（<span class="arithmatex">\(s_1\)</span>）：<span class="arithmatex">\((-2/3,\ 0,\ 1,\ -1/3\mid -1)\)</span>；</li>
+<li><span class="arithmatex">\(r_{x_1}'=3+\frac{2}{3}(-1)=\frac{7}{3}\)</span>，　<span class="arithmatex">\(r_{s_2}'=0+\frac{2}{3}(1)=\frac{2}{3}\)</span>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>基</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th><span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(s_2\)</span></th>
+<th>右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(s_1\)</span></td>
+<td><span class="arithmatex">\(-2/3\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(-1/3\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_2\)</span></td>
+<td><span class="arithmatex">\(1/3\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(-1/3\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td><span class="arithmatex">\(7/3\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(2/3\)</span></td>
+<td><span class="arithmatex">\(f_0=2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>第 3 步（第二次换基至终表）。</strong>仍有唯一负右端行 <span class="arithmatex">\(s_1\)</span>（<span class="arithmatex">\(-1&lt;0\)</span>），出基。负系数列为 <span class="arithmatex">\(x_1,s_2\)</span>，比值检验为 <span class="arithmatex">\(\frac{7/3}{2/3}=\frac{7}{2}\)</span> 与 <span class="arithmatex">\(\frac{2/3}{1/3}=2\)</span>，最小为 <span class="arithmatex">\(\theta=2\)</span>，故 <span class="arithmatex">\(s_2\)</span> 入基，主元为 <span class="arithmatex">\(-1/3\)</span>。</p>
+<p>第 1 行乘 <span class="arithmatex">\(-3\)</span>，第 2 行加上新第 1 行的 <span class="arithmatex">\(1/3\)</span>；检验数按 <span class="arithmatex">\(r_j'=r_j+2T_{1j}^{\text{old}}\)</span> 更新（<span class="arithmatex">\(f_0'=2+2\cdot 1=4\)</span>）：</p>
+<ul>
+<li>新第 1 行（<span class="arithmatex">\(s_2\)</span>）：<span class="arithmatex">\((2,\ 0,\ -3,\ 1\mid 3)\)</span>；</li>
+<li>新第 2 行（<span class="arithmatex">\(x_2\)</span>）：<span class="arithmatex">\((1,\ 1,\ -1,\ 0\mid 2)\)</span>；</li>
+<li><span class="arithmatex">\(r_{x_1}'=\frac{7}{3}+2\left(-\frac{2}{3}\right)=1\)</span>，　<span class="arithmatex">\(r_{s_1}'=0+2(1)=2\)</span>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>基</th>
+<th><span class="arithmatex">\(x_1\)</span></th>
+<th><span class="arithmatex">\(x_2\)</span></th>
+<th><span class="arithmatex">\(s_1\)</span></th>
+<th><span class="arithmatex">\(s_2\)</span></th>
+<th>右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(s_2\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(-3\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(3\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_2\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(-1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td><span class="arithmatex">\(f_0=4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>右端与检验数同时非负，迭代终止。</p>
+<p><strong>结果</strong></p>
+<ol>
+<li>
+<p>混合形式规划的对偶问题为</p>
+<div class="arithmatex">\[\begin{aligned}
+\max\quad &amp; 13y_1 + 24y_2 + 5y_3 \\
+\text{s.t.}\quad &amp; -8y_1 + 7y_2 + 3y_3 \ge 2, \\
+&amp; 7y_1 + 6y_2 + 2y_3 = -5, \\
+&amp; 3y_1 + 2y_2 + 4y_3 \le 3, \\
+&amp; 4y_1 + 3y_2 + 7y_3 \le -6, \\
+&amp; y_1 \in \mathbb{R},\quad y_2 \ge 0,\quad y_3 \le 0.
+\end{aligned}\]</div>
+</li>
+<li>
+<p>第二问原问题唯一最优解为 <span class="arithmatex">\((x_1^*,x_2^*)=(0,2)\)</span>（剩余变量 <span class="arithmatex">\(s_1^*=0,\ s_2^*=3\)</span>），最优值为 <span class="arithmatex">\(4\)</span>。</p>
+</li>
+</ol>
+<p><strong>验证</strong></p>
+<ul>
+<li><strong>第 (1) 问符号核查</strong>：任意对偶可行 <span class="arithmatex">\(y\)</span> 代入 <span class="arithmatex">\(L(x,y)\)</span> 后，各变量线性项在对应域上均为非负，故 <span class="arithmatex">\(\inf_x L(x,y)=13y_1+24y_2+5y_3\)</span>，与原目标 <span class="arithmatex">\(c^Tx\)</span> 之间满足弱对偶 <span class="arithmatex">\(13y_1+24y_2+5y_3\le c^Tx\)</span>。</li>
+<li>
+<ul>
+<li>原约束：<span class="arithmatex">\(x_1^*+x_2^*=0+2=2\ge 2\)</span>，<span class="arithmatex">\(x_1^*+3x_2^*=0+6=6\ge 3\)</span>，<span class="arithmatex">\(x_1^*,x_2^*\ge 0\)</span>，目标 <span class="arithmatex">\(3(0)+2(2)=4\)</span>。</li>
+<li>对偶规划：<span class="arithmatex">\(\max 2y_1+3y_2\ \text{s.t.}\ y_1+y_2\le 3,\ y_1+3y_2\le 2,\ y_1,y_2\ge 0\)</span>。由标准形终表基矩阵 <span class="arithmatex">\(B=\begin{pmatrix}0&amp;1\\-1&amp;3\end{pmatrix}\)</span>、<span class="arithmatex">\(c_B=(0,2)^T\)</span> 得 <span class="arithmatex">\(y_*=B^{-T}c_B=\begin{pmatrix}3&amp;1\\-1&amp;0\end{pmatrix}\begin{pmatrix}0\\2\end{pmatrix}=\begin{pmatrix}2\\0\end{pmatrix}\)</span>（亦恰好等于终表剩余变量检验数 <span class="arithmatex">\((r_{s_1},r_{s_2})=(2,0)\)</span>）。</li>
+<li>对偶可行与目标：<span class="arithmatex">\(y_*=(2,0)^T\ge 0\)</span>，<span class="arithmatex">\(2+0=2\le 3\)</span>，<span class="arithmatex">\(2+0=2\le 2\)</span>，对偶目标 <span class="arithmatex">\(2(2)+3(0)=4=c^Tx_*\)</span>。</li>
+<li>逐项互补松弛：<ul>
+<li>原变量 <span class="arithmatex">\(x_1^*=0\)</span> 配对偶松弛 <span class="arithmatex">\(3-(y_1^*+y_2^*)=1&gt;0\)</span>，乘积为 <span class="arithmatex">\(0\)</span>；</li>
+<li>原变量 <span class="arithmatex">\(x_2^*=2&gt;0\)</span> 配对偶松弛 <span class="arithmatex">\(2-(y_1^*+3y_2^*)=0\)</span>，乘积为 <span class="arithmatex">\(0\)</span>；</li>
+<li>原剩余 <span class="arithmatex">\(s_1^*=0\)</span> 配对偶变量 <span class="arithmatex">\(y_1^*=2&gt;0\)</span>，乘积为 <span class="arithmatex">\(0\)</span>；</li>
+<li>原剩余 <span class="arithmatex">\(s_2^*=3&gt;0\)</span> 配对偶变量 <span class="arithmatex">\(y_2^*=0\)</span>，乘积为 <span class="arithmatex">\(0\)</span>。</li>
+</ul>
+</li>
+</ul>
+<p><strong>第 (2) 问原约束与对偶、互补松弛核验</strong>：</p>
+<p>四组乘积全为 <span class="arithmatex">\(0\)</span>，且原、对偶均可行，由定理 2.5(3) 确证 <span class="arithmatex">\((x_1^*,x_2^*)=(0,2)\)</span> 与 <span class="arithmatex">\((y_1^*,y_2^*)=(2,0)\)</span> 同时最优。</p>
+</li>
+</ul>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见卡点</h3>
+<details class="note">
+<summary>卡点一：退化点最优不蕴含当前基的检验数非负</summary>
+<p>定理 2.3(1) 的反向命题（“最优 <span class="arithmatex">\(\Rightarrow r_N\ge 0\)</span>”）必须附加<strong>非退化</strong>条件 <span class="arithmatex">\(B^{-1}b&gt;0\)</span>。在退化基处，完全可能出现“点本身已经全局最优，但当前基仍有负检验数”。</p>
+<p><strong>反例</strong>：<span class="arithmatex">\(\min (-x_2)\ \text{s.t.}\ x_1+x_2=0,\ x_1,x_2\ge 0\)</span>。可行域仅含单点 <span class="arithmatex">\((0,0)\)</span>，故 <span class="arithmatex">\((0,0)\)</span> 必全局最优。</p>
+<ul>
+<li>若取 <span class="arithmatex">\(x_1\)</span> 为基：<span class="arithmatex">\(B=[1],\ c_B=0,\ a_2=1,\ c_2=-1\)</span>，则 <span class="arithmatex">\(r_2=-1&lt;0\)</span>，换基列 <span class="arithmatex">\(q=B^{-1}a_2=1\)</span>，最小比值 <span class="arithmatex">\(t_*=0/1=0\)</span>。由于 <span class="arithmatex">\(x_1\)</span> 已为 <span class="arithmatex">\(0\)</span>，增加 <span class="arithmatex">\(x_2\)</span> 毫无正可行步长可走，负检验数只是“代数改善倾向”。</li>
+<li>若执行零步长换基改取 <span class="arithmatex">\(x_2\)</span> 为基：则 <span class="arithmatex">\(r_1=0-(-1)\cdot 1=1&gt;0\)</span>，这才同时实现原可行与对偶可行。</li>
+</ul>
+<p>因此要严格区分<strong>“某一点最优”</strong>与<strong>“某组基满足 <span class="arithmatex">\(B^{-1}b\ge 0,\ r_N\ge 0\)</span>”</strong>，这也是强对偶证明改走第一章定理 1.3（Farkas 引理）而不依赖“最优顶点必有非负检验数”的原因。</p>
+</details>
+<details class="note">
+<summary>卡点二：仅凭基的数量有限，不能证明退化单纯形有限终止</summary>
+<p>单纯形法的不同基至多 <span class="arithmatex">\(\binom{n}{m}\)</span> 个，但“状态空间有限”本身推不出算法必然停机——只有在<strong>绝不重复访问同一状态</strong>时才能用有限性收尾。</p>
+<ul>
+<li><strong>非退化情形</strong>：每次入基满足 <span class="arithmatex">\(r_k&lt;0\)</span> 且 <span class="arithmatex">\(t_*&gt;0\)</span>，目标值严格下降 <span class="arithmatex">\(c^T\widehat x&lt;c^T\bar x\)</span>，同一个基不可能被访问两次，因此有限步必终止。</li>
+<li><strong>退化情形</strong>：<span class="arithmatex">\(t_*=0\)</span> 时目标值保持不变，可能在同一退化顶点的不同基之间来回切换形成死循环。此时必须附加防循环规则（如 Bland 最小下标规则）才能保证有限步终止。</li>
+</ul>
+<p>对偶单纯形法也有相同边界：若出现 <span class="arithmatex">\(r_k=0\)</span> 的退化对偶步，不能仅以基有限断定无条件终止。</p>
+</details>
+<details class="note">
+<summary>卡点三：第一阶段人工变量为 <span class="arithmatex">\(0\)</span> 仍在基中时，不能直接删列或判不可行</summary>
+<p>只要第一阶段最优值为 <span class="arithmatex">\(0\)</span>，由 <span class="arithmatex">\(a\ge 0\)</span> 与 <span class="arithmatex">\(\mathbf{1}^Ta=0\)</span> 就已经推出全部人工变量值为 <span class="arithmatex">\(0\)</span>，<strong>原问题一定可行</strong>；某个零值人工变量留在基中只是退化现象。直接删掉基列会破坏方阵基的完整性，正确处理分两种情况：</p>
+<ul>
+<li>该行存在某个非零的<strong>非人工非基系数</strong> <span class="arithmatex">\(t_{rk}\ne 0\)</span>（注意：<strong>允许 <span class="arithmatex">\(t_{rk}&lt;0\)</span></strong>，因为右端为 <span class="arithmatex">\(0\)</span>，除以负数不会影响其他行的非负右端）：执行零步长枢轴把该人工变量换出基，然后删去人工列；</li>
+<li>该行所有非人工非基系数均为 <span class="arithmatex">\(0\)</span>：删去所有人工列后该行化为冗余等式 <span class="arithmatex">\(0=0\)</span>，应连同该人工变量一起整行删除。</li>
+</ul>
+<p>进入第二阶段后，必须重新代入原目标系数 <span class="arithmatex">\(c\)</span> 并消去基变量项以重算检验数，绝不能沿用第一阶段的检验数。</p>
+</details>
+<details class="note">
+<summary>卡点四：判断唯一最优时，不能只看非基检验数是否出现 <span class="arithmatex">\(0\)</span></summary>
+<p>固定可行基 <span class="arithmatex">\(B\)</span> 且 <span class="arithmatex">\(r_N\ge 0\)</span> 时，<span class="arithmatex">\(r_N&gt;0\)</span> 是唯一最优的<strong>充分</strong>条件，但<strong>不是必要</strong>条件；出现某个非基检验数为 <span class="arithmatex">\(0\)</span> 也不自动意味着存在第二个最优点。</p>
+<p><strong>反例</strong>：<span class="arithmatex">\(\min 0\ \text{s.t.}\ x_1+x_2=0,\ x_1,x_2\ge 0\)</span>。可行域仅含原点 <span class="arithmatex">\((0,0)\)</span>，故 <span class="arithmatex">\((0,0)\)</span> 唯一最优；以 <span class="arithmatex">\(x_1\)</span> 为基时有 <span class="arithmatex">\(r_2=0\)</span>，但不存在非零可行变化 <span class="arithmatex">\(z_N&gt;0\)</span> 使 <span class="arithmatex">\(B^{-1}b-B^{-1}Nz_N\ge 0\)</span>。</p>
+<p>按定理 2.5(4)，只有当存在非零 <span class="arithmatex">\(z_N\ge 0\)</span> 同时保持 <span class="arithmatex">\(B^{-1}b-B^{-1}Nz_N\ge 0\)</span> 且满足 <span class="arithmatex">\(r_N^Tz_N=0\)</span> 时，才真正存在另一个最优解（在非退化基 <span class="arithmatex">\(B^{-1}b&gt;0\)</span> 条件下，单个 <span class="arithmatex">\(r_k=0\)</span> 才确实允许沿小正步产生第二最优点）。</p>
+</details>
+<details class="note">
+<summary>卡点五：混合形式对偶中不等号与变量符号容易写反</summary>
+<p>切忌机械套用“大于号配正还是配负”的残缺记忆口诀，尤其不要把最小化约定和最大化约定混搭。最稳妥的方法是每次都从 Lagrange 函数下界出发：</p>
+<div class="arithmatex">\[L(x,y) = c^Tx + y^T(b-Ax).\]</div>
+<ol>
+<li><strong>先看原约束方向定 <span class="arithmatex">\(y_i\)</span> 符号</strong>（目标为 <span class="arithmatex">\(\min\)</span>，故需 <span class="arithmatex">\(L(x,y)\le c^Tx\)</span>）：<span class="arithmatex">\(a_i^Tx\ge b_i\)</span> 时 <span class="arithmatex">\(b_i-a_i^Tx\le 0\)</span>，必取 <span class="arithmatex">\(y_i\ge 0\)</span>；<span class="arithmatex">\(a_i^Tx\le b_i\)</span> 时 <span class="arithmatex">\(b_i-a_i^Tx\ge 0\)</span>，必取 <span class="arithmatex">\(y_i\le 0\)</span>；等式时 <span class="arithmatex">\(b_i-a_i^Tx=0\)</span>，<span class="arithmatex">\(y_i\)</span> 自由。</li>
+<li><strong>再看原变量符号定对偶约束方向</strong>（需 <span class="arithmatex">\(\inf_x L(x,y)&gt;-\infty\)</span>）：整理出 <span class="arithmatex">\(x_j\)</span> 的系数为 <span class="arithmatex">\(c_j-A_{\cdot j}^Ty\)</span>。<span class="arithmatex">\(x_j\ge 0\)</span> 需该系数 <span class="arithmatex">\(\ge 0\)</span>（即 <span class="arithmatex">\(A_{\cdot j}^Ty\le c_j\)</span>）；<span class="arithmatex">\(x_j\le 0\)</span> 需该系数 <span class="arithmatex">\(\le 0\)</span>（即 <span class="arithmatex">\(A_{\cdot j}^Ty\ge c_j\)</span>）；<span class="arithmatex">\(x_j\)</span> 自由需该系数 <span class="arithmatex">\(=0\)</span>（即 <span class="arithmatex">\(A_{\cdot j}^Ty=c_j\)</span>）。</li>
+<li>若原问题是 <span class="arithmatex">\(\max\)</span>，先按定义 2.1 化为 <span class="arithmatex">\(-\min(-c)^Tx\)</span> 再套用上述两步，最后别忘了将对偶目标还原。</li>
+</ol>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第二章核心结论速查</p>
+<ul>
+<li><strong>几何—代数桥</strong>：在行满秩标准形 <span class="arithmatex">\(F=\{x\colon Ax=b,\ x\ge 0\}\)</span> 中，顶点 <span class="arithmatex">\(\iff\)</span> 基本可行解（定理 2.1）；正支撑列线性无关且不足 <span class="arithmatex">\(m\)</span> 列时可补基（补入坐标为 <span class="arithmatex">\(0\)</span>）。</li>
+<li><strong>结构与存在性</strong>：非空标准形多面体必有顶点，任意可行点均可分解为顶点凸组合加衰退方向 <span class="arithmatex">\(Ar=0,\ r\ge 0\)</span>；若目标有下界，必在某顶点达到有限最优值，不依赖强对偶（定理 2.2）。</li>
+<li><strong>单纯形核心</strong>：一切判据源自目标恒等式 <span class="arithmatex">\(c^Tx=c^T\bar x+r_N^Tx_N\)</span>（<span class="arithmatex">\(r_N=c_N-N^TB^{-T}c_B\)</span>）；<span class="arithmatex">\(r_N\ge 0\)</span> 判最优，<span class="arithmatex">\(r_k&lt;0\)</span> 且 <span class="arithmatex">\(q\le 0\)</span> 造无界射线，<span class="arithmatex">\(q\)</span> 有正元时按最小比值换基且 <span class="arithmatex">\(\det E=q_r\ne 0\)</span> 保新基可逆；退化时须用 Bland 规则防循环（定理 2.3）。</li>
+<li><strong>初始化</strong>：两阶段法第一阶段最优值为 <span class="arithmatex">\(0\iff\)</span> 原问题可行，零值人工变量在基须换出或删冗余行；有限大 <span class="arithmatex">\(M\)</span> 在原有限可行情形下可取 <span class="arithmatex">\(M&gt;\max\{0,\max_i(y_*)_i\}\)</span>（定理 2.4）。</li>
+<li><strong>对偶与证书</strong>：弱对偶 <span class="arithmatex">\(b^Ty\le c^Tx\)</span> 一行即得；强对偶由最优点零坐标排除下降方向并应用第一章定理 1.3（Farkas 引理）直接得到，不要求非退化；互补松弛 <span class="arithmatex">\(s_jx_j=0\)</span> 与原对偶可行性共同构成充要最优证书（定理 2.5）。</li>
+<li><strong>对偶单纯形</strong>：在 <span class="arithmatex">\(r_N\ge 0\)</span> 前提下，负右端行全非负即证原不可行；否则按最小负列比值 <span class="arithmatex">\(\theta=\min_{T_{rj}&lt;0}\frac{r_j}{-T_{rj}}\)</span> 选入基列并做负主元枢轴，保证新检验数 <span class="arithmatex">\(r_j'=r_j+\theta T_{rj}\ge 0\)</span> 且目标值单调不减（定理 2.6）。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-opt-ch1-convex-analysis.html"><span class="pager-label">← 上一章</span><span class="pager-title">第一章 凸分析与最优化预备</span></a><a class="pager-item next" href="2027-01-02-opt-ch3-integer-programming.html"><span class="pager-label">下一章 →</span><span class="pager-title">第三章 整数线性规划</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-21">4.1 顶点与基本可行解等价性的证明（定理 2.1）</a></li>
+<li><a href="#42-22">4.2 标准形多面体分解与有限最优值达到的证明（定理 2.2）</a></li>
+<li><a href="#43-23">4.3 单纯形判据与合法换基的证明（定理 2.3）</a></li>
+<li><a href="#44-m-24">4.4 两阶段法与大 \(M\) 法的证明（定理 2.4）</a></li>
+<li><a href="#45-25">4.5 弱对偶、强对偶、互补松弛与唯一性的证明（定理 2.5）</a></li>
+<li><a href="#46-26">4.6 对偶单纯形保持规则与原不可行判据的证明（定理 2.6）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

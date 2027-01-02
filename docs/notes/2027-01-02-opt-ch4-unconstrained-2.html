@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 无约束最优化：共轭梯度与拟牛顿法（二） · 与风同频</title>
+<meta name="description" content="推导共轭方向与线性共轭梯度法的有限步终止性质、非线性 FR 方法在强 Wolfe 条件下的全局收敛，以及拟牛顿割线方程、DFP/BFGS 构造、正定性保持与二次遗传性质。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/youhualilun.html">最优化方法</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-opt-ch1-convex-analysis.html">第一章 凸分析与最优化预备</a></li><li><a href="2027-01-02-opt-ch2-linear-programming.html">第二章 线性规划与对偶理论</a></li><li><a href="2027-01-02-opt-ch3-integer-programming.html">第三章 整数线性规划</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-1.html">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</a></li><li class="current"><a href="2027-01-02-opt-ch4-unconstrained-2.html" aria-current="page">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</a></li><li><a href="2027-01-02-opt-ch5-constrained-optimization.html">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</a></li><li class="rail-full"><a href="2027-01-02-opt-full-book.html">最优化方法 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/youhualilun.html">最优化方法</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">最优化方法</span>
+      <h1 class="note-title">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 12621 字</span>
+        <span class="dot">·</span>
+        <span>预计 36 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=共轭方向">共轭方向</a><a class="tag tag-click" href="../search.html?tag=共轭梯度法">共轭梯度法</a><a class="tag tag-click" href="../search.html?tag=FR方法">FR方法</a><a class="tag tag-click" href="../search.html?tag=强Wolfe">强Wolfe</a><a class="tag tag-click" href="../search.html?tag=拟牛顿法">拟牛顿法</a><a class="tag tag-click" href="../search.html?tag=DFP">DFP</a><a class="tag tag-click" href="../search.html?tag=BFGS">BFGS</a><a class="tag tag-click" href="../search.html?tag=二次遗传">二次遗传</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-opt-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>在最优化方法的第四章前半部分，我们已经建立了无约束迭代的基本骨架：下降方向、线搜索接受准则（见第四章定义 4.2）、梯度 Lipschitz 下降引理（见第四章定理 4.2）、最速下降法在紧水平集与谱条件下的收敛性质（见第四章定理 4.4），以及普通 Newton 法的局部二次收敛。然而，最速下降法在病态问题上因相邻方向正交而出现锯齿，收敛速度受制于条件数；普通 Newton 法虽在最优解附近二次收敛，却需要每步计算并求解 Hessian 方程，且当 <span class="arithmatex">\(G_k\)</span> 不正定时方向甚至可能上升。</p>
+<p>本篇研究介于“仅用一阶梯度”与“显式使用二阶 Hessian”之间的两类核心方法：</p>
+<ol>
+<li><strong>共轭方向与共轭梯度法（conjugate direction / conjugate gradient, CG）</strong>：在正定二次模型 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span> 上，通过构造彼此 <span class="arithmatex">\(G\)</span>-共轭的搜索方向，使每次精确线搜索都不破坏此前已实现的正交性，从而在至多 <span class="arithmatex">\(n\)</span> 步内精确终止，且无需存储或分解 <span class="arithmatex">\(n\times n\)</span> 矩阵；将其公式推广至一般非二次目标，便得到 Fletcher–Reeves（FR）非线性共轭梯度法，但此时不再保持有限步性质，需要强 Wolfe 线搜索与参数限制来保障全局收敛。</li>
+<li><strong>拟牛顿法（quasi-Newton methods）</strong>：不直接计算 <span class="arithmatex">\(G_k\)</span> 或 <span class="arithmatex">\(G_k^{-1}\)</span>，而是利用相邻迭代产生的位移与梯度差 <span class="arithmatex">\((s_k,y_k)\)</span> 满足<strong>割线方程</strong>，通过低秩对称修正逐步累积曲率信息，分别得到近似逆 Hessian 的 DFP 方法与近似 Hessian（及逆形式）的 BFGS 方法。其核心分析包括正定性保持（保证搜索方向始终下降）、正定二次模型下的二次遗传与有限步恢复，以及一般非二次问题所需的曲率假设与收敛边界。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>方法类别</th>
+<th>方向构造</th>
+<th>所需信息与存储</th>
+<th>二次模型精确搜索表现</th>
+<th>一般非线性全局收敛关键条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最速下降法</td>
+<td><span class="arithmatex">\(d_k=-g_k\)</span></td>
+<td>一阶梯度；向量级 <span class="arithmatex">\(O(n)\)</span></td>
+<td>相邻梯度正交，病态时锯齿慢收敛</td>
+<td>下降引理与紧水平集（第四章定理 4.2、定理 4.4）</td>
+</tr>
+<tr>
+<td>普通 Newton 法</td>
+<td>解 <span class="arithmatex">\(G_kd_k=-g_k\)</span></td>
+<td>梯度与精确 Hessian；矩阵级 <span class="arithmatex">\(O(n^2)\)</span></td>
+<td>正定二次型全步 1 步终止</td>
+<td>需 <span class="arithmatex">\(G_k\succ 0\)</span> 及合适阻尼线搜索，否则远处可能上升</td>
+</tr>
+<tr>
+<td>共轭方向法</td>
+<td>给定非零 <span class="arithmatex">\(G\)</span>-共轭系 <span class="arithmatex">\(\{d_k\}\)</span></td>
+<td>需已知 <span class="arithmatex">\(G\)</span>-共轭方向系</td>
+<td>至多 <span class="arithmatex">\(n\)</span> 步精确终止</td>
+<td>依赖固定正定二次型，不直接用于一般非线性</td>
+</tr>
+<tr>
+<td>线性 CG / 非线性 FR</td>
+<td><span class="arithmatex">\(d_{k+1}=-g_{k+1}+\beta_kd_k\)</span>，<span class="arithmatex">\(\beta_k=\frac{\lVert g_{k+1}\rVert^2}{\lVert g_k\rVert^2}\)</span></td>
+<td>仅一阶梯度；向量级 <span class="arithmatex">\(O(n)\)</span></td>
+<td>至多 <span class="arithmatex">\(n\)</span> 步终止，梯度两两正交</td>
+<td>强 Wolfe 且 <span class="arithmatex">\(0&lt;c_1&lt;c_2&lt;1/2\)</span>，得 <span class="arithmatex">\(\liminf_{k\to\infty}\lVert g_k\rVert=0\)</span></td>
+</tr>
+<tr>
+<td>拟 Newton（DFP / BFGS）</td>
+<td><span class="arithmatex">\(d_k=-H_kg_k\)</span> 或解 <span class="arithmatex">\(B_kd_k=-g_k\)</span></td>
+<td>梯度及对称矩阵近似；<span class="arithmatex">\(O(n^2)\)</span></td>
+<td>精确搜索下旧割线遗传，至多 <span class="arithmatex">\(n\)</span> 步终止并恢复 <span class="arithmatex">\(G^{-1}\)</span> 或 <span class="arithmatex">\(G\)</span></td>
+<td>需 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span> 保正定；全局收敛另需强凸与上下曲率界</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<p>本篇沿用全册及第四章前半部分的记号：列向量 <span class="arithmatex">\(x_k\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(g_k=\nabla f(x_k)\)</span>，<span class="arithmatex">\(G_k=\nabla^2 f(x_k)\)</span>，迭代格式 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_k d_k\)</span>，位移与梯度差分别为 <span class="arithmatex">\(s_k=x_{k+1}-x_k\)</span>、<span class="arithmatex">\(y_k=g_{k+1}-g_k\)</span>；二次模型统一记为</p>
+<div class="arithmatex">\[
+f(x)=\frac{1}{2}x^TGx+b^Tx+c, \qquad G=G^T\succ 0,
+\]</div>
+<p>此时 <span class="arithmatex">\(g(x)=Gx+b\)</span>，唯一全局极小点为 <span class="arithmatex">\(x_*=-G^{-1}b\)</span>，且沿任意迭代步有 <span class="arithmatex">\(y_k=Gs_k\)</span>。对于任意对称正定矩阵 <span class="arithmatex">\(A\in\mathbb{S}_{++}^n\)</span>，定义 <span class="arithmatex">\(A\)</span>-内积 <span class="arithmatex">\(\langle u,v\rangle_A=u^TAv\)</span> 及范数 <span class="arithmatex">\(\lVert u\rVert_A=\sqrt{u^TAu}\)</span>。精确线搜索、Armijo 条件、Wolfe 条件及强 Wolfe 条件沿用第四章定义 4.2，这里不再重复定义。编号接续第四章前半部分，从定义 4.4 开始。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.4 · <span class="arithmatex">\(G\)</span>-共轭方向系与共轭方向法</p>
+<p>设 <span class="arithmatex">\(G\in\mathbb{R}^{n\times n}\)</span> 为对称正定矩阵。称一族非零向量 <span class="arithmatex">\(d_0,d_1,\dots,d_{r-1}\in\mathbb{R}^n\)</span>（<span class="arithmatex">\(r\ge 1\)</span>）是 <strong><span class="arithmatex">\(G\)</span>-共轭的</strong>（<span class="arithmatex">\(G\)</span>-conjugate，又称关于 <span class="arithmatex">\(G\)</span> 正交），如果对任意 <span class="arithmatex">\(i\ne j\)</span> 都有</p>
+<div class="arithmatex">\[
+d_i^TGd_j=0.
+\]</div>
+<p>对于正定二次目标 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>，给定初始点 <span class="arithmatex">\(x_0\in\mathbb{R}^n\)</span> 与一组非零 <span class="arithmatex">\(G\)</span>-共轭方向 <span class="arithmatex">\(d_0,\dots,d_{n-1}\)</span>，<strong>共轭方向法</strong>（conjugate direction method）按如下格式迭代：对 <span class="arithmatex">\(k=0,1,\dots,n-1\)</span>，</p>
+<div class="arithmatex">\[
+x_{k+1}=x_k+\alpha_kd_k, \qquad \alpha_k=\arg\min_{\alpha\in\mathbb{R}} f(x_k+\alpha d_k)=-\frac{g_k^Td_k}{d_k^TGd_k}.
+\]</div>
+<p>注记：预设的 <span class="arithmatex">\(G\)</span>-共轭方向 <span class="arithmatex">\(d_k\)</span> 未必满足 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span>，故精确线搜索必须在整条直线 <span class="arithmatex">\(\alpha\in\mathbb{R}\)</span> 上进行（也可在 <span class="arithmatex">\(g_k^Td_k&gt;0\)</span> 时先将 <span class="arithmatex">\(d_k\)</span> 反向，使 <span class="arithmatex">\(\alpha_k&gt;0\)</span>）。若某步已出现 <span class="arithmatex">\(g_k=0\)</span>，则算法立即终止。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.5 · 共轭梯度法与非线性 FR 方法</p>
+<p>设 <span class="arithmatex">\(f\colon\mathbb{R}^n\to\mathbb{R}\)</span> 连续可微，给定初始点 <span class="arithmatex">\(x_0\in\mathbb{R}^n\)</span>。若 <span class="arithmatex">\(g_0=0\)</span>，则终止；否则取 <span class="arithmatex">\(d_0=-g_0\)</span>。<strong>Fletcher–Reeves（FR）共轭梯度法</strong>按如下递推生成迭代序列：</p>
+<ol>
+<li>选择步长 <span class="arithmatex">\(\alpha_k&gt;0\)</span>，令 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_kd_k\)</span>，<span class="arithmatex">\(g_{k+1}=\nabla f(x_{k+1})\)</span>；若 <span class="arithmatex">\(g_{k+1}=0\)</span>，则终止。</li>
+<li>
+<p>计算共轭参数与新搜索方向：</p>
+<div class="arithmatex">\[
+\beta_k^{\mathrm{FR}}=\frac{\lVert g_{k+1}\rVert^2}{\lVert g_k\rVert^2}, \qquad d_{k+1}=-g_{k+1}+\beta_k^{\mathrm{FR}}d_k.
+\]</div>
+</li>
+</ol>
+<p>当目标函数为正定二次函数 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span> 且步长取精确线搜索 <span class="arithmatex">\(\alpha_k=-\frac{g_k^Td_k}{d_k^TGd_k}\)</span> 时，上述算法称为<strong>线性共轭梯度法</strong>（linear conjugate gradient method）。对一般非二次目标函数，步长通常取满足强 Wolfe 条件（第四章定义 4.2）的正实数；若每隔有限固定步 <span class="arithmatex">\(p\ge 1\)</span> 将方向强制重置为 <span class="arithmatex">\(d_{rp}=-g_{rp}\)</span>（<span class="arithmatex">\(r=0,1,\dots\)</span>），则称为<strong>周期重开始 FR 方法</strong>。下文在 FR 语境中简记 <span class="arithmatex">\(\beta_k=\beta_k^{\mathrm{FR}}\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.6 · 拟牛顿割线方程、DFP 与 BFGS 修正</p>
+<p>设 <span class="arithmatex">\(f\colon\mathbb{R}^n\to\mathbb{R}\)</span> 连续可微，在第 <span class="arithmatex">\(k\)</span> 步迭代 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_kd_k\)</span> 后记 <span class="arithmatex">\(s_k=x_{k+1}-x_k\)</span>，<span class="arithmatex">\(y_k=g_{k+1}-g_k\)</span>。</p>
+<ol>
+<li>
+<p><strong>割线方程</strong>（secant equation，又称拟 Newton 方程）：若用对称矩阵 <span class="arithmatex">\(H_{k+1}\)</span> 近似逆 Hessian <span class="arithmatex">\(G_{k+1}^{-1}\)</span>，则要求其满足</p>
+<div class="arithmatex">\[
+H_{k+1}y_k=s_k;
+\]</div>
+<p>若用对称矩阵 <span class="arithmatex">\(B_{k+1}\)</span> 近似 Hessian <span class="arithmatex">\(G_{k+1}\)</span>，则要求其满足</p>
+<div class="arithmatex">\[
+B_{k+1}s_k=y_k.
+\]</div>
+<p>当 <span class="arithmatex">\(H_{k+1}\)</span> 与 <span class="arithmatex">\(B_{k+1}\)</span> 互为逆矩阵时，两个方程等价；但在构造更新公式时，两者的矩阵角色与向量位置不可混用。</p>
+</li>
+<li>
+<p><strong>DFP 修正</strong>（Davidon–Fletcher–Powell）：在 <span class="arithmatex">\(s_k^Ty_k\ne 0\)</span> 且 <span class="arithmatex">\(y_k^TH_ky_k\ne 0\)</span> 时，逆 Hessian 近似更新为</p>
+<div class="arithmatex">\[
+H_{k+1}^{\mathrm{DFP}}=H_k+\frac{s_ks_k^T}{s_k^Ty_k}-\frac{H_ky_ky_k^TH_k}{y_k^TH_ky_k}.
+\]</div>
+</li>
+<li>
+<p><strong>BFGS 修正</strong>（Broyden–Fletcher–Goldfarb–Shanno）：在 <span class="arithmatex">\(s_k^Ty_k\ne 0\)</span> 且 <span class="arithmatex">\(s_k^TB_ks_k\ne 0\)</span> 时，Hessian 近似及其对应逆形式（记 <span class="arithmatex">\(\rho_k=\frac{1}{s_k^Ty_k}\)</span>，<span class="arithmatex">\(H_k=B_k^{-1}\)</span>）分别更新为</p>
+<div class="arithmatex">\[
+B_{k+1}^{\mathrm{BFGS}}=B_k-\frac{B_ks_ks_k^TB_k}{s_k^TB_ks_k}+\frac{y_ky_k^T}{s_k^Ty_k},
+\]</div>
+<div class="arithmatex">\[
+H_{k+1}^{\mathrm{BFGS}}=(I-\rho_ks_ky_k^T)H_k(I-\rho_ky_ks_k^T)+\rho_ks_ks_k^T.
+\]</div>
+</li>
+</ol>
+<p>上述公式中，拟 Newton 搜索方向分别取 <span class="arithmatex">\(d_k=-H_kg_k\)</span>（逆 Hessian 格式）或由线性方程组 <span class="arithmatex">\(B_kd_k=-g_k\)</span> 确定（Hessian 格式）。</p>
+</div>
+<h2 id="3">3. 主要结论</h2>
+<p>编号接续第四章前半部分，从定理 4.6 开始。每条定理的完整推导见第 4 节对应小节。</p>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.6 · <span class="arithmatex">\(G\)</span>-共轭方向的独立性与共轭方向法有限步终止</p>
+<p>设 <span class="arithmatex">\(G\in\mathbb{S}_{++}^n\)</span>，<span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>。</p>
+<ol>
+<li>任何一组非零 <span class="arithmatex">\(G\)</span>-共轭向量 <span class="arithmatex">\(d_0,d_1,\dots,d_{r-1}\in\mathbb{R}^n\)</span> 必然线性无关（因而必有 <span class="arithmatex">\(r\le n\)</span>）。</li>
+<li>
+<p>对任意初始点 <span class="arithmatex">\(x_0\in\mathbb{R}^n\)</span> 和任意一组非零 <span class="arithmatex">\(G\)</span>-共轭方向 <span class="arithmatex">\(d_0,\dots,d_{n-1}\)</span>，共轭方向法（定义 4.4）在每步均满足<strong>扩维子空间正交性</strong></p>
+<div class="arithmatex">\[
+g_{k+1}^Td_j=0, \qquad j=0,1,\dots,k,
+\]</div>
+<p>即 <span class="arithmatex">\(x_{k+1}\)</span> 是 <span class="arithmatex">\(f\)</span> 在仿射子空间 <span class="arithmatex">\(x_0+\operatorname{span}\{d_0,\dots,d_k\}\)</span> 上的唯一极小点。特别地，算法在精确算术下至多经 <span class="arithmatex">\(n\)</span> 步达到唯一全局极小点 <span class="arithmatex">\(x_*=-G^{-1}b\)</span>。</p>
+</li>
+</ol>
+<p>（证明见 §4.1。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.7 · 线性共轭梯度法的双归纳结构与有限步终止</p>
+<p>设 <span class="arithmatex">\(G\in\mathbb{S}_{++}^n\)</span>，<span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>，给定任意初始点 <span class="arithmatex">\(x_0\in\mathbb{R}^n\)</span>。对线性共轭梯度法（定义 4.5），在精确算术下，若前 <span class="arithmatex">\(k\)</span> 步未终止（即 <span class="arithmatex">\(g_0,g_1,\dots,g_k\)</span> 均非零），则有：</p>
+<ol>
+<li><strong>严格下降性与正步长</strong>：<span class="arithmatex">\(g_j^Td_j=-\lVert g_j\rVert^2&lt;0\)</span>，因而 <span class="arithmatex">\(d_j\ne 0\)</span>，精确线搜索步长 <span class="arithmatex">\(\alpha_j=\frac{\lVert g_j\rVert^2}{d_j^TGd_j}&gt;0\)</span>（<span class="arithmatex">\(0\le j\le k\)</span>）。</li>
+<li><strong>梯度对旧方向正交与梯度两两正交</strong>：<span class="arithmatex">\(g_{j}^Td_i=0\)</span> 且 <span class="arithmatex">\(g_j^Tg_i=0\)</span>（<span class="arithmatex">\(0\le i&lt;j\le k\)</span>）。</li>
+<li>
+<p><strong>方向两两 <span class="arithmatex">\(G\)</span>-共轭与 FR 系数公式</strong>：<span class="arithmatex">\(d_j^TGd_i=0\)</span>（<span class="arithmatex">\(0\le i&lt;j\le k\)</span>），且使 <span class="arithmatex">\(d_k^TGd_{k+1}=0\)</span> 的唯一系数恰好是</p>
+<div class="arithmatex">\[
+\beta_k=\frac{d_k^TGg_{k+1}}{d_k^TGd_k}=\frac{\lVert g_{k+1}\rVert^2}{\lVert g_k\rVert^2}.
+\]</div>
+</li>
+<li>
+<p><strong>有限步终止</strong>：算法至多经 <span class="arithmatex">\(n\)</span> 步必出现 <span class="arithmatex">\(g_m=0\)</span>（<span class="arithmatex">\(m\le n\)</span>），此时 <span class="arithmatex">\(x_m=x_*=-G^{-1}b\)</span>。</p>
+</li>
+</ol>
+<p>（证明见 §4.2。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.8 · 非线性 FR 方法在强 Wolfe 条件下的全局收敛</p>
+<p>设 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上下有界（存在 <span class="arithmatex">\(f_{\inf}\in\mathbb{R}\)</span> 使 <span class="arithmatex">\(f(x)\ge f_{\inf}\)</span>），梯度 <span class="arithmatex">\(g=\nabla f\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上全局 <span class="arithmatex">\(L\)</span>-Lipschitz（<span class="arithmatex">\(L&gt;0\)</span>；论证仅需在包含所有线段 <span class="arithmatex">\([x_k,x_{k+1}]\)</span> 的开凸域上成立）。运行 FR 共轭梯度法（定义 4.5），若步长 <span class="arithmatex">\(\alpha_k&gt;0\)</span> 均满足强 Wolfe 条件（第四章定义 4.2），且参数满足</p>
+<div class="arithmatex">\[
+0&lt;c_1&lt;c_2&lt;\frac{1}{2},
+\]</div>
+<p>则若算法不经有限步终止于驻点（即对所有 <span class="arithmatex">\(k\ge 0\)</span> 有 <span class="arithmatex">\(g_k\ne 0\)</span>），成立以下结论：</p>
+<ol>
+<li>
+<p><strong>一致充分下降界</strong>：对所有 <span class="arithmatex">\(k\ge 0\)</span>，</p>
+<div class="arithmatex">\[
+-\frac{1}{1-c_2}\le \frac{g_k^Td_k}{\lVert g_k\rVert^2}\le -\frac{1-2c_2}{1-c_2}&lt;0,
+\]</div>
+<p>故每一步方向 <span class="arithmatex">\(d_k\)</span> 均为严格下降方向（因而强 Wolfe 条件在每步均有意义）。</p>
+</li>
+<li>
+<p><strong>Zoutendijk 不等式</strong>：</p>
+<div class="arithmatex">\[
+\sum_{k=0}^{\infty}\frac{(g_k^Td_k)^2}{\lVert d_k\rVert^2}&lt;\infty.
+\]</div>
+</li>
+<li>
+<p><strong>全局收敛</strong>：</p>
+<div class="arithmatex">\[
+\liminf_{k\to\infty}\lVert g_k\rVert=0.
+\]</div>
+</li>
+</ol>
+<p>附（<strong>周期重开始聚点结论</strong>）：设 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span> 的初始水平集 <span class="arithmatex">\(\mathcal{L}_0=\{x\in\mathbb{R}^n\colon f(x)\le f(x_0)\}\)</span> 有界（因而紧）。对周期 <span class="arithmatex">\(p\ge 1\)</span> 的重开始 FR 方法，若每步采用精确线搜索且取到内点极小值，则迭代序列至少存在一个驻点聚点（即某重开始子列收敛于满足 <span class="arithmatex">\(g(\bar{x})=0\)</span> 的 <span class="arithmatex">\(\bar{x}\in\mathcal{L}_0\)</span>）；若 <span class="arithmatex">\(f\)</span> 另为凸函数，则每个聚点都是全局极小点。</p>
+<p>（证明见 §4.3。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.9 · DFP/BFGS 的正定性保持、逆形式验证与二次遗传性质</p>
+<p>设 <span class="arithmatex">\(s_k,y_k\in\mathbb{R}^n\)</span> 满足曲率条件 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span>（隐含 <span class="arithmatex">\(s_k\ne 0\)</span> 且 <span class="arithmatex">\(y_k\ne 0\)</span>）。</p>
+<ol>
+<li><strong>DFP 构造与正定性保持</strong>：若 <span class="arithmatex">\(H_k\in\mathbb{S}_{++}^n\)</span>，则由对称秩二结构 <span class="arithmatex">\(H_{k+1}=H_k+as_ks_k^T+b(H_ky_k)(H_ky_k)^T\)</span> 与割线方程 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span> 确定 <span class="arithmatex">\(a=\frac{1}{s_k^Ty_k}\)</span>、<span class="arithmatex">\(b=-\frac{1}{y_k^TH_ky_k}\)</span>（当 <span class="arithmatex">\(s_k\)</span> 与 <span class="arithmatex">\(H_ky_k\)</span> 线性无关时该系数唯一），所得 <span class="arithmatex">\(H_{k+1}^{\mathrm{DFP}}\)</span>（定义 4.6）满足对称性、割线方程 <span class="arithmatex">\(H_{k+1}^{\mathrm{DFP}}y_k=s_k\)</span> 且严格正定（<span class="arithmatex">\(H_{k+1}^{\mathrm{DFP}}\succ 0\)</span>）。</li>
+<li><strong>BFGS 正定性保持与 Sherman–Morrison 逆形式</strong>：若 <span class="arithmatex">\(B_k\in\mathbb{S}_{++}^n\)</span> 且 <span class="arithmatex">\(H_k=B_k^{-1}\)</span>，则 <span class="arithmatex">\(B_{k+1}^{\mathrm{BFGS}}\)</span> 满足对称性、割线方程 <span class="arithmatex">\(B_{k+1}^{\mathrm{BFGS}}s_k=y_k\)</span> 且严格正定；其精确逆矩阵恰好是定义 4.6 中的 <span class="arithmatex">\(H_{k+1}^{\mathrm{BFGS}}\)</span>（满足 <span class="arithmatex">\(B_{k+1}^{\mathrm{BFGS}}H_{k+1}^{\mathrm{BFGS}}=I\)</span>、<span class="arithmatex">\(H_{k+1}^{\mathrm{BFGS}}y_k=s_k\)</span> 且 <span class="arithmatex">\(H_{k+1}^{\mathrm{BFGS}}\succ 0\)</span>）。</li>
+<li>
+<p><strong>正定二次型的遗传性与有限步终止</strong>：设 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>（<span class="arithmatex">\(G\in\mathbb{S}_{++}^n\)</span>），取任意初始点 <span class="arithmatex">\(x_0\in\mathbb{R}^n\)</span> 与初始对称正定矩阵 <span class="arithmatex">\(H_0\succ 0\)</span>，运行带精确线搜索的 DFP 方法（<span class="arithmatex">\(d_k=-H_kg_k\)</span>）。若前 <span class="arithmatex">\(k\)</span> 步未终止（<span class="arithmatex">\(g_0,\dots,g_{k-1}\ne 0\)</span>），则曲率条件 <span class="arithmatex">\(s_j^Ty_j&gt;0\)</span> 自动成立，矩阵 <span class="arithmatex">\(H_j\succ 0\)</span> 归纳保持，且同时满足</p>
+<div class="arithmatex">\[
+s_i^TGs_j=0\quad (0\le i&lt;j\le k-1), \qquad H_ky_i=s_i\quad (0\le i\le k-1).
+\]</div>
+<p>因此算法至多经 <span class="arithmatex">\(n\)</span> 步必终止于唯一全局极小点 <span class="arithmatex">\(x_*=-G^{-1}b\)</span>；特别地，若恰执行满 <span class="arithmatex">\(n\)</span> 步（前 <span class="arithmatex">\(n\)</span> 个梯度均非零），则 <span class="arithmatex">\(H_n=G^{-1}\)</span>。对 BFGS 方法（取 <span class="arithmatex">\(B_0\succ 0\)</span>），上述两式对应为 <span class="arithmatex">\(s_i^TGs_j=0\)</span> 与 <span class="arithmatex">\(B_ks_i=y_i\)</span>，若执行满 <span class="arithmatex">\(n\)</span> 步则 <span class="arithmatex">\(B_n=G\)</span>。</p>
+</li>
+</ol>
+<p>注记（<strong>一般非二次拟 Newton 全局收敛边界</strong>）：仅凭 <span class="arithmatex">\(H_k\succ 0\)</span>（从而 <span class="arithmatex">\(d_k\)</span> 每步下降）并不足以推出一般非二次目标函数上的全局收敛，因为它不能自动控制搜索方向与负梯度的夹角或矩阵条件数。严格意义下的全局收敛与 R-线性收敛需要额外附加强凸与上下曲率界 <span class="arithmatex">\(mI\preceq G(x)\preceq MI\)</span> 及合适的线搜索规则，详见 §4.5。</p>
+<p>（证明见 §4.4。）</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-46">4.1 共轭方向法有限步终止的证明（定理 4.6）</h3>
+<p><strong>第 1 步：证明非零 <span class="arithmatex">\(G\)</span>-共轭向量线性无关。</strong>
+设实数 <span class="arithmatex">\(a_0,a_1,\dots,a_{r-1}\)</span> 满足 <span class="arithmatex">\(\sum_{i=0}^{r-1} a_i d_i = 0\)</span>。任取指标 <span class="arithmatex">\(j\in\{0,\dots,r-1\}\)</span>，在等式左端左乘 <span class="arithmatex">\(d_j^TG\)</span>：</p>
+<div class="arithmatex">\[
+0 = d_j^TG\left(\sum_{i=0}^{r-1} a_i d_i\right) = \sum_{i=0}^{r-1} a_i (d_j^TGd_i) = a_j (d_j^TGd_j),
+\]</div>
+<p>其中最后一个等号用到了 <span class="arithmatex">\(G\)</span>-共轭性（<span class="arithmatex">\(i\ne j\)</span> 时 <span class="arithmatex">\(d_j^TGd_i=0\)</span>）。由于 <span class="arithmatex">\(d_j\ne 0\)</span> 且 <span class="arithmatex">\(G\succ 0\)</span>，有 <span class="arithmatex">\(d_j^TGd_j&gt;0\)</span>，故必有 <span class="arithmatex">\(a_j=0\)</span>。对所有 <span class="arithmatex">\(j\)</span> 成立，说明 <span class="arithmatex">\(d_0,\dots,d_{r-1}\)</span> 线性无关。在 <span class="arithmatex">\(n\)</span> 维空间 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中，线性无关向量个数不超过 <span class="arithmatex">\(n\)</span>，故 <span class="arithmatex">\(r\le n\)</span>。</p>
+<p><strong>第 2 步：证明精确步长公式与扩维子空间正交性。</strong>
+沿方向 <span class="arithmatex">\(d_k\ne 0\)</span> 定义一元二次函数</p>
+<div class="arithmatex">\[
+\phi_k(\alpha)=f(x_k+\alpha d_k)=f(x_k)+\alpha g_k^Td_k+\frac{1}{2}\alpha^2 d_k^TGd_k.
+\]</div>
+<p>因为 <span class="arithmatex">\(d_k^TGd_k&gt;0\)</span>，<span class="arithmatex">\(\phi_k\)</span> 是严格凸一元二次函数，其唯一全局极小点由 <span class="arithmatex">\(\phi_k'(\alpha)=g_k^Td_k+\alpha d_k^TGd_k=0\)</span> 唯一确定，即</p>
+<div class="arithmatex">\[
+\alpha_k=-\frac{g_k^Td_k}{d_k^TGd_k}.
+\]</div>
+<p>同时，由于 <span class="arithmatex">\(g(x)=Gx+b\)</span>，梯度满足递推关系</p>
+<div class="arithmatex">\[
+g_{k+1}=G(x_k+\alpha_kd_k)+b=g_k+\alpha_kGd_k.
+\]</div>
+<p>由此，由 <span class="arithmatex">\(\phi_k'(\alpha_k)=0\)</span> 立得 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>。下面对 <span class="arithmatex">\(k\in\{0,1,\dots,n-1\}\)</span> 用数学归纳法证明 <span class="arithmatex">\(g_{k+1}^Td_j=0\)</span> 对一切 <span class="arithmatex">\(0\le j\le k\)</span> 成立：</p>
+<ul>
+<li><strong>基础步（<span class="arithmatex">\(k=0\)</span>）</strong>：上述 <span class="arithmatex">\(\phi_0'(\alpha_0)=0\)</span> 直接给出 <span class="arithmatex">\(g_1^Td_0=0\)</span>。</li>
+<li>
+<p><strong>归纳步</strong>：假设对某个 <span class="arithmatex">\(k\ge 1\)</span>，已有 <span class="arithmatex">\(g_k^Td_j=0\)</span> 对所有 <span class="arithmatex">\(0\le j\le k-1\)</span> 成立。在第 <span class="arithmatex">\(k\)</span> 步：</p>
+<ul>
+<li>对 <span class="arithmatex">\(j=k\)</span>，由精确线搜索一维驻点条件知 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>；</li>
+<li>
+<p>对 <span class="arithmatex">\(0\le j\le k-1\)</span>，利用梯度递推与 <span class="arithmatex">\(G\)</span>-共轭性得</p>
+<div class="arithmatex">\[
+g_{k+1}^Td_j = (g_k+\alpha_kGd_k)^Td_j = g_k^Td_j + \alpha_k(d_j^TGd_k) = 0 + 0 = 0,
+\]</div>
+<p>这里第一项为零来自归纳假设，第二项为零来自 <span class="arithmatex">\(G\)</span> 对称与 <span class="arithmatex">\(d_j^TGd_k=0\)</span>。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>归纳闭合。对任意点 <span class="arithmatex">\(x=x_0+\sum_{j=0}^k c_jd_j\in x_0+\operatorname{span}\{d_0,\dots,d_k\}\)</span>，因为 <span class="arithmatex">\(x_{k+1}\in x_0+\operatorname{span}\{d_0,\dots,d_k\}\)</span>，向量 <span class="arithmatex">\(x-x_{k+1}\)</span> 是 <span class="arithmatex">\(d_0,\dots,d_k\)</span> 的线性组合，从而 <span class="arithmatex">\(g_{k+1}^T(x-x_{k+1})=0\)</span>。由二次展开</p>
+<div class="arithmatex">\[
+f(x)=f(x_{k+1})+g_{k+1}^T(x-x_{k+1})+\frac{1}{2}(x-x_{k+1})^TG(x-x_{k+1})=f(x_{k+1})+\frac{1}{2}(x-x_{k+1})^TG(x-x_{k+1}),
+\]</div>
+<p>结合 <span class="arithmatex">\(G\succ 0\)</span>，即知 <span class="arithmatex">\(x_{k+1}\)</span> 是 <span class="arithmatex">\(f\)</span> 在仿射子空间 <span class="arithmatex">\(x_0+\operatorname{span}\{d_0,\dots,d_k\}\)</span> 上的唯一极小点。</p>
+<p><strong>第 3 步：证明至多 <span class="arithmatex">\(n\)</span> 步有限终止。</strong>
+若某步 <span class="arithmatex">\(m&lt;n\)</span> 出现 <span class="arithmatex">\(g_m=0\)</span>，则由 <span class="arithmatex">\(Gx_m+b=0\)</span> 及 <span class="arithmatex">\(G\succ 0\)</span> 可知 <span class="arithmatex">\(x_m=x_*=-G^{-1}b\)</span>，算法提前终止。否则完整执行 <span class="arithmatex">\(n\)</span> 步后，得到 <span class="arithmatex">\(g_n^Td_j=0\)</span> 对一切 <span class="arithmatex">\(j=0,1,\dots,n-1\)</span> 成立。由第 1 步，<span class="arithmatex">\(d_0,\dots,d_{n-1}\)</span> 是 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中 <span class="arithmatex">\(n\)</span> 个线性无关向量，因而构成 <span class="arithmatex">\(\mathbb{R}^n\)</span> 的一组基。一个向量与基中每个向量内积均为零，必为零向量，故 <span class="arithmatex">\(g_n=0\)</span>，从而 <span class="arithmatex">\(x_n=x_*=-G^{-1}b\)</span>。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="42-47">4.2 线性共轭梯度法双归纳结构的证明（定理 4.7）</h3>
+<p>我们同时通过数学归纳法维护以下命题 <span class="arithmatex">\(P(k)\)</span>（针对一切尚未终止的步骤 <span class="arithmatex">\(k\)</span>，即 <span class="arithmatex">\(g_0,\dots,g_k\)</span> 均非零）：</p>
+<ul>
+<li>(a) <span class="arithmatex">\(g_k^Td_i=0\)</span> 对所有 <span class="arithmatex">\(0\le i\le k-1\)</span>；</li>
+<li>(b) <span class="arithmatex">\(g_k^Tg_i=0\)</span> 对所有 <span class="arithmatex">\(0\le i\le k-1\)</span>；</li>
+<li>(c) <span class="arithmatex">\(g_k^Td_k=-\lVert g_k\rVert^2&lt;0\)</span>（从而 <span class="arithmatex">\(d_k\ne 0\)</span>，且精确步长 <span class="arithmatex">\(\alpha_k=\frac{\lVert g_k\rVert^2}{d_k^TGd_k}&gt;0\)</span>）；</li>
+<li>(d) <span class="arithmatex">\(d_k^TGd_i=0\)</span> 对所有 <span class="arithmatex">\(0\le i\le k-1\)</span>。</li>
+</ul>
+<p><strong>第 1 步：基础步（<span class="arithmatex">\(k=0\)</span>）。</strong>
+此时 (a)、(b)、(d) 的指标范围为空，自然成立。因 <span class="arithmatex">\(g_0\ne 0\)</span> 且 <span class="arithmatex">\(d_0=-g_0\)</span>，有 <span class="arithmatex">\(g_0^Td_0=-\lVert g_0\rVert^2&lt;0\)</span>，故 <span class="arithmatex">\(d_0\ne 0\)</span>，并且 <span class="arithmatex">\(\alpha_0=-\frac{g_0^Td_0}{d_0^TGd_0}=\frac{\lVert g_0\rVert^2}{d_0^TGd_0}&gt;0\)</span>，(c) 成立。</p>
+<p><strong>第 2 步：归纳步（设 <span class="arithmatex">\(P(0),\dots,P(k)\)</span> 成立，且 <span class="arithmatex">\(g_{k+1}\ne 0\)</span>）。</strong>
+首先注意，由定义 4.5，对每个 <span class="arithmatex">\(0\le i\le k\)</span>，当 <span class="arithmatex">\(i=0\)</span> 时 <span class="arithmatex">\(g_0=-d_0\)</span>，当 <span class="arithmatex">\(1\le i\le k\)</span> 时 <span class="arithmatex">\(g_i=-d_i+\beta_{i-1}d_{i-1}\)</span>，因此均满足</p>
+<div class="arithmatex">\[
+g_i\in\operatorname{span}\{d_0,d_1,\dots,d_i\}, \qquad 0\le i\le k.
+\]</div>
+<p>由 <span class="arithmatex">\(P(k)\)</span> 的 (c) 知 <span class="arithmatex">\(\alpha_k=\frac{\lVert g_k\rVert^2}{d_k^TGd_k}&gt;0\)</span>，且 <span class="arithmatex">\(g_{k+1}=g_k+\alpha_kGd_k\)</span>。</p>
+<ul>
+<li>
+<p><strong>证 (a) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：
+    对 <span class="arithmatex">\(i=k\)</span>，精确线搜索一维驻点条件给出 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>。
+    对 <span class="arithmatex">\(0\le i\le k-1\)</span>，结合 <span class="arithmatex">\(P(k)\)</span> 的 (a) 与 (d) 及 <span class="arithmatex">\(G\)</span> 的对称性，有</p>
+<div class="arithmatex">\[
+g_{k+1}^Td_i=(g_k+\alpha_kGd_k)^Td_i=g_k^Td_i+\alpha_k(d_k^TGd_i)=0+0=0.
+\]</div>
+</li>
+<li>
+<p><strong>证 (b) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：
+    对任意 <span class="arithmatex">\(0\le i\le k\)</span>，因 <span class="arithmatex">\(g_i\in\operatorname{span}\{d_0,\dots,d_i\}\subseteq\operatorname{span}\{d_0,\dots,d_k\}\)</span>，而刚才已证 <span class="arithmatex">\(g_{k+1}\)</span> 与 <span class="arithmatex">\(d_0,\dots,d_k\)</span> 全部正交，故 <span class="arithmatex">\(g_{k+1}^Tg_i=0\)</span>。</p>
+</li>
+<li>
+<p><strong>证 FR 系数 <span class="arithmatex">\(\beta_k\)</span> 的等价形式</strong>：
+    由 <span class="arithmatex">\(d_{k+1}=-g_{k+1}+\beta_kd_k\)</span>，要求 <span class="arithmatex">\(d_k^TGd_{k+1}=0\)</span> 等价于</p>
+<div class="arithmatex">\[
+-d_k^TGg_{k+1}+\beta_k(d_k^TGd_k)=0 \iff \beta_k=\frac{d_k^TGg_{k+1}}{d_k^TGd_k}.
+\]</div>
+<p>因为 <span class="arithmatex">\(\alpha_k&gt;0\)</span> 且 <span class="arithmatex">\(g_{k+1}-g_k=\alpha_kGd_k\)</span>，故 <span class="arithmatex">\(Gd_k=\frac{1}{\alpha_k}(g_{k+1}-g_k)\)</span>。代入上式并利用刚证的 (b)（<span class="arithmatex">\(g_{k+1}^Tg_k=0\)</span>）与 <span class="arithmatex">\(P(k)\)</span> 的 (c)（<span class="arithmatex">\(\alpha_k=\frac{\lVert g_k\rVert^2}{d_k^TGd_k}\)</span>），得到</p>
+<div class="arithmatex">\[
+\beta_k=\frac{(g_{k+1}-g_k)^Tg_{k+1}}{\alpha_kd_k^TGd_k}=\frac{\lVert g_{k+1}\rVert^2-g_k^Tg_{k+1}}{\lVert g_k\rVert^2}=\frac{\lVert g_{k+1}\rVert^2}{\lVert g_k\rVert^2}.
+\]</div>
+<p>反过来，采用定义 4.5 的 <span class="arithmatex">\(\beta_k=\frac{\lVert g_{k+1}\rVert^2}{\lVert g_k\rVert^2}\)</span> 恰保证 <span class="arithmatex">\(d_{k+1}^TGd_k=0\)</span>。</p>
+</li>
+<li>
+<p><strong>证 (c) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：
+    用刚证的 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span> 和假设 <span class="arithmatex">\(g_{k+1}\ne 0\)</span>，得</p>
+<div class="arithmatex">\[
+g_{k+1}^Td_{k+1}=g_{k+1}^T(-g_{k+1}+\beta_kd_k)=-\lVert g_{k+1}\rVert^2+\beta_k\cdot 0=-\lVert g_{k+1}\rVert^2&lt;0.
+\]</div>
+<p>于是 <span class="arithmatex">\(d_{k+1}\ne 0\)</span>，从而 <span class="arithmatex">\(\alpha_{k+1}=-\frac{g_{k+1}^Td_{k+1}}{d_{k+1}^TGd_{k+1}}=\frac{\lVert g_{k+1}\rVert^2}{d_{k+1}^TGd_{k+1}}&gt;0\)</span>。</p>
+</li>
+<li>
+<p><strong>证 (d) 对 <span class="arithmatex">\(k+1\)</span> 成立</strong>：
+    对 <span class="arithmatex">\(i=k\)</span>，由上述 <span class="arithmatex">\(\beta_k\)</span> 恒等式已得 <span class="arithmatex">\(d_{k+1}^TGd_k=0\)</span>。
+    对 <span class="arithmatex">\(0\le i\le k-1\)</span>，利用 <span class="arithmatex">\(P(k)\)</span> 的 (d)（<span class="arithmatex">\(d_k^TGd_i=0\)</span>）、<span class="arithmatex">\(P(i)\)</span> 的 (c)（<span class="arithmatex">\(\alpha_i&gt;0\)</span>）以及 <span class="arithmatex">\(Gd_i=\frac{1}{\alpha_i}(g_{i+1}-g_i)\)</span>：</p>
+<div class="arithmatex">\[
+d_{k+1}^TGd_i=(-g_{k+1}+\beta_kd_k)^TGd_i=-g_{k+1}^TGd_i+\beta_k(d_k^TGd_i)=-\frac{1}{\alpha_i}g_{k+1}^T(g_{i+1}-g_i)+0.
+\]</div>
+<p>由于 <span class="arithmatex">\(i\le k-1\)</span> 蕴含 <span class="arithmatex">\(i&lt;i+1\le k\)</span>，由刚证的 (b)（<span class="arithmatex">\(g_{k+1}^Tg_r=0\)</span> 对一切 <span class="arithmatex">\(0\le r\le k\)</span>），有 <span class="arithmatex">\(g_{k+1}^Tg_{i+1}=0\)</span> 且 <span class="arithmatex">\(g_{k+1}^Tg_i=0\)</span>，因此 <span class="arithmatex">\(d_{k+1}^TGd_i=0\)</span>。</p>
+</li>
+</ul>
+<p>至此 <span class="arithmatex">\(P(k+1)\)</span> 完全闭合。</p>
+<p><strong>第 3 步：证明至多 <span class="arithmatex">\(n\)</span> 步有限终止。</strong>
+若某步 <span class="arithmatex">\(m&lt;n\)</span> 出现 <span class="arithmatex">\(g_m=0\)</span>，算法已找到唯一全局极小点 <span class="arithmatex">\(x_*=-G^{-1}b\)</span>。否则 <span class="arithmatex">\(g_0,g_1,\dots,g_n\)</span> 中前 <span class="arithmatex">\(n\)</span> 个梯度 <span class="arithmatex">\(g_0,\dots,g_{n-1}\)</span> 均非零，由归纳结论 (b) 它们是 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中 <span class="arithmatex">\(n\)</span> 个非零且两两正交的向量，故线性无关并构成 <span class="arithmatex">\(\mathbb{R}^n\)</span> 的基。若 <span class="arithmatex">\(g_n\ne 0\)</span>，则 <span class="arithmatex">\(g_n\)</span> 还将与 <span class="arithmatex">\(g_0,\dots,g_{n-1}\)</span> 全部正交，于是 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中存在 <span class="arithmatex">\(n+1\)</span> 个线性无关向量，矛盾。因此必有 <span class="arithmatex">\(g_n=0\)</span>，即 <span class="arithmatex">\(x_n=x_*\)</span>。（也可由定理 4.6 直接从 <span class="arithmatex">\(d_0,\dots,d_{n-1}\)</span> 两两 <span class="arithmatex">\(G\)</span>-共轭且 <span class="arithmatex">\(g_n^Td_i=0\)</span> 得到 <span class="arithmatex">\(g_n=0\)</span>。）<span class="arithmatex">\(\square\)</span></p>
+<h3 id="43-fr-48">4.3 非线性 FR 方法全局收敛与周期重开始的证明（定理 4.8）</h3>
+<p>假设算法不经有限步终止，即对一切 <span class="arithmatex">\(k\ge 0\)</span> 有 <span class="arithmatex">\(g_k\ne 0\)</span>。记</p>
+<div class="arithmatex">\[
+t_k=-\frac{g_k^Td_k}{\lVert g_k\rVert^2}.
+\]</div>
+<p><strong>第 1 步：用数学归纳法证明一致充分下降界。</strong>
+目标是证明对所有 <span class="arithmatex">\(k\ge 0\)</span> 都有</p>
+<div class="arithmatex">\[
+\frac{1-2c_2}{1-c_2}\le t_k\le \frac{1}{1-c_2}.
+\]</div>
+<p>注意由条件 <span class="arithmatex">\(0&lt;c_2&lt;1/2\)</span> 可知 <span class="arithmatex">\(1-c_2&gt;0\)</span> 且 <span class="arithmatex">\(1-2c_2&gt;0\)</span>，故下界严格正。</p>
+<ul>
+<li><strong>基础步（<span class="arithmatex">\(k=0\)</span>）</strong>：因 <span class="arithmatex">\(d_0=-g_0\)</span>，有 <span class="arithmatex">\(t_0=1\)</span>。由 <span class="arithmatex">\(0&lt;c_2&lt;1/2\)</span> 得 <span class="arithmatex">\(1-2c_2&lt;1-c_2&lt;1\)</span>，两边除以 <span class="arithmatex">\(1-c_2&gt;0\)</span> 即得 <span class="arithmatex">\(\frac{1-2c_2}{1-c_2}&lt;1&lt;\frac{1}{1-c_2}\)</span>。</li>
+<li>
+<p><strong>归纳步</strong>：假设第 <span class="arithmatex">\(k\)</span> 步满足 <span class="arithmatex">\(\frac{1-2c_2}{1-c_2}\le t_k\le\frac{1}{1-c_2}\)</span>。特别地 <span class="arithmatex">\(t_k&gt;0\)</span>，故 <span class="arithmatex">\(g_k^Td_k=-t_k\lVert g_k\rVert^2&lt;0\)</span>，<span class="arithmatex">\(d_k\)</span> 是严格下降方向，从而第 <span class="arithmatex">\(k\)</span> 步的强 Wolfe 曲率条件成立：</p>
+<div class="arithmatex">\[
+\lvert g_{k+1}^Td_k\rvert\le -c_2g_k^Td_k=c_2t_k\lVert g_k\rVert^2.
+\]</div>
+<p>两边同除以 <span class="arithmatex">\(\lVert g_k\rVert^2&gt;0\)</span> 得 <span class="arithmatex">\(-c_2t_k\le \frac{g_{k+1}^Td_k}{\lVert g_k\rVert^2}\le c_2t_k\)</span>。将 <span class="arithmatex">\(d_{k+1}=-g_{k+1}+\frac{\lVert g_{k+1}\rVert^2}{\lVert g_k\rVert^2}d_k\)</span> 与 <span class="arithmatex">\(g_{k+1}\)</span> 作内积，并除以 <span class="arithmatex">\(-\lVert g_{k+1}\rVert^2\)</span>（因 <span class="arithmatex">\(g_{k+1}\ne 0\)</span>）：</p>
+<div class="arithmatex">\[
+t_{k+1}=-\frac{g_{k+1}^Td_{k+1}}{\lVert g_{k+1}\rVert^2}=1-\frac{g_{k+1}^Td_k}{\lVert g_k\rVert^2}.
+\]</div>
+<p>于是 <span class="arithmatex">\(1-c_2t_k\le t_{k+1}\le 1+c_2t_k\)</span>。代入归纳假设中的上界 <span class="arithmatex">\(t_k\le\frac{1}{1-c_2}\)</span>：</p>
+<div class="arithmatex">\[
+t_{k+1}\ge 1-\frac{c_2}{1-c_2}=\frac{1-2c_2}{1-c_2}&gt;0, \qquad t_{k+1}\le 1+\frac{c_2}{1-c_2}=\frac{1}{1-c_2}.
+\]</div>
+<p>这既闭合了归纳，也保证下一步 <span class="arithmatex">\(d_{k+1}\)</span> 仍为严格下降方向（无循环依赖）。将所得不等式整体乘以 <span class="arithmatex">\(-1\)</span> 即得</p>
+<div class="arithmatex">\[
+-\frac{1}{1-c_2}\le \frac{g_k^Td_k}{\lVert g_k\rVert^2}\le -\frac{1-2c_2}{1-c_2}&lt;0.
+\]</div>
+</li>
+</ul>
+<p><strong>第 2 步：推导 Zoutendijk 不等式。</strong>
+在第 <span class="arithmatex">\(k\)</span> 步，因 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span> 且 <span class="arithmatex">\(\alpha_k&gt;0\)</span>，由强 Wolfe 曲率条件推出普通 Wolfe 曲率条件 <span class="arithmatex">\(g_{k+1}^Td_k\ge c_2g_k^Td_k\)</span>，两端减去 <span class="arithmatex">\(g_k^Td_k\)</span>：</p>
+<div class="arithmatex">\[
+(g_{k+1}-g_k)^Td_k\ge (1-c_2)(-g_k^Td_k).
+\]</div>
+<p>另一方面，由 Cauchy–Schwarz 不等式与梯度的 <span class="arithmatex">\(L\)</span>-Lipschitz 条件（第四章定理 4.2 的基本假设）：</p>
+<div class="arithmatex">\[
+(g_{k+1}-g_k)^Td_k\le \lVert g_{k+1}-g_k\rVert\,\lVert d_k\rVert\le L\lVert x_{k+1}-x_k\rVert\,\lVert d_k\rVert=L\alpha_k\lVert d_k\rVert^2.
+\]</div>
+<p>由于 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span> 保证 <span class="arithmatex">\(d_k\ne 0\)</span>，合并两式解出步长下界：</p>
+<div class="arithmatex">\[
+\alpha_k\ge \frac{1-c_2}{L}\frac{-g_k^Td_k}{\lVert d_k\rVert^2}.
+\]</div>
+<p>代入 Armijo 下降条件 <span class="arithmatex">\(f(x_k)-f(x_{k+1})\ge c_1\alpha_k(-g_k^Td_k)\)</span>（注意 <span class="arithmatex">\(c_1&gt;0\)</span> 且 <span class="arithmatex">\(-g_k^Td_k&gt;0\)</span>），得</p>
+<div class="arithmatex">\[
+f(x_k)-f(x_{k+1})\ge \frac{c_1(1-c_2)}{L}\frac{(g_k^Td_k)^2}{\lVert d_k\rVert^2}.
+\]</div>
+<p>对 <span class="arithmatex">\(k=0,1,\dots,N-1\)</span> 求和并利用下界 <span class="arithmatex">\(f(x_N)\ge f_{\inf}\)</span>：</p>
+<div class="arithmatex">\[
+\frac{c_1(1-c_2)}{L}\sum_{k=0}^{N-1}\frac{(g_k^Td_k)^2}{\lVert d_k\rVert^2}\le f(x_0)-f(x_N)\le f(x_0)-f_{\inf}.
+\]</div>
+<p>各项非负且部分和一致有界，令 <span class="arithmatex">\(N\to\infty\)</span> 得 Zoutendijk 不等式</p>
+<div class="arithmatex">\[
+\sum_{k=0}^{\infty}\frac{(g_k^Td_k)^2}{\lVert d_k\rVert^2}&lt;\infty.
+\]</div>
+<p><strong>第 3 步：反证推出 <span class="arithmatex">\(\liminf_{k\to\infty}\lVert g_k\rVert=0\)</span>。</strong>
+先建立方向范数平方的递推上界。对任意 <span class="arithmatex">\(k\ge 1\)</span>，展开 <span class="arithmatex">\(d_k=-g_k+\beta_{k-1}d_{k-1}\)</span> 的范数平方：</p>
+<div class="arithmatex">\[
+\lVert d_k\rVert^2=\lVert g_k\rVert^2-2\beta_{k-1}g_k^Td_{k-1}+\beta_{k-1}^2\lVert d_{k-1}\rVert^2.
+\]</div>
+<p>由第 <span class="arithmatex">\(k-1\)</span> 步的强 Wolfe 条件及第 1 步上界 <span class="arithmatex">\(t_{k-1}\le\frac{1}{1-c_2}\)</span>，</p>
+<div class="arithmatex">\[
+-g_k^Td_{k-1}\le\lvert g_k^Td_{k-1}\rvert\le -c_2g_{k-1}^Td_{k-1}=c_2t_{k-1}\lVert g_{k-1}\rVert^2\le\frac{c_2}{1-c_2}\lVert g_{k-1}\rVert^2.
+\]</div>
+<p>乘以 <span class="arithmatex">\(2\beta_{k-1}=2\frac{\lVert g_k\rVert^2}{\lVert g_{k-1}\rVert^2}\)</span> 并代回上式，注意 <span class="arithmatex">\(1+\frac{2c_2}{1-c_2}=\frac{1+c_2}{1-c_2}\)</span>：</p>
+<div class="arithmatex">\[
+\lVert d_k\rVert^2\le \frac{1+c_2}{1-c_2}\lVert g_k\rVert^2+\frac{\lVert g_k\rVert^4}{\lVert g_{k-1}\rVert^4}\lVert d_{k-1}\rVert^2.
+\]</div>
+<p>记 <span class="arithmatex">\(q_k=\frac{\lVert d_k\rVert^2}{\lVert g_k\rVert^4}\)</span> 与常数 <span class="arithmatex">\(C=\frac{1+c_2}{1-c_2}&gt;0\)</span>，两端同除以 <span class="arithmatex">\(\lVert g_k\rVert^4\)</span> 得到</p>
+<div class="arithmatex">\[
+q_k\le q_{k-1}+\frac{C}{\lVert g_k\rVert^2}, \qquad k\ge 1.
+\]</div>
+<p>现在反设 <span class="arithmatex">\(\liminf_{k\to\infty}\lVert g_k\rVert&gt;0\)</span>。则存在 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 及整数 <span class="arithmatex">\(K\ge 0\)</span>，使得对一切 <span class="arithmatex">\(k\ge K\)</span> 都有 <span class="arithmatex">\(\lVert g_k\rVert\ge\varepsilon\)</span>。于是对一切 <span class="arithmatex">\(k\ge K\)</span>，</p>
+<div class="arithmatex">\[
+q_k\le q_K+\sum_{j=K+1}^k \frac{C}{\varepsilon^2}=q_K+\frac{C}{\varepsilon^2}(k-K)\le M_1(k-K+1),
+\]</div>
+<p>其中 <span class="arithmatex">\(M_1=\max\bigl\{q_K,\frac{C}{\varepsilon^2}\bigr\}&gt;0\)</span>（注意 <span class="arithmatex">\(q_K&gt;0\)</span> 因 <span class="arithmatex">\(d_K\ne 0\)</span>）。另一方面，记 <span class="arithmatex">\(a=\frac{1-2c_2}{1-c_2}&gt;0\)</span>，由第 1 步有 <span class="arithmatex">\(-g_k^Td_k\ge a\lVert g_k\rVert^2\)</span>，故对一切 <span class="arithmatex">\(k\ge K\)</span>，</p>
+<div class="arithmatex">\[
+\frac{(g_k^Td_k)^2}{\lVert d_k\rVert^2}\ge \frac{a^2\lVert g_k\rVert^4}{\lVert d_k\rVert^2}=\frac{a^2}{q_k}\ge \frac{a^2}{M_1}\cdot\frac{1}{k-K+1}.
+\]</div>
+<p>对 <span class="arithmatex">\(k\ge K\)</span> 求和，右端为发散调和级数的正倍数，从而 <span class="arithmatex">\(\sum_{k=0}^\infty\frac{(g_k^Td_k)^2}{\lVert d_k\rVert^2}=\infty\)</span>，与第 2 步的 Zoutendijk 不等式矛盾。因此必有 <span class="arithmatex">\(\liminf_{k\to\infty}\lVert g_k\rVert=0\)</span>。</p>
+<p><strong>第 4 步：附注——周期重开始 FR 的聚点结论。</strong>
+在精确线搜索且每次取到内点极小值的条件下，若某步 <span class="arithmatex">\(g_{k+1}\ne 0\)</span>，则 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>，故无论是普通 FR 步（<span class="arithmatex">\(g_{k+1}^Td_{k+1}=-\lVert g_{k+1}\rVert^2+\beta_k g_{k+1}^Td_k=-\lVert g_{k+1}\rVert^2\)</span>）还是重开始步（<span class="arithmatex">\(d_{k+1}=-g_{k+1}\)</span>），均有 <span class="arithmatex">\(g_k^Td_k=-\lVert g_k\rVert^2&lt;0\)</span> 且 <span class="arithmatex">\(f(x_{k+1})\le f(x_k)\)</span>。因此全部迭代点留在 <span class="arithmatex">\(\mathcal{L}_0\)</span> 中。</p>
+<p>因为 <span class="arithmatex">\(f\)</span> 连续，<span class="arithmatex">\(\mathcal{L}_0\)</span> 闭；再由有界假设，<span class="arithmatex">\(\mathcal{L}_0\)</span> 紧致。故单调不增的数列 <span class="arithmatex">\(\{f(x_k)\}\)</span> 有下界，必收敛于某极限 <span class="arithmatex">\(\ell\in\mathbb{R}\)</span>。重开始子列 <span class="arithmatex">\(\{x_{rp}\}_{r=0}^\infty\subset\mathcal{L}_0\)</span> 必有收敛子列 <span class="arithmatex">\(x_{r_j p}\to\bar{x}\in\mathcal{L}_0\)</span>。在每个重开始索引 <span class="arithmatex">\(k=r_jp\)</span> 处 <span class="arithmatex">\(d_k=-g_k\)</span>，故由精确线搜索，对任意固定 <span class="arithmatex">\(a&gt;0\)</span> 都有</p>
+<div class="arithmatex">\[
+f(x_{r_jp+1})\le f\bigl(x_{r_jp}-ag(x_{r_jp})\bigr).
+\]</div>
+<p>（这一步的比较逻辑与第四章定理 4.4 中紧水平集反证聚点驻点完全一致。）令 <span class="arithmatex">\(j\to\infty\)</span>，左端趋于 <span class="arithmatex">\(\ell=f(\bar{x})\)</span>，右端由 <span class="arithmatex">\(f,g\)</span> 的连续性趋于 <span class="arithmatex">\(f(\bar{x}-ag(\bar{x}))\)</span>，得 <span class="arithmatex">\(f(\bar{x})\le f(\bar{x}-ag(\bar{x}))\)</span> 对一切 <span class="arithmatex">\(a&gt;0\)</span> 成立。若 <span class="arithmatex">\(g(\bar{x})\ne 0\)</span>，则 <span class="arithmatex">\(-g(\bar{x})\)</span> 是严格下降方向，对充分小的 <span class="arithmatex">\(a&gt;0\)</span> 有 <span class="arithmatex">\(f(\bar{x}-ag(\bar{x}))&lt;f(\bar{x})\)</span>，矛盾。故 <span class="arithmatex">\(g(\bar{x})=0\)</span>。</p>
+<p>若 <span class="arithmatex">\(f\)</span> 另为凸函数，则由凸函数一阶最优性条件，驻点 <span class="arithmatex">\(\bar{x}\)</span> 即全局极小点，且 <span class="arithmatex">\(\ell=f(\bar{x})=\inf_{x\in\mathbb{R}^n}f(x)\)</span>。此时对原序列 <span class="arithmatex">\(\{x_k\}\)</span> 的<strong>任意</strong>聚点 <span class="arithmatex">\(\hat{x}\)</span>，取子列 <span class="arithmatex">\(x_{k_j}\to\hat{x}\)</span>，连续性给出 <span class="arithmatex">\(f(\hat{x})=\lim_{j\to\infty}f(x_{k_j})=\ell=\inf f\)</span>，故每个聚点也是全局极小点（但并不自动保证聚点唯一或全序列收敛）。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="44-dfpbfgs-49">4.4 DFP/BFGS 正定性保持、逆形式验证与二次遗传的证明（定理 4.9）</h3>
+<p>为书写简明，在证明第 1、2 部分时暂略下标 <span class="arithmatex">\(k\)</span>，记 <span class="arithmatex">\(H=H_k\)</span>、<span class="arithmatex">\(B=B_k\)</span>、<span class="arithmatex">\(s=s_k\)</span>、<span class="arithmatex">\(y=y_k\)</span>、<span class="arithmatex">\(\rho=\frac{1}{s^Ty}\)</span>。已知 <span class="arithmatex">\(s^Ty&gt;0\)</span>，故必有 <span class="arithmatex">\(s\ne 0\)</span> 且 <span class="arithmatex">\(y\ne 0\)</span>。</p>
+<p><strong>第 1 步：DFP 修正构造与正定性保持（严格排除 Cauchy–Schwarz 等号情形）。</strong>
+记 <span class="arithmatex">\(H_+=H+E\)</span>，割线方程 <span class="arithmatex">\(H_+y=s\)</span> 等价于 <span class="arithmatex">\(Ey=s-Hy\)</span>。预设对称、低秩（秩至多为 <span class="arithmatex">\(2\)</span>）的修正结构 <span class="arithmatex">\(E=ass^T+b(Hy)(Hy)^T\)</span>（<span class="arithmatex">\(a,b\in\mathbb{R}\)</span>），左乘 <span class="arithmatex">\(y\)</span> 得</p>
+<div class="arithmatex">\[
+Ey=a(s^Ty)s+b(y^THy)Hy.
+\]</div>
+<p>因 <span class="arithmatex">\(H\succ 0\)</span> 且 <span class="arithmatex">\(y\ne 0\)</span>，有 <span class="arithmatex">\(y^THy&gt;0\)</span>；又假设 <span class="arithmatex">\(s^Ty&gt;0\)</span>。要匹配右侧 <span class="arithmatex">\(s-Hy\)</span>，只需取 <span class="arithmatex">\(a=\frac{1}{s^Ty}\)</span>、<span class="arithmatex">\(b=-\frac{1}{y^THy}\)</span>（当 <span class="arithmatex">\(s\)</span> 与 <span class="arithmatex">\(Hy\)</span> 线性无关时这是该结构下的唯一系数；若 <span class="arithmatex">\(s\)</span> 与 <span class="arithmatex">\(Hy\)</span> 线性相关，直接代回仍满足割线方程）。于是得</p>
+<div class="arithmatex">\[
+H_+^{\mathrm{DFP}}=H+\frac{ss^T}{s^Ty}-\frac{Hyy^TH}{y^THy}.
+\]</div>
+<p>因 <span class="arithmatex">\(H^T=H\)</span>，每个秩一项均对称，故 <span class="arithmatex">\((H_+^{\mathrm{DFP}})^T=H_+^{\mathrm{DFP}}\)</span>；且 <span class="arithmatex">\(H_+^{\mathrm{DFP}}y=Hy+s-Hy=s\)</span>。</p>
+<p>下面证明 <span class="arithmatex">\(H_+^{\mathrm{DFP}}\succ 0\)</span>。任取非零向量 <span class="arithmatex">\(z\in\mathbb{R}^n\)</span>，计算二次型：</p>
+<div class="arithmatex">\[
+z^TH_+^{\mathrm{DFP}}z=\left[z^THz-\frac{(z^THy)^2}{y^THy}\right]+\frac{(z^Ts)^2}{s^Ty}.
+\]</div>
+<p>因 <span class="arithmatex">\(H\succ 0\)</span>，<span class="arithmatex">\(\langle u,v\rangle_H=u^THv\)</span> 是 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上的内积。对 <span class="arithmatex">\(z,y\)</span> 应用 Cauchy–Schwarz 不等式，</p>
+<div class="arithmatex">\[
+(z^THy)^2=\langle z,y\rangle_H^2\le \langle z,z\rangle_H\langle y,y\rangle_H=(z^THz)(y^THy).
+\]</div>
+<p>结合 <span class="arithmatex">\(y^THy&gt;0\)</span> 与 <span class="arithmatex">\(s^Ty&gt;0\)</span>，方括号项与第二项均非负，故 <span class="arithmatex">\(z^TH_+^{\mathrm{DFP}}z\ge 0\)</span>。</p>
+<p><strong>排查等号情形</strong>：假设 <span class="arithmatex">\(z^TH_+^{\mathrm{DFP}}z=0\)</span>，则两个非负项必须同时为零：</p>
+<ol>
+<li><span class="arithmatex">\((z^THy)^2=(z^THz)(y^THy)\)</span>：由内积空间中 Cauchy–Schwarz 不等式的取等条件，<span class="arithmatex">\(z\)</span> 与 <span class="arithmatex">\(y\)</span> 线性相关。因为 <span class="arithmatex">\(y\ne 0\)</span>，存在标量 <span class="arithmatex">\(\lambda\in\mathbb{R}\)</span> 使 <span class="arithmatex">\(z=\lambda y\)</span>；又因为 <span class="arithmatex">\(z\ne 0\)</span>，必有 <span class="arithmatex">\(\lambda\ne 0\)</span>。</li>
+<li><span class="arithmatex">\(\frac{(z^Ts)^2}{s^Ty}=0\)</span>：必有 <span class="arithmatex">\(z^Ts=0\)</span>。</li>
+</ol>
+<p>将 <span class="arithmatex">\(z=\lambda y\)</span> 代入 <span class="arithmatex">\(z^Ts=0\)</span> 得 <span class="arithmatex">\(\lambda(y^Ts)=0\)</span>。因 <span class="arithmatex">\(\lambda\ne 0\)</span>，推出 <span class="arithmatex">\(s^Ty=0\)</span>，与曲率条件 <span class="arithmatex">\(s^Ty&gt;0\)</span> 矛盾！因此对一切 <span class="arithmatex">\(z\ne 0\)</span> 都有 <span class="arithmatex">\(z^TH_+^{\mathrm{DFP}}z&gt;0\)</span>，即 <span class="arithmatex">\(H_+^{\mathrm{DFP}}\succ 0\)</span>。</p>
+<p><strong>第 2 步：BFGS 正定性保持与 Sherman–Morrison 逆形式验证。</strong>
+对 <span class="arithmatex">\(B_+^{\mathrm{BFGS}}=B-\frac{Bss^TB}{s^TBs}+\frac{yy^T}{s^Ty}\)</span>：因 <span class="arithmatex">\(B^T=B\)</span>，每项均对称，故 <span class="arithmatex">\((B_+^{\mathrm{BFGS}})^T=B_+^{\mathrm{BFGS}}\)</span>，且</p>
+<div class="arithmatex">\[
+B_+^{\mathrm{BFGS}}s=Bs-Bs+y=y.
+\]</div>
+<p>（因 <span class="arithmatex">\(B\succ 0\)</span> 且 <span class="arithmatex">\(s\ne 0\)</span>，分母 <span class="arithmatex">\(s^TBs&gt;0\)</span>。）对任意非零 <span class="arithmatex">\(z\in\mathbb{R}^n\)</span>，</p>
+<div class="arithmatex">\[
+z^TB_+^{\mathrm{BFGS}}z=\left[z^TBz-\frac{(z^TBs)^2}{s^TBs}\right]+\frac{(z^Ty)^2}{s^Ty}\ge 0,
+\]</div>
+<p>其中方括号项非负由 <span class="arithmatex">\(B\)</span>-内积上的 Cauchy–Schwarz 不等式保证。若总和为零，则两项同时为零：前者取等结合 <span class="arithmatex">\(s\ne 0,z\ne 0\)</span> 给出 <span class="arithmatex">\(z=\lambda s\)</span>（<span class="arithmatex">\(\lambda\ne 0\)</span>），后者给出 <span class="arithmatex">\(z^Ty=0\)</span>，代入得 <span class="arithmatex">\(\lambda(s^Ty)=0\)</span>，与 <span class="arithmatex">\(s^Ty&gt;0\)</span> 矛盾。故 <span class="arithmatex">\(B_+^{\mathrm{BFGS}}\succ 0\)</span>。</p>
+<p>先验证 <strong>Sherman–Morrison 秩一求逆引理</strong>：若 <span class="arithmatex">\(A\in\mathbb{R}^{n\times n}\)</span> 可逆，<span class="arithmatex">\(u,v\in\mathbb{R}^n\)</span> 且 <span class="arithmatex">\(1+v^TA^{-1}u\ne 0\)</span>，记 <span class="arithmatex">\(C=A^{-1}-\frac{A^{-1}uv^TA^{-1}}{1+v^TA^{-1}u}\)</span>，直接相乘：</p>
+<div class="arithmatex">\[
+(A+uv^T)C=I+uv^TA^{-1}-\frac{uv^TA^{-1}+(v^TA^{-1}u)uv^TA^{-1}}{1+v^TA^{-1}u}=I+uv^TA^{-1}-uv^TA^{-1}=I.
+\]</div>
+<p>方阵的右逆必为双边逆，故 <span class="arithmatex">\((A+uv^T)^{-1}=C\)</span>。</p>
+<p>下面用该引理连续两次推导逆形式 <span class="arithmatex">\(H_+^{\mathrm{BFGS}}\)</span>（每步分母均严格正）：</p>
+<ol>
+<li>
+<p>令 <span class="arithmatex">\(A_1=B+\rho yy^T\)</span>（<span class="arithmatex">\(\rho=\frac{1}{s^Ty}&gt;0\)</span>）。因 <span class="arithmatex">\(H=B^{-1}\succ 0\)</span>，有 <span class="arithmatex">\(1+\rho y^THy&gt;0\)</span>。记 <span class="arithmatex">\(\tau=1+\rho y^THy\)</span>，由 Sherman–Morrison 得</p>
+<div class="arithmatex">\[
+A_1^{-1}=H-\frac{\rho Hyy^TH}{\tau}.
+\]</div>
+</li>
+<li>
+<p>注意 <span class="arithmatex">\(B_+^{\mathrm{BFGS}}=A_1+uv^T\)</span>，其中 <span class="arithmatex">\(u=-\frac{Bs}{s^TBs}\)</span>，<span class="arithmatex">\(v=Bs\)</span>。先计算（利用 <span class="arithmatex">\(HB=I\)</span> 与 <span class="arithmatex">\(\rho y^Ts=1\)</span>）：</p>
+<div class="arithmatex">\[
+A_1^{-1}Bs=Hs-\frac{\rho Hy(y^THBs)}{\tau}=s-\frac{\rho(y^Ts)Hy}{\tau}=s-\frac{Hy}{\tau}.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+1+v^TA_1^{-1}u=1-\frac{s^TB\bigl(s-\frac{Hy}{\tau}\bigr)}{s^TBs}=1-\frac{s^TBs-\frac{s^Ty}{\tau}}{s^TBs}=\frac{s^Ty}{\tau(s^TBs)}=\frac{1}{\rho\tau(s^TBs)}&gt;0,
+\]</div>
+<p>其中倒数第二个等号用到了 <span class="arithmatex">\(BHy=y\)</span>。由 <span class="arithmatex">\(A_1^{-1}\)</span> 对称知 <span class="arithmatex">\(A_1^{-1}u=-\frac{A_1^{-1}Bs}{s^TBs}\)</span> 且 <span class="arithmatex">\(v^TA_1^{-1}=(A_1^{-1}Bs)^T\)</span>。再次应用 Sherman–Morrison，得</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\bigl(B_+^{\mathrm{BFGS}}\bigr)^{-1}&amp;=A_1^{-1}+\rho\tau\Bigl(s-\frac{Hy}{\tau}\Bigr)\Bigl(s-\frac{Hy}{\tau}\Bigr)^T\\
+&amp;=H-\frac{\rho Hyy^TH}{\tau}+\rho\tau ss^T-\rho(sy^TH+Hys^T)+\frac{\rho Hyy^TH}{\tau}\\
+&amp;=H-\rho sy^TH-\rho Hys^T+\rho(1+\rho y^THy)ss^T\\
+&amp;=(I-\rho sy^T)H(I-\rho ys^T)+\rho ss^T=H_+^{\mathrm{BFGS}}.
+\end{aligned}
+\]</div>
+</li>
+</ol>
+<p><strong>直接乘法复核</strong>：令 <span class="arithmatex">\(V=I-\rho ys^T\)</span>，则 <span class="arithmatex">\(H_+^{\mathrm{BFGS}}=V^THV+\rho ss^T\)</span>。由 <span class="arithmatex">\(V^TH=H-\rho sy^TH\)</span> 及 <span class="arithmatex">\(\rho s^Ty=1\)</span>，有 <span class="arithmatex">\(y^TV^TH=y^TH-\rho(y^Ts)y^TH=0\)</span>，且 <span class="arithmatex">\(BV^TH=I-\rho Bsy^TH\)</span>、<span class="arithmatex">\(s^TBV^TH=s^T-\rho(s^TBs)y^TH\)</span>，故</p>
+<div class="arithmatex">\[
+B_+^{\mathrm{BFGS}}V^TH=(I-\rho Bsy^TH)-\frac{Bs}{s^TBs}\bigl(s^T-\rho(s^TBs)y^TH\bigr)+0=I-\frac{Bss^T}{s^TBs}.
+\]</div>
+<p>右乘 <span class="arithmatex">\(V\)</span> 并利用 <span class="arithmatex">\(s^TV=s^T-\rho(s^Ty)s^T=0\)</span>，得 <span class="arithmatex">\(B_+^{\mathrm{BFGS}}V^THV=I-\rho ys^T\)</span>。再加上 <span class="arithmatex">\(B_+^{\mathrm{BFGS}}(\rho ss^T)=\rho ys^T\)</span>，即得</p>
+<div class="arithmatex">\[
+B_+^{\mathrm{BFGS}}H_+^{\mathrm{BFGS}}=(I-\rho ys^T)+\rho ys^T=I.
+\]</div>
+<p>同时，因 <span class="arithmatex">\(Vy=y-\rho(s^Ty)y=0\)</span>，直接验证 <span class="arithmatex">\(H_+^{\mathrm{BFGS}}y=\rho s(s^Ty)=s\)</span>；由 <span class="arithmatex">\(H_+^{\mathrm{BFGS}}=V^THV+\rho ss^T\)</span> 直接可见其对称性，且对任意 <span class="arithmatex">\(z\ne 0\)</span>，<span class="arithmatex">\(z^TH_+^{\mathrm{BFGS}}z=(Vz)^TH(Vz)+\rho(s^Tz)^2\ge 0\)</span>（若两者同为零，则 <span class="arithmatex">\(s^Tz=0\)</span> 推出 <span class="arithmatex">\(Vz=z\)</span>，于是 <span class="arithmatex">\(z^THz=0\)</span>，与 <span class="arithmatex">\(H\succ 0\)</span> 矛盾），故 <span class="arithmatex">\(H_+^{\mathrm{BFGS}}\succ 0\)</span>。</p>
+<p><strong>第 3 步：正定二次型下 DFP 的二次遗传与有限步终止。</strong>
+在 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>（<span class="arithmatex">\(G\succ 0\)</span>）上，总有 <span class="arithmatex">\(y_j=Gs_j\)</span>。对任意尚未终止的步骤 <span class="arithmatex">\(j\)</span>（<span class="arithmatex">\(g_j\ne 0\)</span>），只要 <span class="arithmatex">\(H_j\succ 0\)</span>，则 <span class="arithmatex">\(d_j=-H_jg_j\)</span> 满足 <span class="arithmatex">\(g_j^Td_j=-g_j^TH_jg_j&lt;0\)</span>，精确步长 <span class="arithmatex">\(\alpha_j=-\frac{g_j^Td_j}{d_j^TGd_j}&gt;0\)</span>，故 <span class="arithmatex">\(s_j=\alpha_jd_j\ne 0\)</span>，从而曲率条件 <span class="arithmatex">\(s_j^Ty_j=s_j^TGs_j&gt;0\)</span> 自动满足；由第 1 步，立即保证 <span class="arithmatex">\(H_{j+1}\succ 0\)</span>。因此所有未终止步的矩阵均严格正定且迭代良定义。</p>
+<p>下面对步数 <span class="arithmatex">\(k\ge 1\)</span>（假设 <span class="arithmatex">\(g_0,\dots,g_{k-1}\)</span> 均非零）用数学归纳法证明：</p>
+<div class="arithmatex">\[
+\text{(i)}\quad s_i^TGs_j=0\quad (0\le i&lt;j\le k-1); \qquad \text{(ii)}\quad H_ky_i=s_i\quad (0\le i\le k-1).
+\]</div>
+<ul>
+<li><strong>基础步（<span class="arithmatex">\(k=1\)</span>）</strong>：(i) 指标集为空，自然成立；(ii) 即 <span class="arithmatex">\(H_1y_0=s_0\)</span>，已由第 1 步验证。</li>
+<li>
+<p><strong>归纳步</strong>：假设 (i)、(ii) 对 <span class="arithmatex">\(k\ge 1\)</span> 成立，且 <span class="arithmatex">\(g_k\ne 0\)</span>，算法执行第 <span class="arithmatex">\(k\)</span> 步得到 <span class="arithmatex">\(s_k=-\alpha_kH_kg_k\)</span>（<span class="arithmatex">\(\alpha_k&gt;0\)</span>）与 <span class="arithmatex">\(y_k=Gs_k\)</span>。</p>
+<p>先证 <span class="arithmatex">\(g_k^Ts_i=0\)</span> 对一切 <span class="arithmatex">\(0\le i\le k-1\)</span> 成立。由第 <span class="arithmatex">\(i\)</span> 步精确线搜索条件知 <span class="arithmatex">\(g_{i+1}^Ts_i=\alpha_ig_{i+1}^Td_i=0\)</span>；再由梯度差伸缩和 <span class="arithmatex">\(g_k-g_{i+1}=\sum_{j=i+1}^{k-1}(g_{j+1}-g_j)=\sum_{j=i+1}^{k-1}Gs_j\)</span> 与归纳假设 (i) 得</p>
+<div class="arithmatex">\[
+g_k^Ts_i=g_{i+1}^Ts_i+\sum_{j=i+1}^{k-1}s_j^TGs_i=0+0=0.
+\]</div>
+<p>于是对任意 <span class="arithmatex">\(0\le i\le k-1\)</span>，结合归纳假设 (ii)（<span class="arithmatex">\(H_ky_i=s_i\)</span>）与 <span class="arithmatex">\(H_k^T=H_k\)</span>，得</p>
+<div class="arithmatex">\[
+s_k^TGs_i=s_k^Ty_i=(-\alpha_kH_kg_k)^Ty_i=-\alpha_kg_k^T(H_ky_i)=-\alpha_kg_k^Ts_i=0.
+\]</div>
+<p>这证明了 (i) 对 <span class="arithmatex">\(k+1\)</span> 成立。再证 (ii) 对 <span class="arithmatex">\(k+1\)</span> 成立：</p>
+<ul>
+<li>当 <span class="arithmatex">\(i=k\)</span> 时，<span class="arithmatex">\(H_{k+1}y_k=s_k\)</span> 由 DFP 割线方程直接成立；</li>
+<li>
+<p>当 <span class="arithmatex">\(0\le i\le k-1\)</span> 时，将 <span class="arithmatex">\(H_{k+1}=H_k+\frac{s_ks_k^T}{s_k^Ty_k}-\frac{H_ky_ky_k^TH_k}{y_k^TH_ky_k}\)</span> 作用于 <span class="arithmatex">\(y_i\)</span>：</p>
+<div class="arithmatex">\[
+H_{k+1}y_i=H_ky_i+\frac{s_k(s_k^Ty_i)}{s_k^Ty_k}-\frac{H_ky_k(y_k^TH_ky_i)}{y_k^TH_ky_k}.
+\]</div>
+<p>其中 <span class="arithmatex">\(H_ky_i=s_i\)</span>（归纳假设 (ii)），<span class="arithmatex">\(s_k^Ty_i=s_k^TGs_i=0\)</span>（刚证的共轭性），以及 <span class="arithmatex">\(y_k^TH_ky_i=y_k^Ts_i=s_k^TGs_i=0\)</span>（归纳假设 (ii) 与刚证共轭性）。两项修正均消失，故 <span class="arithmatex">\(H_{k+1}y_i=s_i\)</span>。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>归纳闭合。</p>
+<p><strong>有限步终止与恢复 <span class="arithmatex">\(G^{-1}\)</span></strong>：若在某步 <span class="arithmatex">\(m&lt;n\)</span> 出现 <span class="arithmatex">\(g_m=0\)</span>，则已到达唯一极小点 <span class="arithmatex">\(x_*=-G^{-1}b\)</span>（此时<strong>不能</strong>宣称 <span class="arithmatex">\(H_m=G^{-1}\)</span>，因为尚未收集到 <span class="arithmatex">\(n\)</span> 个独立方向）。若前 <span class="arithmatex">\(n\)</span> 个梯度 <span class="arithmatex">\(g_0,\dots,g_{n-1}\)</span> 均非零，则产生 <span class="arithmatex">\(n\)</span> 个非零且两两 <span class="arithmatex">\(G\)</span>-共轭的位移向量 <span class="arithmatex">\(s_0,\dots,s_{n-1}\)</span>，由定理 4.6 知它们线性无关，构成 <span class="arithmatex">\(\mathbb{R}^n\)</span> 的一组基。一方面，重复上述计算知 <span class="arithmatex">\(g_n^Ts_i=0\)</span> 对一切 <span class="arithmatex">\(0\le i\le n-1\)</span> 成立，故 <span class="arithmatex">\(g_n=0\)</span>，算法至多 <span class="arithmatex">\(n\)</span> 步终止于 <span class="arithmatex">\(x_*\)</span>。另一方面，由 (ii) 知 <span class="arithmatex">\(H_nGs_i=H_ny_i=s_i\)</span> 对这组基的每个基向量成立，即 <span class="arithmatex">\((H_nG-I)s_i=0\)</span>（<span class="arithmatex">\(i=0,\dots,n-1\)</span>），故 <span class="arithmatex">\(H_nG=I\)</span>，即 <span class="arithmatex">\(H_n=G^{-1}\)</span>。</p>
+<p><strong>BFGS 对应的遗传核对</strong>：以 <span class="arithmatex">\(B_0\succ 0\)</span> 运行带精确线搜索的 BFGS 方法，归纳维护 <span class="arithmatex">\(s_i^TGs_j=0\)</span> 与 <span class="arithmatex">\(B_ks_i=y_i\)</span>（<span class="arithmatex">\(0\le i\le k-1\)</span>）。新步满足 <span class="arithmatex">\(s_k=-\alpha_kB_k^{-1}g_k\)</span> 且 <span class="arithmatex">\(g_k^Ts_i=0\)</span>，故 <span class="arithmatex">\(s_i^TGs_k=y_i^Ts_k=-\alpha_ks_i^TB_kB_k^{-1}g_k=-\alpha_ks_i^Tg_k=0\)</span>；将 <span class="arithmatex">\(B_{k+1}^{\mathrm{BFGS}}\)</span> 作用于旧 <span class="arithmatex">\(s_i\)</span> 时，<span class="arithmatex">\(s_k^TB_ks_i=s_k^Ty_i=s_k^TGs_i=0\)</span> 且 <span class="arithmatex">\(y_k^Ts_i=s_k^TGs_i=0\)</span>，两项修正同样消失，故 <span class="arithmatex">\(B_{k+1}^{\mathrm{BFGS}}s_i=y_i\)</span>。若执行满 <span class="arithmatex">\(n\)</span> 步，则 <span class="arithmatex">\(B_ns_i=Gs_i\)</span> 在基上成立，故 <span class="arithmatex">\(B_n=G\)</span>。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="45-newton">4.5 一般非二次拟 Newton 全局收敛的曲率引理与引用边界</h3>
+<p>对于一般二阶连续可微的非二次目标 <span class="arithmatex">\(f\in C^2(\mathbb{R}^n)\)</span>，定理 4.9 的正定保持只能确保每步 <span class="arithmatex">\(d_k=-H_kg_k\)</span> 下降，无法仅凭 <span class="arithmatex">\(H_k\succ 0\)</span> 阻止矩阵特征值无界退化或方向趋于与负梯度垂直。在更强的<strong>一致强凸与曲率有界假设</strong>下——即存在 <span class="arithmatex">\(0&lt;m\le M\)</span>，使在包含迭代点及所有线段 <span class="arithmatex">\([x_k,x_{k+1}]\)</span> 的凸区域内有</p>
+<div class="arithmatex">\[
+mI\preceq G(x)\preceq MI
+\]</div>
+<p>——可以得到两个直接有用的基础估计：</p>
+<ol>
+<li>
+<p><strong>梯度差与曲率比值界</strong>：由微积分基本定理，<span class="arithmatex">\(y_k=\int_0^1 G(x_k+ts_k)s_k\,dt\)</span>。取范数及与 <span class="arithmatex">\(s_k\)</span> 作内积，得</p>
+<div class="arithmatex">\[
+\lVert y_k\rVert\le M\lVert s_k\rVert, \qquad s_k^Ty_k\ge m\lVert s_k\rVert^2.
+\]</div>
+<p>后式配 Cauchy–Schwarz 给出 <span class="arithmatex">\(\lVert y_k\rVert\ge m\lVert s_k\rVert\)</span>。对一切 <span class="arithmatex">\(s_k\ne 0\)</span>，立即得到六个一致上界：</p>
+<div class="arithmatex">\[
+\frac{\lVert s_k\rVert}{\lVert y_k\rVert}\le\frac{1}{m}, \quad \frac{\lVert y_k\rVert}{\lVert s_k\rVert}\le M, \quad \frac{s_k^Ty_k}{\lVert s_k\rVert^2}\le M,
+\]</div>
+<div class="arithmatex">\[
+\frac{s_k^Ty_k}{\lVert y_k\rVert^2}\le\frac{1}{m}, \quad \frac{\lVert y_k\rVert^2}{s_k^Ty_k}\le\frac{M^2}{m}, \quad \frac{\lVert s_k\rVert^2}{s_k^Ty_k}\le\frac{1}{m}.
+\]</div>
+</li>
+<li>
+<p><strong>精确搜索下的位移平方可和与强凸误差界</strong>：若每步采用精确线搜索（<span class="arithmatex">\(g_{k+1}^Ts_k=0\)</span>），以 <span class="arithmatex">\(x_{k+1}\)</span> 为基点套用 <span class="arithmatex">\(m\)</span>-强凸一阶下界（第一章定理 1.6），有</p>
+<div class="arithmatex">\[
+f(x_k)-f(x_{k+1})\ge -g_{k+1}^Ts_k+\frac{m}{2}\lVert s_k\rVert^2=\frac{m}{2}\lVert s_k\rVert^2.
+\]</div>
+<p>因 <span class="arithmatex">\(f\)</span> 在强凸假设下有下界，求和得 <span class="arithmatex">\(\sum_{k=0}^\infty\lVert s_k\rVert^2&lt;\infty\)</span>，进而由 <span class="arithmatex">\(\lVert y_k\rVert\le M\lVert s_k\rVert\)</span> 得 <span class="arithmatex">\(\sum_{k=0}^\infty\lVert y_k\rVert^2&lt;\infty\)</span>。但必须注意：<strong>平方可和并不直接推出 <span class="arithmatex">\(\sum\lVert s_k\rVert&lt;\infty\)</span></strong>，故仅据此尚不能宣称点列 Cauchy。此外，由第一章定理 1.6 的强凸误差界还可得 <span class="arithmatex">\(\lVert g(x)\rVert^2\ge 2m\bigl[f(x)-f_*\bigr]\)</span>，从而将梯度收敛转化为函数值与点距离收敛。</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>引用边界说明</strong>：在上述强凸与上下曲率界假设下，精确线搜索 DFP 方法的全局收敛及 R-线性收敛（即存在 <span class="arithmatex">\(C&gt;0,q\in(0,1)\)</span> 使 <span class="arithmatex">\(\lVert x_k-x_*\rVert\le Cq^k\)</span>，区别于单步比受控的 Q-线性收敛），以及 Wolfe 线搜索 BFGS 方法的全局收敛，均属于专门的深入专题分析，其完整证明无法仅由上面两条引理直接推得，本笔记仅作为条件性结论引用，不作无条件宣称。同样，在相同初点、互逆初始矩阵及精确线搜索条件下，DFP 与 BFGS 产生相同点列属于独立的轨迹定理，而<strong>不是</strong>“两者的更新矩阵互逆或相等”。</p>
+</blockquote>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.3 · 正定二次目标的两步 FR 共轭梯度法计算</p>
+<p><strong>题目</strong>：用线性（FR）共轭梯度法（精确线搜索）从初值 <span class="arithmatex">\(x_0=(0,0)^T\)</span> 出发，求下列二次函数的极小点与最小值：</p>
+<div class="arithmatex">\[
+f(x)=\frac{3}{2}x_1^2+\frac{1}{2}x_2^2-x_1x_2-2x_1.
+\]</div>
+<p>要求写出每一步的梯度、步长、共轭系数与新迭代点，并检验 <span class="arithmatex">\(g_1^Tg_0=0\)</span>、<span class="arithmatex">\(d_1^TGd_0=0\)</span> 以及最终梯度为零。</p>
+<p><strong>思路</strong>：先将 <span class="arithmatex">\(f(x)\)</span> 写成标准二次型 <span class="arithmatex">\(\frac{1}{2}x^TGx+b^Tx+c\)</span> 并判定 <span class="arithmatex">\(G\succ 0\)</span>，确保至多 <span class="arithmatex">\(n=2\)</span> 步有限终止（定理 4.7）；然后按定义 4.5 逐项完成两步精确有理数计算，最后逐项验证正交性、共轭性与全局最优性。</p>
+<p><strong>关键步骤</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（标准化与正定检验）</strong>：矩阵与线性项分别为</p>
+<div class="arithmatex">\[
+G=\begin{pmatrix} 3 &amp; -1 \\ -1 &amp; 1 \end{pmatrix}, \qquad b=\begin{pmatrix} -2 \\ 0 \end{pmatrix}, \qquad c=0.
+\]</div>
+<p>核对 <span class="arithmatex">\(\frac{1}{2}(3x_1^2-2x_1x_2+x_2^2)-2x_1=\frac{3}{2}x_1^2+\frac{1}{2}x_2^2-x_1x_2-2x_1\)</span>，无误。<span class="arithmatex">\(G\)</span> 的顺序主子式为 <span class="arithmatex">\(\Delta_1=3&gt;0\)</span>，<span class="arithmatex">\(\Delta_2=3\cdot 1-(-1)^2=2&gt;0\)</span>，故 <span class="arithmatex">\(G\succ 0\)</span>，梯度为 <span class="arithmatex">\(g(x)=Gx+b=(3x_1-x_2-2,\,-x_1+x_2)^T\)</span>。</p>
+</li>
+<li>
+<p><strong>第 2 步（第 <span class="arithmatex">\(0\)</span> 步迭代）</strong>：在 <span class="arithmatex">\(x_0=(0,0)^T\)</span> 处，</p>
+<div class="arithmatex">\[
+g_0=\begin{pmatrix} -2 \\ 0 \end{pmatrix}, \qquad d_0=-g_0=\begin{pmatrix} 2 \\ 0 \end{pmatrix}, \qquad \lVert g_0\rVert^2=4.
+\]</div>
+<p>计算 <span class="arithmatex">\(Gd_0=\begin{pmatrix} 6 \\ -2 \end{pmatrix}\)</span>，<span class="arithmatex">\(d_0^TGd_0=2\cdot 6+0\cdot(-2)=12\)</span>。精确步长为</p>
+<div class="arithmatex">\[
+\alpha_0=\frac{\lVert g_0\rVert^2}{d_0^TGd_0}=\frac{4}{12}=\frac{1}{3}.
+\]</div>
+<p>更新迭代点与新梯度：</p>
+<div class="arithmatex">\[
+x_1=x_0+\alpha_0d_0=\begin{pmatrix} 2/3 \\ 0 \end{pmatrix}, \qquad g_1=Gx_1+b=\begin{pmatrix} 3\cdot\frac{2}{3}-2 \\ -\frac{2}{3} \end{pmatrix}=\begin{pmatrix} 0 \\ -2/3 \end{pmatrix}.
+\]</div>
+</li>
+<li>
+<p><strong>第 3 步（计算共轭系数与新方向）</strong>：因 <span class="arithmatex">\(\lVert g_1\rVert^2=\frac{4}{9}\)</span>，由 FR 公式得</p>
+<div class="arithmatex">\[
+\beta_0=\frac{\lVert g_1\rVert^2}{\lVert g_0\rVert^2}=\frac{4/9}{4}=\frac{1}{9},
+\]</div>
+<div class="arithmatex">\[
+d_1=-g_1+\beta_0d_0=\begin{pmatrix} 0 \\ 2/3 \end{pmatrix}+\frac{1}{9}\begin{pmatrix} 2 \\ 0 \end{pmatrix}=\begin{pmatrix} 2/9 \\ 2/3 \end{pmatrix}.
+\]</div>
+</li>
+<li>
+<p><strong>第 4 步（第 <span class="arithmatex">\(1\)</span> 步迭代）</strong>：计算</p>
+<div class="arithmatex">\[
+Gd_1=\begin{pmatrix} 3 &amp; -1 \\ -1 &amp; 1 \end{pmatrix}\begin{pmatrix} 2/9 \\ 2/3 \end{pmatrix}=\begin{pmatrix} 2/3-2/3 \\ -2/9+2/3 \end{pmatrix}=\begin{pmatrix} 0 \\ 4/9 \end{pmatrix},
+\]</div>
+<div class="arithmatex">\[
+d_1^TGd_1=\frac{2}{9}\cdot 0+\frac{2}{3}\cdot\frac{4}{9}=\frac{8}{27}, \qquad -g_1^Td_1=-\Bigl(0\cdot\frac{2}{9}+\Bigl(-\frac{2}{3}\Bigr)\cdot\frac{2}{3}\Bigr)=\frac{4}{9}=\lVert g_1\rVert^2.
+\]</div>
+<p>精确步长与新迭代点为</p>
+<div class="arithmatex">\[
+\alpha_1=\frac{\lVert g_1\rVert^2}{d_1^TGd_1}=\frac{4/9}{8/27}=\frac{3}{2},
+\]</div>
+<div class="arithmatex">\[
+x_2=x_1+\alpha_1d_1=\begin{pmatrix} 2/3 \\ 0 \end{pmatrix}+\frac{3}{2}\begin{pmatrix} 2/9 \\ 2/3 \end{pmatrix}=\begin{pmatrix} 2/3+1/3 \\ 1 \end{pmatrix}=\begin{pmatrix} 1 \\ 1 \end{pmatrix}.
+\]</div>
+<p>计算 <span class="arithmatex">\(g_2=Gx_2+b=(3-1-2,\,-1+1)^T=(0,0)^T\)</span>，算法终止。</p>
+</li>
+</ul>
+<p><strong>结果</strong>：经两步精确终止，唯一全局极小点为 <span class="arithmatex">\(x_*=x_2=(1,1)^T\)</span>，全局最小值为</p>
+<div class="arithmatex">\[
+f(x_*)=\frac{3}{2}(1)^2+\frac{1}{2}(1)^2-1\cdot 1-2(1)=-1.
+\]</div>
+<p><strong>验证</strong>：</p>
+<ul>
+<li>梯度正交性：<span class="arithmatex">\(g_1^Tg_0=0\cdot(-2)+\bigl(-\frac{2}{3}\bigr)\cdot 0=0\)</span>。</li>
+<li>方向 <span class="arithmatex">\(G\)</span>-共轭性：<span class="arithmatex">\(d_1^TGd_0=\frac{2}{9}\cdot 6+\frac{2}{3}\cdot(-2)=\frac{4}{3}-\frac{4}{3}=0\)</span>（亦可由 <span class="arithmatex">\(d_0^TGd_1=2\cdot 0+0\cdot\frac{4}{9}=0\)</span> 复核）。</li>
+<li>最优性与目标值复核：<span class="arithmatex">\(Gx_2+b=(0,0)^T\)</span>，且 <span class="arithmatex">\(f(x_*)=\frac{1}{2}b^Tx_*=\frac{1}{2}(-2\cdot 1+0)=-1\)</span>。</li>
+<li>与最速下降对比：若第二步改取最速下降方向 <span class="arithmatex">\(d_1^{\mathrm{SD}}=-g_1=(0,2/3)^T\)</span>，则精确步长为 <span class="arithmatex">\(\alpha_1^{\mathrm{SD}}=\frac{4/9}{4/9}=1\)</span>，仅到达 <span class="arithmatex">\((2/3,2/3)^T\)</span>，此时梯度为 <span class="arithmatex">\((-2/3,0)^T\ne 0\)</span>，说明 FR 的修正项 <span class="arithmatex">\(\beta_0d_0\)</span> 正是保证两步终止的关键。</li>
+</ul>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.4 · DFP 对称秩二修正推导与一轮迭代验证</p>
+<p><strong>题目</strong>：</p>
+<ol>
+<li>设 <span class="arithmatex">\(H_k\in\mathbb{S}_{++}^n\)</span>，<span class="arithmatex">\(s_k,y_k\in\mathbb{R}^n\)</span> 满足 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span>。从 <span class="arithmatex">\(H_{k+1}=H_k+E_k\)</span> 出发，选用关于 <span class="arithmatex">\(s_k\)</span> 与 <span class="arithmatex">\(H_ky_k\)</span> 的对称秩二修正结构推导出 DFP 更新公式。</li>
+<li>对例 4.3 中的同一目标函数 <span class="arithmatex">\(f(x)=\frac{3}{2}x_1^2+\frac{1}{2}x_2^2-x_1x_2-2x_1\)</span>，取初值 <span class="arithmatex">\(x_0=(0,0)^T\)</span>、<span class="arithmatex">\(H_0=I\)</span> 及精确线搜索，完成一轮 DFP 更新计算 <span class="arithmatex">\(H_1\)</span>，并逐项检验 <span class="arithmatex">\(H_1\)</span> 的对称性、正定性与割线方程 <span class="arithmatex">\(H_1y_0=s_0\)</span>。</li>
+</ol>
+<p><strong>思路</strong>：第 (1) 问把割线方程化为 <span class="arithmatex">\(E_ky_k=s_k-H_ky_k\)</span>，预设 <span class="arithmatex">\(E_k=as_ks_k^T+b(H_ky_k)(H_ky_k)^T\)</span> 求解系数；第 (2) 问复用第一步的位移 <span class="arithmatex">\(s_0\)</span> 与梯度差 <span class="arithmatex">\(y_0\)</span>，严格算出两秩一项并叠加到 <span class="arithmatex">\(H_0=I\)</span>，再用主子式检验正定、用矩阵向量乘法检验割线方程（顺带验证第二步恰恢复 <span class="arithmatex">\(H_2=G^{-1}\)</span> 作为二次遗传的直观例证）。</p>
+<p><strong>关键步骤</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（推导 DFP 修正公式）</strong>：将 <span class="arithmatex">\(H_{k+1}=H_k+E_k\)</span> 代入逆割线方程 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span>，得</p>
+<div class="arithmatex">\[
+E_ky_k=s_k-H_ky_k.
+\]</div>
+<p>该向量方程不能唯一确定 <span class="arithmatex">\(n\times n\)</span> 矩阵 <span class="arithmatex">\(E_k\)</span>。为保持矩阵对称且仅做低秩调整，沿右侧两个现成向量 <span class="arithmatex">\(s_k\)</span> 与 <span class="arithmatex">\(H_ky_k\)</span> 构造对称秩二矩阵（利用 <span class="arithmatex">\(H_k^T=H_k\)</span>）：</p>
+<div class="arithmatex">\[
+E_k=as_ks_k^T+b(H_ky_k)(H_ky_k)^T=as_ks_k^T+bH_ky_ky_k^TH_k.
+\]</div>
+<p>右乘 <span class="arithmatex">\(y_k\)</span> 得</p>
+<div class="arithmatex">\[
+E_ky_k=a(s_k^Ty_k)s_k+b(y_k^TH_ky_k)H_ky_k.
+\]</div>
+<p>因 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span> 且 <span class="arithmatex">\(H_k\succ 0,y_k\ne 0\)</span> 保证 <span class="arithmatex">\(y_k^TH_ky_k&gt;0\)</span>，取 <span class="arithmatex">\(a=\frac{1}{s_k^Ty_k}\)</span>、<span class="arithmatex">\(b=-\frac{1}{y_k^TH_ky_k}\)</span> 恰使 <span class="arithmatex">\(E_ky_k=s_k-H_ky_k\)</span>，从而得到 DFP 公式：</p>
+<div class="arithmatex">\[
+H_{k+1}=H_k+\frac{s_ks_k^T}{s_k^Ty_k}-\frac{H_ky_ky_k^TH_k}{y_k^TH_ky_k}.
+\]</div>
+</li>
+<li>
+<p><strong>第 2 步（第 <span class="arithmatex">\(0\)</span> 步精确线搜索与 <span class="arithmatex">\((s_0,y_0)\)</span>）</strong>：在 <span class="arithmatex">\(x_0=(0,0)^T\)</span> 处，<span class="arithmatex">\(g_0=(-2,0)^T\)</span>，<span class="arithmatex">\(d_0=-H_0g_0=(2,0)^T\)</span>。由例 4.3 已知精确步长 <span class="arithmatex">\(\alpha_0=\frac{1}{3}\)</span>，<span class="arithmatex">\(x_1=(2/3,0)^T\)</span>，<span class="arithmatex">\(g_1=(0,-2/3)^T\)</span>。于是</p>
+<div class="arithmatex">\[
+s_0=x_1-x_0=\begin{pmatrix} 2/3 \\ 0 \end{pmatrix}, \qquad y_0=g_1-g_0=\begin{pmatrix} 2 \\ -2/3 \end{pmatrix}.
+\]</div>
+<p>（核对 <span class="arithmatex">\(Gs_0=\bigl(3\cdot\frac{2}{3},-\frac{2}{3}\bigr)^T=(2,-2/3)^T=y_0\)</span>，一致。）</p>
+</li>
+<li>
+<p><strong>第 3 步（计算 DFP 两个标量分母与两个秩一项）</strong>：因 <span class="arithmatex">\(H_0=I\)</span>，有 <span class="arithmatex">\(H_0y_0=y_0=(2,-2/3)^T\)</span>。计算</p>
+<div class="arithmatex">\[
+s_0^Ty_0=\frac{2}{3}\cdot 2+0\cdot\Bigl(-\frac{2}{3}\Bigr)=\frac{4}{3}&gt;0, \qquad y_0^TH_0y_0=2^2+\Bigl(-\frac{2}{3}\Bigr)^2=4+\frac{4}{9}=\frac{40}{9}&gt;0.
+\]</div>
+<p>两个对称秩一项分别为</p>
+<div class="arithmatex">\[
+\frac{s_0s_0^T}{s_0^Ty_0}=\frac{3}{4}\begin{pmatrix} 4/9 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}=\begin{pmatrix} 1/3 &amp; 0 \\ 0 &amp; 0 \end{pmatrix},
+\]</div>
+<div class="arithmatex">\[
+\frac{H_0y_0y_0^TH_0}{y_0^TH_0y_0}=\frac{9}{40}\begin{pmatrix} 4 &amp; -4/3 \\ -4/3 &amp; 4/9 \end{pmatrix}=\begin{pmatrix} 9/10 &amp; -3/10 \\ -3/10 &amp; 1/10 \end{pmatrix}.
+\]</div>
+</li>
+<li>
+<p><strong>第 4 步（叠加得到 <span class="arithmatex">\(H_1\)</span>）</strong>：</p>
+<div class="arithmatex">\[
+H_1=\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}+\begin{pmatrix} 1/3 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}-\begin{pmatrix} 9/10 &amp; -3/10 \\ -3/10 &amp; 1/10 \end{pmatrix}=\begin{pmatrix} 13/30 &amp; 3/10 \\ 3/10 &amp; 9/10 \end{pmatrix}.
+\]</div>
+<p>逐元核对：<span class="arithmatex">\((1,1)\)</span> 元为 <span class="arithmatex">\(1+\frac{1}{3}-\frac{9}{10}=\frac{30+10-27}{30}=\frac{13}{30}\)</span>；<span class="arithmatex">\((1,2)\)</span> 与 <span class="arithmatex">\((2,1)\)</span> 元为 <span class="arithmatex">\(0+0-\bigl(-\frac{3}{10}\bigr)=\frac{3}{10}\)</span>；<span class="arithmatex">\((2,2)\)</span> 元为 <span class="arithmatex">\(1+0-\frac{1}{10}=\frac{9}{10}\)</span>。</p>
+</li>
+</ul>
+<p><strong>结果</strong>：对称秩二构造给出 <span class="arithmatex">\(H_{k+1}=H_k+\frac{s_ks_k^T}{s_k^Ty_k}-\frac{H_ky_ky_k^TH_k}{y_k^TH_ky_k}\)</span>；本例一轮更新得到</p>
+<div class="arithmatex">\[
+H_1=\begin{pmatrix} 13/30 &amp; 3/10 \\ 3/10 &amp; 9/10 \end{pmatrix}.
+\]</div>
+<p><strong>验证</strong>：</p>
+<ul>
+<li><strong>对称性</strong>：非对角元均为 <span class="arithmatex">\(\frac{3}{10}\)</span>，故 <span class="arithmatex">\(H_1^T=H_1\)</span>。</li>
+<li>
+<p><strong>正定性</strong>：一阶顺序主子式 <span class="arithmatex">\(\frac{13}{30}&gt;0\)</span>，二阶顺序主子式（行列式）为</p>
+<div class="arithmatex">\[
+\det(H_1)=\frac{13}{30}\cdot\frac{9}{10}-\Bigl(\frac{3}{10}\Bigr)^2=\frac{117}{300}-\frac{27}{300}=\frac{90}{300}=\frac{3}{10}&gt;0,
+\]</div>
+<p>故 <span class="arithmatex">\(H_1\succ 0\)</span>，与定理 4.9 一致。</p>
+</li>
+<li>
+<p><strong>割线方程 <span class="arithmatex">\(H_1y_0=s_0\)</span></strong>：</p>
+<div class="arithmatex">\[
+H_1y_0=\begin{pmatrix} 13/30 &amp; 3/10 \\ 3/10 &amp; 9/10 \end{pmatrix}\begin{pmatrix} 2 \\ -2/3 \end{pmatrix}=\begin{pmatrix} 13/15-1/5 \\ 3/5-3/5 \end{pmatrix}=\begin{pmatrix} 2/3 \\ 0 \end{pmatrix}=s_0.
+\]</div>
+</li>
+<li>
+<p><strong>补充对照（第二步终止与逆 BFGS 差异）</strong>：用 <span class="arithmatex">\(H_1\)</span> 继续算得 <span class="arithmatex">\(d_1=-H_1g_1=(1/5,3/5)^T\)</span>（恰好是例 4.3 中 FR 方向 <span class="arithmatex">\((2/9,2/3)^T\)</span> 的 <span class="arithmatex">\(\frac{9}{10}\)</span> 倍），精确步长 <span class="arithmatex">\(\alpha_1=\frac{2/5}{6/25}=\frac{5}{3}\)</span>，一步到达 <span class="arithmatex">\(x_2=(1,1)^T\)</span>（<span class="arithmatex">\(g_2=0\)</span>）；此时 <span class="arithmatex">\(s_1=(1/3,1)^T\)</span>、<span class="arithmatex">\(y_1=(0,2/3)^T\)</span>，再套一次 DFP 更新恰得 <span class="arithmatex">\(H_2=\begin{pmatrix} 1/2 &amp; 1/2 \\ 1/2 &amp; 3/2 \end{pmatrix}=G^{-1}\)</span>。此外，同一组 <span class="arithmatex">\((H_0,s_0,y_0)\)</span> 下逆 BFGS 公式（<span class="arithmatex">\(\rho_0=\frac{3}{4}\)</span>）给出 <span class="arithmatex">\(H_1^{\mathrm{BFGS}}=\begin{pmatrix} 4/9 &amp; 1/3 \\ 1/3 &amp; 1 \end{pmatrix}\ne H_1\)</span>，直观说明了两种更新矩阵并不相等。</p>
+</li>
+</ul>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见易错点</h3>
+<details class="note">
+<summary>卡点一：FR 强 Wolfe 收敛需 <span class="arithmatex">\(0&lt;c_2&lt;1/2\)</span>，且一般非线性不保有限步</summary>
+<p>在第四章定义 4.2 中，强 Wolfe 参数一般只要求 <span class="arithmatex">\(0&lt;c_1&lt;c_2&lt;1\)</span>。但在非线性 FR 的下降性归纳（定理 4.8）中，递推式为 <span class="arithmatex">\(t_{k+1}\ge 1-c_2t_k\)</span>，要让上界 <span class="arithmatex">\(t_k\le\frac{1}{1-c_2}\)</span> 推出的下界 <span class="arithmatex">\(\frac{1-2c_2}{1-c_2}\)</span> <strong>严格为正</strong>，必须加强为 <span class="arithmatex">\(0&lt;c_2&lt;\frac{1}{2}\)</span>。如果把 <span class="arithmatex">\(c_2=0.8\)</span> 代入，该下界变为负数，甚至不能保证下一步 <span class="arithmatex">\(d_{k+1}\)</span> 是下降方向，后续 Zoutendijk 求和也就失去前提。</p>
+<p>此外，一般非二次目标函数不再有常矩阵 <span class="arithmatex">\(G\)</span>，因此 FR 公式生成的方向不再满足 <span class="arithmatex">\(G\)</span>-共轭，<strong>不享有“至多 <span class="arithmatex">\(n\)</span> 步终止”</strong>；定理 4.8 的结论也只是 <span class="arithmatex">\(\liminf_{k\to\infty}\lVert g_k\rVert=0\)</span>，既不能偷换成 <span class="arithmatex">\(\lim_{k\to\infty}\lVert g_k\rVert=0\)</span>，更不能声称迭代点列必收敛。</p>
+</details>
+<details class="note">
+<summary>卡点二：<span class="arithmatex">\(H_k\)</span> 与 <span class="arithmatex">\(B_k\)</span> 两套割线方程切勿混用，DFP 与逆 BFGS 也不相等</summary>
+<p>拟牛顿法同时存在两套对偶记号：<span class="arithmatex">\(H_k\approx G_k^{-1}\)</span> 满足 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span>，<span class="arithmatex">\(B_k\approx G_k\)</span> 满足 <span class="arithmatex">\(B_{k+1}s_k=y_k\)</span>。记忆时只需做量纲检查：由泰勒展开 <span class="arithmatex">\(y_k=g_{k+1}-g_k\approx G_k(x_{k+1}-x_k)=G_ks_k\)</span>，因此近似 <span class="arithmatex">\(G_k\)</span> 的 <span class="arithmatex">\(B\)</span> 乘位移 <span class="arithmatex">\(s_k\)</span> 得梯度差 <span class="arithmatex">\(y_k\)</span>；两边左乘 <span class="arithmatex">\(G_k^{-1}\)</span> 得 <span class="arithmatex">\(s_k\approx G_k^{-1}y_k\)</span>，因此近似 <span class="arithmatex">\(G_k^{-1}\)</span> 的 <span class="arithmatex">\(H\)</span> 乘 <span class="arithmatex">\(y_k\)</span> 得 <span class="arithmatex">\(s_k\)</span>。</p>
+<p>另一个常见误区是看到 DFP 与逆 BFGS 都满足同一割线方程 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span>，就误以为它们是同一个公式。例 4.4 末尾的数值计算已给出反例：同一组 <span class="arithmatex">\((H_0,s_0,y_0)\)</span> 下，<span class="arithmatex">\(H_1^{\mathrm{DFP}}=\begin{pmatrix} 13/30 &amp; 3/10 \\ 3/10 &amp; 9/10 \end{pmatrix}\)</span> 而 <span class="arithmatex">\(H_1^{\mathrm{BFGS}}=\begin{pmatrix} 4/9 &amp; 1/3 \\ 1/3 &amp; 1 \end{pmatrix}\)</span>，二者确有差异。</p>
+</details>
+<details class="note">
+<summary>卡点三：割线方程 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span> 单独不能唯一确定 DFP</summary>
+<p>在 <span class="arithmatex">\(n\ge 2\)</span> 时，对称矩阵 <span class="arithmatex">\(E_k=H_{k+1}-H_k\)</span> 共有 <span class="arithmatex">\(\frac{n(n+1)}{2}\)</span> 个自由度，而向量方程 <span class="arithmatex">\(E_ky_k=s_k-H_ky_k\)</span> 只提供 <span class="arithmatex">\(n\)</span> 个标量线性方程，欠定程度很高，解并不唯一。因此推导 DFP 时<strong>不能</strong>声称“由割线方程解出 DFP”，必须明确说明：我们人为选定了沿 <span class="arithmatex">\(s_k\)</span> 与 <span class="arithmatex">\(H_ky_k\)</span> 的对称秩二结构 <span class="arithmatex">\(E_k=as_ks_k^T+b(H_ky_k)(H_ky_k)^T\)</span>，再通过匹配系数得到一种简洁且保正定的特解。</p>
+</details>
+<details class="note">
+<summary>卡点四：DFP 正定保持中 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span> 曲率条件与 Cauchy–Schwarz 等号排查</summary>
+<p>正定保持需要两个易被漏掉的环节：</p>
+<ul>
+<li><strong>曲率条件前提</strong>：若存在 <span class="arithmatex">\(s_k^Ty_k&lt;0\)</span>（且 <span class="arithmatex">\(y_k\ne 0\)</span>），则根本不存在任何对称正定矩阵 <span class="arithmatex">\(H_{k+1}\succ 0\)</span> 满足 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span>，因为否则会有 <span class="arithmatex">\(0&lt;y_k^TH_{k+1}y_k=y_k^Ts_k&lt;0\)</span>，直接矛盾。所以 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span> 不是技术冗余，而是几何必要条件（精确线搜索或 Wolfe 曲率条件可确保它成立）。</li>
+<li><strong>严格排除等号</strong>：将 <span class="arithmatex">\(z^TH_{k+1}^{\mathrm{DFP}}z\)</span> 拆成 Cauchy–Schwarz 余项与 <span class="arithmatex">\(\frac{(z^Ts_k)^2}{s_k^Ty_k}\)</span> 之和，只能立刻得到“<span class="arithmatex">\(\ge 0\)</span>”（即<strong>半正定</strong>）。要升格为严格正定，必须补上 §4.4 第 1 步的反证：若两项同时为零，前者取等给出 <span class="arithmatex">\(z=\lambda y_k\)</span>（<span class="arithmatex">\(\lambda\ne 0\)</span>），后者给出 <span class="arithmatex">\(z^Ts_k=0\)</span>，推出 <span class="arithmatex">\(s_k^Ty_k=0\)</span>，与 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span> 矛盾。</li>
+</ul>
+</details>
+<details class="note">
+<summary>卡点五：不能仅凭 <span class="arithmatex">\(H_k\succ 0\)</span> 宣称一般非二次拟 Newton 全局收敛</summary>
+<p>由 <span class="arithmatex">\(H_k\succ 0\)</span> 只能推出方向 <span class="arithmatex">\(d_k=-H_kg_k\)</span> 在 <span class="arithmatex">\(g_k\ne 0\)</span> 时满足 <span class="arithmatex">\(g_k^Td_k=-g_k^TH_kg_k&lt;0\)</span>，从而配合合适的线搜索保证目标值单调下降。但在一般非二次问题上，即使每步都严格正定，若 <span class="arithmatex">\(H_k\)</span> 的特征值比（条件数）无界增长，<span class="arithmatex">\(d_k\)</span> 与负梯度的夹角 <span class="arithmatex">\(\theta_k\)</span> 仍可能趋于 <span class="arithmatex">\(\pi/2\)</span>（<span class="arithmatex">\(\cos\theta_k\to 0\)</span>），从而导致算法停滞或无法收敛到驻点。正因如此，§4.5 才强调一般非二次拟 Newton 全局收敛必须另加一致强凸与上下曲率界 <span class="arithmatex">\(mI\preceq G(x)\preceq MI\)</span> 及相应线搜索规则；且在平方可和 <span class="arithmatex">\(\sum\lVert s_k\rVert^2&lt;\infty\)</span> 与点列收敛之间仍隔着非平凡的专题分析。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心脉络回顾</p>
+<ul>
+<li><strong>共轭结构带来有限步</strong>：非零 <span class="arithmatex">\(G\)</span>-共轭方向系自动线性无关（定理 4.6）；在正定二次模型与精确线搜索下，扩维子空间极小化使新梯度与全部旧方向正交。线性 CG 仅用单步修正 <span class="arithmatex">\(d_{k+1}=-g_{k+1}+\beta_kd_k\)</span>（<span class="arithmatex">\(\beta_k=\lVert g_{k+1}\rVert^2/\lVert g_k\rVert^2\)</span>）就双归纳维持了梯度两两正交与方向两两 <span class="arithmatex">\(G\)</span>-共轭，至多 <span class="arithmatex">\(n\)</span> 步精确终止（定理 4.7）。</li>
+<li><strong>从线性 CG 到非线性 FR</strong>：失去固定 <span class="arithmatex">\(G\)</span> 后不再有有限步终止。为获得全局收敛，需将强 Wolfe 参数收紧至 <span class="arithmatex">\(0&lt;c_1&lt;c_2&lt;1/2\)</span> 以归纳维持一致充分下降界，配合 Zoutendijk 不等式与反证得到 <span class="arithmatex">\(\liminf_{k\to\infty}\lVert g_k\rVert=0\)</span>；周期重开始配紧水平集则可保证存在驻点聚点（定理 4.8）。</li>
+<li><strong>拟牛顿法的割线构造、正定保持与二次遗传</strong>：逆 Hessian 近似满足 <span class="arithmatex">\(H_{k+1}y_k=s_k\)</span>，Hessian 近似满足 <span class="arithmatex">\(B_{k+1}s_k=y_k\)</span>。选定对称秩二结构导出的 DFP 与 BFGS（及其 Sherman–Morrison 逆形式）在 <span class="arithmatex">\(s_k^Ty_k&gt;0\)</span> 下均严格保持正定性（证明核心是排查 Cauchy–Schwarz 取等情形）。在正定二次型精确搜索下，DFP/BFGS 同时遗传旧割线并产生 <span class="arithmatex">\(G\)</span>-共轭位移，至多 <span class="arithmatex">\(n\)</span> 步终止，且执行满 <span class="arithmatex">\(n\)</span> 步时恰好恢复 <span class="arithmatex">\(G^{-1}\)</span> 或 <span class="arithmatex">\(G\)</span>（定理 4.9）。</li>
+<li><strong>算法结论的边界</strong>：仅靠 <span class="arithmatex">\(H_k\succ 0\)</span> 不能推出一般非二次拟 Newton 全局收敛；正定二次例题中 DFP 与 FR 点列重合，但在非二次或非精确搜索下二者轨道不同，DFP 与逆 BFGS 的更新矩阵也不相同。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-opt-ch4-unconstrained-1.html"><span class="pager-label">← 上一章</span><span class="pager-title">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</span></a><a class="pager-item next" href="2027-01-02-opt-ch5-constrained-optimization.html"><span class="pager-label">下一章 →</span><span class="pager-title">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-46">4.1 共轭方向法有限步终止的证明（定理 4.6）</a></li>
+<li><a href="#42-47">4.2 线性共轭梯度法双归纳结构的证明（定理 4.7）</a></li>
+<li><a href="#43-fr-48">4.3 非线性 FR 方法全局收敛与周期重开始的证明（定理 4.8）</a></li>
+<li><a href="#44-dfpbfgs-49">4.4 DFP/BFGS 正定性保持、逆形式验证与二次遗传的证明（定理 4.9）</a></li>
+<li><a href="#45-newton">4.5 一般非二次拟 Newton 全局收敛的曲率引理与引用边界</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见易错点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

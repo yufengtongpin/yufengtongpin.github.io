@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一章 凸分析与最优化预备 · 与风同频</title>
+<meta name="description" content="建立最优化理论的几何与分析基石：闭集与紧集距离达到、欧氏投影与变分刻画、有限生成锥闭性与 Farkas/Gordan 择一定理、凸函数一阶与二阶判别、强凸等价性与误差界。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/youhualilun.html">最优化方法</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li class="current"><a href="2027-01-02-opt-ch1-convex-analysis.html" aria-current="page">第一章 凸分析与最优化预备</a></li><li><a href="2027-01-02-opt-ch2-linear-programming.html">第二章 线性规划与对偶理论</a></li><li><a href="2027-01-02-opt-ch3-integer-programming.html">第三章 整数线性规划</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-1.html">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-2.html">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</a></li><li><a href="2027-01-02-opt-ch5-constrained-optimization.html">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</a></li><li class="rail-full"><a href="2027-01-02-opt-full-book.html">最优化方法 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/youhualilun.html">最优化方法</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">最优化方法</span>
+      <h1 class="note-title">第一章 凸分析与最优化预备</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 15408 字</span>
+        <span class="dot">·</span>
+        <span>预计 44 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=凸分析">凸分析</a><a class="tag tag-click" href="../search.html?tag=凸集">凸集</a><a class="tag tag-click" href="../search.html?tag=欧氏投影">欧氏投影</a><a class="tag tag-click" href="../search.html?tag=分离定理">分离定理</a><a class="tag tag-click" href="../search.html?tag=Farkas引理">Farkas引理</a><a class="tag tag-click" href="../search.html?tag=Gordan引理">Gordan引理</a><a class="tag tag-click" href="../search.html?tag=凸函数">凸函数</a><a class="tag tag-click" href="../search.html?tag=强凸">强凸</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-opt-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>最优化问题的一般形式为：在给定可行集（feasible set）<span class="arithmatex">\(F\subseteq\mathbb{R}^n\)</span> 上，求目标函数 <span class="arithmatex">\(f\colon F\to\mathbb{R}\)</span> 的极小值点。在研究任何具体算法（如单纯形法、下降法或乘子法）之前，需要回答四个基础理论问题：</p>
+<ol>
+<li><strong>最优解或最近点是否存在、是否唯一？</strong> 闭集未必有界，不能直接对非紧集合套用紧集极值定理；一般需要通过距离下界或闭球截断构造紧集，再借凸性获得唯一性。</li>
+<li><strong>两个不相交的几何对象如何用线性不等式分开，线性不等式组何时无解？</strong> 欧氏投影给出点与闭凸集之间的分离法向量；配合有限生成锥的闭性，分离定理转化为 Farkas 与 Gordan 择一引理（theorems of the alternative），成为线性对偶与约束最优性中“乘子存在”的几何根源。</li>
+<li><strong>何时局部最优即全局最优，怎样用导数判定凸性？</strong> 凸域上的凸函数消除了“局部陷阱”；一阶支撑不等式与二阶 Hessian 半正定判据把集合上的组合定义转化为可微分析工具。</li>
+<li><strong>强凸性带来怎样的定性唯一性与定量误差界？</strong> 当目标函数具有一致正曲率 <span class="arithmatex">\(m&gt;0\)</span> 时，不仅可以保证最优点唯一，还能直接用当前梯度范数 <span class="arithmatex">\(\lVert\nabla f(x)\rVert\)</span> 控制函数值误差 <span class="arithmatex">\(f(x)-f(x^*)\)</span> 与解距离误差 <span class="arithmatex">\(\lVert x-x^*\rVert\)</span>。</li>
+</ol>
+<p>下表概括本章的核心概念、典型触发场景与主要论证手段：</p>
+<table>
+<thead>
+<tr>
+<th>核心主题</th>
+<th>关键概念与方法</th>
+<th>典型论证触发</th>
+<th>后续连接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>极值与距离达到</td>
+<td>闭集、紧集、逼近点列与二次抽子列</td>
+<td>闭集无界、无法直接断言 <span class="arithmatex">\(A\times B\)</span> 紧</td>
+<td>投影存在性、算法聚点分析</td>
+</tr>
+<tr>
+<td>欧氏投影</td>
+<td>闭球截断、中点恒等式、变分不等式</td>
+<td>最近点唯一性、投影非扩张性、不动点等价</td>
+<td>点集分离、约束凸规划</td>
+</tr>
+<tr>
+<td>分离与择一</td>
+<td>支撑压缩、左逆控制、法向量归一化</td>
+<td>证明有限生成锥闭性、系统无解转乘子证书</td>
+<td>线性规划强对偶、KKT 必要性</td>
+</tr>
+<tr>
+<td>凸函数与判别</td>
+<td>次水平集、一阶支撑、二阶积分余项</td>
+<td>局部最优即全局、用 <span class="arithmatex">\(\nabla f\)</span> 或 <span class="arithmatex">\(\nabla^2 f\)</span> 验凸</td>
+<td>无约束与约束凸优化</td>
+</tr>
+<tr>
+<td>强凸与误差界</td>
+<td>减二次项转化、梯度强单调、配方</td>
+<td>证明强凸等价性、由梯度范数估解误差</td>
+<td>算法收敛速率与误差分析</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 全册统一记号约定</h3>
+<p>本篇及全册统一使用如下记号：</p>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>统一写法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>欧氏空间、内积与范数</td>
+<td><span class="arithmatex">\(\mathbb{R}^n\)</span>、<span class="arithmatex">\(x^Ty\)</span>、<span class="arithmatex">\(\lVert x\rVert=\sqrt{x^Tx}\)</span>、<span class="arithmatex">\(\lVert A\rVert\)</span></td>
+<td>向量默认为列向量；矩阵范数为谱范数</td>
+</tr>
+<tr>
+<td>闭球与开球</td>
+<td><span class="arithmatex">\(\overline{B}(y,r)=\{x\in\mathbb{R}^n\colon\lVert x-y\rVert\le r\}\)</span>、<span class="arithmatex">\(B(y,r)\)</span></td>
+<td><span class="arithmatex">\(B(y,r)=\{x\in\mathbb{R}^n\colon\lVert x-y\rVert&lt;r\}\)</span>（<span class="arithmatex">\(r&gt;0\)</span>）</td>
+</tr>
+<tr>
+<td>闭包、内点与边界</td>
+<td><span class="arithmatex">\(\overline{D}\)</span>、<span class="arithmatex">\(\operatorname{int}D\)</span>、<span class="arithmatex">\(\partial D=\overline{D}\setminus\operatorname{int}D\)</span></td>
+<td>欧氏拓扑下的集合运算</td>
+</tr>
+<tr>
+<td>梯度与 Hessian</td>
+<td><span class="arithmatex">\(g(x)=\nabla f(x)\)</span>、<span class="arithmatex">\(G(x)=\nabla^2 f(x)\)</span></td>
+<td><span class="arithmatex">\(\nabla f(x)\in\mathbb{R}^n\)</span> 为列向量，<span class="arithmatex">\(\nabla^2 f(x)\in\mathbb{R}^{n\times n}\)</span></td>
+</tr>
+<tr>
+<td>对称矩阵锥与偏序</td>
+<td><span class="arithmatex">\(\mathbb{S}^n\)</span>、<span class="arithmatex">\(\mathbb{S}_{++}^n\)</span>、<span class="arithmatex">\(A\succeq 0\)</span>、<span class="arithmatex">\(A\succ 0\)</span>、<span class="arithmatex">\(A\succeq B\)</span></td>
+<td>仅对对称矩阵定义 Loewner 偏序，<span class="arithmatex">\(A\succeq B\)</span> 指 <span class="arithmatex">\(A-B\succeq 0\)</span></td>
+</tr>
+<tr>
+<td>集合距离与欧氏投影</td>
+<td><span class="arithmatex">\(d(x,C)=\inf_{z\in C}\lVert x-z\rVert\)</span>、<span class="arithmatex">\(P_C(y)=\arg\min_{x\in C}\lVert y-x\rVert\)</span></td>
+<td><span class="arithmatex">\(C\)</span> 为非空闭凸集时投影存在唯一</td>
+</tr>
+<tr>
+<td>凸包与有限生成锥</td>
+<td><span class="arithmatex">\(\operatorname{conv}(S)\)</span>、<span class="arithmatex">\(\{\sum_{i=1}^m\lambda_i v_i\colon\lambda_i\ge 0\}\)</span></td>
+<td>后者亦称多面锥</td>
+</tr>
+<tr>
+<td>向量不等式与全一向量</td>
+<td><span class="arithmatex">\(x\le y\)</span>、<span class="arithmatex">\(x&lt;y\)</span>、<span class="arithmatex">\(\mathbf{1}=(1,\dots,1)^T\)</span></td>
+<td>向量不等式均逐分量理解</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">二次型求导特别提醒</p>
+<p>给定一般矩阵 <span class="arithmatex">\(C\in\mathbb{R}^{n\times n}\)</span>（<strong>未假定对称</strong>），二次型 <span class="arithmatex">\(q(x)=x^TCx=\sum_{i=1}^n\sum_{j=1}^n c_{ij}x_ix_j\)</span> 对第 <span class="arithmatex">\(k\)</span> 个坐标的偏导数为</p>
+<div class="arithmatex">\[\frac{\partial q}{\partial x_k}=\sum_{j=1}^n c_{kj}x_j+\sum_{i=1}^n c_{ik}x_i=(Cx)_k+(C^Tx)_k,\]</div>
+<p>因此梯度为 <span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>，Hessian 为 <span class="arithmatex">\(\nabla^2(x^TCx)=C+C^T\)</span>。只有当 <span class="arithmatex">\(C=C^T\)</span> 时，梯度才简化为 <span class="arithmatex">\(2Cx\)</span>；若将非对称矩阵误写为 <span class="arithmatex">\(2Cx\)</span>，会在最优性条件与 KKT 方程中引入系统性错误。</p>
+</div>
+<h3 id="22">2.2 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.1 · 凸集、中点凸集与保凸运算</p>
+<p>设 <span class="arithmatex">\(C\subseteq\mathbb{R}^n\)</span>。若对任意 <span class="arithmatex">\(x,y\in C\)</span> 及任意 <span class="arithmatex">\(t\in[0,1]\)</span>，都有</p>
+<div class="arithmatex">\[(1-t)x+ty\in C,\]</div>
+<p>则称 <span class="arithmatex">\(C\)</span> 为<strong>凸集</strong>（convex set）。空集 <span class="arithmatex">\(\varnothing\)</span> 按真空条件视为凸集。由对点数的数学归纳法，凸集包含其任意有限个元素的凸组合 <span class="arithmatex">\(\sum_{i=1}^k\lambda_i x_i\)</span>（<span class="arithmatex">\(\lambda_i\ge 0,\ \sum_{i=1}^k\lambda_i=1\)</span>）。</p>
+<p>若对任意 <span class="arithmatex">\(x,y\in C\)</span> 均有中点 <span class="arithmatex">\(\frac{x+y}{2}\in C\)</span>，则称 <span class="arithmatex">\(C\)</span> 为<strong>中点凸集</strong>（midpoint convex set）。一般的集合中点凸<strong>不</strong>蕴含凸性，但<strong>闭的中点凸集必为凸集</strong>：对任意 <span class="arithmatex">\(x,y\in C\)</span>，由归纳法所有二进有理权重 <span class="arithmatex">\(t_j=m_j/2^{k_j}\in[0,1]\)</span> 满足 <span class="arithmatex">\((1-t_j)x+t_jy\in C\)</span>；因二进有理数在 <span class="arithmatex">\([0,1]\)</span> 中稠密，对任意 <span class="arithmatex">\(t\in[0,1]\)</span> 取 <span class="arithmatex">\(t_j\to t\)</span>，利用闭性即得 <span class="arithmatex">\((1-t)x+ty\in C\)</span>。</p>
+<p>常见的保凸运算包括：任意族凸集的交集；凸集的仿射像 <span class="arithmatex">\(\{Ax+b\colon x\in C\}\)</span> 与仿射原像 <span class="arithmatex">\(\{x\colon Ax+b\in C\}\)</span>；凸集的 Minkowski 和 <span class="arithmatex">\(C_1+C_2\)</span> 与差 <span class="arithmatex">\(C_1-C_2\)</span>；凸集的闭包 <span class="arithmatex">\(\overline{C}\)</span> 与内部 <span class="arithmatex">\(\operatorname{int}C\)</span>。</p>
+<p>此外，非空集合 <span class="arithmatex">\(K\subseteq\mathbb{R}^n\)</span> 若满足对任意 <span class="arithmatex">\(z_1,z_2\in K\)</span> 及 <span class="arithmatex">\(\lambda_1,\lambda_2\ge 0\)</span> 有 <span class="arithmatex">\(\lambda_1 z_1+\lambda_2 z_2\in K\)</span>，则称 <span class="arithmatex">\(K\)</span> 为<strong>凸锥</strong>（convex cone）。给定向量 <span class="arithmatex">\(v_1,\dots,v_m\in\mathbb{R}^n\)</span>，集合 <span class="arithmatex">\(K=\left\{\sum_{i=1}^m\lambda_i v_i\colon\lambda_i\ge 0\right\}\)</span> 称为<strong>有限生成锥</strong>（finitely generated cone）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.2 · 集合距离与欧氏投影</p>
+<p>设 <span class="arithmatex">\(A,B\subseteq\mathbb{R}^n\)</span> 为非空集合。两集合间的<strong>距离</strong>定义为</p>
+<div class="arithmatex">\[d(A,B)=\inf_{a\in A,\,b\in B}\lVert a-b\rVert.\]</div>
+<p>当 <span class="arithmatex">\(B=\{y\}\)</span> 为单点集时简记为 <span class="arithmatex">\(d(y,A)=\inf_{x\in A}\lVert y-x\rVert\)</span>。若存在 <span class="arithmatex">\(p\in C\)</span> 使得 <span class="arithmatex">\(\lVert y-p\rVert=d(y,C)\)</span>，则称 <span class="arithmatex">\(p\)</span> 为 <span class="arithmatex">\(y\)</span> 在 <span class="arithmatex">\(C\)</span> 上的<strong>最近点</strong>或<strong>欧氏投影</strong>（Euclidean projection）；当最近点唯一时，记为 <span class="arithmatex">\(p=P_C(y)\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.3 · 超平面分离与支撑</p>
+<p>设 <span class="arithmatex">\(a\in\mathbb{R}^n\setminus\{0\}\)</span>，<span class="arithmatex">\(\beta\in\mathbb{R}\)</span>，超平面 <span class="arithmatex">\(H=\{x\in\mathbb{R}^n\colon a^Tx=\beta\}\)</span> 将 <span class="arithmatex">\(\mathbb{R}^n\)</span> 分为两个闭半空间。对非空集合 <span class="arithmatex">\(C,D\subseteq\mathbb{R}^n\)</span>，按强弱程度区分三种分离：</p>
+<ol>
+<li><strong>弱分离（适当分离 / 分离）</strong>：对所有 <span class="arithmatex">\(c\in C\)</span>、<span class="arithmatex">\(d\in D\)</span>，有 <span class="arithmatex">\(a^Tc\le\beta\le a^Td\)</span>（此时不排除边界接触或重叠）。</li>
+<li><strong>严格分离</strong>：对所有 <span class="arithmatex">\(c\in C\)</span>、<span class="arithmatex">\(d\in D\)</span>，有 <span class="arithmatex">\(a^Tc&lt;\beta&lt;a^Td\)</span>。</li>
+<li><strong>强分离</strong>：存在 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，使得对所有 <span class="arithmatex">\(c\in C\)</span>、<span class="arithmatex">\(d\in D\)</span>，有 <span class="arithmatex">\(a^Tc\le\beta-\varepsilon&lt;\beta+\varepsilon\le a^Td\)</span>，即 <span class="arithmatex">\(\sup_{c\in C}a^Tc&lt;\inf_{d\in D}a^Td\)</span>。</li>
+</ol>
+<p>若 <span class="arithmatex">\(C\)</span> 为非空集合且 <span class="arithmatex">\(p\in\overline{C}\)</span>，存在 <span class="arithmatex">\(a\in\mathbb{R}^n\setminus\{0\}\)</span> 使得 <span class="arithmatex">\(a^Tx\le a^Tp\)</span> 对所有 <span class="arithmatex">\(x\in C\)</span> 成立，则称超平面 <span class="arithmatex">\(\{x\in\mathbb{R}^n\colon a^Tx=a^Tp\}\)</span> 为 <span class="arithmatex">\(C\)</span> 在 <span class="arithmatex">\(p\)</span> 处的<strong>支撑超平面</strong>（supporting hyperplane）。按定义直接有“强分离 <span class="arithmatex">\(\Rightarrow\)</span> 严格分离 <span class="arithmatex">\(\Rightarrow\)</span> 弱分离”，反之一般不成立。</p>
+<p>注：对于单点集 <span class="arithmatex">\(D=\{y\}\)</span> 与非空集合 <span class="arithmatex">\(C\)</span>，条件 <span class="arithmatex">\(a^Tx\le\beta&lt;a^Ty\)</span>（<span class="arithmatex">\(\forall x\in C\)</span>）同时蕴含 <span class="arithmatex">\(\sup_{x\in C}a^Tx\le\beta&lt;a^Ty\)</span>，故可进一步把阈值改为 <span class="arithmatex">\(\beta'=\frac{1}{2}(\beta+a^Ty)\)</span> 实现强分离；文献中常直接将“存在 <span class="arithmatex">\(a\ne 0,\ \beta\)</span> 使 <span class="arithmatex">\(a^Tx\le\beta&lt;a^Ty\)</span>”亦称为点与集合的严格分离。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.4 · 凸函数、严格凸函数与次水平集</p>
+<p>设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为凸集，<span class="arithmatex">\(f\colon D\to\mathbb{R}\)</span>。若对任意 <span class="arithmatex">\(x,y\in D\)</span> 及任意 <span class="arithmatex">\(t\in[0,1]\)</span>，都有</p>
+<div class="arithmatex">\[f((1-t)x+ty)\le (1-t)f(x)+tf(y),\]</div>
+<p>则称 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(D\)</span> 上的<strong>凸函数</strong>（convex function）。若对任意 <span class="arithmatex">\(x,y\in D\)</span> 且 <span class="arithmatex">\(x\ne y\)</span>，以及任意 <span class="arithmatex">\(t\in(0,1)\)</span>，均有严格不等式</p>
+<div class="arithmatex">\[f((1-t)x+ty)&lt;(1-t)f(x)+tf(y),\]</div>
+<p>则称 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(D\)</span> 上的<strong>严格凸函数</strong>（strictly convex function）。若 <span class="arithmatex">\(-f\)</span> 为凸函数（或严格凸函数），则称 <span class="arithmatex">\(f\)</span> 为<strong>凹函数</strong>（或严格凹函数）。</p>
+<p>对任意 <span class="arithmatex">\(\alpha\in\mathbb{R}\)</span>，集合</p>
+<div class="arithmatex">\[L_\alpha=\{x\in D\colon f(x)\le\alpha\}\]</div>
+<p>称为 <span class="arithmatex">\(f\)</span> 的 <strong><span class="arithmatex">\(\alpha\)</span>-次水平集</strong>（sublevel set）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 1.5 · <span class="arithmatex">\(m\)</span>-强凸函数</p>
+<p>设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为开凸集，<span class="arithmatex">\(f\in C^1(D)\)</span>，常数 <span class="arithmatex">\(m&gt;0\)</span>。若对任意 <span class="arithmatex">\(x,y\in D\)</span>，都有</p>
+<div class="arithmatex">\[f(y)\ge f(x)+\nabla f(x)^T(y-x)+\frac{m}{2}\lVert y-x\rVert^2,\]</div>
+<p>则称 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(D\)</span> 上的 <strong><span class="arithmatex">\(m\)</span>-强凸函数</strong>（<span class="arithmatex">\(m\)</span>-strongly convex function），<span class="arithmatex">\(m\)</span> 称为强凸模数（strong convexity modulus）。（对不可微函数，也可通过 <span class="arithmatex">\(x\mapsto f(x)-\frac{m}{2}\lVert x\rVert^2\)</span> 为凸函数定义强凸；在 <span class="arithmatex">\(C^1\)</span> 开凸域上，由定理 1.5 与定理 1.6 可知两种定义完全等价。）</p>
+</div>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.1 · 闭集与紧集的距离达到</p>
+<p>设 <span class="arithmatex">\(A,B\subseteq\mathbb{R}^n\)</span> 均为<strong>非空</strong>集合，<span class="arithmatex">\(A\)</span> 为闭集，<span class="arithmatex">\(B\)</span> 为紧集（不要求凸性）。则存在 <span class="arithmatex">\(a^*\in A\)</span> 与 <span class="arithmatex">\(b^*\in B\)</span>，使得</p>
+<div class="arithmatex">\[\lVert a^*-b^*\rVert=d(A,B)=\inf_{a\in A,\,b\in B}\lVert a-b\rVert.\]</div>
+<p>注意：<span class="arithmatex">\(A\)</span> 闭而不一定有界，乘积集 <span class="arithmatex">\(A\times B\)</span> 未必紧致，<strong>不能</strong>直接对 <span class="arithmatex">\(A\times B\)</span> 套用紧集上的连续函数极值定理；最近点对亦不保证唯一。（证明见 §4.1。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.2 · 欧氏投影的存在唯一性、变分刻画与增强非扩张性</p>
+<p>设 <span class="arithmatex">\(C\subseteq\mathbb{R}^n\)</span> 为非空闭凸集，<span class="arithmatex">\(y\in\mathbb{R}^n\)</span>。则：</p>
+<p><strong>（1）存在唯一性：</strong> 存在唯一的 <span class="arithmatex">\(p=P_C(y)\in C\)</span>，使得 <span class="arithmatex">\(\lVert y-p\rVert=\inf_{x\in C}\lVert y-x\rVert\)</span>。</p>
+<p><strong>（2）变分不等式刻画：</strong> 点 <span class="arithmatex">\(p\in C\)</span> 等于 <span class="arithmatex">\(P_C(y)\)</span> 当且仅当</p>
+<div class="arithmatex">\[(y-p)^T(x-p)\le 0,\qquad\forall x\in C.\]</div>
+<p><strong>（3）增强非扩张性：</strong> 对任意 <span class="arithmatex">\(y_1,y_2\in\mathbb{R}^n\)</span>，有</p>
+<div class="arithmatex">\[\lVert P_C(y_1)-P_C(y_2)\rVert^2\le (y_1-y_2)^T\bigl(P_C(y_1)-P_C(y_2)\bigr),\]</div>
+<p>从而投影映射满足非扩张性 <span class="arithmatex">\(\lVert P_C(y_1)-P_C(y_2)\rVert\le\lVert y_1-y_2\rVert\)</span>。</p>
+<p>（证明见 §4.2。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.3 · 点集分离、有限生成锥闭性与 Farkas 择一引理</p>
+<p><strong>（1）点与闭凸集的严格分离：</strong> 设 <span class="arithmatex">\(C\subseteq\mathbb{R}^n\)</span> 为非空闭凸集，<span class="arithmatex">\(y\notin C\)</span>。取 <span class="arithmatex">\(p=P_C(y)\)</span>，<span class="arithmatex">\(a=y-p\ne 0\)</span>，则存在 <span class="arithmatex">\(\beta\in\mathbb{R}\)</span> 使得</p>
+<div class="arithmatex">\[a^Tx\le a^Tp&lt;\beta&lt;a^Ty,\qquad\forall x\in C.\]</div>
+<p><strong>（2）有限生成锥的闭性：</strong> 对任意 <span class="arithmatex">\(v_1,\dots,v_m\in\mathbb{R}^n\)</span>，有限生成锥 <span class="arithmatex">\(K=\left\{\sum_{i=1}^m\lambda_i v_i\colon\lambda_i\ge 0\right\}\)</span> 为非空闭凸锥。该结论独立证明，不依赖 Farkas 引理，从而保证逻辑链无循环。</p>
+<p><strong>（3）Farkas 择一引理：</strong> 设 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span>，<span class="arithmatex">\(b\in\mathbb{R}^n\)</span>。则下列两个系统<strong>恰有一个</strong>有解：</p>
+<div class="arithmatex">\[\mathrm{I}\colon\ Ax\le 0,\quad b^Tx&gt;0;\qquad\mathrm{II}\colon\ A^Ty=b,\quad y\ge 0.\]</div>
+<p>（证明见 §4.3。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.4 · 支撑超平面、两凸集弱分离与 Gordan 择一引理</p>
+<p><strong>（1）凸集闭包与内点关系：</strong> 设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为非空凸集，则 <span class="arithmatex">\(\operatorname{int}\overline{D}=\operatorname{int}D\)</span>。</p>
+<p><strong>（2）支撑超平面定理：</strong> 设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为非空凸集，<span class="arithmatex">\(p\in\partial D\)</span>。则存在单位法向量 <span class="arithmatex">\(u\in\mathbb{R}^n\)</span>（<span class="arithmatex">\(\lVert u\rVert=1\)</span>），使得</p>
+<div class="arithmatex">\[u^Tx\le u^Tp,\qquad\forall x\in D.\]</div>
+<p><strong>（3）两不交凸集的弱分离：</strong> 设 <span class="arithmatex">\(C,D\subseteq\mathbb{R}^n\)</span> 为非空凸集且 <span class="arithmatex">\(C\cap D=\varnothing\)</span>。则存在 <span class="arithmatex">\(a\in\mathbb{R}^n\setminus\{0\}\)</span> 及 <span class="arithmatex">\(\beta\in\mathbb{R}\)</span>，使得</p>
+<div class="arithmatex">\[a^Tc\le\beta\le a^Td,\qquad\forall c\in C,\ \forall d\in D.\]</div>
+<p><strong>（4）Gordan 择一引理：</strong> 设 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span>。则下列两个系统<strong>恰有一个</strong>有解：</p>
+<div class="arithmatex">\[\mathrm{I}\colon\ Ax&lt;0;\qquad\mathrm{II}\colon\ A^Ty=0,\quad y\ge 0,\quad y\ne 0.\]</div>
+<p>（证明见 §4.4。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.5 · 凸函数的基本性质及一阶、二阶判别</p>
+<p><strong>（1）次水平集凸性：</strong> 设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为凸集，<span class="arithmatex">\(f\colon D\to\mathbb{R}\)</span> 为凸函数，则对任意 <span class="arithmatex">\(\alpha\in\mathbb{R}\)</span>，次水平集 <span class="arithmatex">\(L_\alpha=\{x\in D\colon f(x)\le\alpha\}\)</span> 为凸集。（注：逆命题不成立。）</p>
+<p><strong>（2）局部最优即全局最优：</strong> 设 <span class="arithmatex">\(F\subseteq\mathbb{R}^n\)</span> 为凸集，<span class="arithmatex">\(f\colon F\to\mathbb{R}\)</span> 为凸函数，则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(F\)</span> 上的任意局部极小点均为全局极小点，且全局极小点集合为凸集。若 <span class="arithmatex">\(f\)</span> 严格凸，则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(F\)</span> 上<strong>至多</strong>有一个全局极小点（不保证存在）。</p>
+<p><strong>（3）一阶判别：</strong> 设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为开凸集，<span class="arithmatex">\(f\in C^1(D)\)</span>。则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上凸当且仅当</p>
+<div class="arithmatex">\[f(y)\ge f(x)+\nabla f(x)^T(y-x),\qquad\forall x,y\in D;\]</div>
+<p><span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上严格凸当且仅当对所有 <span class="arithmatex">\(x,y\in D\)</span> 且 <span class="arithmatex">\(x\ne y\)</span>，上述不等式取严格大于号。</p>
+<p><strong>（4）二阶判别：</strong> 设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为非空开凸集，<span class="arithmatex">\(f\in C^2(D)\)</span>。则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上凸当且仅当 <span class="arithmatex">\(\nabla^2 f(x)\succeq 0\)</span> 对所有 <span class="arithmatex">\(x\in D\)</span> 成立。若 <span class="arithmatex">\(\nabla^2 f(x)\succ 0\)</span> 对所有 <span class="arithmatex">\(x\in D\)</span> 成立，则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上严格凸；反之不成立。</p>
+<p>（证明见 §4.5。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.6 · <span class="arithmatex">\(m\)</span>-强凸等价性与误差界</p>
+<p>设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为开凸集，<span class="arithmatex">\(f\in C^1(D)\)</span>，常数 <span class="arithmatex">\(m&gt;0\)</span>。则：</p>
+<p><strong>（1）一阶等价（梯度强单调性）：</strong> <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(D\)</span> 上的 <span class="arithmatex">\(m\)</span>-强凸函数，当且仅当</p>
+<div class="arithmatex">\[\bigl(\nabla f(y)-\nabla f(x)\bigr)^T(y-x)\ge m\lVert y-x\rVert^2,\qquad\forall x,y\in D.\]</div>
+<p><strong>（2）二阶等价：</strong> 若进一步 <span class="arithmatex">\(f\in C^2(D)\)</span>，则 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(D\)</span> 上的 <span class="arithmatex">\(m\)</span>-强凸函数，当且仅当</p>
+<div class="arithmatex">\[\nabla^2 f(x)\succeq mI,\qquad\forall x\in D.\]</div>
+<p><strong>（3）函数值与解距离误差界：</strong> 设 <span class="arithmatex">\(F\subseteq D\)</span> 为凸集，<span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上 <span class="arithmatex">\(m\)</span>-强凸，且 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(F\)</span> 上于 <span class="arithmatex">\(x^*\in F\)</span> 达到最小值（此时 <span class="arithmatex">\(x^*\)</span> 唯一）。则对任意 <span class="arithmatex">\(x\in F\)</span>，有</p>
+<div class="arithmatex">\[0\le f(x)-f(x^*)\le\frac{1}{2m}\lVert\nabla f(x)\rVert^2,\qquad \lVert x-x^*\rVert\le\frac{1}{m}\lVert\nabla f(x)\rVert.\]</div>
+<p>注：仅由函数值非负与一阶强凸下界配合 Cauchy–Schwarz 可得到较松的估计 <span class="arithmatex">\(\lVert x-x^*\rVert\le\frac{2}{m}\lVert\nabla f(x)\rVert\)</span>；借助最优点处的一阶变分条件 <span class="arithmatex">\(\nabla f(x^*)^T(x-x^*)\ge 0\)</span> 与梯度强单调性，常数可收紧为最优的 <span class="arithmatex">\(\frac{1}{m}\)</span>。</p>
+<p>（证明见 §4.6。）</p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-11">4.1 闭集与紧集距离达到定理的证明（定理 1.1）</h3>
+<p><strong>证明思路：</strong> 由于 <span class="arithmatex">\(A\)</span> 闭但可能无界，不能直接断言 <span class="arithmatex">\(A\times B\)</span> 紧。改取逼近下确界的点列 <span class="arithmatex">\(\{(a_k,b_k)\}\)</span>，先利用紧集 <span class="arithmatex">\(B\)</span> 抽取收敛子列，再结合距离有界与三角不等式推出对应的 <span class="arithmatex">\(A\)</span> 中子列有界，二次抽子列后用 <span class="arithmatex">\(A\)</span> 的闭性与范数连续性完成闭合。</p>
+<p><strong>第 1 步，构造逼近点列。</strong> 因为 <span class="arithmatex">\(A,B\)</span> 非空，距离集合 <span class="arithmatex">\(\{\lVert a-b\rVert\colon a\in A,\,b\in B\}\)</span> 非空且以 <span class="arithmatex">\(0\)</span> 为下界，故下确界 <span class="arithmatex">\(d=d(A,B)\)</span> 满足 <span class="arithmatex">\(0\le d&lt;+\infty\)</span>。由下确界的定义，对每个正整数 <span class="arithmatex">\(k\)</span>，存在 <span class="arithmatex">\(a_k\in A\)</span> 与 <span class="arithmatex">\(b_k\in B\)</span>，使得</p>
+<div class="arithmatex">\[d\le\lVert a_k-b_k\rVert&lt;d+\frac{1}{k}.\]</div>
+<p><strong>第 2 步，从紧集 <span class="arithmatex">\(B\)</span> 中抽取收敛子列。</strong> 因为 <span class="arithmatex">\(B\subseteq\mathbb{R}^n\)</span> 为紧集（有界闭集），由 Bolzano–Weierstrass 定理，存在子列 <span class="arithmatex">\(\{b_{k_j}\}\)</span> 及点 <span class="arithmatex">\(b^*\in B\)</span>，使得 <span class="arithmatex">\(\lim_{j\to\infty}b_{k_j}=b^*\)</span>。</p>
+<p><strong>第 3 步，控制 <span class="arithmatex">\(A\)</span> 中对应子列的有界性并二次抽子列。</strong> 收敛点列必有界，故存在 <span class="arithmatex">\(M&gt;0\)</span> 使 <span class="arithmatex">\(\lVert b_{k_j}\rVert\le M\)</span> 对一切 <span class="arithmatex">\(j\)</span> 成立。由三角不等式及 <span class="arithmatex">\(1/k_j\le 1\)</span>，有</p>
+<div class="arithmatex">\[\lVert a_{k_j}\rVert=\lVert (a_{k_j}-b_{k_j})+b_{k_j}\rVert\le\lVert a_{k_j}-b_{k_j}\rVert+\lVert b_{k_j}\rVert&lt;d+1+M.\]</div>
+<p>因此 <span class="arithmatex">\(\{a_{k_j}\}\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中有界。再次应用 Bolzano–Weierstrass 定理，可从 <span class="arithmatex">\(\{a_{k_j}\}\)</span> 中抽取更细的子列 <span class="arithmatex">\(\{a_{k_{j_r}}\}\)</span> 收敛到某个 <span class="arithmatex">\(a^*\in\mathbb{R}^n\)</span>。由于 <span class="arithmatex">\(A\)</span> 为闭集且 <span class="arithmatex">\(a_{k_{j_r}}\in A\)</span>，故 <span class="arithmatex">\(a^*\in A\)</span>。同时，作为收敛序列 <span class="arithmatex">\(\{b_{k_j}\}\)</span> 的子列，仍有 <span class="arithmatex">\(\lim_{r\to\infty}b_{k_{j_r}}=b^*\in B\)</span>。</p>
+<p><strong>第 4 步，利用连续性取得等号。</strong> 由欧氏范数与减法运算的连续性，并利用夹逼准则，</p>
+<div class="arithmatex">\[\lVert a^*-b^*\rVert=\lim_{r\to\infty}\lVert a_{k_{j_r}}-b_{k_{j_r}}\rVert=d=d(A,B).\]</div>
+<p>证毕。</p>
+<blockquote>
+<p><strong>条件核查：</strong> 非空性用于保证 <span class="arithmatex">\(d&lt;+\infty\)</span>；<span class="arithmatex">\(B\)</span> 的紧性用于第一次抽子列（保证有界且极限落在 <span class="arithmatex">\(B\)</span> 内）；三角不等式把 <span class="arithmatex">\(B\)</span> 的有界性与距离逼近上界传递到 <span class="arithmatex">\(A\)</span>；<span class="arithmatex">\(A\)</span> 的闭性仅在最后一步保证 <span class="arithmatex">\(a^*\in A\)</span>。若删去 <span class="arithmatex">\(B\)</span> 的有界性，仅保留“两个闭集”，距离可能达不到（见 §6 卡点一）。</p>
+</blockquote>
+<hr />
+<h3 id="42-12">4.2 欧氏投影定理的证明（定理 1.2）</h3>
+<p><strong>（1）存在性。</strong> 因 <span class="arithmatex">\(C\)</span> 非空，任取 <span class="arithmatex">\(x_0\in C\)</span>，令 <span class="arithmatex">\(r=\lVert x_0-y\rVert\ge 0\)</span>。构造截断集合</p>
+<div class="arithmatex">\[K=C\cap\overline{B}(y,r).\]</div>
+<p>检查 <span class="arithmatex">\(K\)</span> 的性质：<span class="arithmatex">\(x_0\in K\)</span> 故非空；<span class="arithmatex">\(C\)</span> 与闭球 <span class="arithmatex">\(\overline{B}(y,r)\)</span> 均为闭集，故其交 <span class="arithmatex">\(K\)</span> 为闭集；<span class="arithmatex">\(K\subseteq\overline{B}(y,r)\)</span> 故有界。在有限维空间 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中，由 Heine–Borel 定理知 <span class="arithmatex">\(K\)</span> 紧致。函数 <span class="arithmatex">\(x\mapsto\lVert x-y\rVert^2\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上连续，故在紧集 <span class="arithmatex">\(K\)</span> 上达到最小值，设极小点为 <span class="arithmatex">\(p\in K\subseteq C\)</span>。对任意 <span class="arithmatex">\(x\in C\setminus K\)</span>，有 <span class="arithmatex">\(\lVert x-y\rVert&gt;r=\lVert x_0-y\rVert\ge\lVert p-y\rVert\)</span>。因此 <span class="arithmatex">\(p\)</span> 在整个 <span class="arithmatex">\(C\)</span> 上极小化 <span class="arithmatex">\(\lVert x-y\rVert^2\)</span>；因 <span class="arithmatex">\(t\mapsto\sqrt{t}\)</span> 在 <span class="arithmatex">\([0,+\infty)\)</span> 上严格递增，<span class="arithmatex">\(p\)</span> 亦极小化 <span class="arithmatex">\(\lVert x-y\rVert\)</span>。（注：若 <span class="arithmatex">\(y\in C\)</span>，则 <span class="arithmatex">\(p=y\)</span> 使距离为 <span class="arithmatex">\(0\)</span>，上述论证同样适用，此时 <span class="arithmatex">\(K=\{y\}\)</span>。）</p>
+<p><strong>（2）唯一性。</strong> 设 <span class="arithmatex">\(p,q\in C\)</span> 均达到最小距离 <span class="arithmatex">\(d=\inf_{x\in C}\lVert y-x\rVert\)</span>。由平行四边形恒等式，展开以下两式：</p>
+<div class="arithmatex">\[\left\lVert\frac{p+q}{2}-y\right\rVert^2=\frac{1}{4}\bigl(\lVert p-y\rVert^2+\lVert q-y\rVert^2+2(p-y)^T(q-y)\bigr),\]</div>
+<div class="arithmatex">\[\frac{1}{4}\lVert p-q\rVert^2=\frac{1}{4}\bigl(\lVert p-y\rVert^2+\lVert q-y\rVert^2-2(p-y)^T(q-y)\bigr).\]</div>
+<p>两式相加消去交叉项，得到中点平方恒等式</p>
+<div class="arithmatex">\[\left\lVert\frac{p+q}{2}-y\right\rVert^2=\frac{1}{2}\lVert p-y\rVert^2+\frac{1}{2}\lVert q-y\rVert^2-\frac{1}{4}\lVert p-q\rVert^2.\]</div>
+<p>由于 <span class="arithmatex">\(C\)</span> 为凸集，<span class="arithmatex">\(\frac{p+q}{2}\in C\)</span>，故左端不小于 <span class="arithmatex">\(d^2\)</span>。代入 <span class="arithmatex">\(\lVert p-y\rVert=\lVert q-y\rVert=d\)</span>，得</p>
+<div class="arithmatex">\[d^2\le d^2-\frac{1}{4}\lVert p-q\rVert^2\implies\lVert p-q\rVert^2\le 0\implies p=q.\]</div>
+<p><strong>（3）变分不等式刻画。</strong></p>
+<p><strong>必要性：</strong> 设 <span class="arithmatex">\(p=P_C(y)\)</span>。任取 <span class="arithmatex">\(x\in C\)</span> 及 <span class="arithmatex">\(t\in(0,1]\)</span>。由 <span class="arithmatex">\(C\)</span> 凸，可行点 <span class="arithmatex">\(p_t=(1-t)p+tx=p+t(x-p)\in C\)</span>。由最优性 <span class="arithmatex">\(\lVert p_t-y\rVert^2\ge\lVert p-y\rVert^2\)</span>，展开得</p>
+<div class="arithmatex">\[0\le\lVert (p-y)+t(x-p)\rVert^2-\lVert p-y\rVert^2=2t(p-y)^T(x-p)+t^2\lVert x-p\rVert^2.\]</div>
+<p>因 <span class="arithmatex">\(t&gt;0\)</span>，两边同除以 <span class="arithmatex">\(t\)</span>，得到</p>
+<div class="arithmatex">\[2(p-y)^T(x-p)+t\lVert x-p\rVert^2\ge 0.\]</div>
+<p>令 <span class="arithmatex">\(t\downarrow 0\)</span> 取极限，即得 <span class="arithmatex">\((p-y)^T(x-p)\ge 0\)</span>，等价于 <span class="arithmatex">\((y-p)^T(x-p)\le 0\)</span>。（必须先除以正数 <span class="arithmatex">\(t\)</span> 再令 <span class="arithmatex">\(t\downarrow 0\)</span>；若直接令 <span class="arithmatex">\(t\downarrow 0\)</span> 只能得到 <span class="arithmatex">\(0\ge 0\)</span>。）</p>
+<p><strong>充分性：</strong> 设 <span class="arithmatex">\(p\in C\)</span> 满足 <span class="arithmatex">\((y-p)^T(x-p)\le 0\)</span> 对所有 <span class="arithmatex">\(x\in C\)</span> 成立，即 <span class="arithmatex">\((p-y)^T(x-p)\ge 0\)</span>。对任意 <span class="arithmatex">\(x\in C\)</span>，直接展开</p>
+<div class="arithmatex">\[\lVert x-y\rVert^2=\lVert (x-p)+(p-y)\rVert^2=\lVert p-y\rVert^2+2(p-y)^T(x-p)+\lVert x-p\rVert^2\ge\lVert p-y\rVert^2.\]</div>
+<p>因此 <span class="arithmatex">\(\lVert x-y\rVert\ge\lVert p-y\rVert\)</span> 对所有 <span class="arithmatex">\(x\in C\)</span> 成立，故 <span class="arithmatex">\(p\)</span> 为 <span class="arithmatex">\(y\)</span> 在 <span class="arithmatex">\(C\)</span> 上的最近点，由唯一性知 <span class="arithmatex">\(p=P_C(y)\)</span>。</p>
+<p><strong>（4）增强非扩张性与非扩张性。</strong> 记 <span class="arithmatex">\(p_1=P_C(y_1)\in C\)</span>，<span class="arithmatex">\(p_2=P_C(y_2)\in C\)</span>。在变分不等式中分别以 <span class="arithmatex">\(x=p_2\)</span> 代入 <span class="arithmatex">\(p_1\)</span> 的刻画、以 <span class="arithmatex">\(x=p_1\)</span> 代入 <span class="arithmatex">\(p_2\)</span> 的刻画，得</p>
+<div class="arithmatex">\[(y_1-p_1)^T(p_2-p_1)\le 0,\qquad (y_2-p_2)^T(p_1-p_2)\le 0.\]</div>
+<p>第一式两边乘 <span class="arithmatex">\(-1\)</span> 化为 <span class="arithmatex">\((y_1-p_1)^T(p_1-p_2)\ge 0\)</span>，再减去第二式，得</p>
+<div class="arithmatex">\[\bigl((y_1-p_1)-(y_2-p_2)\bigr)^T(p_1-p_2)\ge 0.\]</div>
+<p>重组项为 <span class="arithmatex">\(\bigl((y_1-y_2)-(p_1-p_2)\bigr)^T(p_1-p_2)\ge 0\)</span>，移项即得增强非扩张不等式：</p>
+<div class="arithmatex">\[\lVert p_1-p_2\rVert^2\le (y_1-y_2)^T(p_1-p_2).\]</div>
+<p>再由 Cauchy–Schwarz 不等式，<span class="arithmatex">\((y_1-y_2)^T(p_1-p_2)\le\lVert y_1-y_2\rVert\,\lVert p_1-p_2\rVert\)</span>。若 <span class="arithmatex">\(p_1=p_2\)</span>，非扩张不等式 <span class="arithmatex">\(0\le\lVert y_1-y_2\rVert\)</span> 直接成立；若 <span class="arithmatex">\(p_1\ne p_2\)</span>，两边同除以正数 <span class="arithmatex">\(\lVert p_1-p_2\rVert\)</span>，得 <span class="arithmatex">\(\lVert p_1-p_2\rVert\le\lVert y_1-y_2\rVert\)</span>。证毕。</p>
+<hr />
+<h3 id="43-farkas-13">4.3 点集分离、锥闭性与 Farkas 引理的证明（定理 1.3）</h3>
+<p><strong>（1）点与闭凸集的严格分离。</strong> 因 <span class="arithmatex">\(C\)</span> 非空闭凸，由定理 1.2 存在唯一投影 <span class="arithmatex">\(p=P_C(y)\in C\)</span>。因 <span class="arithmatex">\(y\notin C\)</span> 且 <span class="arithmatex">\(p\in C\)</span>，有 <span class="arithmatex">\(p\ne y\)</span>，从而 <span class="arithmatex">\(a=y-p\ne 0\)</span>。由定理 1.2 的变分刻画，对所有 <span class="arithmatex">\(x\in C\)</span> 均有 <span class="arithmatex">\(a^T(x-p)\le 0\)</span>，即 <span class="arithmatex">\(a^Tx\le a^Tp\)</span>。另一方面，</p>
+<div class="arithmatex">\[a^Ty-a^Tp=a^T(y-p)=\lVert a\rVert^2&gt;0.\]</div>
+<p>取 <span class="arithmatex">\(\beta=\frac{1}{2}(a^Tp+a^Ty)=a^Tp+\frac{1}{2}\lVert a\rVert^2\)</span>，则对任意 <span class="arithmatex">\(x\in C\)</span> 均有 <span class="arithmatex">\(a^Tx\le a^Tp&lt;\beta&lt;a^Ty\)</span>。（事实上这也给出强分离，因为 <span class="arithmatex">\(\sup_{x\in C}a^Tx=a^Tp&lt;\beta&lt;a^Ty\)</span>。）</p>
+<p><strong>（2）有限生成锥闭性的独立无循环证明。</strong> 令 <span class="arithmatex">\(K=\left\{\sum_{i=1}^m\lambda_i v_i\colon\lambda_i\ge 0\right\}\)</span>。先确认非空与凸锥性：<span class="arithmatex">\(0=\sum_{i=1}^m 0\cdot v_i\in K\)</span>；若 <span class="arithmatex">\(z=\sum_i\lambda_i v_i\in K\)</span>、<span class="arithmatex">\(w=\sum_i\mu_i v_i\in K\)</span> 且 <span class="arithmatex">\(s,t\ge 0\)</span>，则 <span class="arithmatex">\(sz+tw=\sum_i(s\lambda_i+t\mu_i)v_i\in K\)</span>（因 <span class="arithmatex">\(s\lambda_i+t\mu_i\ge 0\)</span>），故 <span class="arithmatex">\(K\)</span> 为非空凸锥。</p>
+<p>以下证明 <span class="arithmatex">\(K\)</span> 为闭集。若所有 <span class="arithmatex">\(v_i=0\)</span>，则 <span class="arithmatex">\(K=\{0\}\)</span> 为闭集。否则先删去生成元中的零向量（它们对和没有贡献，不改变 <span class="arithmatex">\(K\)</span>），不妨设所有 <span class="arithmatex">\(v_1,\dots,v_m\)</span> 均非零。</p>
+<p><strong>第 1 步（支撑压缩）：</strong> 证明每个 <span class="arithmatex">\(z\in K\)</span> 都存在表示 <span class="arithmatex">\(z=\sum_{i\in I}\lambda_i v_i\)</span>，其中 <span class="arithmatex">\(I\subseteq\{1,\dots,m\}\)</span>、所有 <span class="arithmatex">\(\lambda_i&gt;0\)</span>，且向量组 <span class="arithmatex">\(\{v_i\colon i\in I\}\)</span> 线性无关（约定空和为 <span class="arithmatex">\(0\)</span>，对应 <span class="arithmatex">\(I=\varnothing\)</span>）。</p>
+<p>任取 <span class="arithmatex">\(z\in K\)</span>，删去系数为零的项，得有效支撑表示 <span class="arithmatex">\(z=\sum_{i\in I}\lambda_i v_i\)</span>（<span class="arithmatex">\(\lambda_i&gt;0\)</span>）。若 <span class="arithmatex">\(I=\varnothing\)</span> 或 <span class="arithmatex">\(\{v_i\colon i\in I\}\)</span> 线性无关，则已满足要求。若 <span class="arithmatex">\(\{v_i\colon i\in I\}\)</span> 线性相关，则存在不全为零的实数 <span class="arithmatex">\(\{\alpha_i\colon i\in I\}\)</span> 使得 <span class="arithmatex">\(\sum_{i\in I}\alpha_i v_i=0\)</span>。若所有 <span class="arithmatex">\(\alpha_i\le 0\)</span>，则将全部 <span class="arithmatex">\(\alpha_i\)</span> 同时反号，仍不全为零且线性组合为零，故不妨假定集合 <span class="arithmatex">\(I_+=\{i\in I\colon\alpha_i&gt;0\}\)</span> 非空。令</p>
+<div class="arithmatex">\[t=\min_{i\in I_+}\frac{\lambda_i}{\alpha_i}&gt;0,\qquad\lambda_i'=\lambda_i-t\alpha_i\quad(i\in I).\]</div>
+<p>检验新系数：</p>
+<ul>
+<li>线性组合不变：<span class="arithmatex">\(\sum_{i\in I}\lambda_i' v_i=\sum_{i\in I}\lambda_i v_i-t\sum_{i\in I}\alpha_i v_i=z-0=z\)</span>。</li>
+<li>非负性：对 <span class="arithmatex">\(i\in I_+\)</span>，因 <span class="arithmatex">\(t\le\lambda_i/\alpha_i\)</span> 且 <span class="arithmatex">\(\alpha_i&gt;0\)</span>，有 <span class="arithmatex">\(\lambda_i'=\lambda_i-t\alpha_i\ge 0\)</span>；对 <span class="arithmatex">\(i\in I\setminus I_+\)</span>，因 <span class="arithmatex">\(\alpha_i\le 0\)</span> 且 <span class="arithmatex">\(t&gt;0\)</span>，有 <span class="arithmatex">\(\lambda_i'=\lambda_i-t\alpha_i\ge\lambda_i&gt;0\)</span>。</li>
+<li>支撑严格缩小：取到最小值的索引 <span class="arithmatex">\(i_0\in I_+\)</span> 满足 <span class="arithmatex">\(\lambda_{i_0}'=0\)</span>。</li>
+</ul>
+<p>删去新表示中系数为零的项，得到新的有效支撑 <span class="arithmatex">\(I'\subsetneq I\)</span>，基数严格减小。由于初始 <span class="arithmatex">\(\lvert I\rvert\le m\)</span> 为有限正整数，至多重复 <span class="arithmatex">\(m\)</span> 次必终止，得到线性无关的有效支撑表示。</p>
+<p><strong>第 2 步（固定支撑与左逆控制系数）：</strong> 任取序列 <span class="arithmatex">\(\{z_k\}\subseteq K\)</span> 且 <span class="arithmatex">\(\lim_{k\to\infty}z_k=z\in\mathbb{R}^n\)</span>。对每个 <span class="arithmatex">\(k\)</span>，按第 1 步选取线性无关的有效支撑 <span class="arithmatex">\(I_k\subseteq\{1,\dots,m\}\)</span> 及 <span class="arithmatex">\(\lambda_i^{(k)}&gt;0\)</span>（<span class="arithmatex">\(i\in I_k\)</span>），使 <span class="arithmatex">\(z_k=\sum_{i\in I_k}\lambda_i^{(k)}v_i\)</span>。</p>
+<p>因为有限集 <span class="arithmatex">\(\{1,\dots,m\}\)</span> 只有 <span class="arithmatex">\(2^m\)</span> 个子集，由抽屉原理，必存在固定子集 <span class="arithmatex">\(I\subseteq\{1,\dots,m\}\)</span> 及无穷子列 <span class="arithmatex">\(\{z_{k_j}\}\)</span>，使 <span class="arithmatex">\(I_{k_j}=I\)</span> 对一切 <span class="arithmatex">\(j\)</span> 成立。</p>
+<p>若 <span class="arithmatex">\(I=\varnothing\)</span>，则 <span class="arithmatex">\(z_{k_j}=0\)</span> 对一切 <span class="arithmatex">\(j\)</span> 成立，从而 <span class="arithmatex">\(z=\lim_{j\to\infty}z_{k_j}=0\in K\)</span>。若 <span class="arithmatex">\(I\ne\varnothing\)</span>，把 <span class="arithmatex">\(\{v_i\colon i\in I\}\)</span> 按列排成矩阵 <span class="arithmatex">\(V_I\in\mathbb{R}^{n\times\lvert I\rvert}\)</span>，并记 <span class="arithmatex">\(\lambda^{(j)}\in\mathbb{R}^{\lvert I\rvert}\)</span> 为对应正系数向量，于是 <span class="arithmatex">\(z_{k_j}=V_I\lambda^{(j)}\)</span>。</p>
+<p>因 <span class="arithmatex">\(V_I\)</span> 的列线性无关，对任意非零向量 <span class="arithmatex">\(w\in\mathbb{R}^{\lvert I\rvert}\)</span> 有 <span class="arithmatex">\(V_Iw\ne 0\)</span>，故 <span class="arithmatex">\(w^T(V_I^TV_I)w=\lVert V_Iw\rVert^2&gt;0\)</span>，即对称矩阵 <span class="arithmatex">\(V_I^TV_I\)</span> 正定，从而可逆。两端左乘左逆矩阵 <span class="arithmatex">\((V_I^TV_I)^{-1}V_I^T\)</span>，得</p>
+<div class="arithmatex">\[\lambda^{(j)}=(V_I^TV_I)^{-1}V_I^Tz_{k_j}.\]</div>
+<p>由矩阵乘法连续性及 <span class="arithmatex">\(z_{k_j}\to z\)</span>，系数序列收敛于</p>
+<div class="arithmatex">\[\lambda:=\lim_{j\to\infty}\lambda^{(j)}=(V_I^TV_I)^{-1}V_I^Tz.\]</div>
+<p>因每个 <span class="arithmatex">\(\lambda^{(j)}\)</span> 的各分量均大于 <span class="arithmatex">\(0\)</span>，逐分量取极限得 <span class="arithmatex">\(\lambda\ge 0\)</span>。同时由连续性，</p>
+<div class="arithmatex">\[z=\lim_{j\to\infty}z_{k_j}=\lim_{j\to\infty}V_I\lambda^{(j)}=V_I\lambda\in K.\]</div>
+<p>故 <span class="arithmatex">\(K\)</span> 包含其所有收敛点列的极限，<span class="arithmatex">\(K\)</span> 为闭集。整个论证仅使用有限维线性代数与极小比值消元，未引用 Farkas 引理或分离定理。</p>
+<p><strong>（3）Farkas 择一引理的完整双方向证明。</strong></p>
+<p><strong>互斥性（至多一个有解）：</strong> 反设系统 I 和 II 分别有解 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 与 <span class="arithmatex">\(y\in\mathbb{R}^m\)</span>。由 <span class="arithmatex">\(Ax\le 0\)</span> 与 <span class="arithmatex">\(y\ge 0\)</span>，逐分量相乘求和得</p>
+<div class="arithmatex">\[b^Tx=(A^Ty)^Tx=y^T(Ax)=\sum_{i=1}^m y_i(Ax)_i\le 0,\]</div>
+<p>与系统 I 中的 <span class="arithmatex">\(b^Tx&gt;0\)</span> 矛盾。故两系统不能同时有解。</p>
+<p><strong>完备性（至少一个有解）：</strong> 假设系统 II 无解。定义集合</p>
+<div class="arithmatex">\[K=\{A^Ty\colon y\in\mathbb{R}^m,\ y\ge 0\}=\left\{\sum_{i=1}^m y_i(A^Te_i)\colon y_i\ge 0\right\}\subseteq\mathbb{R}^n,\]</div>
+<p>它是由 <span class="arithmatex">\(A^T\)</span> 的列向量（即 <span class="arithmatex">\(A\)</span> 的各行向量）生成的有限生成锥。由第（2）部分，<span class="arithmatex">\(K\)</span> 为非空闭凸锥。系统 II 无解等价于 <span class="arithmatex">\(b\notin K\)</span>。由第（1）部分的点集分离定理，存在 <span class="arithmatex">\(a\in\mathbb{R}^n\setminus\{0\}\)</span> 及 <span class="arithmatex">\(\beta\in\mathbb{R}\)</span>，使得</p>
+<div class="arithmatex">\[a^Tz\le\beta&lt;a^Tb,\qquad\forall z\in K.\]</div>
+<p>先确定 <span class="arithmatex">\(a^Tb\)</span> 的符号：因为 <span class="arithmatex">\(0=A^T0\in K\)</span>，代入上式得 <span class="arithmatex">\(0=a^T0\le\beta&lt;a^Tb\)</span>，故 <span class="arithmatex">\(a^Tb&gt;0\)</span>。</p>
+<p>再证明对所有 <span class="arithmatex">\(z\in K\)</span> 必有 <span class="arithmatex">\(a^Tz\le 0\)</span>：反设存在 <span class="arithmatex">\(z_0\in K\)</span> 使 <span class="arithmatex">\(a^Tz_0&gt;0\)</span>。由 <span class="arithmatex">\(K\)</span> 为凸锥，对任意 <span class="arithmatex">\(t&gt;0\)</span> 均有 <span class="arithmatex">\(tz_0\in K\)</span>，从而 <span class="arithmatex">\(a^T(tz_0)=t(a^Tz_0)\le\beta\)</span>。但当 <span class="arithmatex">\(t\to+\infty\)</span> 时左端趋于 <span class="arithmatex">\(+\infty\)</span>，与统一上界 <span class="arithmatex">\(\beta\)</span> 矛盾。故 <span class="arithmatex">\(a^Tz\le 0\)</span> 对一切 <span class="arithmatex">\(z\in K\)</span> 成立。</p>
+<p>特别地，对每个标准基向量 <span class="arithmatex">\(e_i\in\mathbb{R}^m\)</span>（<span class="arithmatex">\(i=1,\dots,m\)</span>），因 <span class="arithmatex">\(e_i\ge 0\)</span>，有 <span class="arithmatex">\(A^Te_i\in K\)</span>，于是</p>
+<div class="arithmatex">\[(Aa)_i=e_i^TAa=(A^Te_i)^Ta=a^T(A^Te_i)\le 0.\]</div>
+<p>即 <span class="arithmatex">\(Aa\le 0\)</span>。结合已证的 <span class="arithmatex">\(b^Ta=a^Tb&gt;0\)</span>，知 <span class="arithmatex">\(x=a\)</span> 是系统 I 的解。证毕。</p>
+<hr />
+<h3 id="44-gordan-14">4.4 支撑超平面、两集弱分离与 Gordan 引理的证明（定理 1.4）</h3>
+<p><strong>（1）凸集闭包与内点关系（<span class="arithmatex">\(\operatorname{int}\overline{D}=\operatorname{int}D\)</span>）。</strong> 由 <span class="arithmatex">\(D\subseteq\overline{D}\)</span> 立得 <span class="arithmatex">\(\operatorname{int}D\subseteq\operatorname{int}\overline{D}\)</span>。下证反向包含 <span class="arithmatex">\(\operatorname{int}\overline{D}\subseteq\operatorname{int}D\)</span>（若 <span class="arithmatex">\(\operatorname{int}\overline{D}=\varnothing\)</span>，则包含关系自动成立）。</p>
+<p>设 <span class="arithmatex">\(p\in\operatorname{int}\overline{D}\)</span>，则存在 <span class="arithmatex">\(r&gt;0\)</span> 使得开球 <span class="arithmatex">\(B(p,r)\subseteq\overline{D}\)</span>。取正数 <span class="arithmatex">\(\varepsilon\in(0,r/\sqrt{n})\)</span>，构造 <span class="arithmatex">\(n+1\)</span> 个点：</p>
+<div class="arithmatex">\[v_i=p+\varepsilon e_i\quad(i=1,\dots,n),\qquad v_0=p-\varepsilon\sum_{i=1}^n e_i.\]</div>
+<p>校验归属与重心位置：对 <span class="arithmatex">\(1\le i\le n\)</span>，<span class="arithmatex">\(\lVert v_i-p\rVert=\varepsilon&lt;r\)</span>；对 <span class="arithmatex">\(i=0\)</span>，<span class="arithmatex">\(\lVert v_0-p\rVert=\varepsilon\sqrt{n}&lt;r\)</span>，故 <span class="arithmatex">\(v_0,\dots,v_n\in B(p,r)\subseteq\overline{D}\)</span>。且直接相加得</p>
+<div class="arithmatex">\[\frac{1}{n+1}\sum_{i=0}^n v_i=\frac{1}{n+1}\left((n+1)p+\varepsilon\sum_{i=1}^n e_i-\varepsilon\sum_{i=1}^n e_i\right)=p.\]</div>
+<p>对任意 <span class="arithmatex">\(n+1\)</span> 个点 <span class="arithmatex">\(u_0,\dots,u_n\in\mathbb{R}^n\)</span>，定义 <span class="arithmatex">\((n+1)\times(n+1)\)</span> 阶矩阵</p>
+<div class="arithmatex">\[M(u_0,\dots,u_n)=\begin{pmatrix}u_0&amp;u_1&amp;\cdots&amp;u_n\\1&amp;1&amp;\cdots&amp;1\end{pmatrix}.\]</div>
+<p>验证 <span class="arithmatex">\(M(v_0,\dots,v_n)\)</span> 可逆：设 <span class="arithmatex">\(M(v_0,\dots,v_n)c=0\)</span>，其中 <span class="arithmatex">\(c=(c_0,c_1,\dots,c_n)^T\)</span>。最后一行给出 <span class="arithmatex">\(\sum_{i=0}^n c_i=0\)</span>，前 <span class="arithmatex">\(n\)</span> 行给出 <span class="arithmatex">\(\sum_{i=0}^n c_iv_i=0\)</span>。两式配合得</p>
+<div class="arithmatex">\[0=\sum_{i=0}^n c_i(v_i-p)=\varepsilon\sum_{i=1}^n (c_i-c_0)e_i.\]</div>
+<p>因 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 且 <span class="arithmatex">\(e_1,\dots,e_n\)</span> 线性无关，得 <span class="arithmatex">\(c_1=\dots=c_n=c_0\)</span>。代回 <span class="arithmatex">\(\sum_{i=0}^n c_i=0\)</span> 得 <span class="arithmatex">\((n+1)c_0=0\)</span>，故 <span class="arithmatex">\(c=0\)</span>。所以 <span class="arithmatex">\(M(v_0,\dots,v_n)\)</span> 可逆，且等权重向量 <span class="arithmatex">\(\bar{\lambda}=\frac{1}{n+1}\mathbf{1}\)</span> 满足</p>
+<div class="arithmatex">\[M(v_0,\dots,v_n)^{-1}\begin{pmatrix}p\\1\end{pmatrix}=\frac{1}{n+1}\mathbf{1},\]</div>
+<p>其每个分量均为 <span class="arithmatex">\(\frac{1}{n+1}&gt;0\)</span>。</p>
+<p>因为行列式与矩阵求逆在其非奇异集合上连续，存在 <span class="arithmatex">\(\delta&gt;0\)</span>，使得只要 <span class="arithmatex">\(\lVert w_i-v_i\rVert&lt;\delta\)</span>（<span class="arithmatex">\(i=0,\dots,n\)</span>），矩阵 <span class="arithmatex">\(W=M(w_0,\dots,w_n)\)</span> 仍可逆，且 <span class="arithmatex">\(W^{-1}\binom{p}{1}\)</span> 的每个分量均严格大于 <span class="arithmatex">\(0\)</span>。由于每个 <span class="arithmatex">\(v_i\in\overline{D}\)</span>，均可按此要求选取 <span class="arithmatex">\(w_i\in D\)</span>（<span class="arithmatex">\(i=0,\dots,n\)</span>），固定相应的可逆矩阵 <span class="arithmatex">\(W\)</span>。</p>
+<p>再由映射 <span class="arithmatex">\(x\mapsto\lambda(x):=W^{-1}\binom{x}{1}\)</span> 关于 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 的连续性，因 <span class="arithmatex">\(\lambda(p)\)</span> 各分量均严格为正，存在 <span class="arithmatex">\(\rho&gt;0\)</span> 使得对任意 <span class="arithmatex">\(x\in B(p,\rho)\)</span>，都有 <span class="arithmatex">\(\lambda_i(x)&gt;0\)</span>（<span class="arithmatex">\(i=0,\dots,n\)</span>）。由 <span class="arithmatex">\(W\lambda(x)=\binom{x}{1}\)</span>，即</p>
+<div class="arithmatex">\[x=\sum_{i=0}^n\lambda_i(x)w_i,\qquad\sum_{i=0}^n\lambda_i(x)=1,\qquad\lambda_i(x)&gt;0.\]</div>
+<p>因 <span class="arithmatex">\(w_0,\dots,w_n\in D\)</span> 且 <span class="arithmatex">\(D\)</span> 为凸集，有限凸组合 <span class="arithmatex">\(x\in D\)</span>。故 <span class="arithmatex">\(B(p,\rho)\subseteq D\)</span>，即 <span class="arithmatex">\(p\in\operatorname{int}D\)</span>。本引理证明不依赖分离定理，避免后续循环。</p>
+<p><strong>（2）支撑超平面定理。</strong> 先确认 <span class="arithmatex">\(\overline{D}\)</span> 为凸集：任取 <span class="arithmatex">\(x,y\in\overline{D}\)</span> 与 <span class="arithmatex">\(t\in[0,1]\)</span>，取序列 <span class="arithmatex">\(x_k,y_k\in D\)</span> 使 <span class="arithmatex">\(x_k\to x,y_k\to y\)</span>；由 <span class="arithmatex">\(D\)</span> 凸知 <span class="arithmatex">\((1-t)x_k+ty_k\in D\)</span>，取极限即得 <span class="arithmatex">\((1-t)x+ty\in\overline{D}\)</span>。</p>
+<p>已知 <span class="arithmatex">\(p\in\partial D=\overline{D}\setminus\operatorname{int}D\)</span>。由第（1）部分，<span class="arithmatex">\(\operatorname{int}\overline{D}=\operatorname{int}D\)</span>，故 <span class="arithmatex">\(p\in\overline{D}\setminus\operatorname{int}\overline{D}=\partial\overline{D}\)</span>。因 <span class="arithmatex">\(p\notin\operatorname{int}\overline{D}\)</span>，对每个正整数 <span class="arithmatex">\(k\)</span>，开球 <span class="arithmatex">\(B(p,1/k)\)</span> 不全含于 <span class="arithmatex">\(\overline{D}\)</span>，故可取 <span class="arithmatex">\(y_k\in B(p,1/k)\setminus\overline{D}\)</span>。于是 <span class="arithmatex">\(y_k\notin\overline{D}\)</span> 且 <span class="arithmatex">\(\lim_{k\to\infty}y_k=p\)</span>。</p>
+<p>对非空闭凸集 <span class="arithmatex">\(\overline{D}\)</span> 与外点 <span class="arithmatex">\(y_k\)</span> 应用定理 1.3（1），对每个 <span class="arithmatex">\(k\)</span> 存在 <span class="arithmatex">\(a_k\in\mathbb{R}^n\setminus\{0\}\)</span> 满足</p>
+<div class="arithmatex">\[a_k^Tx\le a_k^Ty_k,\qquad\forall x\in\overline{D}.\]</div>
+<p><strong>关键步（法向量归一化）：</strong> 若直接对 <span class="arithmatex">\(\{a_k\}\)</span> 抽子列，其极限可能退化为零向量，不能定义超平面。故令 <span class="arithmatex">\(u_k=a_k/\lVert a_k\rVert\)</span>，则 <span class="arithmatex">\(\lVert u_k\rVert=1\)</span>，不等式两侧同除以正数 <span class="arithmatex">\(\lVert a_k\rVert\)</span> 后保持</p>
+<div class="arithmatex">\[u_k^Tx\le u_k^Ty_k,\qquad\forall x\in\overline{D}.\]</div>
+<p>单位球面 <span class="arithmatex">\(\{u\in\mathbb{R}^n\colon\lVert u\rVert=1\}\)</span> 闭且有界（紧集），故存在收敛子列 <span class="arithmatex">\(u_{k_j}\to u\)</span>。由范数连续性知 <span class="arithmatex">\(\lVert u\rVert=\lim_{j\to\infty}\lVert u_{k_j}\rVert=1\)</span>，保证 <span class="arithmatex">\(u\ne 0\)</span>。因所选子列下标 <span class="arithmatex">\(\{k_j\}\)</span> 不依赖于 <span class="arithmatex">\(x\)</span>，现在固定任意 <span class="arithmatex">\(x\in D\subseteq\overline{D}\)</span>，令 <span class="arithmatex">\(j\to\infty\)</span>，由内积连续性及 <span class="arithmatex">\(y_{k_j}\to p\)</span>，得</p>
+<div class="arithmatex">\[u^Tx=\lim_{j\to\infty}u_{k_j}^Tx\le\lim_{j\to\infty}u_{k_j}^Ty_{k_j}=u^Tp.\]</div>
+<p>故 <span class="arithmatex">\(u\)</span> 为支撑超平面的单位法向量。</p>
+<p><strong>（3）两不交凸集的弱分离。</strong> 构造差集 <span class="arithmatex">\(E=C-D=\{c-d\colon c\in C,\,d\in D\}\)</span>。因 <span class="arithmatex">\(C,D\)</span> 非空，故 <span class="arithmatex">\(E\)</span> 非空；若 <span class="arithmatex">\(c_1,c_2\in C\)</span>、<span class="arithmatex">\(d_1,d_2\in D\)</span> 及 <span class="arithmatex">\(t\in[0,1]\)</span>，则</p>
+<div class="arithmatex">\[(1-t)(c_1-d_1)+t(c_2-d_2)=\bigl((1-t)c_1+tc_2\bigr)-\bigl((1-t)d_1+td_2\bigr)\in C-D=E,\]</div>
+<p>故 <span class="arithmatex">\(E\)</span> 为凸集。又因 <span class="arithmatex">\(C\cap D=\varnothing\)</span>，不存在 <span class="arithmatex">\(c=d\)</span>，故 <span class="arithmatex">\(0\notin E\)</span>。注意 <span class="arithmatex">\(E\)</span> 未必闭，不能直接对 <span class="arithmatex">\(E\)</span> 应用定理 1.3（1），须按 <span class="arithmatex">\(0\)</span> 与闭包 <span class="arithmatex">\(\overline{E}\)</span> 的关系分两种情形：</p>
+<ul>
+<li><strong>情形 1：<span class="arithmatex">\(0\notin\overline{E}\)</span>。</strong> 对非空闭凸集 <span class="arithmatex">\(\overline{E}\)</span> 与外点 <span class="arithmatex">\(0\)</span> 应用定理 1.3（1），存在 <span class="arithmatex">\(a\in\mathbb{R}^n\setminus\{0\}\)</span> 及 <span class="arithmatex">\(\gamma\in\mathbb{R}\)</span> 使 <span class="arithmatex">\(a^Te\le\gamma&lt;a^T0=0\)</span> 对所有 <span class="arithmatex">\(e\in\overline{E}\)</span> 成立，故特别有 <span class="arithmatex">\(a^Te\le 0\)</span> 对所有 <span class="arithmatex">\(e\in E\)</span> 成立。</li>
+<li><strong>情形 2：<span class="arithmatex">\(0\in\overline{E}\)</span>。</strong> 因 <span class="arithmatex">\(0\notin E\)</span> 且 <span class="arithmatex">\(\operatorname{int}E\subseteq E\)</span>，故 <span class="arithmatex">\(0\notin\operatorname{int}E\)</span>。由第（1）部分，<span class="arithmatex">\(\operatorname{int}\overline{E}=\operatorname{int}E\)</span>，于是 <span class="arithmatex">\(0\notin\operatorname{int}\overline{E}\)</span>，从而 <span class="arithmatex">\(0\in\overline{E}\setminus\operatorname{int}\overline{E}=\partial\overline{E}\)</span>。对非空凸集 <span class="arithmatex">\(\overline{E}\)</span> 在边界点 <span class="arithmatex">\(0\)</span> 处应用第（2）部分的支撑超平面定理，存在 <span class="arithmatex">\(a\in\mathbb{R}^n\setminus\{0\}\)</span>（<span class="arithmatex">\(\lVert a\rVert=1\)</span>）使 <span class="arithmatex">\(a^Te\le a^T0=0\)</span> 对所有 <span class="arithmatex">\(e\in\overline{E}\)</span> 成立，故特别有 <span class="arithmatex">\(a^Te\le 0\)</span> 对所有 <span class="arithmatex">\(e\in E\)</span> 成立。</li>
+</ul>
+<p>两种情形均得到非零向量 <span class="arithmatex">\(a\)</span>，使对任意 <span class="arithmatex">\(c\in C\)</span>、<span class="arithmatex">\(d\in D\)</span> 有 <span class="arithmatex">\(a^T(c-d)\le 0\)</span>，即 <span class="arithmatex">\(a^Tc\le a^Td\)</span>。固定任一 <span class="arithmatex">\(d_0\in D\)</span>，非空实数集 <span class="arithmatex">\(\{a^Tc\colon c\in C\}\)</span> 以 <span class="arithmatex">\(a^Td_0\)</span> 为上界，故有限上确界 <span class="arithmatex">\(\beta:=\sup_{c\in C}a^Tc\in\mathbb{R}\)</span> 存在。由上确界定义，对一切 <span class="arithmatex">\(c\in C\)</span> 有 <span class="arithmatex">\(a^Tc\le\beta\)</span>；对一切 <span class="arithmatex">\(d\in D\)</span>，因 <span class="arithmatex">\(a^Td\)</span> 是 <span class="arithmatex">\(\{a^Tc\colon c\in C\}\)</span> 的上界，由上确界最小性知 <span class="arithmatex">\(\beta\le a^Td\)</span>。从而 <span class="arithmatex">\(a^Tc\le\beta\le a^Td\)</span> 成立。</p>
+<p><strong>（4）Gordan 择一引理。</strong></p>
+<p><strong>互斥性：</strong> 反设系统 I 和 II 分别有解 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 与 <span class="arithmatex">\(y\in\mathbb{R}^m\)</span>。因 <span class="arithmatex">\(y\ge 0\)</span> 且 <span class="arithmatex">\(y\ne 0\)</span>，至少存在某个索引 <span class="arithmatex">\(i_0\)</span> 使得 <span class="arithmatex">\(y_{i_0}&gt;0\)</span>。又因 <span class="arithmatex">\((Ax)_i&lt;0\)</span> 对所有 <span class="arithmatex">\(i=1,\dots,m\)</span> 成立，每一项 <span class="arithmatex">\(y_i(Ax)_i\le 0\)</span>，且第 <span class="arithmatex">\(i_0\)</span> 项严格小于 <span class="arithmatex">\(0\)</span>，故</p>
+<div class="arithmatex">\[y^T(Ax)=\sum_{i=1}^m y_i(Ax)_i\le y_{i_0}(Ax)_{i_0}&lt;0.\]</div>
+<p>另一方面，由 <span class="arithmatex">\(A^Ty=0\)</span> 得 <span class="arithmatex">\(y^T(Ax)=(A^Ty)^Tx=0^Tx=0\)</span>，矛盾。故不能同时有解。</p>
+<p><strong>完备性：</strong> 设系统 I 无解。定义两个集合：</p>
+<div class="arithmatex">\[N=\{z\in\mathbb{R}^m\colon z&lt;0\},\qquad L=\{Ax\colon x\in\mathbb{R}^n\}\subseteq\mathbb{R}^m.\]</div>
+<p>因 <span class="arithmatex">\(-\mathbf{1}\in N\)</span> 且 <span class="arithmatex">\(0\in L\)</span>，两者均非空；<span class="arithmatex">\(N\)</span> 为凸集（负实数的凸组合仍为负），<span class="arithmatex">\(L\)</span> 为线性子空间故亦为凸集。系统 I 无解等价于 <span class="arithmatex">\(N\cap L=\varnothing\)</span>。由第（3）部分的两集弱分离定理，存在 <span class="arithmatex">\(a\in\mathbb{R}^m\setminus\{0\}\)</span>，使得</p>
+<div class="arithmatex">\[a^Tz\le a^T(Ax)=(A^Ta)^Tx,\qquad\forall z\in N,\ \forall x\in\mathbb{R}^n.\]</div>
+<p>第一，<strong>证明 <span class="arithmatex">\(A^Ta=0\)</span></strong>：固定 <span class="arithmatex">\(z_0=-\mathbf{1}\in N\)</span>，则 <span class="arithmatex">\((A^Ta)^Tx\ge a^Tz_0\)</span> 对所有 <span class="arithmatex">\(x\in\mathbb{R}^n\)</span> 成立。若 <span class="arithmatex">\(A^Ta\ne 0\)</span>，令 <span class="arithmatex">\(x=-t(A^Ta)\)</span>（<span class="arithmatex">\(t&gt;0\)</span>），得 <span class="arithmatex">\(-t\lVert A^Ta\rVert^2\ge a^Tz_0\)</span>；当 <span class="arithmatex">\(t\to+\infty\)</span> 时左端趋于 <span class="arithmatex">\(-\infty\)</span>，矛盾。故 <span class="arithmatex">\(A^Ta=0\)</span>。</p>
+<p>第二，<strong>证明 <span class="arithmatex">\(a\ge 0\)</span></strong>：在上述分离不等式中取 <span class="arithmatex">\(x=0\)</span>，得 <span class="arithmatex">\(a^Tz\le 0\)</span> 对所有 <span class="arithmatex">\(z\in N\)</span> 成立。（注意 <span class="arithmatex">\(0\notin N\)</span>，不能直接代入 <span class="arithmatex">\(z=0\)</span>，改用负分量发散构造。）反设存在某分量 <span class="arithmatex">\(a_i&lt;0\)</span>。对任意 <span class="arithmatex">\(M&gt;0\)</span>，构造向量 <span class="arithmatex">\(z(M)\in N\)</span>：第 <span class="arithmatex">\(i\)</span> 个分量取 <span class="arithmatex">\(-M\)</span>，其余分量均取 <span class="arithmatex">\(-1\)</span>。则</p>
+<div class="arithmatex">\[a^Tz(M)=-Ma_i-\sum_{j\ne i}a_j.\]</div>
+<p>因 <span class="arithmatex">\(-a_i&gt;0\)</span>，当 <span class="arithmatex">\(M\to+\infty\)</span> 时 <span class="arithmatex">\(a^Tz(M)\to+\infty\)</span>，与 <span class="arithmatex">\(a^Tz(M)\le 0\)</span> 矛盾。故 <span class="arithmatex">\(a\ge 0\)</span>。</p>
+<p>结合已知 <span class="arithmatex">\(a\ne 0\)</span>，取 <span class="arithmatex">\(y=a\)</span> 即满足系统 II。证毕。</p>
+<hr />
+<h3 id="45-15">4.5 凸函数性质与一阶、二阶判别的证明（定理 1.5）</h3>
+<p><strong>（1）次水平集凸性。</strong> 若 <span class="arithmatex">\(L_\alpha=\varnothing\)</span>，按定义为空凸集。否则任取 <span class="arithmatex">\(u,v\in L_\alpha\)</span> 与 <span class="arithmatex">\(t\in[0,1]\)</span>，令 <span class="arithmatex">\(z=(1-t)u+tv\)</span>。因 <span class="arithmatex">\(u,v\in D\)</span> 且 <span class="arithmatex">\(D\)</span> 凸，故 <span class="arithmatex">\(z\in D\)</span>。再由 <span class="arithmatex">\(f\)</span> 凸、<span class="arithmatex">\(f(u)\le\alpha\)</span>、<span class="arithmatex">\(f(v)\le\alpha\)</span> 以及 <span class="arithmatex">\(1-t\ge 0\)</span>、<span class="arithmatex">\(t\ge 0\)</span>，有</p>
+<div class="arithmatex">\[f(z)\le(1-t)f(u)+tf(v)\le(1-t)\alpha+t\alpha=\alpha.\]</div>
+<p>故 <span class="arithmatex">\(z\in L_\alpha\)</span>，证明 <span class="arithmatex">\(L_\alpha\)</span> 为凸集。（逆命题不成立：例如 <span class="arithmatex">\(f(x)=e^x\)</span> 的反向函数，或 <span class="arithmatex">\(f(x)=-e^{-x^2}\)</span>、再如单调递增非凸函数 <span class="arithmatex">\(f(x)=x^3\)</span> 在 <span class="arithmatex">\(\mathbb{R}\)</span> 上的所有次水平集 <span class="arithmatex">\((-\infty,\alpha^{1/3}]\)</span> 均为凸集，但 <span class="arithmatex">\(f(x)=x^3\)</span> 并非凸函数。）</p>
+<p><strong>（2）局部最优即全局最优与唯一性。</strong> 设 <span class="arithmatex">\(x^*\in F\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(F\)</span> 上的局部极小点，即存在 <span class="arithmatex">\(\delta&gt;0\)</span>，使得对所有 <span class="arithmatex">\(x\in F\cap B(x^*,\delta)\)</span> 有 <span class="arithmatex">\(f(x)\ge f(x^*)\)</span>。反设 <span class="arithmatex">\(x^*\)</span> 不是全局极小点，则存在 <span class="arithmatex">\(y\in F\)</span> 满足 <span class="arithmatex">\(f(y)&lt;f(x^*)\)</span>（从而 <span class="arithmatex">\(y\ne x^*\)</span>）。对 <span class="arithmatex">\(t\in(0,1)\)</span>，构造 <span class="arithmatex">\(x_t=(1-t)x^*+ty\)</span>。因 <span class="arithmatex">\(F\)</span> 凸，有 <span class="arithmatex">\(x_t\in F\)</span>；取 <span class="arithmatex">\(t\in\left(0,\min\left\{1,\frac{\delta}{\lVert y-x^*\rVert}\right\}\right)\)</span>，则 <span class="arithmatex">\(\lVert x_t-x^*\rVert=t\lVert y-x^*\rVert&lt;\delta\)</span>，故 <span class="arithmatex">\(x_t\in F\cap B(x^*,\delta)\)</span>。由 <span class="arithmatex">\(f\)</span> 凸及 <span class="arithmatex">\(t&gt;0\)</span>、<span class="arithmatex">\(f(y)&lt;f(x^*)\)</span>，</p>
+<div class="arithmatex">\[f(x_t)\le(1-t)f(x^*)+tf(y)=f(x^*)+t\bigl(f(y)-f(x^*)\bigr)&lt;f(x^*),\]</div>
+<p>与 <span class="arithmatex">\(x^*\)</span> 是局部极小点矛盾。故 <span class="arithmatex">\(x^*\)</span> 必为全局极小点。</p>
+<p>若全局极小值为 <span class="arithmatex">\(f^*\)</span>，则全局极小点集合 <span class="arithmatex">\(S_*=\{x\in F\colon f(x)=f^*\}=\{x\in F\colon f(x)\le f^*\}\)</span> 恰为 <span class="arithmatex">\(f^*\)</span>-次水平集，由第（1）部分知其为凸集。</p>
+<p>若 <span class="arithmatex">\(f\)</span> 严格凸，反设存在两个不同的全局极小点 <span class="arithmatex">\(x_1,x_2\in F\)</span>（<span class="arithmatex">\(x_1\ne x_2\)</span>），均有 <span class="arithmatex">\(f(x_1)=f(x_2)=f^*\)</span>。由 <span class="arithmatex">\(F\)</span> 凸知 <span class="arithmatex">\(\frac{x_1+x_2}{2}\in F\)</span>，由严格凸性得</p>
+<div class="arithmatex">\[f\left(\frac{x_1+x_2}{2}\right)&lt;\frac{1}{2}f(x_1)+\frac{1}{2}f(x_2)=f^*,\]</div>
+<p>与 <span class="arithmatex">\(f^*\)</span> 是全局最小值矛盾。故至多存在一个全局极小点。（存在性不自动保证，例如 <span class="arithmatex">\(f(x)=e^x\)</span> 在 <span class="arithmatex">\(\mathbb{R}\)</span> 上严格凸但无全局极小点。）</p>
+<p><strong>（3）一阶判别。</strong></p>
+<p><strong>凸性 <span class="arithmatex">\(\Rightarrow\)</span> 一阶不等式：</strong> 任取 <span class="arithmatex">\(x,y\in D\)</span> 与 <span class="arithmatex">\(t\in(0,1)\)</span>。由 <span class="arithmatex">\(D\)</span> 凸知 <span class="arithmatex">\(x+t(y-x)=(1-t)x+ty\in D\)</span>，由 <span class="arithmatex">\(f\)</span> 凸得</p>
+<div class="arithmatex">\[f(x+t(y-x))\le(1-t)f(x)+tf(y).\]</div>
+<p>移项后同除以 <span class="arithmatex">\(t&gt;0\)</span>，得</p>
+<div class="arithmatex">\[\frac{f(x+t(y-x))-f(x)}{t}\le f(y)-f(x).\]</div>
+<p>因 <span class="arithmatex">\(f\in C^1(D)\)</span>，函数 <span class="arithmatex">\(t\mapsto f(x+t(y-x))\)</span> 在 <span class="arithmatex">\(t=0\)</span> 处可导且导数为 <span class="arithmatex">\(\nabla f(x)^T(y-x)\)</span>。令 <span class="arithmatex">\(t\downarrow 0\)</span> 取极限，即得 <span class="arithmatex">\(f(y)\ge f(x)+\nabla f(x)^T(y-x)\)</span>。</p>
+<p><strong>一阶不等式 <span class="arithmatex">\(\Rightarrow\)</span> 凸性：</strong> 任取 <span class="arithmatex">\(x,y\in D\)</span> 及 <span class="arithmatex">\(t\in[0,1]\)</span>，令 <span class="arithmatex">\(z=(1-t)x+ty\in D\)</span>。<strong>共同基点构造：</strong> 分别以 <span class="arithmatex">\(z\)</span> 为基点，对 <span class="arithmatex">\(x\)</span> 和 <span class="arithmatex">\(y\)</span> 应用一阶支撑不等式，得</p>
+<div class="arithmatex">\[f(x)\ge f(z)+\nabla f(z)^T(x-z),\qquad f(y)\ge f(z)+\nabla f(z)^T(y-z).\]</div>
+<p>将两式分别乘以非负权重 <span class="arithmatex">\(1-t\)</span> 与 <span class="arithmatex">\(t\)</span> 后相加，注意到</p>
+<div class="arithmatex">\[(1-t)(x-z)+t(y-z)=\bigl((1-t)x+ty\bigr)-z=0,\]</div>
+<p>梯度项恰好完全消去，于是得到</p>
+<div class="arithmatex">\[(1-t)f(x)+tf(y)\ge f(z)=f((1-t)x+ty).\]</div>
+<p>故 <span class="arithmatex">\(f\)</span> 为凸函数。</p>
+<p><strong>严格凸性情形：</strong></p>
+<p>若严格一阶不等式成立，任取 <span class="arithmatex">\(x\ne y\)</span> 及 <span class="arithmatex">\(t\in(0,1)\)</span>，令 <span class="arithmatex">\(z=(1-t)x+ty\)</span>。因 <span class="arithmatex">\(t\in(0,1)\)</span> 且 <span class="arithmatex">\(x\ne y\)</span>，有 <span class="arithmatex">\(x-z=t(x-y)\ne 0\)</span> 且 <span class="arithmatex">\(y-z=(1-t)(y-x)\ne 0\)</span>，故 <span class="arithmatex">\(x\ne z\)</span> 且 <span class="arithmatex">\(y\ne z\)</span>。上述共同基点两式均取严格大于号，乘以正权重 <span class="arithmatex">\(1-t,t&gt;0\)</span> 相加即得 <span class="arithmatex">\((1-t)f(x)+tf(y)&gt;f(z)\)</span>，故 <span class="arithmatex">\(f\)</span> 严格凸。</p>
+<p>反之设 <span class="arithmatex">\(f\)</span> 严格凸。它首先满足凸性，故已有非严格一阶不等式。反设存在 <span class="arithmatex">\(x,y\in D\)</span>、<span class="arithmatex">\(x\ne y\)</span> 使等号成立，即 <span class="arithmatex">\(f(y)=f(x)+\nabla f(x)^T(y-x)\)</span>。取中点 <span class="arithmatex">\(z=\frac{x+y}{2}\in D\)</span>，由严格凸性得</p>
+<div class="arithmatex">\[f(z)&lt;\frac{f(x)+f(y)}{2}=f(x)+\frac{1}{2}\nabla f(x)^T(y-x)=f(x)+\nabla f(x)^T(z-x),\]</div>
+<p>与已证的非严格一阶支撑不等式在 <span class="arithmatex">\((x,z)\)</span> 处矛盾。故严格不等式对一切 <span class="arithmatex">\(x\ne y\)</span> 成立。</p>
+<p><strong>（4）二阶判别。</strong></p>
+<p><strong>凸性 <span class="arithmatex">\(\Rightarrow\)</span> <span class="arithmatex">\(\nabla^2 f(x)\succeq 0\)</span>：</strong> 任取 <span class="arithmatex">\(x\in D\)</span> 与任意方向 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span>。因 <span class="arithmatex">\(D\)</span> 为开集，存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使当 <span class="arithmatex">\(0&lt;\lvert t\rvert&lt;\delta\)</span> 时有 <span class="arithmatex">\(x+td\in D\)</span>。由 <span class="arithmatex">\(f\in C^2(D)\)</span>，二阶 Taylor 展开为</p>
+<div class="arithmatex">\[f(x+td)-f(x)-t\nabla f(x)^Td=\frac{t^2}{2}d^T\nabla^2 f(x)d+o(t^2)\qquad(t\to 0).\]</div>
+<p>由第（3）部分的一阶支撑不等式，左侧对所有 <span class="arithmatex">\(0&lt;\lvert t\rvert&lt;\delta\)</span> 均不小于 <span class="arithmatex">\(0\)</span>。两边同除以正数 <span class="arithmatex">\(t^2/2\)</span>，得</p>
+<div class="arithmatex">\[d^T\nabla^2 f(x)d+\frac{2\,o(t^2)}{t^2}\ge 0.\]</div>
+<p>令 <span class="arithmatex">\(t\to 0\)</span> 取极限，得到 <span class="arithmatex">\(d^T\nabla^2 f(x)d\ge 0\)</span>。因 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 任意且 <span class="arithmatex">\(f\in C^2\)</span> 保证 <span class="arithmatex">\(\nabla^2 f(x)\)</span> 对称，故 <span class="arithmatex">\(\nabla^2 f(x)\succeq 0\)</span>。</p>
+<p><strong><span class="arithmatex">\(\nabla^2 f(x)\succeq 0\)</span> <span class="arithmatex">\(\Rightarrow\)</span> 凸性：</strong> 任取 <span class="arithmatex">\(x,y\in D\)</span>，令 <span class="arithmatex">\(s=y-x\)</span>。由 <span class="arithmatex">\(D\)</span> 凸，整个线段 <span class="arithmatex">\(\{x+ts\colon t\in[0,1]\}\subseteq D\)</span>。定义一元函数 <span class="arithmatex">\(\phi(t)=f(x+ts)\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>）。因 <span class="arithmatex">\(f\in C^2(D)\)</span>，故 <span class="arithmatex">\(\phi\in C^2([0,1])\)</span>，且 <span class="arithmatex">\(\phi'(t)=\nabla f(x+ts)^Ts\)</span>、<span class="arithmatex">\(\phi''(t)=s^T\nabla^2 f(x+ts)s\)</span>。由微积分基本定理与分部积分，</p>
+<div class="arithmatex">\[
+\begin{aligned}
+f(y)-f(x)-\nabla f(x)^Ts&amp;=\phi(1)-\phi(0)-\phi'(0)=\int_0^1\bigl(\phi'(t)-\phi'(0)\bigr)\,dt\\
+&amp;=\Bigl[-(1-t)\bigl(\phi'(t)-\phi'(0)\bigr)\Bigr]_0^1+\int_0^1(1-t)\phi''(t)\,dt\\
+&amp;=\int_0^1(1-t)s^T\nabla^2 f(x+ts)s\,dt.
+\end{aligned}
+\]</div>
+<p>若对所有 <span class="arithmatex">\(z\in D\)</span> 有 <span class="arithmatex">\(\nabla^2 f(z)\succeq 0\)</span>，则被积函数在 <span class="arithmatex">\([0,1]\)</span> 上非负，从而积分不小于 <span class="arithmatex">\(0\)</span>，即 <span class="arithmatex">\(f(y)\ge f(x)+\nabla f(x)^T(y-x)\)</span>。由第（3）部分知 <span class="arithmatex">\(f\)</span> 凸。</p>
+<p><strong><span class="arithmatex">\(\nabla^2 f(x)\succ 0\)</span> <span class="arithmatex">\(\Rightarrow\)</span> 严格凸：</strong> 对任意 <span class="arithmatex">\(x\ne y\)</span>，有 <span class="arithmatex">\(s=y-x\ne 0\)</span>。此时连续函数 <span class="arithmatex">\(t\mapsto(1-t)s^T\nabla^2 f(x+ts)s\)</span> 在 <span class="arithmatex">\([0,1]\)</span> 上非负，且在 <span class="arithmatex">\([0,1)\)</span> 上严格大于 <span class="arithmatex">\(0\)</span>（例如在 <span class="arithmatex">\(t=0\)</span> 处值为 <span class="arithmatex">\(s^T\nabla^2 f(x)s&gt;0\)</span>），故其积分严格大于 <span class="arithmatex">\(0\)</span>。于是 <span class="arithmatex">\(f(y)&gt;f(x)+\nabla f(x)^T(y-x)\)</span> 对所有 <span class="arithmatex">\(x\ne y\)</span> 成立，由第（3）部分知 <span class="arithmatex">\(f\)</span> 严格凸。</p>
+<p><strong>逆命题不成立：</strong> 取 <span class="arithmatex">\(D=\mathbb{R}\)</span>、<span class="arithmatex">\(f(x)=x^4\in C^2(\mathbb{R})\)</span>，其在 <span class="arithmatex">\(x=0\)</span> 处有 <span class="arithmatex">\(f''(0)=0\)</span>，并非处处正定，但它仍是严格凸函数（详见 §6 卡点三）。证毕。</p>
+<hr />
+<h3 id="46-16">4.6 强凸等价性与误差界的证明（定理 1.6）</h3>
+<p><strong>（1）一阶等价：<span class="arithmatex">\(m\)</span>-强凸 <span class="arithmatex">\(\iff\)</span> 梯度强单调。</strong></p>
+<p><strong>(<span class="arithmatex">\(\Rightarrow\)</span>)</strong> 设 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上满足 <span class="arithmatex">\(m\)</span>-强凸不等式。对任意 <span class="arithmatex">\(x,y\in D\)</span>，分别以 <span class="arithmatex">\(x\)</span> 和 <span class="arithmatex">\(y\)</span> 为基点写两次定义式：</p>
+<div class="arithmatex">\[f(y)\ge f(x)+\nabla f(x)^T(y-x)+\frac{m}{2}\lVert y-x\rVert^2,\]</div>
+<div class="arithmatex">\[f(x)\ge f(y)+\nabla f(y)^T(x-y)+\frac{m}{2}\lVert x-y\rVert^2.\]</div>
+<p>两式相加，两端消去 <span class="arithmatex">\(f(x)+f(y)\)</span>，移项即得</p>
+<div class="arithmatex">\[\bigl(\nabla f(y)-\nabla f(x)\bigr)^T(y-x)\ge m\lVert y-x\rVert^2.\]</div>
+<p><strong>(<span class="arithmatex">\(\Leftarrow\)</span>)</strong> 设梯度强单调不等式对所有 <span class="arithmatex">\(x,y\in D\)</span> 成立。固定 <span class="arithmatex">\(x,y\in D\)</span>，令 <span class="arithmatex">\(s=y-x\)</span>。对任意 <span class="arithmatex">\(t\in(0,1]\)</span>，由 <span class="arithmatex">\(D\)</span> 凸知 <span class="arithmatex">\(x+ts\in D\)</span>。将强单调不等式应用于两点 <span class="arithmatex">\(x+ts\)</span> 与 <span class="arithmatex">\(x\)</span>，得</p>
+<div class="arithmatex">\[\bigl(\nabla f(x+ts)-\nabla f(x)\bigr)^T(ts)\ge m\lVert ts\rVert^2=mt^2\lVert s\rVert^2.\]</div>
+<p>因 <span class="arithmatex">\(t&gt;0\)</span>，两边同除以 <span class="arithmatex">\(t\)</span>，得到</p>
+<div class="arithmatex">\[\bigl(\nabla f(x+ts)-\nabla f(x)\bigr)^Ts\ge mt\lVert s\rVert^2.\]</div>
+<p>当 <span class="arithmatex">\(t=0\)</span> 时该式两边均为 <span class="arithmatex">\(0\)</span>，亦成立。由 <span class="arithmatex">\(f\in C^1(D)\)</span>，对 <span class="arithmatex">\(t\in[0,1]\)</span> 积分并使用微积分基本定理，得</p>
+<div class="arithmatex">\[f(y)-f(x)-\nabla f(x)^Ts=\int_0^1\bigl(\nabla f(x+ts)-\nabla f(x)\bigr)^Ts\,dt\ge\int_0^1 mt\lVert s\rVert^2\,dt=\frac{m}{2}\lVert s\rVert^2.\]</div>
+<p>移项即得 <span class="arithmatex">\(m\)</span>-强凸不等式。</p>
+<p><strong>（2）二阶等价：<span class="arithmatex">\(m\)</span>-强凸 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(\nabla^2 f(x)\succeq mI\)</span>（<span class="arithmatex">\(f\in C^2(D)\)</span>）。</strong></p>
+<p>引入辅助函数 <span class="arithmatex">\(h(x)=f(x)-\frac{m}{2}\lVert x\rVert^2\)</span>。由于 <span class="arithmatex">\(f\in C^2(D)\)</span> 且 <span class="arithmatex">\(\frac{m}{2}\lVert x\rVert^2\)</span> 为二次多项式，故 <span class="arithmatex">\(h\in C^2(D)\)</span>，且</p>
+<div class="arithmatex">\[\nabla h(x)=\nabla f(x)-mx,\qquad\nabla^2 h(x)=\nabla^2 f(x)-mI.\]</div>
+<p>利用代数恒等式 <span class="arithmatex">\(\lVert y\rVert^2-\lVert x\rVert^2-2x^T(y-x)=\lVert y-x\rVert^2\)</span>，计算 <span class="arithmatex">\(h\)</span> 的一阶余项：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+h(y)-h(x)-\nabla h(x)^T(y-x)&amp;=f(y)-f(x)-\nabla f(x)^T(y-x)-\frac{m}{2}\bigl(\lVert y\rVert^2-\lVert x\rVert^2-2x^T(y-x)\bigr)\\
+&amp;=f(y)-f(x)-\nabla f(x)^T(y-x)-\frac{m}{2}\lVert y-x\rVert^2.
+\end{aligned}
+\]</div>
+<p>因此，<span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(m\)</span>-强凸等价于 <span class="arithmatex">\(h\)</span> 对一切 <span class="arithmatex">\(x,y\in D\)</span> 满足一阶支撑不等式 <span class="arithmatex">\(h(y)\ge h(x)+\nabla h(x)^T(y-x)\)</span>；由定理 1.5（3），这等价于 <span class="arithmatex">\(h\)</span> 在 <span class="arithmatex">\(D\)</span> 上为凸函数；再由定理 1.5（4），这等价于 <span class="arithmatex">\(\nabla^2 h(x)\succeq 0\)</span> 对一切 <span class="arithmatex">\(x\in D\)</span> 成立，即 <span class="arithmatex">\(\nabla^2 f(x)\succeq mI\)</span> 对一切 <span class="arithmatex">\(x\in D\)</span> 成立。</p>
+<p><strong>（3）函数值与解距离误差界。</strong> 首先注意到，因 <span class="arithmatex">\(m&gt;0\)</span>，当 <span class="arithmatex">\(x\ne y\)</span> 时有 <span class="arithmatex">\(\frac{m}{2}\lVert y-x\rVert^2&gt;0\)</span>，故 <span class="arithmatex">\(m\)</span>-强凸蕴含严格一阶不等式，由定理 1.5（3）和（2）知 <span class="arithmatex">\(f\)</span> 严格凸，若在 <span class="arithmatex">\(F\)</span> 上达到最小值则 <span class="arithmatex">\(x^*\)</span> 唯一。</p>
+<p>任取 <span class="arithmatex">\(x\in F\)</span>，记 <span class="arithmatex">\(g=\nabla f(x)\)</span>，<span class="arithmatex">\(s=x^*-x\)</span>。</p>
+<p><strong>函数值误差界：</strong> 由 <span class="arithmatex">\(x^*\)</span> 全局最优知 <span class="arithmatex">\(f(x)-f(x^*)\ge 0\)</span>。在 <span class="arithmatex">\(m\)</span>-强凸不等式中以 <span class="arithmatex">\(x\)</span> 为基点、<span class="arithmatex">\(x^*\)</span> 为比较点，得</p>
+<div class="arithmatex">\[f(x^*)-f(x)\ge g^Ts+\frac{m}{2}\lVert s\rVert^2.\]</div>
+<p>在全空间 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上对右端配方（<strong>注意</strong>：无需假定 <span class="arithmatex">\(x-\frac{1}{m}g\in F\)</span>，因为以下不等式对任意 <span class="arithmatex">\(s\in\mathbb{R}^n\)</span> 均恒成立）：</p>
+<div class="arithmatex">\[g^Ts+\frac{m}{2}\lVert s\rVert^2=\frac{m}{2}\left\lVert s+\frac{1}{m}g\right\rVert^2-\frac{1}{2m}\lVert g\rVert^2\ge-\frac{1}{2m}\lVert g\rVert^2.\]</div>
+<p>两式结合并两边乘 <span class="arithmatex">\(-1\)</span>，即得</p>
+<div class="arithmatex">\[0\le f(x)-f(x^*)\le\frac{1}{2m}\lVert\nabla f(x)\rVert^2.\]</div>
+<p><strong>较松距离界（常数 <span class="arithmatex">\(\frac{2}{m}\)</span>）：</strong> 由 <span class="arithmatex">\(f(x^*)-f(x)\le 0\)</span> 与强凸不等式，得 <span class="arithmatex">\(0\ge g^Ts+\frac{m}{2}\lVert s\rVert^2\)</span>，移项并应用 Cauchy–Schwarz 不等式，</p>
+<div class="arithmatex">\[\frac{m}{2}\lVert s\rVert^2\le -g^Ts\le\lVert g\rVert\,\lVert s\rVert.\]</div>
+<p>若 <span class="arithmatex">\(s=0\)</span>，不等式两端均为 <span class="arithmatex">\(0\)</span> 直接成立；若 <span class="arithmatex">\(s\ne 0\)</span>，两边同除以 <span class="arithmatex">\(\frac{m}{2}\lVert s\rVert&gt;0\)</span>，得 <span class="arithmatex">\(\lVert x-x^*\rVert\le\frac{2}{m}\lVert\nabla f(x)\rVert\)</span>。</p>
+<p><strong>较紧距离界（常数 <span class="arithmatex">\(\frac{1}{m}\)</span>）：</strong> 注意约束最优点 <span class="arithmatex">\(x^*\in F\)</span> 未必满足 <span class="arithmatex">\(\nabla f(x^*)=0\)</span>，必须改用一阶最优性变分不等式。对任意 <span class="arithmatex">\(x\in F\)</span> 及 <span class="arithmatex">\(t\in(0,1]\)</span>，由 <span class="arithmatex">\(F\)</span> 凸知 <span class="arithmatex">\(x^*+t(x-x^*)\in F\)</span>，由 <span class="arithmatex">\(x^*\)</span> 最优得</p>
+<div class="arithmatex">\[\frac{f(x^*+t(x-x^*))-f(x^*)}{t}\ge 0.\]</div>
+<p>因 <span class="arithmatex">\(f\in C^1(D)\)</span> 且 <span class="arithmatex">\(x^*\in D\)</span>，令 <span class="arithmatex">\(t\downarrow 0\)</span> 取极限，得到 <span class="arithmatex">\(\nabla f(x^*)^T(x-x^*)\ge 0\)</span>。现记 <span class="arithmatex">\(d=x-x^*\)</span>，将第（1）部分的梯度强单调不等式应用于 <span class="arithmatex">\((x,x^*)\)</span>，结合该变分不等式与 Cauchy–Schwarz 不等式，得</p>
+<div class="arithmatex">\[m\lVert d\rVert^2\le\bigl(\nabla f(x)-\nabla f(x^*)\bigr)^Td=\nabla f(x)^Td-\nabla f(x^*)^Td\le\nabla f(x)^Td\le\lVert\nabla f(x)\rVert\,\lVert d\rVert.\]</div>
+<p>若 <span class="arithmatex">\(d=0\)</span>，则 <span class="arithmatex">\(\lVert x-x^*\rVert=0\le\frac{1}{m}\lVert\nabla f(x)\rVert\)</span>；若 <span class="arithmatex">\(d\ne 0\)</span>，两边同除以正数 <span class="arithmatex">\(m\lVert d\rVert\)</span>，即得</p>
+<div class="arithmatex">\[\lVert x-x^*\rVert\le\frac{1}{m}\lVert\nabla f(x)\rVert.\]</div>
+<p>注：常数 <span class="arithmatex">\(\frac{1}{m}\)</span> 与 <span class="arithmatex">\(\frac{1}{2m}\)</span> 一般均不可再统一缩小——对 <span class="arithmatex">\(f(x)=\frac{m}{2}\lVert x\rVert^2\)</span>（<span class="arithmatex">\(F=\mathbb{R}^n\)</span>，<span class="arithmatex">\(x^*=0\)</span>），有 <span class="arithmatex">\(\nabla f(x)=mx\)</span>，两式均恒取等号。证毕。</p>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 1.1 · 线性分式映射保凸性与负对数行列式的凸性</p>
+<p><strong>题目</strong></p>
+<ol>
+<li>设 <span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span>，<span class="arithmatex">\(b\in\mathbb{R}^m\)</span>，<span class="arithmatex">\(c\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(d\in\mathbb{R}\)</span>。定义域 <span class="arithmatex">\(\operatorname{dom}(F)=\{x\in\mathbb{R}^n\colon c^Tx+d&gt;0\}\)</span>，线性分式映射 <span class="arithmatex">\(F(x)=\frac{Ax+b}{c^Tx+d}\)</span>。设 <span class="arithmatex">\(C\subseteq\operatorname{dom}(F)\)</span> 为凸集，证明像集 <span class="arithmatex">\(F(C)\)</span> 为凸集。</li>
+<li>证明矩阵函数 <span class="arithmatex">\(f(X)=-\log\det X\)</span> 在实对称正定矩阵锥 <span class="arithmatex">\(\mathbb{S}_{++}^n\)</span> 上为严格凸函数。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第（1）问中，分式映射的分母随点变化，直接计算 <span class="arithmatex">\(F((1-t)x+ty)\)</span> 不会等于 <span class="arithmatex">\((1-t)F(x)+tF(y)\)</span>；正确策略是反解<strong>参数重标</strong> <span class="arithmatex">\(\lambda\in[0,1]\)</span>，使 <span class="arithmatex">\(z=(1-\lambda)x+\lambda y\)</span> 的像恰为给定凸组合 <span class="arithmatex">\((1-\theta)F(x)+\theta F(y)\)</span>。</p>
+<p>第（2）问避免直接求矩阵导数，而是结合对称正定平方根与实对称矩阵的<strong>谱分解</strong>，把矩阵函数限制到任意正定直线 <span class="arithmatex">\(t\mapsto X+tH\)</span> 上，化为一元标量函数后使用定理 1.5（4）判断二阶导数符号。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（线性分式映射保凸性）。</strong> 若 <span class="arithmatex">\(F(C)=\varnothing\)</span>，则按定义为凸集。否则任取 <span class="arithmatex">\(u,v\in F(C)\)</span> 与 <span class="arithmatex">\(\theta\in[0,1]\)</span>，于是存在 <span class="arithmatex">\(x,y\in C\)</span> 使得 <span class="arithmatex">\(u=F(x)\)</span>、<span class="arithmatex">\(v=F(y)\)</span>。记</p>
+<div class="arithmatex">\[q_x=c^Tx+d&gt;0,\qquad q_y=c^Ty+d&gt;0.\]</div>
+<p>目标是在 <span class="arithmatex">\(C\)</span> 中寻找点 <span class="arithmatex">\(z=(1-\lambda)x+\lambda y\)</span>（<span class="arithmatex">\(\lambda\in[0,1]\)</span>）满足 <span class="arithmatex">\(F(z)=(1-\theta)F(x)+\theta F(y)\)</span>。先计算一般 <span class="arithmatex">\(z=(1-\lambda)x+\lambda y\)</span> 的像：</p>
+<div class="arithmatex">\[F(z)=\frac{(1-\lambda)(Ax+b)+\lambda(Ay+b)}{(1-\lambda)(c^Tx+d)+\lambda(c^Ty+d)}=\frac{(1-\lambda)q_x F(x)+\lambda q_y F(y)}{(1-\lambda)q_x+\lambda q_y}.\]</div>
+<p>要求 <span class="arithmatex">\(F(y)\)</span> 的系数等于 <span class="arithmatex">\(\theta\)</span>，即 <span class="arithmatex">\(\frac{\lambda q_y}{(1-\lambda)q_x+\lambda q_y}=\theta\)</span>。交叉相乘得 <span class="arithmatex">\(\lambda q_y=\theta(1-\lambda)q_x+\theta\lambda q_y\)</span>，整理为 <span class="arithmatex">\(\lambda\bigl((1-\theta)q_y+\theta q_x\bigr)=\theta q_x\)</span>，由此解出</p>
+<div class="arithmatex">\[\lambda=\frac{\theta q_x}{(1-\theta)q_y+\theta q_x}.\]</div>
+<p>校验 <span class="arithmatex">\(\lambda\)</span> 的范围：因 <span class="arithmatex">\(q_x&gt;0\)</span>、<span class="arithmatex">\(q_y&gt;0\)</span> 且 <span class="arithmatex">\(\theta\in[0,1]\)</span>，分母 <span class="arithmatex">\((1-\theta)q_y+\theta q_x&gt;0\)</span>（为两正数的凸组合），分子 <span class="arithmatex">\(\theta q_x\ge 0\)</span> 且 <span class="arithmatex">\((1-\theta)q_y\ge 0\)</span>，故 <span class="arithmatex">\(0\le\theta q_x\le (1-\theta)q_y+\theta q_x\)</span>，即 <span class="arithmatex">\(\lambda\in[0,1]\)</span>。</p>
+<p>由 <span class="arithmatex">\(C\)</span> 为凸集知 <span class="arithmatex">\(z=(1-\lambda)x+\lambda y\in C\subseteq\operatorname{dom}(F)\)</span>（分母自动为正）。计算 <span class="arithmatex">\(1-\lambda=\frac{(1-\theta)q_y}{(1-\theta)q_y+\theta q_x}\)</span>，代回上式得</p>
+<div class="arithmatex">\[\frac{\lambda q_y}{(1-\lambda)q_x+\lambda q_y}=\frac{\theta q_xq_y}{(1-\theta)q_yq_x+\theta q_xq_y}=\theta,\qquad\frac{(1-\lambda)q_x}{(1-\lambda)q_x+\lambda q_y}=\frac{(1-\theta)q_yq_x}{(1-\theta)q_yq_x+\theta q_xq_y}=1-\theta.\]</div>
+<p>故 <span class="arithmatex">\(F(z)=(1-\theta)F(x)+\theta F(y)=(1-\theta)u+\theta v\in F(C)\)</span>。因此 <span class="arithmatex">\(F(C)\)</span> 为凸集。</p>
+<p><strong>第 2 步（确认 <span class="arithmatex">\(\mathbb{S}_{++}^n\)</span> 为凸集与开集）。</strong> 任取 <span class="arithmatex">\(X,Y\in\mathbb{S}_{++}^n\)</span> 及 <span class="arithmatex">\(t\in[0,1]\)</span>。由于对称矩阵的实线性组合仍对称，故 <span class="arithmatex">\((1-t)X+tY\in\mathbb{S}^n\)</span>；且对任意非零 <span class="arithmatex">\(v\in\mathbb{R}^n\)</span>，有</p>
+<div class="arithmatex">\[v^T\bigl((1-t)X+tY\bigr)v=(1-t)v^TXv+tv^TYv&gt;0\]</div>
+<p>（因 <span class="arithmatex">\(v^TXv&gt;0\)</span>、<span class="arithmatex">\(v^TYv&gt;0\)</span> 且 <span class="arithmatex">\(1-t,t\ge 0\)</span> 不同时为零）。故 <span class="arithmatex">\(\mathbb{S}_{++}^n\)</span> 为凸集。</p>
+<p><strong>第 3 步（沿直线谱分解与二阶导数）。</strong> 任取不同的 <span class="arithmatex">\(X,Y\in\mathbb{S}_{++}^n\)</span>，记非零对称方向 <span class="arithmatex">\(H=Y-X\in\mathbb{S}^n\setminus\{0\}\)</span>。考虑集合</p>
+<div class="arithmatex">\[I=\{t\in\mathbb{R}\colon X+tH\succ 0\}.\]</div>
+<p>由第 2 步，<span class="arithmatex">\([0,1]\subseteq I\)</span>，且 <span class="arithmatex">\(I\)</span> 为区间（若 <span class="arithmatex">\(t_1,t_2\in I\)</span>，则其凸组合对应的矩阵为正定矩阵的凸组合，故仍正定）。同时 <span class="arithmatex">\(I\)</span> 为开区间：对任意 <span class="arithmatex">\(t_0\in I\)</span>，矩阵 <span class="arithmatex">\(X+t_0H\)</span> 的最小特征值 <span class="arithmatex">\(\mu&gt;0\)</span>，当 <span class="arithmatex">\(\lvert t-t_0\rvert&lt;\mu/\lVert H\rVert\)</span> 时，对任意单位向量 <span class="arithmatex">\(v\)</span> 有</p>
+<div class="arithmatex">\[v^T(X+tH)v=v^T(X+t_0H)v+(t-t_0)v^THv\ge\mu-\lvert t-t_0\rvert\,\lVert H\rVert&gt;0,\]</div>
+<p>故 <span class="arithmatex">\(t\in I\)</span>。</p>
+<p>因为 <span class="arithmatex">\(X\in\mathbb{S}_{++}^n\)</span>，由实对称矩阵谱定理，存在正交矩阵 <span class="arithmatex">\(Q\)</span> 与正特征值 <span class="arithmatex">\(\sigma_1,\dots,\sigma_n&gt;0\)</span> 使 <span class="arithmatex">\(X=Q\operatorname{diag}(\sigma_1,\dots,\sigma_n)Q^T\)</span>。定义对称正定平方根及其逆矩阵：</p>
+<div class="arithmatex">\[X^{1/2}=Q\operatorname{diag}(\sigma_1^{1/2},\dots,\sigma_n^{1/2})Q^T,\qquad X^{-1/2}=Q\operatorname{diag}(\sigma_1^{-1/2},\dots,\sigma_n^{-1/2})Q^T.\]</div>
+<p>构造矩阵 <span class="arithmatex">\(S=X^{-1/2}HX^{-1/2}\)</span>。直接转置得 <span class="arithmatex">\(S^T=(X^{-1/2})^TH^T(X^{-1/2})^T=X^{-1/2}HX^{-1/2}=S\)</span>，故 <span class="arithmatex">\(S\)</span> 为实对称矩阵；且因 <span class="arithmatex">\(H\ne 0\)</span> 及 <span class="arithmatex">\(X^{-1/2}\)</span> 可逆，必有 <span class="arithmatex">\(S\ne 0\)</span>。再次由谱定理，存在正交矩阵 <span class="arithmatex">\(U\)</span> 与实特征值 <span class="arithmatex">\(\lambda_1,\dots,\lambda_n\in\mathbb{R}\)</span> 使 <span class="arithmatex">\(S=U\operatorname{diag}(\lambda_1,\dots,\lambda_n)U^T\)</span>；因 <span class="arithmatex">\(S\ne 0\)</span>，至少存在一个 <span class="arithmatex">\(i_0\)</span> 使得 <span class="arithmatex">\(\lambda_{i_0}\ne 0\)</span>。</p>
+<p>对任意 <span class="arithmatex">\(t\in I\)</span>，有分解</p>
+<div class="arithmatex">\[X+tH=X^{1/2}(I+tS)X^{1/2}.\]</div>
+<p>因为 <span class="arithmatex">\(X^{1/2}\)</span> 可逆，合同变换保持正定性，故 <span class="arithmatex">\(X+tH\succ 0\iff I+tS\succ 0\iff 1+t\lambda_i&gt;0\)</span>（<span class="arithmatex">\(i=1,\dots,n\)</span>）。两边取行列式，利用 <span class="arithmatex">\(\det(X^{1/2})\det(X^{1/2})=\det X\)</span> 与正交相似不改变行列式，得到</p>
+<div class="arithmatex">\[\det(X+tH)=\det X\cdot\det(I+tS)=\det X\cdot\prod_{i=1}^n(1+t\lambda_i).\]</div>
+<p>于是限制函数 <span class="arithmatex">\(\phi(t):=f(X+tH)=-\log\det(X+tH)\)</span> 在开区间 <span class="arithmatex">\(I\)</span> 上满足</p>
+<div class="arithmatex">\[\phi(t)=-\log\det X-\sum_{i=1}^n\log(1+t\lambda_i).\]</div>
+<p>因各分母 <span class="arithmatex">\(1+t\lambda_i&gt;0\)</span>，函数 <span class="arithmatex">\(\phi\in C^2(I)\)</span>，逐项求导得</p>
+<div class="arithmatex">\[\phi'(t)=-\sum_{i=1}^n\frac{\lambda_i}{1+t\lambda_i},\qquad\phi''(t)=\sum_{i=1}^n\frac{\lambda_i^2}{(1+t\lambda_i)^2}.\]</div>
+<p>因为所有 <span class="arithmatex">\(1+t\lambda_i&gt;0\)</span> 且至少有一个 <span class="arithmatex">\(\lambda_{i_0}\ne 0\)</span>，故 <span class="arithmatex">\(\phi''(t)\ge\frac{\lambda_{i_0}^2}{(1+t\lambda_{i_0})^2}&gt;0\)</span> 对一切 <span class="arithmatex">\(t\in I\)</span> 成立。由定理 1.5（4），<span class="arithmatex">\(\phi\)</span> 在开区间 <span class="arithmatex">\(I\)</span> 上严格凸。因此对任意 <span class="arithmatex">\(t\in(0,1)\)</span>，有</p>
+<div class="arithmatex">\[f\bigl((1-t)X+tY\bigr)=\phi(t)&lt;(1-t)\phi(0)+t\phi(1)=(1-t)f(X)+tf(Y).\]</div>
+<p>由于 <span class="arithmatex">\(X,Y\in\mathbb{S}_{++}^n\)</span>（<span class="arithmatex">\(X\ne Y\)</span>）任意，故 <span class="arithmatex">\(f(X)=-\log\det X\)</span> 在 <span class="arithmatex">\(\mathbb{S}_{++}^n\)</span> 上严格凸。</p>
+<p><strong>结果</strong></p>
+<ol>
+<li>线性分式映射 <span class="arithmatex">\(F(x)=\frac{Ax+b}{c^Tx+d}\)</span> 将正分母半空间内的任意凸集 <span class="arithmatex">\(C\)</span> 映为凸集 <span class="arithmatex">\(F(C)\)</span>。</li>
+<li>负对数行列式 <span class="arithmatex">\(f(X)=-\log\det X\)</span> 在 <span class="arithmatex">\(\mathbb{S}_{++}^n\)</span> 上为严格凸函数。</li>
+</ol>
+<p><strong>验证</strong></p>
+<p>对第（1）问，取一维情形 <span class="arithmatex">\(F(x)=\frac{1}{x}\)</span>（<span class="arithmatex">\(x&gt;0\)</span>，即 <span class="arithmatex">\(A=0,b=1,c=1,d=0\)</span>），端点 <span class="arithmatex">\(x=1,y=4\)</span>（<span class="arithmatex">\(q_x=1,q_y=4\)</span>），目标中点 <span class="arithmatex">\(\theta=\frac{1}{2}\)</span>。公式给出 <span class="arithmatex">\(\lambda=\frac{\frac{1}{2}\cdot 1}{\frac{1}{2}\cdot 4+\frac{1}{2}\cdot 1}=\frac{1}{5}\in[0,1]\)</span>，对应 <span class="arithmatex">\(z=\frac{4}{5}\cdot 1+\frac{1}{5}\cdot 4=\frac{8}{5}\)</span>，于是 <span class="arithmatex">\(F(z)=\frac{5}{8}=\frac{1}{2}(1+\frac{1}{4})=(1-\theta)F(x)+\theta F(y)\)</span>，精确吻合。</p>
+<p>对第（2）问，取 <span class="arithmatex">\(n=2\)</span> 的具体对角矩阵 <span class="arithmatex">\(X=\operatorname{diag}(1,1)\)</span>，<span class="arithmatex">\(Y=\operatorname{diag}(3,1)\)</span>，中点 <span class="arithmatex">\(t=\frac{1}{2}\)</span> 为 <span class="arithmatex">\(\frac{X+Y}{2}=\operatorname{diag}(2,1)\)</span>。计算得</p>
+<div class="arithmatex">\[f\left(\frac{X+Y}{2}\right)=-\log 2\approx -0.6931&lt;-\frac{\log 1+\log 3}{2}=-\frac{\log 3}{2}\approx -0.5493,\]</div>
+<p>严格凸不等式成立，且当 <span class="arithmatex">\(H=Y-X=\operatorname{diag}(2,0)\)</span> 时 <span class="arithmatex">\(\lambda_1=2,\lambda_2=0\)</span>，<span class="arithmatex">\(\phi''(t)=\frac{4}{(1+2t)^2}&gt;0\)</span>，与公式完全一致。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.2 · 闭凸集上凸规划的变分刻画与投影不动点等价性</p>
+<p><strong>题目</strong></p>
+<p>设 <span class="arithmatex">\(C\subseteq\mathbb{R}^n\)</span> 为非空闭凸集，<span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span> 为凸函数，给定固定步长 <span class="arithmatex">\(\alpha&gt;0\)</span>。</p>
+<ol>
+<li>证明：<span class="arithmatex">\(x^*\in C\)</span> 是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(C\)</span> 上的全局极小点，当且仅当满足变分不等式 <span class="arithmatex">\(\nabla f(x^*)^T(x-x^*)\ge 0\)</span>（<span class="arithmatex">\(\forall x\in C\)</span>），当且仅当满足投影不动点方程 <span class="arithmatex">\(x^*=P_C\bigl(x^*-\alpha\nabla f(x^*)\bigr)\)</span>。</li>
+<li>若进一步假定 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上为 <span class="arithmatex">\(m\)</span>-强凸函数（<span class="arithmatex">\(m&gt;0\)</span>），证明 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(C\)</span> 上存在<strong>唯一</strong>的全局极小点 <span class="arithmatex">\(x^*\)</span>。</li>
+<li>说明上述不动点等价性本身<strong>不</strong>保证投影梯度迭代 <span class="arithmatex">\(x_{k+1}=P_C\bigl(x_k-\alpha\nabla f(x_k)\bigr)\)</span> 对任意固定 <span class="arithmatex">\(\alpha&gt;0\)</span> 收敛，并给出一个具体一维反例。</li>
+</ol>
+<p><strong>思路</strong></p>
+<p>第（1）问形成三个条件的循环等价链：最优性 <span class="arithmatex">\(\Rightarrow\)</span> 变分不等式（沿可行线段除 <span class="arithmatex">\(t\)</span> 取极限）<span class="arithmatex">\(\Rightarrow\)</span> 最优性（一阶支撑不等式，定理 1.5（3）），再与定理 1.2 的投影变分刻画对齐即可。</p>
+<p>第（2）问用 <span class="arithmatex">\(m\)</span>-强凸的一阶下界控制任一次水平集的有界性，截断出紧集保证存在，再由严格凸性保证唯一。第（3）问直接代最简单的二次函数算出显式递推。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步（全局最优 <span class="arithmatex">\(\iff\)</span> 变分不等式）。</strong></p>
+<p>设 <span class="arithmatex">\(x^*\in C\)</span> 为全局极小点。任取 <span class="arithmatex">\(x\in C\)</span> 与 <span class="arithmatex">\(t\in(0,1]\)</span>，由 <span class="arithmatex">\(C\)</span> 凸知 <span class="arithmatex">\(x^*+t(x-x^*)\in C\)</span>。故 <span class="arithmatex">\(f(x^*+t(x-x^*))-f(x^*)\ge 0\)</span>，同除以正数 <span class="arithmatex">\(t\)</span> 并令 <span class="arithmatex">\(t\downarrow 0\)</span>，因 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span>，得到 <span class="arithmatex">\(\nabla f(x^*)^T(x-x^*)\ge 0\)</span>。</p>
+<p>反之，设 <span class="arithmatex">\(x^*\in C\)</span> 满足 <span class="arithmatex">\(\nabla f(x^*)^T(x-x^*)\ge 0\)</span> 对所有 <span class="arithmatex">\(x\in C\)</span> 成立。由定理 1.5（3）的一阶支撑不等式，对任意 <span class="arithmatex">\(x\in C\)</span> 有</p>
+<div class="arithmatex">\[f(x)\ge f(x^*)+\nabla f(x^*)^T(x-x^*)\ge f(x^*).\]</div>
+<p>故 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(C\)</span> 上的全局极小点。</p>
+<p><strong>第 2 步（变分不等式 <span class="arithmatex">\(\iff\)</span> 投影不动点）。</strong> 对任意 <span class="arithmatex">\(x^*\in C\)</span> 与 <span class="arithmatex">\(\alpha&gt;0\)</span>，由定理 1.2 的变分不等式刻画，取待投影点 <span class="arithmatex">\(y=x^*-\alpha\nabla f(x^*)\)</span>，有</p>
+<div class="arithmatex">\[
+\begin{aligned}
+x^*=P_C\bigl(x^*-\alpha\nabla f(x^*)\bigr)&amp;\iff\bigl((x^*-\alpha\nabla f(x^*))-x^*\bigr)^T(x-x^*)\le 0\qquad(\forall x\in C)\\
+&amp;\iff -\alpha\nabla f(x^*)^T(x-x^*)\le 0\qquad(\forall x\in C)\\
+&amp;\iff\nabla f(x^*)^T(x-x^*)\ge 0\qquad(\forall x\in C),
+\end{aligned}
+\]</div>
+<p>最后一步用到 <span class="arithmatex">\(\alpha&gt;0\)</span>，故同除以 <span class="arithmatex">\(-\alpha\)</span> 时不等号反向。三条件等价得证。</p>
+<p><strong>第 3 步（强凸时的存在性与唯一性）。</strong> 因 <span class="arithmatex">\(C\)</span> 非空，任取 <span class="arithmatex">\(x_0\in C\)</span>，考虑集合</p>
+<div class="arithmatex">\[K=\{x\in C\colon f(x)\le f(x_0)\}=C\cap L_{f(x_0)}.\]</div>
+<p>校验 <span class="arithmatex">\(K\)</span> 紧致：第一，<span class="arithmatex">\(x_0\in K\)</span> 故非空；第二，<span class="arithmatex">\(f\)</span> 连续，次水平集 <span class="arithmatex">\(L_{f(x_0)}=f^{-1}((-\infty,f(x_0)])\)</span> 为闭集，又 <span class="arithmatex">\(C\)</span> 为闭集，故交集 <span class="arithmatex">\(K\)</span> 为闭集；第三，验证有界性——对任意 <span class="arithmatex">\(x\in K\)</span>，由 <span class="arithmatex">\(m\)</span>-强凸定义式与 <span class="arithmatex">\(f(x)\le f(x_0)\)</span>，得</p>
+<div class="arithmatex">\[f(x_0)\ge f(x)\ge f(x_0)+\nabla f(x_0)^T(x-x_0)+\frac{m}{2}\lVert x-x_0\rVert^2.\]</div>
+<p>移项并应用 Cauchy–Schwarz 不等式，</p>
+<div class="arithmatex">\[\frac{m}{2}\lVert x-x_0\rVert^2\le -\nabla f(x_0)^T(x-x_0)\le\lVert\nabla f(x_0)\rVert\,\lVert x-x_0\rVert,\]</div>
+<p>故 <span class="arithmatex">\(\lVert x-x_0\rVert\le\frac{2}{m}\lVert\nabla f(x_0)\rVert\)</span>（<span class="arithmatex">\(x=x_0\)</span> 时同样成立），于是 <span class="arithmatex">\(K\subseteq\overline{B}\bigl(x_0,\frac{2}{m}\lVert\nabla f(x_0)\rVert\bigr)\)</span> 有界。</p>
+<p>由 Heine–Borel 定理，<span class="arithmatex">\(K\)</span> 紧致。连续函数 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(K\)</span> 上达到最小值，设极小点为 <span class="arithmatex">\(x^*\in K\subseteq C\)</span>。对任意 <span class="arithmatex">\(x\in C\setminus K\)</span>，有 <span class="arithmatex">\(f(x)&gt;f(x_0)\ge f(x^*)\)</span>，故 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f\)</span> 在整个 <span class="arithmatex">\(C\)</span> 上的全局极小点。再由 <span class="arithmatex">\(m\)</span>-强凸蕴含严格凸及定理 1.5（2），<span class="arithmatex">\(x^*\)</span> 唯一。</p>
+<p><strong>第 4 步（固定步长迭代未必收敛的反例）。</strong> 取 <span class="arithmatex">\(n=1\)</span>、<span class="arithmatex">\(C=\mathbb{R}\)</span>、<span class="arithmatex">\(f(x)=\frac{m}{2}x^2\)</span>（<span class="arithmatex">\(m&gt;0\)</span>）。因 <span class="arithmatex">\(f''(x)=m\)</span>，由定理 1.6（2）知 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\mathbb{R}\)</span> 上 <span class="arithmatex">\(m\)</span>-强凸；<span class="arithmatex">\(P_C\)</span> 为恒等映射，唯一全局极小点为 <span class="arithmatex">\(x^*=0\)</span>，梯度为 <span class="arithmatex">\(f'(x)=mx\)</span>。投影梯度迭代化为</p>
+<div class="arithmatex">\[x_{k+1}=x_k-\alpha mx_k=(1-\alpha m)x_k=(1-\alpha m)^{k+1}x_0.\]</div>
+<p>不动点方程 <span class="arithmatex">\(x^*=(1-\alpha m)x^*\)</span> 对任意 <span class="arithmatex">\(\alpha&gt;0\)</span> 都以 <span class="arithmatex">\(x^*=0\)</span> 为唯一解；但若取任意非零初值 <span class="arithmatex">\(x_0\ne 0\)</span>：</p>
+<ul>
+<li>当 <span class="arithmatex">\(\alpha=\frac{2}{m}\)</span> 时，<span class="arithmatex">\(1-\alpha m=-1\)</span>，序列为 <span class="arithmatex">\(x_k=(-1)^kx_0\)</span>，在 <span class="arithmatex">\(x_0\)</span> 与 <span class="arithmatex">\(-x_0\)</span> 之间振荡，不收敛。</li>
+<li>当 <span class="arithmatex">\(\alpha&gt;\frac{2}{m}\)</span> 时，<span class="arithmatex">\(\lvert 1-\alpha m\rvert&gt;1\)</span>，有 <span class="arithmatex">\(\lvert x_k\rvert=\lvert 1-\alpha m\rvert^k\lvert x_0\rvert\to+\infty\)</span>，发散。</li>
+</ul>
+<p>因此仅凭强凸性与不动点等价，不能断言任意固定正步长的投影梯度法收敛；收敛性需要配合梯度 Lipschitz 上界等曲率上界条件以限制步长范围。</p>
+<p><strong>结果</strong></p>
+<ol>
+<li>凸规划的全局最优性、一阶变分不等式与任意正步长 <span class="arithmatex">\(\alpha&gt;0\)</span> 下的投影不动点三者等价。</li>
+<li>在非空闭凸集上，<span class="arithmatex">\(m\)</span>-强凸 <span class="arithmatex">\(C^1\)</span> 函数存在唯一的全局极小点。</li>
+<li>不动点等价不蕴含固定步长迭代收敛；如 <span class="arithmatex">\(f(x)=\frac{m}{2}x^2\)</span> 在 <span class="arithmatex">\(\alpha\ge\frac{2}{m}\)</span>、<span class="arithmatex">\(x_0\ne 0\)</span> 时不收敛。</li>
+</ol>
+<p><strong>验证</strong></p>
+<p>在 <span class="arithmatex">\(n=1\)</span>、<span class="arithmatex">\(C=[1,+\infty)\)</span>、<span class="arithmatex">\(f(x)=\frac{1}{2}x^2\)</span>（<span class="arithmatex">\(m=1\)</span>）上检验第（1）和第（2）问：因 <span class="arithmatex">\(x\ge 1\)</span> 时 <span class="arithmatex">\(x^2\ge 1\)</span> 且仅在 <span class="arithmatex">\(x=1\)</span> 取等号，故全局极小点为边界点 <span class="arithmatex">\(x^*=1\)</span>，此时 <span class="arithmatex">\(f'(x^*)=1\ne 0\)</span>，但对所有 <span class="arithmatex">\(x\ge 1\)</span> 均有 <span class="arithmatex">\(f'(x^*)(x-x^*)=1\cdot(x-1)\ge 0\)</span>。取任意正步长如 <span class="arithmatex">\(\alpha=3\)</span>，计算 <span class="arithmatex">\(P_{[1,+\infty)}(1-3\cdot 1)=P_{[1,+\infty)}(-2)=1=x^*\)</span>，不动点方程精确成立；同时验证了约束最优点处梯度不必为零，但变分不等式与投影不动点刻画仍然准确。</p>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 高频易错卡点</h3>
+<details class="note">
+<summary>卡点一：两个非空闭集的距离不一定能达到</summary>
+<p>定理 1.1 要求<strong>一个闭、一个紧</strong>。若只保留两个集合非空且闭，距离下确界可能达不到。</p>
+<p><strong>反例：</strong> 在 <span class="arithmatex">\(\mathbb{R}^2\)</span> 中取</p>
+<div class="arithmatex">\[A=\{(t,0)\colon t\in\mathbb{R}\},\qquad B=\{(t,e^t)\colon t\in\mathbb{R}\}.\]</div>
+<p><span class="arithmatex">\(A\)</span> 为坐标轴（由连续函数 <span class="arithmatex">\(y=0\)</span> 定义），为非空闭集；<span class="arithmatex">\(B\)</span> 为连续函数 <span class="arithmatex">\(t\mapsto e^t\)</span> 的图像，若 <span class="arithmatex">\((t_k,e^{t_k})\to(t,y)\)</span>，则 <span class="arithmatex">\(t_k\to t\)</span> 且由连续性 <span class="arithmatex">\(y=e^t\)</span>，故 <span class="arithmatex">\((t,y)\in B\)</span>，因此 <span class="arithmatex">\(B\)</span> 亦为非空闭集（但不有界，故不紧）。</p>
+<p>对任意 <span class="arithmatex">\(t\in\mathbb{R}\)</span>，取 <span class="arithmatex">\(a_t=(t,0)\in A\)</span> 与 <span class="arithmatex">\(b_t=(t,e^t)\in B\)</span>，有 <span class="arithmatex">\(\lVert a_t-b_t\rVert=e^t\to 0\)</span>（当 <span class="arithmatex">\(t\to-\infty\)</span>），故 <span class="arithmatex">\(d(A,B)=0\)</span>。但因 <span class="arithmatex">\(e^t&gt;0\)</span> 恒成立，<span class="arithmatex">\(A\cap B=\varnothing\)</span>，不存在 <span class="arithmatex">\(a\in A,b\in B\)</span> 使 <span class="arithmatex">\(\lVert a-b\rVert=0\)</span>。定理 1.1 证明中“先从紧集抽子列”的那一步在此完全失效。</p>
+</details>
+<details class="note">
+<summary>卡点二：中点凸集不一定是凸集（缺少闭性）</summary>
+<p>只验证 <span class="arithmatex">\(\frac{x+y}{2}\in C\)</span> 不能替代一般凸组合 <span class="arithmatex">\((1-t)x+ty\in C\)</span>（<span class="arithmatex">\(\forall t\in[0,1]\)</span>）的检验。</p>
+<p><strong>反例：</strong> 取 <span class="arithmatex">\(C=\mathbb{Q}\subseteq\mathbb{R}\)</span>。对任意有理数 <span class="arithmatex">\(x,y\in\mathbb{Q}\)</span>，其算术平均 <span class="arithmatex">\(\frac{x+y}{2}\in\mathbb{Q}\)</span>，故 <span class="arithmatex">\(\mathbb{Q}\)</span> 是中点凸集；但它不是凸集，因为 <span class="arithmatex">\(0,1\in\mathbb{Q}\)</span>，而取 <span class="arithmatex">\(t=\frac{\sqrt{2}}{2}\in(0,1)\)</span> 时 <span class="arithmatex">\((1-t)\cdot 0+t\cdot 1=\frac{\sqrt{2}}{2}\notin\mathbb{Q}\)</span>。</p>
+<p><strong>修复条件：</strong> 若附加 <span class="arithmatex">\(C\)</span> 为<strong>闭集</strong>，则中点凸蕴含凸性。先对 <span class="arithmatex">\(k=0,1,2,\dots\)</span> 归纳证明所有形如 <span class="arithmatex">\(\frac{m}{2^k}\)</span> （<span class="arithmatex">\(m\in\{0,1,\dots,2^k\}\)</span>）的权重满足 <span class="arithmatex">\((1-\frac{m}{2^k})x+\frac{m}{2^k}y\in C\)</span>（奇数 <span class="arithmatex">\(m=2r+1\)</span> 时恰好是 <span class="arithmatex">\(\frac{r}{2^{k-1}}\)</span> 与 <span class="arithmatex">\(\frac{r+1}{2^{k-1}}\)</span> 对应点的中点），再由二进有理数在 <span class="arithmatex">\([0,1]\)</span> 中的稠密性与 <span class="arithmatex">\(C\)</span> 的闭性取极限，即可推出对任意 <span class="arithmatex">\(t\in[0,1]\)</span> 均有 <span class="arithmatex">\((1-t)x+ty\in C\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点三：严格凸函数不必处处 Hessian 正定</summary>
+<p>定理 1.5（4）中，Hessian 处处正定只是严格凸的<strong>充分条件</strong>，不是必要条件。</p>
+<p><strong>反例：</strong> 取 <span class="arithmatex">\(D=\mathbb{R}\)</span>、<span class="arithmatex">\(f(x)=x^4\)</span>。有 <span class="arithmatex">\(f''(x)=12x^2\)</span>，在 <span class="arithmatex">\(x=0\)</span> 处 <span class="arithmatex">\(f''(0)=0\)</span>，故 Hessian 并非处处正定。</p>
+<p>但它仍是严格凸函数：任取 <span class="arithmatex">\(x,y\in\mathbb{R}\)</span> 且 <span class="arithmatex">\(x\ne y\)</span>，记 <span class="arithmatex">\(s=y-x\ne 0\)</span>。由定理 1.5（4）证明中的积分余项公式，</p>
+<div class="arithmatex">\[f(y)-f(x)-f'(x)(y-x)=\int_0^1(1-t)s^2\cdot 12(x+ts)^2\,dt.\]</div>
+<p>被积函数在 <span class="arithmatex">\([0,1]\)</span> 上连续且非负，且因 <span class="arithmatex">\(s\ne 0\)</span>，线性函数 <span class="arithmatex">\(t\mapsto x+ts\)</span> 在 <span class="arithmatex">\([0,1)\)</span> 上至多有一个零点，故被积函数不恒为零。因此积分严格大于 <span class="arithmatex">\(0\)</span>，由定理 1.5（3）知 <span class="arithmatex">\(f(x)=x^4\)</span> 在 <span class="arithmatex">\(\mathbb{R}\)</span> 上严格凸。</p>
+</details>
+<details class="note">
+<summary>卡点四：非对称矩阵的二次型求导误写为 <span class="arithmatex">\(2Cx\)</span></summary>
+<p>处理形如 <span class="arithmatex">\(q(x)=x^TCx\)</span> 的二次目标或二次约束时，很容易习惯性套用对称情形公式而错写 <span class="arithmatex">\(\nabla q(x)=2Cx\)</span>。</p>
+<p><strong>具体核验：</strong> 取 <span class="arithmatex">\(C=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}\)</span>（非对称）。展开二次型得</p>
+<div class="arithmatex">\[q(x_1,x_2)=\begin{pmatrix}x_1&amp;x_2\end{pmatrix}\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=x_1^2+2x_1x_2+x_2^2.\]</div>
+<p>逐坐标求偏导得到真实梯度为</p>
+<div class="arithmatex">\[\nabla q(x)=\begin{pmatrix}2x_1+2x_2\\2x_1+2x_2\end{pmatrix}=\begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=(C+C^T)x.\]</div>
+<p>而误写的 <span class="arithmatex">\(2Cx=\begin{pmatrix}2x_1+4x_2\\2x_2\end{pmatrix}\)</span> 与真实梯度完全不同。遇到矩阵二次型，必须先检查对称性；若题目只给一般矩阵 <span class="arithmatex">\(C\)</span>，统一写 <span class="arithmatex">\(\nabla(x^TCx)=(C+C^T)x\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：两不交凸集不能无条件强分离</summary>
+<p>定理 1.4（3）只能保证两不交非空凸集的<strong>弱分离</strong>，即使两集合都是闭凸集，也未必存在强分离（甚至未必存在严格分离）。</p>
+<p><strong>反例：</strong> 在 <span class="arithmatex">\(\mathbb{R}^2\)</span> 中取</p>
+<div class="arithmatex">\[C=\{(x,y)\in\mathbb{R}^2\colon y\ge e^x\},\qquad D=\{(x,y)\in\mathbb{R}^2\colon y\le 0\}.\]</div>
+<p>两者均非空、闭、凸（<span class="arithmatex">\(C\)</span> 为凸函数 <span class="arithmatex">\(e^x\)</span> 的上方图，<span class="arithmatex">\(D\)</span> 为闭半空间），且 <span class="arithmatex">\(C\cap D=\varnothing\)</span>。</p>
+<p>反设存在 <span class="arithmatex">\(a=(a_1,a_2)^T\ne 0\)</span> 满足 <span class="arithmatex">\(a^Tc\le\beta\le a^Td\)</span>（<span class="arithmatex">\(\forall c\in C,\,d\in D\)</span>）。</p>
+<ul>
+<li>在 <span class="arithmatex">\(C\)</span> 中固定 <span class="arithmatex">\(x=0\)</span> 令 <span class="arithmatex">\(y\to+\infty\)</span>，得 <span class="arithmatex">\(a_2y\le\beta\)</span>，故必须有 <span class="arithmatex">\(a_2\le 0\)</span>。</li>
+<li>在 <span class="arithmatex">\(D\)</span> 中固定 <span class="arithmatex">\(y=0\)</span> 让 <span class="arithmatex">\(x\in\mathbb{R}\)</span> 任意变化，得 <span class="arithmatex">\(\beta\le a_1x\)</span>，故必须有 <span class="arithmatex">\(a_1=0\)</span>。</li>
+<li>因 <span class="arithmatex">\(a\ne 0\)</span>，必有 <span class="arithmatex">\(a_2&lt;0\)</span>。此时对任意 <span class="arithmatex">\((x,y)\in C\)</span> 有 <span class="arithmatex">\(a^T(x,y)=a_2y\le a_2e^x&lt;0\)</span>，而令 <span class="arithmatex">\(x\to-\infty\)</span>、<span class="arithmatex">\(y=e^x\)</span> 得 <span class="arithmatex">\(a_2e^x\to 0\)</span>，故 <span class="arithmatex">\(\sup_{c\in C}a^Tc=0\)</span>；对任意 <span class="arithmatex">\((x,y)\in D\)</span> 有 <span class="arithmatex">\(a^T(x,y)=a_2y\ge 0\)</span>，且在 <span class="arithmatex">\(y=0\)</span> 处取到 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(\inf_{d\in D}a^Td=0\)</span>。</li>
+</ul>
+<p>因此唯一的分离超平面是 <span class="arithmatex">\(y=0\)</span>（仅满足 <span class="arithmatex">\(\sup_C a^Tc=0=\inf_D a^Td\)</span>），既不强分离也不严格分离。若要升级为强分离，需要额外紧性或距离为正等条件（例如其中一集合紧致，结合定理 1.1 使两集合间最短距离严格为正）。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第一章核心脉络与方法总览</p>
+<p>本章沿<strong>分析与几何</strong>、<strong>函数与曲率</strong>两条主线建立后续各章的理论地基：</p>
+<ul>
+<li><strong>几何与择一主线</strong>：闭集与紧集距离达到（定理 1.1）<span class="arithmatex">\(\to\)</span> 欧氏投影存在唯一、变分刻画与增强非扩张（定理 1.2）<span class="arithmatex">\(\to\)</span> 点集严格分离 <span class="arithmatex">\(+\)</span> 有限生成锥闭性的无循环补证 <span class="arithmatex">\(\to\)</span> Farkas 引理（定理 1.3）<span class="arithmatex">\(\to\)</span> 闭包内点引理 <span class="arithmatex">\(+\)</span> 法向量归一化支撑超平面 <span class="arithmatex">\(\to\)</span> 两不交凸集弱分离 <span class="arithmatex">\(\to\)</span> Gordan 引理（定理 1.4）。</li>
+<li><strong>函数与强凸主线</strong>：次水平集凸性与局部最优即全局（定理 1.5（1）（2））<span class="arithmatex">\(\to\)</span> 一阶支撑不等式与二阶 Hessian 判别（定理 1.5（3）（4））<span class="arithmatex">\(\to\)</span> <span class="arithmatex">\(m\)</span>-强凸与梯度强单调、<span class="arithmatex">\(\nabla^2 f\succeq mI\)</span> 等价，以及函数值界 <span class="arithmatex">\(\frac{1}{2m}\lVert\nabla f(x)\rVert^2\)</span> 与最优距离界 <span class="arithmatex">\(\frac{1}{m}\lVert\nabla f(x)\rVert\)</span>（定理 1.6）。</li>
+<li><strong>六种高频证明构造</strong>：闭球/有界子列截断（定理 1.1、1.2）；中点恒等式与可行线段除 <span class="arithmatex">\(t\)</span> 取极限（定理 1.2、例 1.2）；支撑压缩与满列秩左逆（定理 1.3（2））；法向量单位化与锥/子空间无界缩放（定理 1.3（3）、1.4）；共同基点加权消去与分部积分二阶余项（定理 1.5）；减二次项转化与沿直线谱分解（定理 1.6、例 1.1）。</li>
+</ul>
+<p>后续线性规划对偶理论将直接调用 Farkas 择一引理（定理 1.3），无约束下降法与牛顿法收敛分析将依赖强凸误差界与二阶积分余项（定理 1.5、1.6），约束最优化的 KKT 必要性与 Slater 强对偶则建立在分离定理与变分不等式（定理 1.2、1.4、例 1.2）之上。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item next" href="2027-01-02-opt-ch2-linear-programming.html"><span class="pager-label">下一章 →</span><span class="pager-title">第二章 线性规划与对偶理论</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 全册统一记号约定</a></li>
+<li><a href="#22">2.2 核心定义</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-11">4.1 闭集与紧集距离达到定理的证明（定理 1.1）</a></li>
+<li><a href="#42-12">4.2 欧氏投影定理的证明（定理 1.2）</a></li>
+<li><a href="#43-farkas-13">4.3 点集分离、锥闭性与 Farkas 引理的证明（定理 1.3）</a></li>
+<li><a href="#44-gordan-14">4.4 支撑超平面、两集弱分离与 Gordan 引理的证明（定理 1.4）</a></li>
+<li><a href="#45-15">4.5 凸函数性质与一阶、二阶判别的证明（定理 1.5）</a></li>
+<li><a href="#46-16">4.6 强凸等价性与误差界的证明（定理 1.6）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 高频易错卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

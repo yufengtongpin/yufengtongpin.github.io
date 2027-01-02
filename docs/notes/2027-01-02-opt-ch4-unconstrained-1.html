@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 无约束最优化：线搜索、最速下降与牛顿法（一） · 与风同频</title>
+<meta name="description" content="建立无约束极值的最优性条件与线搜索准则（Armijo、Goldstein、Wolfe 与黄金分割），证明下降引理、最速下降法的全局收敛与谱速率，以及普通牛顿法的局部二次收敛与阻尼机制。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/youhualilun.html">最优化方法</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-opt-ch1-convex-analysis.html">第一章 凸分析与最优化预备</a></li><li><a href="2027-01-02-opt-ch2-linear-programming.html">第二章 线性规划与对偶理论</a></li><li><a href="2027-01-02-opt-ch3-integer-programming.html">第三章 整数线性规划</a></li><li class="current"><a href="2027-01-02-opt-ch4-unconstrained-1.html" aria-current="page">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-2.html">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</a></li><li><a href="2027-01-02-opt-ch5-constrained-optimization.html">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</a></li><li class="rail-full"><a href="2027-01-02-opt-full-book.html">最优化方法 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/youhualilun.html">最优化方法</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">最优化方法</span>
+      <h1 class="note-title">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 12010 字</span>
+        <span class="dot">·</span>
+        <span>预计 34 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=无约束优化">无约束优化</a><a class="tag tag-click" href="../search.html?tag=线搜索">线搜索</a><a class="tag tag-click" href="../search.html?tag=下降引理">下降引理</a><a class="tag tag-click" href="../search.html?tag=最速下降法">最速下降法</a><a class="tag tag-click" href="../search.html?tag=Kantorovich不等式">Kantorovich不等式</a><a class="tag tag-click" href="../search.html?tag=牛顿法">牛顿法</a><a class="tag tag-click" href="../search.html?tag=二次收敛">二次收敛</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-opt-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>考虑欧氏空间上的无约束最优化问题（unconstrained optimization）：</p>
+<div class="arithmatex">\[
+\min_{x\in\mathbb{R}^n} f(x),
+\]</div>
+<p>其中目标函数 <span class="arithmatex">\(f\colon D\to\mathbb{R}\)</span> 定义在非空开集 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span>（常见情形为 <span class="arithmatex">\(D=\mathbb{R}^n\)</span>）上，并假定具有所需阶数的连续可微性。除正定二次函数等少数特例外，驻点方程 <span class="arithmatex">\(\nabla f(x)=0\)</span> 往往无法直接求得闭式解，因此必须构造<strong>迭代下降算法</strong>（iterative descent method）：从初始点 <span class="arithmatex">\(x_0\in D\)</span> 出发，按</p>
+<div class="arithmatex">\[
+x_{k+1} = x_k + \alpha_k d_k
+\]</div>
+<p>生成点列 <span class="arithmatex">\(\{x_k\}\)</span>，其中 <span class="arithmatex">\(d_k\in\mathbb{R}^n\)</span> 为<strong>搜索方向</strong>（search direction），<span class="arithmatex">\(\alpha_k&gt;0\)</span> 为<strong>步长</strong>（step size）。</p>
+<p>整套理论围绕一条清晰的主线展开：<strong>最优性判别 <span class="arithmatex">\(\to\)</span> 方向下降 <span class="arithmatex">\(\to\)</span> 步长接受 <span class="arithmatex">\(\to\)</span> 下降量估计 <span class="arithmatex">\(\to\)</span> 收敛结论</strong>。具体而言，先刻画无约束局部极小点的一阶与二阶条件；再确定哪些方向能带来局部下降、哪些线搜索规则能保证有限步终止与充分下降；接着以最速下降法为代表，说明如何从单步下降量推出梯度趋零、聚点驻点以及正定二次问题上的谱收敛速率；最后引入利用二阶曲率信息的普通牛顿法，证明其在极小点充分近邻域内具有局部二次收敛性，并阐明正定性与阻尼机制的作用。</p>
+<table>
+<thead>
+<tr>
+<th>核心概念 / 方法</th>
+<th>搜索方向或判别条件</th>
+<th>依赖的正则性</th>
+<th>本章核心结论与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一阶 / 二阶最优性条件</td>
+<td><span class="arithmatex">\(g(x^*)=0\)</span>，<span class="arithmatex">\(G(x^*)\succeq 0\)</span> 或 <span class="arithmatex">\(G(x^*)\succ 0\)</span></td>
+<td><span class="arithmatex">\(f\)</span> 可微 / <span class="arithmatex">\(C^2\)</span></td>
+<td>驻点只是候选，二阶正定给严格局部极小</td>
+</tr>
+<tr>
+<td>下降引理</td>
+<td>沿线段估计函数上界</td>
+<td><span class="arithmatex">\(f\in C^1\)</span>，梯度 <span class="arithmatex">\(L\)</span>-Lipschitz</td>
+<td>不要求凸性，常数 <span class="arithmatex">\(L/2\)</span> 来自 <span class="arithmatex">\(\int_0^1 t\,dt\)</span></td>
+</tr>
+<tr>
+<td>精确线搜索与黄金分割</td>
+<td><span class="arithmatex">\(\min_{\alpha} f(x_k+\alpha d_k)\)</span> 或单峰区间缩减</td>
+<td>可微 / 单峰性</td>
+<td>内点极小给 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>；黄金分割需已有单峰区间</td>
+</tr>
+<tr>
+<td>Armijo / Goldstein / Wolfe</td>
+<td>充分下降与防过小（曲率）双侧约束</td>
+<td><span class="arithmatex">\(f\in C^1\)</span>（下界 / Lipschitz）</td>
+<td>保证有限回溯与充分下降，不等于任意固定步长收敛</td>
+</tr>
+<tr>
+<td>最速下降法</td>
+<td><span class="arithmatex">\(d_k = -g_k\)</span></td>
+<td><span class="arithmatex">\(f\in C^1\)</span>（下界 / 紧水平集）</td>
+<td>渐近驻点或聚点驻点；正定二次型受 Kantorovich 速率限制</td>
+</tr>
+<tr>
+<td>普通牛顿法与阻尼牛顿法</td>
+<td><span class="arithmatex">\(G_k d_k = -g_k\)</span>，配全步或线搜索步长</td>
+<td><span class="arithmatex">\(f\in C^2\)</span>，邻域 Hessian Lipschitz</td>
+<td>局部 Q-二次收敛；下降性依赖 <span class="arithmatex">\(G_k\succ 0\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<p>全章沿用全册统一记号：向量默认列向量，内积记 <span class="arithmatex">\(x^Ty\)</span>，欧氏范数记 <span class="arithmatex">\(\lVert x\rVert=\sqrt{x^Tx}\)</span>，矩阵范数 <span class="arithmatex">\(\lVert A\rVert\)</span> 表示谱范数（诱导 <span class="arithmatex">\(2\)</span>-范数）。函数 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 处的梯度与 Hessian 矩阵分别记为</p>
+<div class="arithmatex">\[
+g(x)=\nabla f(x),\qquad g_k=\nabla f(x_k),\qquad G(x)=\nabla^2 f(x),\qquad G_k=\nabla^2 f(x_k).
+\]</div>
+<p>对迭代格式 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_k d_k\)</span>，记一元射线函数 <span class="arithmatex">\(\phi_k(\alpha)=f(x_k+\alpha d_k)\)</span>（不引起混淆时简记 <span class="arithmatex">\(\phi(\alpha)\)</span>），由链式法则，若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_k\)</span> 可微，则 <span class="arithmatex">\(\phi'(0)=g_k^Td_k\)</span>；对正定二次模型统一写作 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>（<span class="arithmatex">\(G=G^T\succ 0\)</span>），此时 <span class="arithmatex">\(g(x)=Gx+b\)</span>，唯一全局极小点为 <span class="arithmatex">\(x^*=-G^{-1}b\)</span>。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.1 · 局部/全局极小点与下降方向</p>
+<p>设 <span class="arithmatex">\(f\colon D\to\mathbb{R}\)</span>，其中 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为非空集合。</p>
+<ol>
+<li>若存在 <span class="arithmatex">\(x^*\in D\)</span> 使 <span class="arithmatex">\(f(x^*)\le f(x)\)</span> 对一切 <span class="arithmatex">\(x\in D\)</span> 成立，称 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上的<strong>全局极小点</strong>（global minimizer）；若对一切 <span class="arithmatex">\(x\in D\setminus\{x^*\}\)</span> 有严格不等式 <span class="arithmatex">\(f(x^*)&lt;f(x)\)</span>，称其为<strong>严格全局极小点</strong>。</li>
+<li>若存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\(f(x^*)\le f(x)\)</span> 对一切 <span class="arithmatex">\(x\in D\cap B(x^*,\delta)\)</span> 成立，其中 <span class="arithmatex">\(B(x^*,\delta)=\{x\in\mathbb{R}^n\colon \lVert x-x^*\rVert&lt;\delta\}\)</span>，称 <span class="arithmatex">\(x^*\)</span> 为<strong>局部极小点</strong>（local minimizer）；若对一切 <span class="arithmatex">\(x\in (D\cap B(x^*,\delta))\setminus\{x^*\}\)</span> 有 <span class="arithmatex">\(f(x^*)&lt;f(x)\)</span>，称其为<strong>严格局部极小点</strong>。</li>
+<li>设 <span class="arithmatex">\(x\in D\)</span> 且向量 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span>。若存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使对一切 <span class="arithmatex">\(t\in(0,\delta)\)</span> 均有 <span class="arithmatex">\(x+td\in D\)</span> 且 <span class="arithmatex">\(f(x+td)&lt;f(x)\)</span>，则称 <span class="arithmatex">\(d\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 处的<strong>下降方向</strong>（descent direction）。</li>
+</ol>
+<p>由定义知零向量 <span class="arithmatex">\(d=0\)</span> 不满足 <span class="arithmatex">\(f(x+td)&lt;f(x)\)</span>，因此不是下降方向。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.2 · 精确与不精确线搜索准则及黄金分割率</p>
+<p>设 <span class="arithmatex">\(x_k\in D\)</span>，<span class="arithmatex">\(d_k\in\mathbb{R}^n\)</span> 为下降方向且 <span class="arithmatex">\(f\)</span> 沿射线可微，满足 <span class="arithmatex">\(\phi'(0)=g_k^Td_k&lt;0\)</span>，其中 <span class="arithmatex">\(\phi(\alpha)=f(x_k+\alpha d_k)\)</span>。</p>
+<ol>
+<li>
+<p><strong>精确线搜索</strong>（exact line search）：选取步长 <span class="arithmatex">\(\alpha_k\ge 0\)</span> 使</p>
+<div class="arithmatex">\[
+\alpha_k \in \arg\min_{\alpha\ge 0} \phi(\alpha)
+\]</div>
+<p>（当方向预先给定且未确认下降时，改为在整条直线 <span class="arithmatex">\(\alpha\in\mathbb{R}\)</span> 上求极小）。</p>
+</li>
+<li>
+<p><strong>Armijo 准则</strong>（足够下降条件，sufficient decrease）：给定 <span class="arithmatex">\(c_1\in(0,1)\)</span>，接受满足</p>
+<div class="arithmatex">\[
+\phi(\alpha) \le \phi(0) + c_1\alpha\phi'(0)
+\]</div>
+<p>的步长 <span class="arithmatex">\(\alpha&gt;0\)</span>。相应的<strong>回溯法</strong>（backtracking）指定初试步长 <span class="arithmatex">\(a_0&gt;0\)</span> 与收缩因子 <span class="arithmatex">\(\beta\in(0,1)\)</span>，依次检验 <span class="arithmatex">\(\alpha = a_0, a_0\beta, a_0\beta^2,\dots\)</span>，取首个满足上述不等式的步长。</p>
+</li>
+<li>
+<p><strong>Goldstein 准则</strong>：给定 <span class="arithmatex">\(\rho\in(0,1/2)\)</span>，接受满足双侧不等式</p>
+<div class="arithmatex">\[
+\phi(0) + (1-\rho)\alpha\phi'(0) \le \phi(\alpha) \le \phi(0) + \rho\alpha\phi'(0)
+\]</div>
+<p>的步长 <span class="arithmatex">\(\alpha&gt;0\)</span>。右侧要求足够下降，左侧防止步长过小。</p>
+</li>
+<li>
+<p><strong>Wolfe 准则与强 Wolfe 准则</strong>：给定 <span class="arithmatex">\(0&lt;c_1&lt;c_2&lt;1\)</span>，<strong>Wolfe 准则</strong>由 Armijo 条件与曲率条件</p>
+<div class="arithmatex">\[
+\phi'(\alpha) \ge c_2\phi'(0)
+\]</div>
+<p>共同组成；<strong>强 Wolfe 准则</strong>（strong Wolfe conditions）将曲率条件收紧为</p>
+<div class="arithmatex">\[
+\lvert \phi'(\alpha)\rvert \le -c_2\phi'(0).
+\]</div>
+</li>
+<li>
+<p><strong>黄金分割法与黄金分割率</strong>：设一元函数 <span class="arithmatex">\(\varphi\)</span> 在闭区间 <span class="arithmatex">\([a,b]\)</span> 上单峰（即存在唯一极小点 <span class="arithmatex">\(t^*\in[a,b]\)</span>，在 <span class="arithmatex">\([a,t^*]\)</span> 上严格递减、在 <span class="arithmatex">\([t^*,b]\)</span> 上严格递增）。定义<strong>黄金分割率</strong>（golden ratio constant）</p>
+<div class="arithmatex">\[
+\tau = \frac{\sqrt{5}-1}{2} \approx 0.618,
+\]</div>
+<p>它满足 <span class="arithmatex">\(\tau^2 = 1-\tau\)</span> 且 <span class="arithmatex">\(\tau\in(1/2,1)\)</span>。每次在当前区间 <span class="arithmatex">\([a,b]\)</span> 内取试探点 <span class="arithmatex">\(a_1 = a+(1-\tau)(b-a)\)</span> 与 <span class="arithmatex">\(b_1 = a+\tau(b-a)\)</span>：若 <span class="arithmatex">\(\varphi(a_1)&lt;\varphi(b_1)\)</span>，则缩减为 <span class="arithmatex">\([a,b_1]\)</span>；否则缩减为 <span class="arithmatex">\([a_1,b]\)</span>。每次区间长度按比例 <span class="arithmatex">\(\tau\)</span> 缩减，且因 <span class="arithmatex">\(\tau^2=1-\tau\)</span>，旧内点恰好成为新区间的另一个内点，从而每轮仅需新增一次函数值计算。</p>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.3 · 梯度 <span class="arithmatex">\(L\)</span>-Lipschitz 连续</p>
+<p>设 <span class="arithmatex">\(S\subseteq\mathbb{R}^n\)</span> 为非空集合，<span class="arithmatex">\(f\)</span> 在包含 <span class="arithmatex">\(S\)</span> 的开集上可微。若存在常数 <span class="arithmatex">\(L&gt;0\)</span> 使对一切 <span class="arithmatex">\(x,y\in S\)</span> 均有</p>
+<div class="arithmatex">\[
+\lVert g(y) - g(x)\rVert \le L\lVert y - x\rVert,
+\]</div>
+<p>则称梯度 <span class="arithmatex">\(g=\nabla f\)</span> 在集合 <span class="arithmatex">\(S\)</span> 上 <strong><span class="arithmatex">\(L\)</span>-Lipschitz 连续</strong>（<span class="arithmatex">\(L\)</span>-Lipschitz continuous），<span class="arithmatex">\(L\)</span> 称为 Lipschitz 常数。类似地，若 <span class="arithmatex">\(f\)</span> 在包含 <span class="arithmatex">\(S\)</span> 的开集上二阶可微，且存在常数 <span class="arithmatex">\(K\ge 0\)</span> 使对一切 <span class="arithmatex">\(x,y\in S\)</span> 均有 <span class="arithmatex">\(\lVert G(y)-G(x)\rVert \le K\lVert y-x\rVert\)</span>（谱范数），则称 Hessian 矩阵 <span class="arithmatex">\(G=\nabla^2 f\)</span> 在 <span class="arithmatex">\(S\)</span> 上 <strong><span class="arithmatex">\(K\)</span>-Lipschitz 连续</strong>。</p>
+</div>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.1 · 无约束极值的最优性条件</p>
+<p>设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为非空开集，<span class="arithmatex">\(x^*\in D\)</span>。</p>
+<ol>
+<li><strong>一阶必要条件</strong>：若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处可微，且 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(D\)</span> 上的局部极小点，则 <span class="arithmatex">\(g(x^*)=0\)</span>（此时称 <span class="arithmatex">\(x^*\)</span> 为<strong>驻点</strong>，stationary point）。</li>
+<li><strong>二阶必要条件</strong>：若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x^*\)</span> 的某邻域内二阶连续可微，且 <span class="arithmatex">\(x^*\)</span> 为局部极小点，则 <span class="arithmatex">\(g(x^*)=0\)</span> 且 <span class="arithmatex">\(G(x^*)\succeq 0\)</span>。</li>
+<li><strong>二阶充分条件</strong>：若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x^*\)</span> 的某邻域内二阶连续可微，且满足 <span class="arithmatex">\(g(x^*)=0\)</span>、<span class="arithmatex">\(G(x^*)\succ 0\)</span>，则 <span class="arithmatex">\(x^*\)</span> 为 <span class="arithmatex">\(f\)</span> 的严格局部极小点；更强地，存在 <span class="arithmatex">\(\delta&gt;0\)</span> 与 <span class="arithmatex">\(\eta&gt;0\)</span> 使对一切 <span class="arithmatex">\(x\in B(x^*,\delta)\)</span> 均有 <span class="arithmatex">\(f(x)-f(x^*)\ge \eta\lVert x-x^*\rVert^2\)</span>。</li>
+</ol>
+<p>（证明见 §4.1。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.2 · 下降方向判别、相邻方向正交与下降引理</p>
+<p>设 <span class="arithmatex">\(D\subseteq\mathbb{R}^n\)</span> 为非空开集。</p>
+<ol>
+<li><strong>一阶下降判别</strong>：若 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\in D\)</span> 处可微且 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 满足 <span class="arithmatex">\(g(x)^Td&lt;0\)</span>，则 <span class="arithmatex">\(d\)</span> 是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\)</span> 处的下降方向。特别地，在非驻点 <span class="arithmatex">\(g(x)\ne 0\)</span> 处，负梯度方向 <span class="arithmatex">\(d=-g(x)\)</span> 是下降方向。</li>
+<li><strong>精确线搜索正交性</strong>：设 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_k d_k\)</span> 由精确线搜索确定。若 <span class="arithmatex">\(\alpha_k\)</span> 是搜索区间内点且 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_{k+1}\)</span> 处可微，则 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>。特别地，对最速下降法（<span class="arithmatex">\(d_k=-g_k\)</span>），若 <span class="arithmatex">\(g_k\ne 0\)</span> 且 <span class="arithmatex">\(g_{k+1}\ne 0\)</span>，则相邻梯度与相邻搜索方向均欧氏正交：<span class="arithmatex">\(g_{k+1}^Tg_k=0\)</span>，<span class="arithmatex">\(d_{k+1}^Td_k=0\)</span>。</li>
+<li>
+<p><strong>下降引理</strong>（descent lemma）：设 <span class="arithmatex">\(x,y\in D\)</span> 且闭线段 <span class="arithmatex">\([x,y]=\{x+t(y-x)\colon t\in[0,1]\}\subseteq D\)</span>。若 <span class="arithmatex">\(f\in C^1(D)\)</span> 且梯度 <span class="arithmatex">\(g\)</span> 在线段 <span class="arithmatex">\([x,y]\)</span> 上 <span class="arithmatex">\(L\)</span>-Lipschitz 连续（<span class="arithmatex">\(L&gt;0\)</span>），则</p>
+<div class="arithmatex">\[
+f(y) \le f(x) + g(x)^T(y-x) + \frac{L}{2}\lVert y-x\rVert^2.
+\]</div>
+<p>此外，若 <span class="arithmatex">\(f\in C^2(D)\)</span>，<span class="arithmatex">\(D\)</span> 为凸集且对一切 <span class="arithmatex">\(z\in D\)</span> 有 <span class="arithmatex">\(\lVert G(z)\rVert\le L\)</span>，则 <span class="arithmatex">\(g\)</span> 在 <span class="arithmatex">\(D\)</span> 上自动满足 <span class="arithmatex">\(L\)</span>-Lipschitz 连续，从而上述不等式对一切 <span class="arithmatex">\(x,y\in D\)</span> 成立。</p>
+</li>
+</ol>
+<p>（证明见 §4.2。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.3 · Armijo 有限回溯与 Goldstein 步长存在性</p>
+<p>设 <span class="arithmatex">\(x_k\in D\)</span>，<span class="arithmatex">\(d_k\in\mathbb{R}^n\)</span> 满足 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span>，令 <span class="arithmatex">\(\phi(\alpha)=f(x_k+\alpha d_k)\)</span>。</p>
+<ol>
+<li><strong>Armijo 有限回溯（纯 <span class="arithmatex">\(C^1\)</span> 版本）</strong>：设 <span class="arithmatex">\(f\in C^1(D)\)</span>（实际上仅需 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_k\)</span> 可微），给定 <span class="arithmatex">\(c_1\in(0,1)\)</span>、<span class="arithmatex">\(a_0&gt;0\)</span> 与 <span class="arithmatex">\(\beta\in(0,1)\)</span>，则 Armijo 回溯法必在有限次试探后终止并返回一个满足 <span class="arithmatex">\(\phi(\alpha_k)\le \phi(0)+c_1\alpha_k\phi'(0)\)</span> 的正步长 <span class="arithmatex">\(\alpha_k\)</span>。</li>
+<li>
+<p><strong>Armijo 显式 <span class="arithmatex">\(L\)</span>-Lipschitz 阈值</strong>：若进一步假设 <span class="arithmatex">\(g\)</span> 在射线 <span class="arithmatex">\(\{x_k+\alpha d_k\colon 0\le\alpha\le a_0\}\)</span> 上 <span class="arithmatex">\(L\)</span>-Lipschitz 连续（<span class="arithmatex">\(L&gt;0\)</span>），则任意满足</p>
+<div class="arithmatex">\[
+0 &lt; \alpha \le \bar{\alpha}_k := \frac{2(1-c_1)(-g_k^Td_k)}{L\lVert d_k\rVert^2}
+\]</div>
+<p>的步长均被 Armijo 条件接受；回溯所得步长满足 <span class="arithmatex">\(\alpha_k\ge \min\{a_0,\beta\bar{\alpha}_k\}\)</span>。</p>
+</li>
+<li>
+<p><strong>Goldstein 步长存在性</strong>：设 <span class="arithmatex">\(\phi\in C^1([0,\infty))\)</span>，在 <span class="arithmatex">\([0,\infty)\)</span> 上有下界且 <span class="arithmatex">\(\phi'(0)&lt;0\)</span>，给定 <span class="arithmatex">\(\rho\in(0,1/2)\)</span>，则存在正步长 <span class="arithmatex">\(\alpha^*&gt;0\)</span>（甚至存在非空开区间）满足 Goldstein 双侧不等式。</p>
+</li>
+</ol>
+<p>（证明见 §4.3。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.4 · 下降量估计、最速下降全局收敛与 Kantorovich 速率</p>
+<ol>
+<li>
+<p><strong>一般下降方向法的统一下降量与渐近驻点收敛</strong>：设 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span> 下有界（<span class="arithmatex">\(f(x)\ge f_{\inf}&gt;-\infty\)</span>），梯度在所用射线上满足统一的 <span class="arithmatex">\(L\)</span>-Lipschitz 界（<span class="arithmatex">\(L&gt;0\)</span>）。迭代 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_k d_k\)</span> 遇 <span class="arithmatex">\(g_k=0\)</span> 终止，否则要求 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span> 并执行精确线搜索（假设极小步长均存在）。记 <span class="arithmatex">\(\theta_k\)</span> 为 <span class="arithmatex">\(d_k\)</span> 与 <span class="arithmatex">\(-g_k\)</span> 的夹角，即 <span class="arithmatex">\(\cos\theta_k=\frac{-g_k^Td_k}{\lVert g_k\rVert\lVert d_k\rVert}\in(0,1]\)</span>，则</p>
+<div class="arithmatex">\[
+f(x_k) - f(x_{k+1}) \ge \frac{(g_k^Td_k)^2}{2L\lVert d_k\rVert^2} = \frac{1}{2L}\lVert g_k\rVert^2\cos^2\theta_k.
+\]</div>
+<p>若存在统一常数 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\(\cos\theta_k\ge\delta\)</span> 对一切 <span class="arithmatex">\(k\)</span> 成立，则要么有限步达到驻点，要么 <span class="arithmatex">\(\sum_{k=0}^\infty\lVert g_k\rVert^2&lt;\infty\)</span> 且 <span class="arithmatex">\(g_k\to 0\)</span>。特别地，最速下降法（<span class="arithmatex">\(\cos\theta_k=1\)</span>）满足 <span class="arithmatex">\(g_k\to 0\)</span>。（若去掉下有界假设，则必有 <span class="arithmatex">\(f(x_k)\to -\infty\)</span> 或 <span class="arithmatex">\(g_k\to 0\)</span>。）</p>
+</li>
+<li>
+<p><strong>紧水平集下精确最速下降法的聚点驻点定理</strong>：设 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span>，初始水平集 <span class="arithmatex">\(S=\{x\in\mathbb{R}^n\colon f(x)\le f(x_0)\}\)</span> 有界。对精确最速下降法生成的无穷点列 <span class="arithmatex">\(\{x_k\}\)</span>（假定每步精确极小步长均存在），必存在聚点，且每个聚点 <span class="arithmatex">\(\bar{x}\)</span> 均为驻点（<span class="arithmatex">\(g(\bar{x})=0\)</span>），同时 <span class="arithmatex">\(\{f(x_k)\}\)</span> 单调不增地收敛到同一极限值 <span class="arithmatex">\(f(\bar{x})\)</span>。</p>
+</li>
+<li>
+<p><strong>正定二次型的精确步长与 Kantorovich 谱收敛速率</strong>：设 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span>，其中 <span class="arithmatex">\(G=G^T\succ 0\)</span> 且满足谱界 <span class="arithmatex">\(mI\preceq G\preceq MI\)</span>（<span class="arithmatex">\(0&lt;m\le M\)</span>），唯一全局极小点为 <span class="arithmatex">\(x^*=-G^{-1}b\)</span>。在非驻点 <span class="arithmatex">\(x\)</span>（<span class="arithmatex">\(g=Gx+b\ne 0\)</span>）处，精确最速下降的步长与单步下降量分别为</p>
+<div class="arithmatex">\[
+\alpha_* = \frac{g^Tg}{g^TGg},\qquad f(x) - f(x-\alpha_* g) = \frac{(g^Tg)^2}{2g^TGg}.
+\]</div>
+<p>记函数值误差 <span class="arithmatex">\(E=f(x)-f(x^*)\)</span> 与 <span class="arithmatex">\(E_+=f(x-\alpha_* g)-f(x^*)\)</span>，则满足</p>
+<div class="arithmatex">\[
+\frac{E_+}{E} = 1 - \frac{(g^Tg)^2}{(g^TGg)(g^TG^{-1}g)} \le \left(\frac{M-m}{M+m}\right)^2.
+\]</div>
+</li>
+</ol>
+<p>（证明见 §4.4。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.5 · 普通牛顿法的局部二次收敛与阻尼全步接受</p>
+<p>设 <span class="arithmatex">\(x^*\in U\)</span>（<span class="arithmatex">\(U\subseteq\mathbb{R}^n\)</span> 为开集），<span class="arithmatex">\(f\in C^2(U)\)</span>，满足 <span class="arithmatex">\(g(x^*)=0\)</span>，<span class="arithmatex">\(G(x^*)\)</span> 可逆，且 Hessian 矩阵 <span class="arithmatex">\(G\)</span> 在 <span class="arithmatex">\(U\)</span> 上 <span class="arithmatex">\(K\)</span>-Lipschitz 连续（<span class="arithmatex">\(K\ge 0\)</span>）。考虑普通牛顿迭代 <span class="arithmatex">\(x_{k+1}=x_k - G(x_k)^{-1}g(x_k)\)</span>，记误差 <span class="arithmatex">\(e_k=x_k-x^*\)</span>。</p>
+<ol>
+<li>
+<p><strong>局部 Q-二次收敛与不变邻域自保持</strong>：存在 <span class="arithmatex">\(r&gt;0\)</span>、<span class="arithmatex">\(\mu&gt;0\)</span> 与常数 <span class="arithmatex">\(C=\frac{K}{2\mu}\)</span> 使对一切 <span class="arithmatex">\(x\in\overline{B}(x^*,r)\subseteq U\)</span>，<span class="arithmatex">\(G(x)\)</span> 均可逆且 <span class="arithmatex">\(\lVert G(x)^{-1}\rVert\le 1/\mu\)</span>。进一步取 <span class="arithmatex">\(r_0\in(0,r]\)</span> 满足 <span class="arithmatex">\(Cr_0\le 1/2\)</span>。若初值 <span class="arithmatex">\(x_0\in\overline{B}(x^*,r_0)\)</span>，则对一切 <span class="arithmatex">\(k\ge 0\)</span>：</p>
+<div class="arithmatex">\[
+x_k\in\overline{B}(x^*,r_0),\qquad G(x_k)\text{ 可逆},\qquad \lVert e_{k+1}\rVert \le C\lVert e_k\rVert^2 \le \frac{1}{2}\lVert e_k\rVert,
+\]</div>
+<p>从而迭代有定义、<span class="arithmatex">\(x_k\to x^*\)</span> 且至少以 Q-二次速度收敛。</p>
+</li>
+<li>
+<p><strong>正定性与阻尼牛顿法的局部全步接受</strong>：上述 (1) 中局部二次收敛仅需 <span class="arithmatex">\(G(x^*)\)</span> 可逆，但不能保证牛顿方向 <span class="arithmatex">\(d_k=-G_k^{-1}g_k\)</span> 为下降方向。若进一步假设 <span class="arithmatex">\(G(x^*)\succ 0\)</span>（从而 <span class="arithmatex">\(x^*\)</span> 为严格局部极小点），则缩小 <span class="arithmatex">\(r&gt;0\)</span> 可保证在 <span class="arithmatex">\(\overline{B}(x^*,r)\)</span> 上 <span class="arithmatex">\(G(x)\succeq \mu I\succ 0\)</span>，于是对一切 <span class="arithmatex">\(x_k\in\overline{B}(x^*,r)\setminus\{x^*\}\)</span> 都有 <span class="arithmatex">\(g_k^Td_k=-g_k^TG_k^{-1}g_k&lt;0\)</span>（严格下降）。此时若采用 Armijo 回溯参数 <span class="arithmatex">\(c_1\in(0,1/2)\)</span> 与初试步长 <span class="arithmatex">\(a_0=1\)</span>，则在充分小的邻域 <span class="arithmatex">\(\overline{B}(x^*,r_1)\subseteq\overline{B}(x^*,r_0)\)</span> 内全步长 <span class="arithmatex">\(\alpha_k=1\)</span> 均被 Armijo 条件接受，阻尼牛顿法退化为全步牛顿法并保持局部 Q-二次收敛。</p>
+</li>
+</ol>
+<p>（证明见 §4.5。）</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-41">4.1 无约束最优性条件的证明（定理 4.1）</h3>
+<p><strong>1. 一阶必要条件。</strong> 因 <span class="arithmatex">\(D\)</span> 为开集且 <span class="arithmatex">\(x^*\in D\)</span>，存在 <span class="arithmatex">\(\delta_0&gt;0\)</span> 使 <span class="arithmatex">\(B(x^*,\delta_0)\subseteq D\)</span>。又因 <span class="arithmatex">\(x^*\)</span> 为局部极小点，存在 <span class="arithmatex">\(\delta\in(0,\delta_0]\)</span> 使 <span class="arithmatex">\(f(x)\ge f(x^*)\)</span> 对一切 <span class="arithmatex">\(x\in B(x^*,\delta)\)</span> 成立。任取方向 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span>（若 <span class="arithmatex">\(d=0\)</span> 则 <span class="arithmatex">\(g(x^*)^Td=0\)</span> 直接成立，故设 <span class="arithmatex">\(d\ne 0\)</span>），令 <span class="arithmatex">\(\phi(t)=f(x^*+td)\)</span>，它在 <span class="arithmatex">\(\lvert t\rvert&lt;\delta/\lVert d\rVert\)</span> 上有定义，且由 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x^*\)</span> 可微与链式法则知 <span class="arithmatex">\(\phi'(0)=g(x^*)^Td\)</span>。对一切 <span class="arithmatex">\(t\in(0,\delta/\lVert d\rVert)\)</span>，有</p>
+<div class="arithmatex">\[
+\frac{\phi(t)-\phi(0)}{t} = \frac{f(x^*+td)-f(x^*)}{t} \ge 0.
+\]</div>
+<p>令 <span class="arithmatex">\(t\to 0^+\)</span>，得 <span class="arithmatex">\(g(x^*)^Td = \phi'(0) \ge 0\)</span>。将 <span class="arithmatex">\(d\)</span> 替换为 <span class="arithmatex">\(-d\)</span>，重复上述单侧极限论证得 <span class="arithmatex">\(-g(x^*)^Td\ge 0\)</span>。两式合并得 <span class="arithmatex">\(g(x^*)^Td=0\)</span> 对一切 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 成立。特别地，取 <span class="arithmatex">\(d=g(x^*)\)</span> 得 <span class="arithmatex">\(\lVert g(x^*)\rVert^2=0\)</span>，故 <span class="arithmatex">\(g(x^*)=0\)</span>。</p>
+<p><strong>2. 二阶必要条件。</strong> 由 (1) 已得 <span class="arithmatex">\(g(x^*)=0\)</span>。因 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x^*\)</span> 邻域内二阶连续可微，由 Schwarz 定理知 Hessian 矩阵 <span class="arithmatex">\(G(x^*)\)</span> 对称。任取 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span>，沿射线 <span class="arithmatex">\(\phi(t)=f(x^*+td)\)</span> 在 <span class="arithmatex">\(t=0\)</span> 处作二阶 Taylor 展开（带 Peano 余项）：</p>
+<div class="arithmatex">\[
+f(x^*+td) - f(x^*) = t g(x^*)^Td + \frac{t^2}{2}d^TG(x^*)d + o(t^2) = \frac{t^2}{2}d^TG(x^*)d + o(t^2)\qquad (t\to 0).
+\]</div>
+<p>对充分小的 <span class="arithmatex">\(t\ne 0\)</span>，左侧非负。两边同除以 <span class="arithmatex">\(t^2/2&gt;0\)</span> 并令 <span class="arithmatex">\(t\to 0\)</span>，得到</p>
+<div class="arithmatex">\[
+d^TG(x^*)d = \lim_{t\to 0}\frac{2\bigl(f(x^*+td)-f(x^*)\bigr)}{t^2} \ge 0.
+\]</div>
+<p>因 <span class="arithmatex">\(d\in\mathbb{R}^n\)</span> 任意且 <span class="arithmatex">\(G(x^*)\)</span> 对称，故 <span class="arithmatex">\(G(x^*)\succeq 0\)</span>。</p>
+<p><strong>3. 二阶充分条件。</strong> 设 <span class="arithmatex">\(f\)</span> 在开球 <span class="arithmatex">\(B(x^*,\delta_0)\subseteq D\)</span> 内二阶连续可微，<span class="arithmatex">\(g(x^*)=0\)</span> 且 <span class="arithmatex">\(G(x^*)\succ 0\)</span>。因 <span class="arithmatex">\(G(x^*)\)</span> 为实对称正定矩阵，其最小特征值 <span class="arithmatex">\(\lambda_{\min}&gt;0\)</span>，满足 <span class="arithmatex">\(s^TG(x^*)s\ge\lambda_{\min}\lVert s\rVert^2\)</span> 对一切 <span class="arithmatex">\(s\in\mathbb{R}^n\)</span> 成立。由 <span class="arithmatex">\(G\)</span> 在 <span class="arithmatex">\(x^*\)</span> 处连续，存在 <span class="arithmatex">\(\delta\in(0,\delta_0]\)</span> 使对一切 <span class="arithmatex">\(z\in B(x^*,\delta)\)</span> 均有</p>
+<div class="arithmatex">\[
+\lVert G(z) - G(x^*)\rVert \le \frac{\lambda_{\min}}{2}.
+\]</div>
+<p>任取 <span class="arithmatex">\(x\in B(x^*,\delta)\)</span>，记 <span class="arithmatex">\(s=x-x^*\)</span>。对一元函数 <span class="arithmatex">\(\psi(t)=f(x^*+ts)\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>）应用 Lagrange 形式的二阶 Taylor 展开（注意 <span class="arithmatex">\(\psi'(0)=g(x^*)^Ts=0\)</span>），存在 <span class="arithmatex">\(\theta\in(0,1)\)</span> 使</p>
+<div class="arithmatex">\[
+f(x) - f(x^*) = \psi(1) - \psi(0) = \psi'(0) + \frac{1}{2}\psi''(\theta) = \frac{1}{2}s^TG(x^*+\theta s)s.
+\]</div>
+<p>由于 <span class="arithmatex">\(\lVert (x^*+\theta s)-x^*\rVert = \theta\lVert s\rVert &lt; \delta\)</span>，有 <span class="arithmatex">\(x^*+\theta s\in B(x^*,\delta)\)</span>。由 Cauchy–Schwarz 不等式与谱范数定义，</p>
+<div class="arithmatex">\[
+s^TG(x^*+\theta s)s = s^TG(x^*)s + s^T\bigl[G(x^*+\theta s)-G(x^*)\bigr]s \ge \lambda_{\min}\lVert s\rVert^2 - \lVert G(x^*+\theta s)-G(x^*)\rVert\lVert s\rVert^2 \ge \frac{\lambda_{\min}}{2}\lVert s\rVert^2.
+\]</div>
+<p>取 <span class="arithmatex">\(\eta=\lambda_{\min}/4&gt;0\)</span>，即得对一切 <span class="arithmatex">\(x\in B(x^*,\delta)\)</span> 有 <span class="arithmatex">\(f(x)-f(x^*)\ge \eta\lVert x-x^*\rVert^2\)</span>。当 <span class="arithmatex">\(x\ne x^*\)</span> 时右侧严格为正，故 <span class="arithmatex">\(x^*\)</span> 为严格局部极小点。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="42-42">4.2 下降方向、正交性与下降引理的证明（定理 4.2）</h3>
+<p><strong>1. 一阶下降判别。</strong> 因 <span class="arithmatex">\(D\)</span> 为开集且 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x\in D\)</span> 处可微，存在 <span class="arithmatex">\(\delta_0&gt;0\)</span> 使 <span class="arithmatex">\(x+td\in D\)</span> 对一切 <span class="arithmatex">\(\lvert t\rvert&lt;\delta_0\)</span> 成立，且</p>
+<div class="arithmatex">\[
+f(x+td) - f(x) = t g(x)^Td + o(t)\qquad (t\to 0).
+\]</div>
+<p>对 <span class="arithmatex">\(t&gt;0\)</span> 两边同除以 <span class="arithmatex">\(t\)</span> 并取极限，得 <span class="arithmatex">\(\lim_{t\to 0^+}\frac{f(x+td)-f(x)}{t}=g(x)^Td&lt;0\)</span>。取 <span class="arithmatex">\(\varepsilon=-\frac{1}{2}g(x)^Td&gt;0\)</span>，由极限定义存在 <span class="arithmatex">\(\delta\in(0,\delta_0]\)</span> 使对一切 <span class="arithmatex">\(t\in(0,\delta)\)</span> 均有</p>
+<div class="arithmatex">\[
+\frac{f(x+td)-f(x)}{t} \le g(x)^Td + \varepsilon = \frac{1}{2}g(x)^Td &lt; 0,
+\]</div>
+<p>即 <span class="arithmatex">\(f(x+td)&lt;f(x)\)</span>，故 <span class="arithmatex">\(d\)</span> 是下降方向。在非驻点处 <span class="arithmatex">\(g(x)\ne 0\)</span>，取 <span class="arithmatex">\(d=-g(x)\)</span> 得 <span class="arithmatex">\(g(x)^Td=-\lVert g(x)\rVert^2&lt;0\)</span>，所以负梯度方向是下降方向。（若 <span class="arithmatex">\(g(x)=0\)</span>，则算法应立即终止，此时零向量不是下降方向。）</p>
+<p><strong>2. 精确线搜索正交性。</strong> 设 <span class="arithmatex">\(x_{k+1}=x_k+\alpha_k d_k\)</span>，其中 <span class="arithmatex">\(\alpha_k\)</span> 是 <span class="arithmatex">\(\phi(\alpha)=f(x_k+\alpha d_k)\)</span> 在搜索区间 <span class="arithmatex">\(I\)</span> 上的极小点且为 <span class="arithmatex">\(I\)</span> 的<strong>内点</strong>（即存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\((\alpha_k-\delta,\alpha_k+\delta)\subseteq I\)</span>）。因 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_{k+1}\)</span> 处可微，由链式法则 <span class="arithmatex">\(\phi\)</span> 在 <span class="arithmatex">\(\alpha_k\)</span> 处可微且 <span class="arithmatex">\(\phi'(\alpha_k)=g_{k+1}^Td_k\)</span>。由一元微积分极值必要条件（Fermat 引理），得</p>
+<div class="arithmatex">\[
+g_{k+1}^Td_k = \phi'(\alpha_k) = 0.
+\]</div>
+<p>（若 <span class="arithmatex">\(\alpha_k\)</span> 落在搜索区间边界，例如 <span class="arithmatex">\(I=[0,\alpha_{\max}]\)</span> 且 <span class="arithmatex">\(\alpha_k=0\)</span> 或 <span class="arithmatex">\(\alpha_k=\alpha_{\max}\)</span>，则不能无条件推出导数为零。）对最速下降法，<span class="arithmatex">\(d_k=-g_k\)</span>，当 <span class="arithmatex">\(g_k\ne 0\)</span> 且 <span class="arithmatex">\(g_{k+1}\ne 0\)</span> 时，<span class="arithmatex">\(d_{k+1}=-g_{k+1}\)</span>，于是</p>
+<div class="arithmatex">\[
+g_{k+1}^Tg_k = -g_{k+1}^Td_k = 0,\qquad d_{k+1}^Td_k = (-g_{k+1})^T(-g_k) = g_{k+1}^Tg_k = 0.
+\]</div>
+<p><strong>3. 下降引理。</strong> 记 <span class="arithmatex">\(s=y-x\)</span>。为了把函数值差转化为梯度差，沿闭线段 <span class="arithmatex">\([x,y]\subseteq D\)</span> 定义一元函数 <span class="arithmatex">\(\psi(t)=f(x+ts)\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>）。因 <span class="arithmatex">\(f\in C^1(D)\)</span>，导函数 <span class="arithmatex">\(\psi'(t)=g(x+ts)^Ts\)</span> 在 <span class="arithmatex">\([0,1]\)</span> 上连续。由微积分基本定理，</p>
+<div class="arithmatex">\[
+f(y) - f(x) - g(x)^Ts = \psi(1) - \psi(0) - g(x)^Ts = \int_0^1 \bigl[g(x+ts) - g(x)\bigr]^Ts\,dt.
+\]</div>
+<p>对任意 <span class="arithmatex">\(t\in[0,1]\)</span>，点 <span class="arithmatex">\(x+ts\)</span> 与 <span class="arithmatex">\(x\)</span> 均在线段 <span class="arithmatex">\([x,y]\)</span> 上，依次使用 Cauchy–Schwarz 不等式与梯度 <span class="arithmatex">\(L\)</span>-Lipschitz 条件，得</p>
+<div class="arithmatex">\[
+\bigl[g(x+ts) - g(x)\bigr]^Ts \le \lVert g(x+ts) - g(x)\rVert\,\lVert s\rVert \le L\lVert ts\rVert\,\lVert s\rVert = Lt\lVert s\rVert^2.
+\]</div>
+<p>将上式在 <span class="arithmatex">\([0,1]\)</span> 上积分：</p>
+<div class="arithmatex">\[
+f(y) - f(x) - g(x)^T(y-x) \le \int_0^1 Lt\lVert s\rVert^2\,dt = \frac{L}{2}\lVert y-x\rVert^2,
+\]</div>
+<p>移项即得待证不等式。</p>
+<p>补充说明 <span class="arithmatex">\(C^2\)</span> 判据：若 <span class="arithmatex">\(f\in C^2(D)\)</span>，<span class="arithmatex">\(D\)</span> 为凸集且 <span class="arithmatex">\(\lVert G(z)\rVert\le L\)</span> 对一切 <span class="arithmatex">\(z\in D\)</span> 成立，则对任意 <span class="arithmatex">\(x,y\in D\)</span>，线段 <span class="arithmatex">\(x+t(y-x)\in D\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>）。对梯度各分量应用微积分基本定理，得</p>
+<div class="arithmatex">\[
+g(y) - g(x) = \int_0^1 G\bigl(x+t(y-x)\bigr)(y-x)\,dt.
+\]</div>
+<p>两边取欧氏范数并用向量值积分的三角不等式与谱范数界：</p>
+<div class="arithmatex">\[
+\lVert g(y) - g(x)\rVert \le \int_0^1 \lVert G\bigl(x+t(y-x)\bigr)\rVert\,\lVert y-x\rVert\,dt \le \int_0^1 L\lVert y-x\rVert\,dt = L\lVert y-x\rVert,
+\]</div>
+<p>故 <span class="arithmatex">\(g\)</span> 在 <span class="arithmatex">\(D\)</span> 上 <span class="arithmatex">\(L\)</span>-Lipschitz 连续，下降引理随即成立。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="43-armijo-goldstein-43">4.3 Armijo 有限回溯与 Goldstein 存在性的证明（定理 4.3）</h3>
+<p><strong>1. Armijo 有限回溯（纯 <span class="arithmatex">\(C^1\)</span> 版本）。</strong> 由 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(x_k\)</span> 可微与链式法则，当 <span class="arithmatex">\(\alpha\to 0^+\)</span> 时有 <span class="arithmatex">\(\phi(\alpha)-\phi(0)=\alpha\phi'(0)+o(\alpha)\)</span>。构造 Armijo 检验差函数</p>
+<div class="arithmatex">\[
+\Delta(\alpha) := \phi(\alpha) - \phi(0) - c_1\alpha\phi'(0) = \alpha(1-c_1)\phi'(0) + o(\alpha).
+\]</div>
+<p>两边同除以 <span class="arithmatex">\(\alpha&gt;0\)</span> 并令 <span class="arithmatex">\(\alpha\to 0^+\)</span>，得</p>
+<div class="arithmatex">\[
+\lim_{\alpha\to 0^+} \frac{\Delta(\alpha)}{\alpha} = (1-c_1)\phi'(0) &lt; 0,
+\]</div>
+<p>此处严格为负用到了 <span class="arithmatex">\(c_1\in(0,1)\)</span>（故 <span class="arithmatex">\(1-c_1&gt;0\)</span>）与 <span class="arithmatex">\(\phi'(0)=g_k^Td_k&lt;0\)</span>。因此存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使对一切 <span class="arithmatex">\(\alpha\in(0,\delta)\)</span> 均有 <span class="arithmatex">\(x_k+\alpha d_k\in D\)</span> 且 <span class="arithmatex">\(\Delta(\alpha)&lt;0\)</span>，即 Armijo 不等式成立。因 <span class="arithmatex">\(\beta\in(0,1)\)</span>，数列 <span class="arithmatex">\(\{a_0\beta^j\}_{j=0}^\infty\)</span> 满足 <span class="arithmatex">\(\lim_{j\to\infty} a_0\beta^j=0\)</span>，故必存在最小非负整数 <span class="arithmatex">\(j^*\)</span> 使 <span class="arithmatex">\(a_0\beta^{j^*}&lt;\delta\)</span>（或更早已被接受）。从而回溯法在至多 <span class="arithmatex">\(j^*\)</span> 次收缩后必终止。</p>
+<p><strong>2. Armijo 显式 <span class="arithmatex">\(L\)</span>-Lipschitz 阈值。</strong> 若 <span class="arithmatex">\(g\)</span> 在线段 <span class="arithmatex">\([x_k, x_k+a_0 d_k]\)</span> 上 <span class="arithmatex">\(L\)</span>-Lipschitz 连续（<span class="arithmatex">\(L&gt;0\)</span>），对任意 <span class="arithmatex">\(\alpha\in(0,a_0]\)</span> 应用下降引理（定理 4.2(3)）于 <span class="arithmatex">\(x=x_k\)</span>、<span class="arithmatex">\(y=x_k+\alpha d_k\)</span>，得</p>
+<div class="arithmatex">\[
+\phi(\alpha) \le \phi(0) + \alpha\phi'(0) + \frac{L}{2}\alpha^2\lVert d_k\rVert^2.
+\]</div>
+<p>比较上式右侧与 Armijo 目标线 <span class="arithmatex">\(\phi(0)+c_1\alpha\phi'(0)\)</span>：由于 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span> 蕴含 <span class="arithmatex">\(d_k\ne 0\)</span>，当 <span class="arithmatex">\(\alpha&gt;0\)</span> 时</p>
+<div class="arithmatex">\[
+\phi(0) + \alpha\phi'(0) + \frac{L}{2}\alpha^2\lVert d_k\rVert^2 \le \phi(0) + c_1\alpha\phi'(0) \iff \frac{L}{2}\alpha\lVert d_k\rVert^2 \le (1-c_1)(-\phi'(0)) \iff \alpha \le \frac{2(1-c_1)(-g_k^Td_k)}{L\lVert d_k\rVert^2} = \bar{\alpha}_k.
+\]</div>
+<p>注意 <span class="arithmatex">\(\bar{\alpha}_k&gt;0\)</span>。因此所有满足 <span class="arithmatex">\(0&lt;\alpha\le\min\{a_0,\bar{\alpha}_k\}\)</span> 的步长均被 Armijo 接受。对于回溯法所得步长 <span class="arithmatex">\(\alpha_k=a_0\beta^j\)</span>：若 <span class="arithmatex">\(j=0\)</span>，则 <span class="arithmatex">\(\alpha_k=a_0\)</span>；若 <span class="arithmatex">\(j\ge 1\)</span>，则前一试探步长 <span class="arithmatex">\(a_0\beta^{j-1}\)</span> 被拒绝，故 <span class="arithmatex">\(a_0\beta^{j-1}&gt;\bar{\alpha}_k\)</span>，两边乘以 <span class="arithmatex">\(\beta&gt;0\)</span> 得 <span class="arithmatex">\(\alpha_k=a_0\beta^j&gt;\beta\bar{\alpha}_k\)</span>。两种情形合起来即 <span class="arithmatex">\(\alpha_k\ge\min\{a_0,\beta\bar{\alpha}_k\}\)</span>。</p>
+<p><strong>3. Goldstein 步长存在性。</strong> 设 <span class="arithmatex">\(\phi(\alpha)\ge m_\phi&gt;-\infty\)</span> 对一切 <span class="arithmatex">\(\alpha\ge 0\)</span> 成立，定义辅助函数</p>
+<div class="arithmatex">\[
+h(\alpha) = \phi(\alpha) - \phi(0) - \rho\alpha\phi'(0),\qquad \alpha\ge 0.
+\]</div>
+<p>由 <span class="arithmatex">\(\phi\in C^1([0,\infty))\)</span> 可知 <span class="arithmatex">\(h\in C^1([0,\infty))\)</span>，<span class="arithmatex">\(h(0)=0\)</span>，且导数在原点的值为</p>
+<div class="arithmatex">\[
+h'(0) = \phi'(0) - \rho\phi'(0) = (1-\rho)\phi'(0) &lt; 0
+\]</div>
+<p>（因为 <span class="arithmatex">\(0&lt;\rho&lt;1/2\)</span> 故 <span class="arithmatex">\(1-\rho&gt;1/2&gt;0\)</span>，且 <span class="arithmatex">\(\phi'(0)&lt;0\)</span>）。因此存在 <span class="arithmatex">\(\alpha_1&gt;0\)</span> 使 <span class="arithmatex">\(h(\alpha_1)&lt;0\)</span>。另一方面，由于 <span class="arithmatex">\(-\rho\phi'(0)&gt;0\)</span>，对一切 <span class="arithmatex">\(\alpha\ge 0\)</span> 有</p>
+<div class="arithmatex">\[
+h(\alpha) \ge (m_\phi - \phi(0)) + (-\rho\phi'(0))\alpha \longrightarrow +\infty\qquad (\alpha\to+\infty).
+\]</div>
+<p>故存在 <span class="arithmatex">\(\alpha_2&gt;\alpha_1\)</span> 使 <span class="arithmatex">\(h(\alpha_2)&gt;0\)</span>。由连续函数的介值定理，存在 <span class="arithmatex">\(\alpha^*\in(\alpha_1,\alpha_2)\)</span>（从而 <span class="arithmatex">\(\alpha^*&gt;0\)</span>）使 <span class="arithmatex">\(h(\alpha^*)=0\)</span>，即</p>
+<div class="arithmatex">\[
+\phi(\alpha^*) = \phi(0) + \rho\alpha^*\phi'(0),
+\]</div>
+<p>Goldstein 右侧不等式在此取等。再看左侧：由于 <span class="arithmatex">\(0&lt;\rho&lt;1/2\)</span>，有 <span class="arithmatex">\(1-\rho&gt;\rho\)</span>；又 <span class="arithmatex">\(\alpha^*\phi'(0)&lt;0\)</span>，两边乘以负数后不等号反向，得</p>
+<div class="arithmatex">\[
+\phi(0) + (1-\rho)\alpha^*\phi'(0) &lt; \phi(0) + \rho\alpha^*\phi'(0) = \phi(\alpha^*).
+\]</div>
+<p>于是 <span class="arithmatex">\(\alpha^*\)</span> 同时满足 Goldstein 双侧不等式。更进一步，因左侧在 <span class="arithmatex">\(\alpha^*\)</span> 处为严格不等式且 <span class="arithmatex">\(\phi\)</span> 连续，存在 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 使 <span class="arithmatex">\((\alpha^*-\varepsilon,\alpha^*)\subseteq(0,\infty)\)</span> 上左侧仍严格成立，再配合 <span class="arithmatex">\(h\)</span> 在 <span class="arithmatex">\(\alpha^*\)</span> 左侧取负的零点附近子区间，可知满足 Goldstein 准则的步长构成一个非空区间。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="44-kantorovich-44">4.4 下降量、聚点驻点与 Kantorovich 速率的证明（定理 4.4）</h3>
+<p><strong>1. 一般下降方向法的统一下降量与渐近驻点收敛。</strong> 若在某步出现 <span class="arithmatex">\(g_k=0\)</span>，算法终止。否则 <span class="arithmatex">\(g_k^Td_k&lt;0\)</span>，从而 <span class="arithmatex">\(g_k\ne 0\)</span> 且 <span class="arithmatex">\(d_k\ne 0\)</span>。沿射线 <span class="arithmatex">\(x_k+\alpha d_k\)</span> 构造辅助试探步长：由下降引理（定理 4.2(3)），对任意 <span class="arithmatex">\(\alpha\ge 0\)</span> 有</p>
+<div class="arithmatex">\[
+f(x_k+\alpha d_k) \le f(x_k) + \alpha g_k^Td_k + \frac{L}{2}\alpha^2\lVert d_k\rVert^2.
+\]</div>
+<p>右侧是关于 <span class="arithmatex">\(\alpha\)</span> 的严格凸二次函数，其唯一极小点为</p>
+<div class="arithmatex">\[
+\widehat{\alpha}_k = \frac{-g_k^Td_k}{L\lVert d_k\rVert^2} &gt; 0.
+\]</div>
+<p>由于 <span class="arithmatex">\(x_{k+1}\)</span> 由精确线搜索得出，它不劣于任何可行试探点，特别是 <span class="arithmatex">\(\widehat{\alpha}_k\)</span>：</p>
+<div class="arithmatex">\[
+f(x_{k+1}) \le f(x_k+\widehat{\alpha}_k d_k) \le f(x_k) + \widehat{\alpha}_k g_k^Td_k + \frac{L}{2}\widehat{\alpha}_k^2\lVert d_k\rVert^2 = f(x_k) - \frac{(g_k^Td_k)^2}{2L\lVert d_k\rVert^2}.
+\]</div>
+<p>代入 <span class="arithmatex">\(\cos\theta_k=\frac{-g_k^Td_k}{\lVert g_k\rVert\lVert d_k\rVert}\)</span> 并移项，得统一下降量估计：</p>
+<div class="arithmatex">\[
+f(x_k) - f(x_{k+1}) \ge \frac{(g_k^Td_k)^2}{2L\lVert d_k\rVert^2} = \frac{1}{2L}\lVert g_k\rVert^2\cos^2\theta_k.
+\]</div>
+<p>若 <span class="arithmatex">\(\cos\theta_k\ge\delta&gt;0\)</span> 对一切 <span class="arithmatex">\(k\)</span> 成立且算法不有限终止，对 <span class="arithmatex">\(k=0,1,\dots,N-1\)</span> 求和（左侧为伸缩和）：</p>
+<div class="arithmatex">\[
+\frac{\delta^2}{2L}\sum_{k=0}^{N-1}\lVert g_k\rVert^2 \le \sum_{k=0}^{N-1}\bigl(f(x_k)-f(x_{k+1})\bigr) = f(x_0) - f(x_N) \le f(x_0) - f_{\inf}.
+\]</div>
+<p>由于非负项级数的部分和有统一上界 <span class="arithmatex">\(\frac{2L(f(x_0)-f_{\inf})}{\delta^2}\)</span>，级数 <span class="arithmatex">\(\sum_{k=0}^\infty\lVert g_k\rVert^2\)</span> 收敛，故通项趋零：<span class="arithmatex">\(\lVert g_k\rVert^2\to 0\)</span>，即 <span class="arithmatex">\(g_k\to 0\)</span>。若去掉函数下有界假设，因 <span class="arithmatex">\(\{f(x_k)\}\)</span> 单调不增，必有两择一：或者 <span class="arithmatex">\(f(x_k)\to -\infty\)</span>，或者 <span class="arithmatex">\(\{f(x_k)\}\)</span> 有下界从而收敛到有限极限，此时同样由伸缩和推出 <span class="arithmatex">\(g_k\to 0\)</span>。对最速下降法，<span class="arithmatex">\(d_k=-g_k\)</span> 给 <span class="arithmatex">\(\cos\theta_k=1\)</span>，可取 <span class="arithmatex">\(\delta=1\)</span>。</p>
+<p><strong>2. 紧水平集下精确最速下降法的聚点驻点定理。</strong> 因 <span class="arithmatex">\(f\)</span> 连续，次水平集 <span class="arithmatex">\(S=\{x\in\mathbb{R}^n\colon f(x)\le f(x_0)\}=f^{-1}((-\infty,f(x_0)])\)</span> 为闭集；又已知 <span class="arithmatex">\(S\)</span> 有界，故在有限维空间 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中 <span class="arithmatex">\(S\)</span> 为紧集。精确最速下降法满足 <span class="arithmatex">\(f(x_{k+1})\le f(x_k)\)</span>，归纳知 <span class="arithmatex">\(\{x_k\}\subseteq S\)</span>。连续函数在紧集 <span class="arithmatex">\(S\)</span> 上有下界，故单调不增数列 <span class="arithmatex">\(\{f(x_k)\}\)</span> 收敛到某有限极限 <span class="arithmatex">\(\ell\in\mathbb{R}\)</span>。</p>
+<p>由 <span class="arithmatex">\(S\)</span> 紧致及 Bolzano–Weierstrass 定理，无穷点列 <span class="arithmatex">\(\{x_k\}\)</span> 至少存在一个聚点。任取聚点 <span class="arithmatex">\(\bar{x}\)</span>，存在子列 <span class="arithmatex">\(\{x_{k_j}\}\)</span> 满足 <span class="arithmatex">\(x_{k_j}\to\bar{x}\)</span>；由 <span class="arithmatex">\(S\)</span> 闭知 <span class="arithmatex">\(\bar{x}\in S\)</span>，由 <span class="arithmatex">\(f\)</span> 连续知</p>
+<div class="arithmatex">\[
+f(\bar{x}) = \lim_{j\to\infty} f(x_{k_j}) = \ell.
+\]</div>
+<p>用反证法：假设 <span class="arithmatex">\(g(\bar{x})\ne 0\)</span>。由定理 4.2(1)，<span class="arithmatex">\(-g(\bar{x})\)</span> 是 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(\bar{x}\)</span> 处的严格下降方向，因此存在一个<strong>固定</strong>的正实数 <span class="arithmatex">\(\bar{a}&gt;0\)</span>，使得</p>
+<div class="arithmatex">\[
+f\bigl(\bar{x} - \bar{a}g(\bar{x})\bigr) &lt; f(\bar{x}) = \ell.
+\]</div>
+<p>另一方面，对每个 <span class="arithmatex">\(j\)</span>，因算法生成无穷点列且未提前终止，有 <span class="arithmatex">\(g(x_{k_j})\ne 0\)</span>，且 <span class="arithmatex">\(x_{k_j+1}\)</span> 是 <span class="arithmatex">\(f(x_{k_j}-\alpha g(x_{k_j}))\)</span> 关于 <span class="arithmatex">\(\alpha\ge 0\)</span> 的全局极小点。与固定正步长 <span class="arithmatex">\(\bar{a}\)</span> 比较，得</p>
+<div class="arithmatex">\[
+f(x_{k_j+1}) \le f\bigl(x_{k_j} - \bar{a}g(x_{k_j})\bigr)\qquad (\forall j\ge 1).
+\]</div>
+<p>令 <span class="arithmatex">\(j\to\infty\)</span>：左侧为收敛数列 <span class="arithmatex">\(\{f(x_k)\}\)</span> 的子列，其极限为 <span class="arithmatex">\(\ell\)</span>；因 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span>，<span class="arithmatex">\(f\)</span> 与 <span class="arithmatex">\(g\)</span> 均连续，右侧趋于 <span class="arithmatex">\(f(\bar{x}-\bar{a}g(\bar{x}))\)</span>。于是得到</p>
+<div class="arithmatex">\[
+\ell \le f\bigl(\bar{x} - \bar{a}g(\bar{x})\bigr) &lt; \ell,
+\]</div>
+<p>矛盾！故 <span class="arithmatex">\(g(\bar{x})=0\)</span>。该证明无需比较 <span class="arithmatex">\(x_{k_j+1}\)</span> 与 <span class="arithmatex">\(x_{k_j}\)</span> 是否具有相同极限，只需两者的函数值极限均为 <span class="arithmatex">\(\ell\)</span>。</p>
+<p><strong>3. 正定二次型的精确步长与 Kantorovich 谱收敛速率。</strong> 设 <span class="arithmatex">\(G=G^T\succ 0\)</span>，满足 <span class="arithmatex">\(mI\preceq G\preceq MI\)</span>（<span class="arithmatex">\(0&lt;m\le M\)</span>）。在 <span class="arithmatex">\(g=g(x)=Gx+b\ne 0\)</span> 处，沿负梯度方向展开：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+f(x-\alpha g) &amp;= \frac{1}{2}(x-\alpha g)^TG(x-\alpha g) + b^T(x-\alpha g) + c \\
+&amp;= \frac{1}{2}x^TGx + b^Tx + c - \alpha g^T(Gx+b) + \frac{\alpha^2}{2}g^TGg \\
+&amp;= f(x) - \alpha g^Tg + \frac{\alpha^2}{2}g^TGg.
+\end{aligned}
+\]</div>
+<p>因 <span class="arithmatex">\(G\succ 0\)</span> 且 <span class="arithmatex">\(g\ne 0\)</span>，二次项系数 <span class="arithmatex">\(\frac{1}{2}g^TGg&gt;0\)</span>，故该一元二次函数在 <span class="arithmatex">\(\alpha_* = \frac{g^Tg}{g^TGg} &gt; 0\)</span> 处取得唯一极小值。回代得单步下降量：</p>
+<div class="arithmatex">\[
+f(x) - f(x-\alpha_* g) = \frac{(g^Tg)^2}{g^TGg} - \frac{1}{2}\frac{(g^Tg)^2}{g^TGg} = \frac{(g^Tg)^2}{2g^TGg}.
+\]</div>
+<p>再计算函数值误差 <span class="arithmatex">\(E=f(x)-f(x^*)\)</span>：由于 <span class="arithmatex">\(g(x^*)=Gx^*+b=0\)</span> 且 <span class="arithmatex">\(g=G(x-x^*)\)</span>，即 <span class="arithmatex">\(x-x^*=G^{-1}g\)</span>，在 <span class="arithmatex">\(x^*\)</span> 处作二阶精确展开得</p>
+<div class="arithmatex">\[
+E = f(x) - f(x^*) = \frac{1}{2}(x-x^*)^TG(x-x^*) = \frac{1}{2}(G^{-1}g)^TG(G^{-1}g) = \frac{1}{2}g^TG^{-1}g &gt; 0.
+\]</div>
+<p>于是下一步误差 <span class="arithmatex">\(E_+=f(x-\alpha_* g)-f(x^*)\)</span> 满足</p>
+<div class="arithmatex">\[
+\frac{E_+}{E} = 1 - \frac{f(x)-f(x-\alpha_* g)}{E} = 1 - \frac{(g^Tg)^2}{(g^TGg)(g^TG^{-1}g)}.
+\]</div>
+<p>下面完整证明 <strong>Kantorovich 不等式</strong> <span class="arithmatex">\(\frac{(g^TGg)(g^TG^{-1}g)}{(g^Tg)^2}\le \frac{(M+m)^2}{4mM}\)</span>。因 <span class="arithmatex">\(G\)</span> 为实对称正定矩阵，存在正交矩阵 <span class="arithmatex">\(Q\)</span> 与对角矩阵 <span class="arithmatex">\(\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)\)</span> 使 <span class="arithmatex">\(G=Q\Lambda Q^T\)</span>，且特征值均满足 <span class="arithmatex">\(m\le\lambda_i\le M\)</span>。令 <span class="arithmatex">\(u=Q^Tg\)</span>，则 <span class="arithmatex">\(\lVert u\rVert^2=g^Tg&gt;0\)</span>。定义权重 <span class="arithmatex">\(w_i=u_i^2/\lVert u\rVert^2\ge 0\)</span>，则 <span class="arithmatex">\(\sum_{i=1}^n w_i=1\)</span>，并且</p>
+<div class="arithmatex">\[
+a := \frac{g^TGg}{g^Tg} = \frac{u^T\Lambda u}{\lVert u\rVert^2} = \sum_{i=1}^n w_i\lambda_i,\qquad b_0 := \frac{g^TG^{-1}g}{g^Tg} = \frac{u^T\Lambda^{-1}u}{\lVert u\rVert^2} = \sum_{i=1}^n w_i\frac{1}{\lambda_i}.
+\]</div>
+<p>对任意 <span class="arithmatex">\(\lambda\in[m,M]\)</span>，由 <span class="arithmatex">\((\lambda-m)(M-\lambda)\ge 0\)</span> 展开得 <span class="arithmatex">\((M+m)\lambda-\lambda^2-mM\ge 0\)</span>；两边同除以 <span class="arithmatex">\(\lambda&gt;0\)</span> 得</p>
+<div class="arithmatex">\[
+\lambda + \frac{mM}{\lambda} \le M + m.
+\]</div>
+<p>将此式用于每个 <span class="arithmatex">\(\lambda_i\)</span>，乘以 <span class="arithmatex">\(w_i\ge 0\)</span> 并对 <span class="arithmatex">\(i=1,\dots,n\)</span> 求和，得</p>
+<div class="arithmatex">\[
+a + mMb_0 = \sum_{i=1}^n w_i\left(\lambda_i + \frac{mM}{\lambda_i}\right) \le (M+m)\sum_{i=1}^n w_i = M + m.
+\]</div>
+<p>利用恒等式 <span class="arithmatex">\(4mMab_0 = (a+mMb_0)^2 - (a-mMb_0)^2 \le (a+mMb_0)^2\)</span>（即均值不等式），并注意到 <span class="arithmatex">\(a,b_0,m,M&gt;0\)</span>，得</p>
+<div class="arithmatex">\[
+ab_0 \le \frac{(M+m)^2}{4mM}.
+\]</div>
+<p>将其代入误差比值式，即得</p>
+<div class="arithmatex">\[
+\frac{E_+}{E} = 1 - \frac{1}{ab_0} \le 1 - \frac{4mM}{(M+m)^2} = \frac{(M+m)^2 - 4mM}{(M+m)^2} = \left(\frac{M-m}{M+m}\right)^2.
+\]</div>
+<p>当条件数 <span class="arithmatex">\(\kappa=M/m\)</span> 很大时，上界 <span class="arithmatex">\(\left(\frac{\kappa-1}{\kappa+1}\right)^2\)</span> 逼近于 <span class="arithmatex">\(1\)</span>，这从理论上解释了最速下降法在狭长椭球等值面上的慢收敛与锯齿现象。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="45-45">4.5 普通牛顿法局部二次收敛与阻尼机制的证明（定理 4.5）</h3>
+<p>先说明牛顿方向的来源：在 <span class="arithmatex">\(x_k\)</span> 处用二阶模型 <span class="arithmatex">\(q_k(d)=f_k+g_k^Td+\frac{1}{2}d^TG_kd\)</span> 逼近 <span class="arithmatex">\(f(x_k+d)\)</span>。当 <span class="arithmatex">\(G_k\succ 0\)</span> 时，<span class="arithmatex">\(q_k\)</span> 严格凸且唯一极小点满足 <span class="arithmatex">\(G_kd_k=-g_k\)</span>；此时非驻点处 <span class="arithmatex">\(g_k^Td_k=-g_k^TG_k^{-1}g_k&lt;0\)</span>，故 <span class="arithmatex">\(d_k\)</span> 是严格下降方向。若仅知 <span class="arithmatex">\(G_k\)</span> 可逆，<span class="arithmatex">\(d_k=-G_k^{-1}g_k\)</span> 只是二次模型的驻点，不保证是下降方向。</p>
+<p><strong>1. 局部 Q-二次收敛与不变邻域自保持。</strong></p>
+<p><em>第 1 步（闭球内逆矩阵统一有界）。</em> 记 <span class="arithmatex">\(\sigma=\lVert G(x^*)^{-1}\rVert&gt;0\)</span>。因 <span class="arithmatex">\(U\)</span> 为开集且 <span class="arithmatex">\(x^*\in U\)</span>，取 <span class="arithmatex">\(r&gt;0\)</span> 充分小，使闭球 <span class="arithmatex">\(\overline{B}(x^*,r)\subseteq U\)</span> 且满足 <span class="arithmatex">\(\sigma K r\le 1/2\)</span>（若 <span class="arithmatex">\(K=0\)</span>，只需满足 <span class="arithmatex">\(\overline{B}(x^*,r)\subseteq U\)</span>）。对任意 <span class="arithmatex">\(x\in\overline{B}(x^*,r)\)</span>，记 <span class="arithmatex">\(M_x = G(x^*)^{-1}\bigl(G(x)-G(x^*)\bigr)\)</span>，由谱范数次乘性与 Lipschitz 条件得</p>
+<div class="arithmatex">\[
+\lVert M_x\rVert \le \lVert G(x^*)^{-1}\rVert\,\lVert G(x)-G(x^*)\rVert \le \sigma K\lVert x-x^*\rVert \le \sigma K r \le \frac{1}{2}.
+\]</div>
+<p>因 <span class="arithmatex">\(\lVert M_x\rVert\le 1/2&lt;1\)</span>，Neumann 级数 <span class="arithmatex">\(\sum_{j=0}^\infty (-M_x)^j\)</span> 绝对收敛且其和为 <span class="arithmatex">\((I+M_x)^{-1}\)</span>，并有范数界 <span class="arithmatex">\(\lVert (I+M_x)^{-1}\rVert\le \sum_{j=0}^\infty (1/2)^j = 2\)</span>。由于 <span class="arithmatex">\(G(x)=G(x^*)(I+M_x)\)</span>，故 <span class="arithmatex">\(G(x)\)</span> 可逆，且</p>
+<div class="arithmatex">\[
+\lVert G(x)^{-1}\rVert = \lVert (I+M_x)^{-1}G(x^*)^{-1}\rVert \le \lVert (I+M_x)^{-1}\rVert\,\lVert G(x^*)^{-1}\rVert \le 2\sigma =: \frac{1}{\mu},
+\]</div>
+<p>其中 <span class="arithmatex">\(\mu=1/(2\sigma)&gt;0\)</span>。</p>
+<p><em>第 2 步（单步误差估计）。</em> 任取 <span class="arithmatex">\(x\in\overline{B}(x^*,r)\)</span>，记误差 <span class="arithmatex">\(e=x-x^*\)</span>。因为闭球 <span class="arithmatex">\(\overline{B}(x^*,r)\)</span> 为凸集，线段 <span class="arithmatex">\(x^*+te\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>）全部落在其中。利用 <span class="arithmatex">\(g(x^*)=0\)</span> 与微积分基本定理（对 <span class="arithmatex">\(t\mapsto g(x^*+te)\)</span> 逐分量积分），得</p>
+<div class="arithmatex">\[
+g(x) = g(x) - g(x^*) = \int_0^1 G(x^*+te)e\,dt.
+\]</div>
+<p>将此式代入牛顿下一步误差 <span class="arithmatex">\(e_+ = (x - G(x)^{-1}g(x)) - x^*\)</span>，构造“当前 Hessian 减沿线 Hessian”以消去一阶主项：</p>
+<div class="arithmatex">\[
+e_+ = e - G(x)^{-1}g(x) = G(x)^{-1}\bigl(G(x)e - g(x)\bigr) = G(x)^{-1}\int_0^1 \bigl[G(x) - G(x^*+te)\bigr]e\,dt.
+\]</div>
+<p>取欧氏范数，结合第 1 步的逆矩阵界与 Hessian <span class="arithmatex">\(K\)</span>-Lipschitz 条件（注意 <span class="arithmatex">\(x-(x^*+te)=(1-t)e\)</span>）：</p>
+<div class="arithmatex">\[
+\lVert e_+\rVert \le \lVert G(x)^{-1}\rVert \int_0^1 \lVert G(x) - G(x^*+te)\rVert\,\lVert e\rVert\,dt \le \frac{1}{\mu}\int_0^1 K(1-t)\lVert e\rVert^2\,dt = \frac{K}{2\mu}\lVert e\rVert^2 =: C\lVert e\rVert^2.
+\]</div>
+<p><em>第 3 步（不变邻域自保持与归纳）。</em> 若只做到第 2 步，还不能保证下一点 <span class="arithmatex">\(x_1\)</span> 仍留在 <span class="arithmatex">\(\overline{B}(x^*,r)\)</span> 内。为此再取 <span class="arithmatex">\(r_0\in(0,r]\)</span> 使 <span class="arithmatex">\(Cr_0\le 1/2\)</span>（当 <span class="arithmatex">\(K=0\)</span> 时取 <span class="arithmatex">\(r_0=r\)</span>；当 <span class="arithmatex">\(K&gt;0\)</span> 时取 <span class="arithmatex">\(r_0=\min\{r,\mu/K\}\)</span>）。设初值满足 <span class="arithmatex">\(\lVert e_0\rVert\le r_0\)</span>。下面对 <span class="arithmatex">\(k\ge 0\)</span> 数学归纳证明：</p>
+<div class="arithmatex">\[
+x_k\in\overline{B}(x^*,r_0),\qquad G(x_k)\text{ 可逆},\qquad \lVert e_k\rVert\le 2^{-k}\lVert e_0\rVert.
+\]</div>
+<ul>
+<li><strong>基础步（<span class="arithmatex">\(k=0\)</span>）</strong>：已知 <span class="arithmatex">\(x_0\in\overline{B}(x^*,r_0)\subseteq\overline{B}(x^*,r)\)</span>，由第 1 步知 <span class="arithmatex">\(G(x_0)\)</span> 可逆，且 <span class="arithmatex">\(\lVert e_0\rVert\le 2^0\lVert e_0\rVert\)</span>。</li>
+<li>
+<p><strong>归纳步</strong>：假设结论对 <span class="arithmatex">\(k\)</span> 成立。则 <span class="arithmatex">\(x_{k+1}=x_k-G(x_k)^{-1}g(x_k)\)</span> 有定义，且由第 2 步与 <span class="arithmatex">\(Cr_0\le 1/2\)</span>：</p>
+<div class="arithmatex">\[
+\lVert e_{k+1}\rVert \le C\lVert e_k\rVert^2 = (C\lVert e_k\rVert)\lVert e_k\rVert \le (Cr_0)\lVert e_k\rVert \le \frac{1}{2}\lVert e_k\rVert.
+\]</div>
+<p>由此一方面得 <span class="arithmatex">\(\lVert e_{k+1}\rVert\le \frac{1}{2}r_0\le r_0\)</span>，故 <span class="arithmatex">\(x_{k+1}\in\overline{B}(x^*,r_0)\subseteq\overline{B}(x^*,r)\)</span>，从而 <span class="arithmatex">\(G(x_{k+1})\)</span> 依然可逆；另一方面得 <span class="arithmatex">\(\lVert e_{k+1}\rVert\le 2^{-(k+1)}\lVert e_0\rVert\)</span>。</p>
+</li>
+</ul>
+<p>归纳闭合。因此 <span class="arithmatex">\(\lVert e_k\rVert\le 2^{-k}\lVert e_0\rVert\to 0\)</span>（即 <span class="arithmatex">\(x_k\to x^*\)</span>），并且对一切 <span class="arithmatex">\(k\ge 0\)</span> 满足 <span class="arithmatex">\(\lVert e_{k+1}\rVert\le C\lVert e_k\rVert^2\)</span>，即普通牛顿法局部 Q-二次收敛。</p>
+<p><strong>2. 正定性与阻尼牛顿法的局部全步接受。</strong> 若进一步有 <span class="arithmatex">\(G(x^*)\succ 0\)</span>，由定理 4.1(3) 知 <span class="arithmatex">\(x^*\)</span> 为严格局部极小点。设 <span class="arithmatex">\(G(x^*)\)</span> 最小特征值为 <span class="arithmatex">\(\lambda_{\min}&gt;0\)</span>。缩小 <span class="arithmatex">\(r&gt;0\)</span> 使 <span class="arithmatex">\(\overline{B}(x^*,r)\subseteq U\)</span> 且 <span class="arithmatex">\(Kr\le \lambda_{\min}/2\)</span>，则对一切 <span class="arithmatex">\(x\in\overline{B}(x^*,r)\)</span> 与一切 <span class="arithmatex">\(v\in\mathbb{R}^n\)</span>：</p>
+<div class="arithmatex">\[
+v^TG(x)v = v^TG(x^*)v + v^T\bigl(G(x)-G(x^*)\bigr)v \ge \lambda_{\min}\lVert v\rVert^2 - Kr\lVert v\rVert^2 \ge \frac{\lambda_{\min}}{2}\lVert v\rVert^2.
+\]</div>
+<p>故在 <span class="arithmatex">\(\overline{B}(x^*,r)\)</span> 上一致有 <span class="arithmatex">\(G(x)\succeq \mu I\succ 0\)</span>（此处可直接取 <span class="arithmatex">\(\mu=\lambda_{\min}/2\)</span>，同时蕴含 <span class="arithmatex">\(G(x)\)</span> 可逆与 <span class="arithmatex">\(\lVert G(x)^{-1}\rVert\le 1/\mu\)</span>）。在任意 <span class="arithmatex">\(x\in\overline{B}(x^*,r_0)\)</span> 且 <span class="arithmatex">\(g(x)\ne 0\)</span> 处，牛顿方向 <span class="arithmatex">\(d=-G(x)^{-1}g(x)\)</span> 满足</p>
+<div class="arithmatex">\[
+g(x)^Td = -g(x)^TG(x)^{-1}g(x) = -d^TG(x)d \le -\mu\lVert d\rVert^2 &lt; 0,
+\]</div>
+<p>故 <span class="arithmatex">\(d\)</span> 为严格下降方向，Armijo 回溯必有限终止（定理 4.3）。</p>
+<p>现设 Armijo 参数满足 <span class="arithmatex">\(c_1\in(0,1/2)\)</span> 与初试步长 <span class="arithmatex">\(a_0=1\)</span>。对 <span class="arithmatex">\(x\in\overline{B}(x^*,r_0)\)</span>，因 <span class="arithmatex">\(x+d\in\overline{B}(x^*,r_0)\subseteq\overline{B}(x^*,r)\)</span>（由 (1) 的不变性），闭球凸性保证整个线段 <span class="arithmatex">\(x+td\)</span>（<span class="arithmatex">\(t\in[0,1]\)</span>）落在 <span class="arithmatex">\(\overline{B}(x^*,r)\)</span> 内。沿该线段用积分余项二阶 Taylor 展开：</p>
+<div class="arithmatex">\[
+f(x+d) - f(x) = g(x)^Td + \int_0^1 (1-t)d^TG(x+td)d\,dt = g(x)^Td + \frac{1}{2}d^TG(x)d + \int_0^1 (1-t)d^T\bigl[G(x+td)-G(x)\bigr]d\,dt.
+\]</div>
+<p>利用 <span class="arithmatex">\(G(x)d=-g(x)\)</span>，有 <span class="arithmatex">\(d^TG(x)d=-g(x)^Td\)</span>，从而前两项合并为 <span class="arithmatex">\(\frac{1}{2}g(x)^Td\)</span>。对第三项应用 Cauchy–Schwarz 与 <span class="arithmatex">\(K\)</span>-Lipschitz 条件：</p>
+<div class="arithmatex">\[
+\left\lvert \int_0^1 (1-t)d^T\bigl[G(x+td)-G(x)\bigr]d\,dt \right\rvert \le \int_0^1 (1-t)Kt\lVert d\rVert^3\,dt = \frac{K}{6}\lVert d\rVert^3.
+\]</div>
+<p>于是 Armijo 检验差值满足</p>
+<div class="arithmatex">\[
+f(x+d) - f(x) - c_1 g(x)^Td \le \left(\frac{1}{2}-c_1\right)g(x)^Td + \frac{K}{6}\lVert d\rVert^3 \le \lVert d\rVert^2\left[\frac{K}{6}\lVert d\rVert - \left(\frac{1}{2}-c_1\right)\mu\right].
+\]</div>
+<p>因 <span class="arithmatex">\(\lVert d\rVert = \lVert e_+ - e\rVert \le \lVert e_+\rVert + \lVert e\rVert \le \frac{3}{2}\lVert e\rVert\)</span>，且 <span class="arithmatex">\(\left(\frac{1}{2}-c_1\right)\mu&gt;0\)</span>，取 <span class="arithmatex">\(r_1\in(0,r_0]\)</span> 使 <span class="arithmatex">\(\frac{K}{4}r_1 \le \left(\frac{1}{2}-c_1\right)\mu\)</span>（当 <span class="arithmatex">\(K=0\)</span> 时取 <span class="arithmatex">\(r_1=r_0\)</span>）。则对一切 <span class="arithmatex">\(x\in\overline{B}(x^*,r_1)\)</span>，方括号非正，故 <span class="arithmatex">\(f(x+d)\le f(x)+c_1g(x)^Td\)</span>，即初试全步长 <span class="arithmatex">\(\alpha=1\)</span> 均被 Armijo 条件接受。配合 (1) 的不变性归纳，从 <span class="arithmatex">\(\overline{B}(x^*,r_1)\)</span> 出发的阻尼牛顿法每步均取 <span class="arithmatex">\(\alpha_k=1\)</span> 并保持局部 Q-二次收敛。<span class="arithmatex">\(\square\)</span></p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.1 · 正定二次函数的牛顿法、阻尼牛顿法与最速下降对比</p>
+<p><strong>题目</strong>　考虑二元正定二次函数</p>
+<div class="arithmatex">\[
+f(x) = 3x_1^2 + x_2^2,\qquad x_0 = (1,1)^T.
+\]</div>
+<p>分别计算：(1) 普通全步长牛顿法的第一步及终止判定；(2) 阻尼牛顿法在两种显式规则下的第一步（规则 A：精确线搜索；规则 B：Armijo 回溯，取 <span class="arithmatex">\(a_0=1\)</span>、<span class="arithmatex">\(\beta=1/2\)</span>、<span class="arithmatex">\(c_1=1/4\)</span>）；(3) 精确最速下降法的第一步（并顺带计算第二步以观察趋势），检验正交性、单步下降量与 Kantorovich 速率界，并与牛顿法对比。</p>
+<p><strong>思路</strong>　将 <span class="arithmatex">\(f\)</span> 写成标准二次型 <span class="arithmatex">\(\frac{1}{2}x^TGx\)</span> 以读取梯度与 Hessian。牛顿法直接解线性方程 <span class="arithmatex">\(G_0d_0^{\mathrm{N}}=-g_0\)</span>；阻尼牛顿法保留该方向并按<strong>显式声明</strong>的线搜索规则选步长（未声明规则时“阻尼步长”无唯一答案）；最速下降法沿 <span class="arithmatex">\(-g_0\)</span> 用精确步长公式 <span class="arithmatex">\(\alpha_*=\frac{g^Tg}{g^TGg}\)</span> 更新。</p>
+<p><strong>关键步骤</strong>　目标函数的梯度与 Hessian 为</p>
+<div class="arithmatex">\[
+g(x) = \begin{pmatrix} 6x_1 \\ 2x_2 \end{pmatrix},\qquad G(x) = G = \begin{pmatrix} 6 &amp; 0 \\ 0 &amp; 2 \end{pmatrix}.
+\]</div>
+<p><span class="arithmatex">\(G\)</span> 为对称对角阵，特征值为 <span class="arithmatex">\(m=2\)</span>、<span class="arithmatex">\(M=6\)</span>，故 <span class="arithmatex">\(G\succ 0\)</span>，唯一全局极小点为 <span class="arithmatex">\(x^*=(0,0)^T\)</span>，最优值 <span class="arithmatex">\(f(x^*)=0\)</span>。在 <span class="arithmatex">\(x_0=(1,1)^T\)</span> 处，<span class="arithmatex">\(f(x_0)=4\)</span>，<span class="arithmatex">\(g_0=(6,2)^T\)</span>。</p>
+<ol>
+<li>
+<p><strong>全步长牛顿法</strong>：解 <span class="arithmatex">\(Gd_0^{\mathrm{N}}=-g_0\)</span>，即</p>
+<div class="arithmatex">\[
+\begin{pmatrix} 6 &amp; 0 \\ 0 &amp; 2 \end{pmatrix} d_0^{\mathrm{N}} = \begin{pmatrix} -6 \\ -2 \end{pmatrix} \implies d_0^{\mathrm{N}} = \begin{pmatrix} -1 \\ -1 \end{pmatrix}.
+\]</div>
+<p>方向导数 <span class="arithmatex">\(g_0^Td_0^{\mathrm{N}} = 6(-1)+2(-1) = -8 &lt; 0\)</span>（严格下降）。取全步长 <span class="arithmatex">\(\alpha_0=1\)</span>，得</p>
+<div class="arithmatex">\[
+x_1^{\mathrm{N}} = x_0 + d_0^{\mathrm{N}} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}.
+\]</div>
+<p>此时 <span class="arithmatex">\(g(x_1^{\mathrm{N}})=(0,0)^T\)</span>，达到驻点且 <span class="arithmatex">\(G\succ 0\)</span>，一步终止于唯一全局极小点。</p>
+</li>
+<li>
+<p><strong>阻尼牛顿法</strong>（方向仍为 <span class="arithmatex">\(d_0^{\mathrm{N}}=(-1,-1)^T\)</span>）：沿射线的一元函数为</p>
+<div class="arithmatex">\[
+\phi(\alpha) = f(x_0+\alpha d_0^{\mathrm{N}}) = 3(1-\alpha)^2 + (1-\alpha)^2 = 4(1-\alpha)^2,
+\]</div>
+<p>满足 <span class="arithmatex">\(\phi(0)=4\)</span>、<span class="arithmatex">\(\phi'(0)=-8\)</span>。</p>
+<ul>
+<li>规则 A（精确线搜索）：<span class="arithmatex">\(\phi'(\alpha)=-8(1-\alpha)=0\)</span> 解得 <span class="arithmatex">\(\alpha_0=1\)</span>，且 <span class="arithmatex">\(\phi''(\alpha)=8&gt;0\)</span>，故 <span class="arithmatex">\(\alpha_0=1\)</span> 为唯一极小步长，更新到 <span class="arithmatex">\(x_1=(0,0)^T\)</span>。</li>
+<li>规则 B（Armijo 回溯，<span class="arithmatex">\(a_0=1,\ \beta=1/2,\ c_1=1/4\)</span>）：先试 <span class="arithmatex">\(\alpha=1\)</span>。左侧 <span class="arithmatex">\(\phi(1)=f(0,0)=0\)</span>；右侧 <span class="arithmatex">\(\phi(0)+c_1\cdot 1\cdot\phi'(0)=4+\frac{1}{4}(-8)=2\)</span>。因 <span class="arithmatex">\(0\le 2\)</span>，初试全步长 <span class="arithmatex">\(\alpha_0=1\)</span> 直接被接受，更新到 <span class="arithmatex">\(x_1=(0,0)^T\)</span>。</li>
+</ul>
+</li>
+<li>
+<p><strong>精确最速下降法</strong>：第一步搜索方向 <span class="arithmatex">\(d_0^{\mathrm{SD}}=-g_0=(-6,-2)^T\)</span>。计算</p>
+<div class="arithmatex">\[
+g_0^Tg_0 = 6^2 + 2^2 = 40,\qquad g_0^TGg_0 = 6\cdot 6^2 + 2\cdot 2^2 = 216 + 8 = 224.
+\]</div>
+<p>由定理 4.4(3)，精确步长为</p>
+<div class="arithmatex">\[
+\alpha_0^{\mathrm{SD}} = \frac{40}{224} = \frac{5}{28}.
+\]</div>
+<p>于是第一步迭代点及梯度为</p>
+<div class="arithmatex">\[
+x_1^{\mathrm{SD}} = \begin{pmatrix} 1 \\ 1 \end{pmatrix} - \frac{5}{28}\begin{pmatrix} 6 \\ 2 \end{pmatrix} = \begin{pmatrix} -1/14 \\ 9/14 \end{pmatrix},\qquad g_1^{\mathrm{SD}} = \begin{pmatrix} -3/7 \\ 9/7 \end{pmatrix}\ne 0,
+\]</div>
+<p>函数值为 <span class="arithmatex">\(f(x_1^{\mathrm{SD}})=3\cdot\frac{1}{196}+\frac{81}{196}=\frac{84}{196}=\frac{3}{7}\)</span>。若继续做第二步，则 <span class="arithmatex">\((g_1^{\mathrm{SD}})^Tg_1^{\mathrm{SD}}=\frac{90}{49}\)</span>，<span class="arithmatex">\((g_1^{\mathrm{SD}})^TGg_1^{\mathrm{SD}}=\frac{6\cdot 9+2\cdot 81}{49}=\frac{216}{49}\)</span>，故 <span class="arithmatex">\(\alpha_1^{\mathrm{SD}}=\frac{90}{216}=\frac{5}{12}\)</span>，得</p>
+<div class="arithmatex">\[
+x_2^{\mathrm{SD}} = \begin{pmatrix} -1/14 \\ 9/14 \end{pmatrix} - \frac{5}{12}\begin{pmatrix} -3/7 \\ 9/7 \end{pmatrix} = \begin{pmatrix} 3/28 \\ 3/28 \end{pmatrix},\qquad f(x_2^{\mathrm{SD}}) = 4\cdot\left(\frac{3}{28}\right)^2 = \frac{9}{196}.
+\]</div>
+</li>
+</ol>
+<p><strong>结果</strong>　普通牛顿法与上述两种明确规则下的阻尼牛顿法均在一步内到达唯一全局极小点 <span class="arithmatex">\(x^*=(0,0)^T\)</span>（<span class="arithmatex">\(f=0\)</span>）；精确最速下降法第一步仅到达 <span class="arithmatex">\(x_1^{\mathrm{SD}}=(-1/14,9/14)^T\)</span>（<span class="arithmatex">\(f=3/7\)</span>），第二步到达 <span class="arithmatex">\(x_2^{\mathrm{SD}}=(3/28,3/28)^T\)</span>（<span class="arithmatex">\(f=9/196\)</span>），与初值方向平行并在等值面上呈现锯齿逼近。</p>
+<p><strong>验证</strong>　逐项回代核验：</p>
+<ul>
+<li>精确最速下降步长由一元求导独立确认：<span class="arithmatex">\(\psi(\alpha)=3(1-6\alpha)^2+(1-2\alpha)^2=112\alpha^2-40\alpha+4\)</span>，<span class="arithmatex">\(\psi'(\alpha)=224\alpha-40=0\implies\alpha=5/28\)</span>。</li>
+<li>相邻正交性：<span class="arithmatex">\((g_1^{\mathrm{SD}})^Tg_0 = \left(-\frac{3}{7}\right)\cdot 6 + \frac{9}{7}\cdot 2 = 0\)</span>，验证定理 4.2(2)；而 <span class="arithmatex">\(G\)</span>-内积 <span class="arithmatex">\((d_1^{\mathrm{SD}})^TGd_0^{\mathrm{SD}}=(g_1^{\mathrm{SD}})^TGg_0=\left(-\frac{3}{7}\right)\cdot 36+\frac{9}{7}\cdot 4=-\frac{72}{7}\ne 0\)</span>，说明相邻方向正交不同于 <span class="arithmatex">\(G\)</span>-共轭。</li>
+<li>单步下降量：<span class="arithmatex">\(f(x_0)-f(x_1^{\mathrm{SD}})=4-\frac{3}{7}=\frac{25}{7}\)</span>，公式值 <span class="arithmatex">\(\frac{(g_0^Tg_0)^2}{2g_0^TGg_0}=\frac{1600}{448}=\frac{25}{7}\)</span>，完全一致。</li>
+<li>Kantorovich 速率界：<span class="arithmatex">\(\frac{E_1}{E_0}=\frac{3/7}{4}=\frac{3}{28}\)</span>，<span class="arithmatex">\(\frac{E_2}{E_1}=\frac{9/196}{3/7}=\frac{3}{28}\)</span>，均满足 <span class="arithmatex">\(\frac{3}{28}\le \left(\frac{M-m}{M+m}\right)^2=\left(\frac{6-2}{6+2}\right)^2=\frac{1}{4}=\frac{7}{28}\)</span>。</li>
+</ul>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.2 · 固定步长梯度下降的收敛速率界与牛顿法远初值反例</p>
+<p><strong>题目</strong>　两部分综合分析：</p>
+<ol>
+<li>设 <span class="arithmatex">\(f\in C^1(\mathbb{R}^n)\)</span>，梯度在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 上全局 <span class="arithmatex">\(L\)</span>-Lipschitz 连续（<span class="arithmatex">\(L&gt;0\)</span>），且 <span class="arithmatex">\(f\)</span> 全局下有界（<span class="arithmatex">\(f_{\inf}=\inf_{x\in\mathbb{R}^n}f(x)&gt;-\infty\)</span>）。对固定步长梯度下降 <span class="arithmatex">\(x_{k+1}=x_k-\alpha g_k\)</span>（<span class="arithmatex">\(0&lt;\alpha&lt;2/L\)</span>），证明 <span class="arithmatex">\(g_k\to 0\)</span>，并给出前 <span class="arithmatex">\(N\)</span> 步最小梯度范数平方的显式 <span class="arithmatex">\(O(1/N)\)</span> 上界；同时指出该结论<strong>未</strong>证明什么。</li>
+<li>对一元函数 <span class="arithmatex">\(f(x)=e^x-x\)</span>（<span class="arithmatex">\(x\in\mathbb{R}\)</span>），求普通牛顿迭代式，从 <span class="arithmatex">\(x_0=1\)</span> 计算前两步；再在 <span class="arithmatex">\(x_0=-2\)</span> 处检验牛顿方向是否为下降方向以及全步迭代后的目标值变化，解释这是否与定理 4.5 矛盾。</li>
+</ol>
+<p><strong>思路</strong>　第 (1) 部分不要求凸性，直接将 <span class="arithmatex">\(y=x_k-\alpha g_k\)</span> 代入下降引理（定理 4.2(3)）并用伸缩求和控制前 <span class="arithmatex">\(N\)</span> 项平方和。第 (2) 部分利用 <span class="arithmatex">\(e^x\)</span> 的严格正性与初等不等式 <span class="arithmatex">\(7&lt;e^2&lt;8\)</span> 完成严格比较，区分“方向下降”与“全步下降”。</p>
+<p><strong>关键步骤</strong></p>
+<p><em>第 (1) 部分：</em> 若某步 <span class="arithmatex">\(g_k=0\)</span>，迭代已达驻点（后续保持不变，<span class="arithmatex">\(g_j=0\)</span> 对一切 <span class="arithmatex">\(j\ge k\)</span>）。一般地，对任意 <span class="arithmatex">\(k\ge 0\)</span>，将 <span class="arithmatex">\(x=x_k\)</span>、<span class="arithmatex">\(y=x_{k+1}=x_k-\alpha g_k\)</span> 代入下降引理（定理 4.2(3)）：</p>
+<div class="arithmatex">\[
+f(x_{k+1}) \le f(x_k) + g_k^T(-\alpha g_k) + \frac{L}{2}\lVert -\alpha g_k\rVert^2 = f(x_k) - \alpha\left(1 - \frac{L\alpha}{2}\right)\lVert g_k\rVert^2.
+\]</div>
+<p>记 <span class="arithmatex">\(\gamma = \alpha\left(1-\frac{L\alpha}{2}\right)\)</span>。因为 <span class="arithmatex">\(0&lt;\alpha&lt;2/L\)</span>，有 <span class="arithmatex">\(\alpha&gt;0\)</span> 且 <span class="arithmatex">\(1-L\alpha/2&gt;0\)</span>，所以 <span class="arithmatex">\(\gamma&gt;0\)</span>。移项并对 <span class="arithmatex">\(k=0,1,\dots,N-1\)</span> 求和：</p>
+<div class="arithmatex">\[
+\gamma\sum_{k=0}^{N-1}\lVert g_k\rVert^2 \le \sum_{k=0}^{N-1}\bigl(f(x_k)-f(x_{k+1})\bigr) = f(x_0) - f(x_N) \le f(x_0) - f_{\inf}.
+\]</div>
+<p>由非负项级数部分和有统一上界 <span class="arithmatex">\(\frac{f(x_0)-f_{\inf}}{\gamma}\)</span>，级数 <span class="arithmatex">\(\sum_{k=0}^\infty\lVert g_k\rVert^2\)</span> 收敛，故 <span class="arithmatex">\(\lVert g_k\rVert^2\to 0\)</span>，即 <span class="arithmatex">\(g_k\to 0\)</span>。进而用最小值不超过平均值，得到前 <span class="arithmatex">\(N\)</span> 步显式 <span class="arithmatex">\(O(1/N)\)</span> 上界：</p>
+<div class="arithmatex">\[
+\min_{0\le k&lt;N}\lVert g_k\rVert^2 \le \frac{1}{N}\sum_{k=0}^{N-1}\lVert g_k\rVert^2 \le \frac{f(x_0)-f_{\inf}}{\gamma N} = \frac{f(x_0)-f_{\inf}}{\alpha(1-L\alpha/2)N}.
+\]</div>
+<p>当固定步长取区间中点 <span class="arithmatex">\(\alpha=1/L\)</span> 时，<span class="arithmatex">\(\gamma=\alpha(1-L\alpha/2)\)</span> 达到最大值 <span class="arithmatex">\(\frac{1}{2L}\)</span>，此时上界最优：<span class="arithmatex">\(\min_{0\le k&lt;N}\lVert g_k\rVert^2 \le \frac{2L(f(x_0)-f_{\inf})}{N}\)</span>。</p>
+<p><em>第 (2) 部分：</em> 对 <span class="arithmatex">\(f(x)=e^x-x\)</span>，有 <span class="arithmatex">\(f'(x)=e^x-1\)</span>、<span class="arithmatex">\(f''(x)=e^x&gt;0\)</span>（处处正定，且在任意有界区间上 Lipschitz 连续）。驻点方程 <span class="arithmatex">\(e^x-1=0\)</span> 给出唯一全局极小点 <span class="arithmatex">\(x^*=0\)</span>，最优值 <span class="arithmatex">\(f(0)=1\)</span>。普通牛顿方向与迭代格式为</p>
+<div class="arithmatex">\[
+d_k = -\frac{f'(x_k)}{f''(x_k)} = -\frac{e^{x_k}-1}{e^{x_k}} = e^{-x_k} - 1,\qquad x_{k+1} = x_k - 1 + e^{-x_k}.
+\]</div>
+<ul>
+<li>
+<p><strong>近初值 <span class="arithmatex">\(x_0=1\)</span></strong>：</p>
+<div class="arithmatex">\[
+x_1 = 1 - 1 + e^{-1} = e^{-1} \approx 0.3679,\qquad x_2 = e^{-1} - 1 + e^{-e^{-1}} \approx 0.0601,
+\]</div>
+<p>迅速逼近 <span class="arithmatex">\(x^*=0\)</span>，目标值由 <span class="arithmatex">\(f(1)=e-1\approx 1.7183\)</span> 降至 <span class="arithmatex">\(f(x_1)\approx 1.0768\)</span>、<span class="arithmatex">\(f(x_2)\approx 1.0018\)</span>。</p>
+</li>
+<li>
+<p><strong>远初值 <span class="arithmatex">\(x_0=-2\)</span></strong>：此时 <span class="arithmatex">\(f'(-2)=e^{-2}-1&lt;0\)</span>、<span class="arithmatex">\(f''(-2)=e^{-2}&gt;0\)</span>，牛顿方向 <span class="arithmatex">\(d_0=e^2-1&gt;0\)</span> 满足 <span class="arithmatex">\(f'(-2)d_0=-(1-e^{-2})^2&lt;0\)</span>，确实是严格下降方向。但执行全步长 <span class="arithmatex">\(\alpha=1\)</span> 后到达</p>
+<div class="arithmatex">\[
+x_1 = -2 - 1 + e^2 = e^2 - 3.
+\]</div>
+<p>利用 <span class="arithmatex">\(2.7&lt;e&lt;2.8\)</span> 得 <span class="arithmatex">\(7.29&lt;e^2&lt;7.84\)</span>（特别地 <span class="arithmatex">\(7&lt;e^2&lt;8\)</span>），故 <span class="arithmatex">\(4&lt;x_1&lt;5\)</span>。由于 <span class="arithmatex">\(e&gt;2\)</span>，一方面有</p>
+<div class="arithmatex">\[
+f(x_1) = e^{x_1} - x_1 &gt; e^4 - 5 &gt; 2^4 - 5 = 11,
+\]</div>
+<p>另一方面有</p>
+<div class="arithmatex">\[
+f(-2) = e^{-2} + 2 &lt; \frac{1}{4} + 2 = \frac{9}{4} &lt; 3.
+\]</div>
+<p>因此 <span class="arithmatex">\(f(x_1) &gt; 11 &gt; 3 &gt; f(-2)\)</span>（数值上 <span class="arithmatex">\(x_1\approx 4.3891\)</span>，<span class="arithmatex">\(f(x_1)\approx 76.1753\)</span>，<span class="arithmatex">\(f(-2)\approx 2.1353\)</span>），目标函数值剧烈<strong>上升</strong>。</p>
+</li>
+</ul>
+<p><strong>结果</strong>　第 (1) 部分证明了固定步长 <span class="arithmatex">\(0&lt;\alpha&lt;2/L\)</span> 下 <span class="arithmatex">\(g_k\to 0\)</span> 及 <span class="arithmatex">\(\min_{0\le k&lt;N}\lVert g_k\rVert^2 \le \frac{f(x_0)-f_{\inf}}{\alpha(1-L\alpha/2)N}\)</span>（它<strong>未</strong>证明点列 <span class="arithmatex">\(\{x_k\}\)</span> 收敛、<strong>未</strong>证明在非凸情形找到全局极小点、也<strong>未</strong>证明有限步终止）。第 (2) 部分中，牛顿法从 <span class="arithmatex">\(x_0=1\)</span> 出发两步即收敛到 <span class="arithmatex">\(x_2\approx 0.0601\)</span>；但从 <span class="arithmatex">\(x_0=-2\)</span> 出发虽方向严格下降，全步牛顿却使目标值由 <span class="arithmatex">\(f(-2)&lt;3\)</span> 跳升至 <span class="arithmatex">\(f(x_1)&gt;11\)</span>。这与定理 4.5 <strong>不矛盾</strong>。</p>
+<p><strong>验证</strong>　</p>
+<ul>
+<li>第 (1) 部分边界检验：端点 <span class="arithmatex">\(\alpha=2/L\)</span> 时 <span class="arithmatex">\(\gamma=0\)</span>，下降引理只给出 <span class="arithmatex">\(f(x_{k+1})\le f(x_k)\)</span>，无法推出 <span class="arithmatex">\(\sum\lVert g_k\rVert^2&lt;\infty\)</span>，故开区间 <span class="arithmatex">\((0,2/L)\)</span> 缺一不可。若将 <span class="arithmatex">\(\alpha=1/L\)</span> 代入二次函数 <span class="arithmatex">\(f(x)=\frac{L}{2}x^2\)</span>，则 <span class="arithmatex">\(x_{k+1}=x_k-\frac{1}{L}(Lx_k)=0\)</span>，一步到达极小点，上界 <span class="arithmatex">\(\frac{2L\cdot\frac{L}{2}x_0^2}{N}=\frac{L^2x_0^2}{N}\)</span> 确实成立。</li>
+<li>第 (2) 部分逻辑检验：定理 4.5 是<strong>局部</strong>定理，仅对落在不变小球 <span class="arithmatex">\(\overline{B}(x^*,r_0)\)</span> 内的初值承诺全步收敛；<span class="arithmatex">\(x_0=-2\)</span> 虽然满足 <span class="arithmatex">\(f''(-2)=e^{-2}&gt;0\)</span>（方向下降），但“方向下降”仅保证充分小的正步长使目标下降（定理 4.2(1)），并不保证全步长 <span class="arithmatex">\(\alpha=1\)</span> 在远离最优点处使目标下降。因此远初值全步上升完全在定理 4.5 允许范围之内，恰恰凸显了引入阻尼线搜索的必要性。</li>
+</ul>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见卡点与辨析</h3>
+<details class="note">
+<summary>卡点一：驻点非零前提与精确搜索内点条件</summary>
+<p>在证明负梯度是下降方向（定理 4.2(1)）以及相邻方向正交（定理 4.2(2)）时，有两个极易漏写的前提：</p>
+<ol>
+<li><strong>非驻点前提 <span class="arithmatex">\(g_k\ne 0\)</span></strong>：负梯度满足 <span class="arithmatex">\(g_k^T(-g_k)=-\lVert g_k\rVert^2\)</span>，只有 <span class="arithmatex">\(g_k\ne 0\)</span> 时才严格小于 <span class="arithmatex">\(0\)</span>。一旦 <span class="arithmatex">\(g_k=0\)</span>，算法应当终止，零向量绝不是严格下降方向。</li>
+<li><strong>内点条件</strong>：精确线搜索得出 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span> 用到了 <span class="arithmatex">\(\phi'(\alpha_k)=0\)</span>，这要求 <span class="arithmatex">\(\alpha_k\)</span> 落在搜索区间的<strong>内部</strong>。若搜索限定在闭区间 <span class="arithmatex">\([0,\alpha_{\max}]\)</span> 且极小值在边界处取得，则只满足单侧导数符号，不能无条件写等号 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>。同时，精确线搜索也不保证一定存在有限极小步长：例如 <span class="arithmatex">\(f(t)=e^{-t}\)</span> 在 <span class="arithmatex">\(t=0\)</span> 沿正方向导数为 <span class="arithmatex">\(-1\)</span> 且下有界，但沿正射线只趋近于 <span class="arithmatex">\(0\)</span>，不在任何有限步长处达到最小值。</li>
+</ol>
+</details>
+<details class="note">
+<summary>卡点二：下降引理不要求凸性且 <span class="arithmatex">\(1/2\)</span> 来自 <span class="arithmatex">\(\int_0^1 t\,dt\)</span></summary>
+<p>下降引理</p>
+<div class="arithmatex">\[
+f(y) \le f(x) + g(x)^T(y-x) + \frac{L}{2}\lVert y-x\rVert^2
+\]</div>
+<p>最容易出现两种误解：</p>
+<ul>
+<li>误以为它只在凸函数上成立，或只适用于某算法生成的相邻两点 <span class="arithmatex">\(x_k,x_{k+1}\)</span>。实际上，证明只用了 <span class="arithmatex">\(f\in C^1\)</span>、线段 <span class="arithmatex">\([x,y]\)</span> 留在域内以及梯度 <span class="arithmatex">\(L\)</span>-Lipschitz 连续，<strong>完全不要求凸性</strong>，对任意满足线段条件的 <span class="arithmatex">\(x,y\)</span> 均成立。</li>
+<li>把系数 <span class="arithmatex">\(L/2\)</span> 写成凭记忆套用的 Taylor 二阶余项而漏写梯度 Lipschitz 条件的用途。规范来源是微积分基本定理给出的积分 <span class="arithmatex">\(\int_0^1 [g(x+ts)-g(x)]^Ts\,dt\)</span>，经 Cauchy–Schwarz 与 Lipschitz 界化为 <span class="arithmatex">\(L\lVert s\rVert^2\int_0^1 t\,dt=\frac{L}{2}\lVert s\rVert^2\)</span>。</li>
+</ul>
+</details>
+<details class="note">
+<summary>卡点三：<span class="arithmatex">\(g_k\to 0\)</span> 与单调下降不自动推出点列收敛</summary>
+<p>收敛性分析中必须严格区分三个不同层级的结论：<strong>函数值收敛</strong>、<strong>梯度趋零（渐近驻点）</strong>与<strong>点列收敛</strong>。</p>
+<ul>
+<li>仅凭“<span class="arithmatex">\(f(x_k)\)</span> 严格单调下降且有下界”，既推不出 <span class="arithmatex">\(g_k\to 0\)</span>，更推不出 <span class="arithmatex">\(\{x_k\}\)</span> 收敛。例如对 <span class="arithmatex">\(f(x)=x^2\)</span>，人为构造 <span class="arithmatex">\(x_k=(-1)^k\bigl(1+\frac{1}{k+1}\bigr)\)</span>，函数值严格下降并收敛到 <span class="arithmatex">\(1\)</span>，但奇偶子列分别趋于 <span class="arithmatex">\(-1\)</span> 和 <span class="arithmatex">\(1\)</span>，点列不收敛（且极限点也非驻点）。</li>
+<li>即使已证明 <span class="arithmatex">\(g_k\to 0\)</span>（如定理 4.4(1) 与例 4.2(1)），非凸函数仍可能有多个驻点、鞍点甚至连续驻点流形，点列未必收敛到单个点，也未必逼近全局极小点。要进一步推出 <span class="arithmatex">\(\{x_k\}\to x^*\)</span>，通常还需强凸性、孤立局部极小点或紧水平集下的附加结构条件。</li>
+</ul>
+</details>
+<details class="note">
+<summary>卡点四：Newton 仅可逆不保证下降方向与阻尼步长需显式声明规则</summary>
+<p>牛顿法的两个常见误区都与条件完整性有关：</p>
+<ol>
+<li><strong>可逆 <span class="arithmatex">\(\ne\)</span> 下降</strong>：定理 4.5(1) 证明局部二次收敛时确实只需 <span class="arithmatex">\(G(x^*)\)</span> 可逆，但 <span class="arithmatex">\(g_k^Td_k=-g_k^TG_k^{-1}g_k&lt;0\)</span> 必须依靠 <span class="arithmatex">\(G_k\succ 0\)</span>。反例：<span class="arithmatex">\(f(x)=-x^2\)</span> 在 <span class="arithmatex">\(x=1\)</span> 处 <span class="arithmatex">\(g=-2\)</span>、<span class="arithmatex">\(G=-2\)</span> 可逆但负定，牛顿方向 <span class="arithmatex">\(d=-1\)</span> 满足 <span class="arithmatex">\(gd=2&gt;0\)</span>（严格<strong>上升</strong>），一步直接跳到局部极大点 <span class="arithmatex">\(0\)</span>。</li>
+<li><strong>阻尼步长必须声明规则</strong>：如果题目只说“用阻尼牛顿法计算”，而未给出是精确线搜索、还是 Armijo / Goldstein / Wolfe 及其参数（<span class="arithmatex">\(a_0,\beta,c_1,\rho,c_2\)</span>），就不存在唯一的阻尼步长或唯一迭代轨迹。答题时必须先显式写出所采用的线搜索规则与参数，再逐项验证接受条件；特别地，正定二次函数在 <span class="arithmatex">\(c_1&lt;1/2,a_0=1\)</span> 的 Armijo 回溯下仍接受全步 <span class="arithmatex">\(\alpha=1\)</span>，不能为了体现“阻尼”二字而无依据地指定小于 <span class="arithmatex">\(1\)</span> 的步长。</li>
+</ol>
+</details>
+<details class="note">
+<summary>卡点五：相邻方向正交不同于 <span class="arithmatex">\(G\)</span>-共轭</summary>
+<p>定理 4.2(2) 指出精确最速下降法的相邻方向满足<strong>欧氏正交</strong> <span class="arithmatex">\(d_{k+1}^Td_k=0\)</span>；但在正定二次问题 <span class="arithmatex">\(f(x)=\frac{1}{2}x^TGx+b^Tx+c\)</span> 中，衡量前一步的极小化性质是否被后续迭代破坏的标准是 <strong><span class="arithmatex">\(G\)</span>-共轭性</strong> <span class="arithmatex">\(d_{k+1}^TGd_k=0\)</span>，两者完全不同。例如在例 4.1 中，<span class="arithmatex">\((d_1^{\mathrm{SD}})^Td_0^{\mathrm{SD}}=0\)</span>，却有 <span class="arithmatex">\((d_1^{\mathrm{SD}})^TGd_0^{\mathrm{SD}}=-\frac{72}{7}\ne 0\)</span>。正因如此，最速下降法每走一步都会破坏前面方向上已达到的极小性，无法在有限步内终止，只能受限于 Kantorovich 谱速率 <span class="arithmatex">\(\left(\frac{M-m}{M+m}\right)^2\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心逻辑链条与方法速查</p>
+<ul>
+<li><strong>最优性底座（定理 4.1）</strong>：内点局部极小点必有 <span class="arithmatex">\(g(x^*)=0\)</span>、<span class="arithmatex">\(G(x^*)\succeq 0\)</span>；反之 <span class="arithmatex">\(g(x^*)=0\)</span> 配 <span class="arithmatex">\(G(x^*)\succ 0\)</span> 给出严格局部极小点与局部二次增长。</li>
+<li><strong>线搜索与下降引理（定理 4.2–4.3）</strong>：<span class="arithmatex">\(g^Td&lt;0\)</span> 保证局部下降，精确内点搜索带来 <span class="arithmatex">\(g_{k+1}^Td_k=0\)</span>；下降引理 <span class="arithmatex">\(f(y)\le f(x)+g(x)^T(y-x)+\frac{L}{2}\lVert y-x\rVert^2\)</span> 不要求凸性，既给出 Armijo 有限回溯的显式阈值 <span class="arithmatex">\(\bar{\alpha}_k=\frac{2(1-c_1)(-g_k^Td_k)}{L\lVert d_k\rVert^2}\)</span>，也支撑了固定步长 <span class="arithmatex">\(0&lt;\alpha&lt;2/L\)</span> 的 <span class="arithmatex">\(O(1/N)\)</span> 梯度平方收敛界。</li>
+<li><strong>最速下降法的边界（定理 4.4）</strong>：统一下降量与伸缩求和给出 <span class="arithmatex">\(g_k\to 0\)</span>；紧水平集下每个聚点均驻点；正定二次型上误差比值不超过 <span class="arithmatex">\(\left(\frac{M-m}{M+m}\right)^2\)</span>，病态时收敛缓慢。</li>
+<li><strong>普通牛顿法与阻尼（定理 4.5）</strong>：误差积分恒等式 <span class="arithmatex">\(e_+=G(x)^{-1}\int_0^1[G(x)-G(x^*+te)]e\,dt\)</span> 配合不变邻域自保持（<span class="arithmatex">\(Cr_0\le 1/2\)</span>）给出局部 Q-二次收敛；正定性保证下降方向，在 <span class="arithmatex">\(c_1\in(0,1/2)\)</span> 下 Armijo 回溯在极小点附近自动接受全步 <span class="arithmatex">\(\alpha=1\)</span>。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-opt-ch3-integer-programming.html"><span class="pager-label">← 上一章</span><span class="pager-title">第三章 整数线性规划</span></a><a class="pager-item next" href="2027-01-02-opt-ch4-unconstrained-2.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-41">4.1 无约束最优性条件的证明（定理 4.1）</a></li>
+<li><a href="#42-42">4.2 下降方向、正交性与下降引理的证明（定理 4.2）</a></li>
+<li><a href="#43-armijo-goldstein-43">4.3 Armijo 有限回溯与 Goldstein 存在性的证明（定理 4.3）</a></li>
+<li><a href="#44-kantorovich-44">4.4 下降量、聚点驻点与 Kantorovich 速率的证明（定理 4.4）</a></li>
+<li><a href="#45-45">4.5 普通牛顿法局部二次收敛与阻尼机制的证明（定理 4.5）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见卡点与辨析</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

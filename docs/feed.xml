@@ -105,6 +105,98 @@
       <category>Steinitz定理</category>
     </item>
     <item>
+      <title>第一章 凸分析与最优化预备</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch1-convex-analysis.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch1-convex-analysis.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立最优化理论的几何与分析基石：闭集与紧集距离达到、欧氏投影与变分刻画、有限生成锥闭性与 Farkas/Gordan 择一定理、凸函数一阶与二阶判别、强凸等价性与误差界。</description>
+      <category>最优化方法</category>
+      <category>凸分析</category>
+      <category>凸集</category>
+      <category>欧氏投影</category>
+      <category>分离定理</category>
+      <category>Farkas引理</category>
+      <category>Gordan引理</category>
+      <category>凸函数</category>
+      <category>强凸</category>
+    </item>
+    <item>
+      <title>第二章 线性规划与对偶理论</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch2-linear-programming.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch2-linear-programming.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>阐明标准形多面体顶点与基本可行解的等价性及分解定理，推导单纯形检验数判据、两阶段与大 M 初始化、基于 Farkas 引理的强对偶与互补松弛，以及对偶单纯形法的枢轴保持规则。</description>
+      <category>最优化方法</category>
+      <category>线性规划</category>
+      <category>基本可行解</category>
+      <category>单纯形法</category>
+      <category>两阶段法</category>
+      <category>大M法</category>
+      <category>强对偶</category>
+      <category>互补松弛</category>
+      <category>对偶单纯形</category>
+    </item>
+    <item>
+      <title>第三章 整数线性规划</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch3-integer-programming.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch3-integer-programming.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>梳理整数线性规划的线性松弛界方向、分枝定界的完备划分与三种安全剪枝依据，以及纯整数 Gomory 分数割的有效性推导与对偶单纯形衔接。</description>
+      <category>最优化方法</category>
+      <category>整数线性规划</category>
+      <category>线性松弛</category>
+      <category>分枝定界</category>
+      <category>Gomory割</category>
+      <category>对偶单纯形</category>
+    </item>
+    <item>
+      <title>第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch4-unconstrained-1.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch4-unconstrained-1.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立无约束极值的最优性条件与线搜索准则（Armijo、Goldstein、Wolfe 与黄金分割），证明下降引理、最速下降法的全局收敛与谱速率，以及普通牛顿法的局部二次收敛与阻尼机制。</description>
+      <category>最优化方法</category>
+      <category>无约束优化</category>
+      <category>线搜索</category>
+      <category>下降引理</category>
+      <category>最速下降法</category>
+      <category>Kantorovich不等式</category>
+      <category>牛顿法</category>
+      <category>二次收敛</category>
+    </item>
+    <item>
+      <title>第四章 无约束最优化：共轭梯度与拟牛顿法（二）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch4-unconstrained-2.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch4-unconstrained-2.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>推导共轭方向与线性共轭梯度法的有限步终止性质、非线性 FR 方法在强 Wolfe 条件下的全局收敛，以及拟牛顿割线方程、DFP/BFGS 构造、正定性保持与二次遗传性质。</description>
+      <category>最优化方法</category>
+      <category>共轭方向</category>
+      <category>共轭梯度法</category>
+      <category>FR方法</category>
+      <category>强Wolfe</category>
+      <category>拟牛顿法</category>
+      <category>DFP</category>
+      <category>BFGS</category>
+      <category>二次遗传</category>
+    </item>
+    <item>
+      <title>第五章 约束最优化：对偶理论、KKT 条件与罚函数法</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-opt-ch5-constrained-optimization.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-opt-ch5-constrained-optimization.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>统一采用非负余量不等式约定，建立 Lagrange 对偶与弱/强对偶定理、从可行方向与 LICQ 推导 KKT 必要条件及凸问题充分性，并证明二次外罚与对数障碍罚函数的聚点收敛性。</description>
+      <category>最优化方法</category>
+      <category>约束优化</category>
+      <category>Lagrange对偶</category>
+      <category>Slater条件</category>
+      <category>约束资格</category>
+      <category>LICQ</category>
+      <category>KKT条件</category>
+      <category>外罚函数</category>
+      <category>障碍罚函数</category>
+    </item>
+    <item>
       <title>第一章 度量空间与拓扑空间</title>
       <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch1-metric-spaces.html</link>
       <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch1-metric-spaces.html</guid>

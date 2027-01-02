@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 整数线性规划 · 与风同频</title>
+<meta name="description" content="梳理整数线性规划的线性松弛界方向、分枝定界的完备划分与三种安全剪枝依据，以及纯整数 Gomory 分数割的有效性推导与对偶单纯形衔接。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/youhualilun.html">最优化方法</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-opt-ch1-convex-analysis.html">第一章 凸分析与最优化预备</a></li><li><a href="2027-01-02-opt-ch2-linear-programming.html">第二章 线性规划与对偶理论</a></li><li class="current"><a href="2027-01-02-opt-ch3-integer-programming.html" aria-current="page">第三章 整数线性规划</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-1.html">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</a></li><li><a href="2027-01-02-opt-ch4-unconstrained-2.html">第四章 无约束最优化：共轭梯度与拟牛顿法（二）</a></li><li><a href="2027-01-02-opt-ch5-constrained-optimization.html">第五章 约束最优化：对偶理论、KKT 条件与罚函数法</a></li><li class="rail-full"><a href="2027-01-02-opt-full-book.html">最优化方法 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/youhualilun.html">最优化方法</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">最优化方法</span>
+      <h1 class="note-title">第三章 整数线性规划</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 10254 字</span>
+        <span class="dot">·</span>
+        <span>预计 29 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=整数线性规划">整数线性规划</a><a class="tag tag-click" href="../search.html?tag=线性松弛">线性松弛</a><a class="tag tag-click" href="../search.html?tag=分枝定界">分枝定界</a><a class="tag tag-click" href="../search.html?tag=Gomory割">Gomory割</a><a class="tag tag-click" href="../search.html?tag=对偶单纯形">对偶单纯形</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-opt-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<p>在线性规划（linear programming, LP）中，连续决策变量允许取任意非负实数，可行域是多面体，最优值可在顶点处达到，第二章定理 2.3 的单纯形法与第二章定理 2.6 的对偶单纯形法提供了系统的代数求解工具。但在排班、选址、装载与指派等离散决策场景中，部分或全部变量必须取整数，由此得到<strong>整数线性规划</strong>（integer linear programming, ILP）。</p>
+<p>整数约束破坏了可行域的凸性与连通性：可行点集不再包含连接两点的线段，最优整数解一般既不等于线性规划松弛解，也未必能通过对松弛解四舍五入得到。为此，本章建立两类核心方法：<strong>分枝定界法</strong>（branch and bound）通过系统划分整数区间并借助线性松弛界安全剪枝来收紧全局上下界；<strong>割平面法</strong>（cutting plane method）通过在松弛可行域中不断加入保留全部整数可行点、同时切掉当前分数最优解的有效不等式（以纯整数 <strong>Gomory 分数割</strong>为代表），借助第二章定理 2.6 的对偶单纯形法迭代修复至整数最优。</p>
+<table>
+<thead>
+<tr>
+<th>核心概念 / 方法</th>
+<th>适用对象与条件</th>
+<th>关键机制</th>
+<th>主要输出或边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LP 松弛</td>
+<td>任意纯整数或混合整数线性规划</td>
+<td>去掉全部或部分变量的整数约束</td>
+<td>最大化给上界 <span class="arithmatex">\(z_{\mathrm{LP}}\ge z_{\mathrm{IP}}\)</span>；最小化给下界 <span class="arithmatex">\(z_{\mathrm{LP}}\le z_{\mathrm{IP}}\)</span></td>
+</tr>
+<tr>
+<td>分枝定界法</td>
+<td>一般纯整数、混合整数线性规划</td>
+<td>对分数整数变量按 <span class="arithmatex">\(\lfloor q\rfloor\)</span> 与 <span class="arithmatex">\(\lceil q\rceil\)</span> 二分，并按不可行、已整数、界比较剪枝</td>
+<td>给出全局最优解与最优值证书；有限终止需有界域等条件</td>
+</tr>
+<tr>
+<td>纯整数 Gomory 分数割</td>
+<td>相关行中所有变量均为非负整数的标准形</td>
+<td>对整数线性表达式的实数上界向下取整，原规范行相减</td>
+<td>保留全部整数可行点并切掉当前分数基本解；负系数须向下取整</td>
+</tr>
+<tr>
+<td>对偶单纯形衔接</td>
+<td>加入负右端割行后的最优表</td>
+<td>新增松弛变量目标系数为 <span class="arithmatex">\(0\)</span>，旧检验数仍非负</td>
+<td>保持对偶可行性，直接修复原始不可行性</td>
+</tr>
+<tr>
+<td>混合整数警示</td>
+<td>规范行含连续非基变量</td>
+<td>纯整数割的“左端取整”依据失效</td>
+<td>不可直接套用纯整数 Gomory 公式，须另行构造混合整数割</td>
+</tr>
+</tbody>
+</table>
+<p>本章两类方法均不替代对可行性与界方向的核查：所有松弛界都依赖“整数可行域是松弛可行域的子集”这一基本包含关系，而每一次割平面修复都依赖第二章定理 2.6 的对偶单纯形判据。</p>
+<h2 id="2">2. 定义与记号</h2>
+<p>全章沿用第二章的向量与矩阵约定：向量均为列向量，<span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span> 行满秩，标准形线性规划为</p>
+<div class="arithmatex">\[
+\min\ c^Tx \quad \text{s.t.}\quad Ax=b,\quad x\ge 0,
+\]</div>
+<p>其中分块 <span class="arithmatex">\(A=(B\ N)\)</span>，<span class="arithmatex">\(x=(x_B,x_N)\)</span>，非基变量检验数为 <span class="arithmatex">\(r_N=c_N-N^TB^{-T}c_B\)</span>。最大化问题 <span class="arithmatex">\(\max \tilde c^Tx\)</span> 必要时改写为等价最小化问题 <span class="arithmatex">\(\min (-\tilde c)^Tx\)</span> 以统一检验数符号；而在分枝定界中，界的方向直接按原问题目标方向（最大化或最小化）写出。</p>
+<p>为统一取整操作，对任意实数 <span class="arithmatex">\(a\in\mathbb{R}\)</span>，定义：</p>
+<ul>
+<li><strong>向下取整</strong>（floor）：<span class="arithmatex">\(\lfloor a\rfloor = \max\{k\in\mathbb{Z}\colon k\le a\}\)</span>，满足 <span class="arithmatex">\(\lfloor a\rfloor\le a &lt; \lfloor a\rfloor + 1\)</span>；</li>
+<li><strong>向上取整</strong>（ceiling）：<span class="arithmatex">\(\lceil a\rceil = \min\{k\in\mathbb{Z}\colon k\ge a\}\)</span>，满足 <span class="arithmatex">\(\lceil a\rceil - 1 &lt; a\le \lceil a\rceil\)</span>；</li>
+<li><strong>小数部分</strong>（fractional part）：<span class="arithmatex">\(\{a\} = a - \lfloor a\rfloor \in [0,1)\)</span>。</li>
+</ul>
+<p>特别地，对负实数同样严格按向下取整计算，例如 <span class="arithmatex">\(\lfloor -1/3\rfloor = -1\)</span>、<span class="arithmatex">\(\{-1/3\} = -1/3 - (-1) = 2/3\)</span>，而 <span class="arithmatex">\(\lfloor -7/4\rfloor = -2\)</span>、<span class="arithmatex">\(\{-7/4\} = 1/4\)</span>。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.1（纯整数、混合整数线性规划与 LP 松弛）</p>
+<p>设 <span class="arithmatex">\(c\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(A\in\mathbb{R}^{m\times n}\)</span>，<span class="arithmatex">\(b\in\mathbb{R}^m\)</span>，索引集 <span class="arithmatex">\(I\subseteq\{1,2,\dots,n\}\)</span> 非空。约束线性规划</p>
+<div class="arithmatex">\[
+\min\ c^Tx \quad \text{s.t.}\quad Ax=b,\quad x\ge 0,\quad x_j\in\mathbb{Z}\ (j\in I)
+\]</div>
+<p>称为<strong>整数线性规划</strong>（ILP；目标改为 <span class="arithmatex">\(\max\)</span> 时类似，可行域结构相同）。当 <span class="arithmatex">\(I=\{1,\dots,n\}\)</span> 时称为<strong>纯整数线性规划</strong>（pure ILP）；当 <span class="arithmatex">\(I\subsetneq\{1,\dots,n\}\)</span> 时称为<strong>混合整数线性规划</strong>（mixed ILP, MILP），此时 <span class="arithmatex">\(j\notin I\)</span> 的变量称为连续变量。</p>
+<p>若将上式中所有整数约束 <span class="arithmatex">\(x_j\in\mathbb{Z}\ (j\in I)\)</span> 删除，保留线性约束与非负约束 <span class="arithmatex">\(Ax=b,\ x\ge 0\)</span>，所得线性规划称为原问题的<strong>线性规划松弛</strong>（LP relaxation）。记原整数问题的可行域为 <span class="arithmatex">\(F_{\mathrm{IP}}\)</span>、最优值为 <span class="arithmatex">\(z_{\mathrm{IP}}\)</span>，LP 松弛的可行域为 <span class="arithmatex">\(F_{\mathrm{LP}}\)</span>、最优值为 <span class="arithmatex">\(z_{\mathrm{LP}}\)</span>，由定义直接有 <span class="arithmatex">\(F_{\mathrm{IP}}\subseteq F_{\mathrm{LP}}\)</span>。</p>
+<p>在分枝定界过程中，目前已找到的目标值最好的整数可行解称为<strong>当前最优整数解</strong>（incumbent），记作 <span class="arithmatex">\(x^{\mathrm{inc}}\)</span>：最大化时其目标值记为 <span class="arithmatex">\(L=c^Tx^{\mathrm{inc}}\)</span>（作为全局下界）；最小化时其目标值记为 <span class="arithmatex">\(U=c^Tx^{\mathrm{inc}}\)</span>（作为全局上界）。尚未找到任何整数可行解时，约定最大化取 <span class="arithmatex">\(L=-\infty\)</span>，最小化取 <span class="arithmatex">\(U=+\infty\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.2（有效不等式与分数割）</p>
+<p>设 <span class="arithmatex">\(F_{\mathrm{IP}}\)</span> 为某整数线性规划的可行域，<span class="arithmatex">\(F_{\mathrm{LP}}\)</span> 为当前松弛问题的可行域，<span class="arithmatex">\(\bar x\in F_{\mathrm{LP}}\setminus F_{\mathrm{IP}}\)</span> 为当前 LP 松弛的一个非整数解。</p>
+<ol>
+<li>线性不等式 <span class="arithmatex">\(\alpha^Tx\ge \beta\)</span>（<span class="arithmatex">\(\alpha\in\mathbb{R}^n\)</span>，<span class="arithmatex">\(\beta\in\mathbb{R}\)</span>）若对一切 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span> 均成立，则称为 <span class="arithmatex">\(F_{\mathrm{IP}}\)</span> 的<strong>有效不等式</strong>（valid inequality）。</li>
+<li>若有效不等式 <span class="arithmatex">\(\alpha^Tx\ge\beta\)</span> 同时严格排除当前非整数解，即 <span class="arithmatex">\(\alpha^T\bar x &lt; \beta\)</span>，则称其为分离 <span class="arithmatex">\(\bar x\)</span> 的<strong>割平面</strong>（cutting plane）或<strong>割</strong>。</li>
+<li>当该割由标准形最优单纯形表某一行的小数部分构造时，称为<strong>Gomory 分数割</strong>（Gomory fractional cut）。</li>
+</ol>
+</div>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.1（LP 松弛界、分枝划分与安全剪枝）</p>
+<p>设整数线性规划的可行域为 <span class="arithmatex">\(F_{\mathrm{IP}}\)</span>，LP 松弛可行域为 <span class="arithmatex">\(F_{\mathrm{LP}}\)</span>，二者目标函数相同，记 <span class="arithmatex">\(z_{\mathrm{IP}}\)</span> 与 <span class="arithmatex">\(z_{\mathrm{LP}}\)</span> 分别为相应最优值（不可行时最小化取 <span class="arithmatex">\(+\infty\)</span>、最大化取 <span class="arithmatex">\(-\infty\)</span>；无界时最小化取 <span class="arithmatex">\(-\infty\)</span>、最大化取 <span class="arithmatex">\(+\infty\)</span>）。</p>
+<ol>
+<li><strong>松弛界方向与直得最优性</strong>：最小化问题满足 <span class="arithmatex">\(z_{\mathrm{LP}}\le z_{\mathrm{IP}}\)</span>，最大化问题满足 <span class="arithmatex">\(z_{\mathrm{LP}}\ge z_{\mathrm{IP}}\)</span>。若 LP 松弛存在最优解 <span class="arithmatex">\(x^*\in F_{\mathrm{IP}}\)</span>（即满足全部规定变量的整数限制），则 <span class="arithmatex">\(x^*\)</span> 也是原整数问题的最优解，且 <span class="arithmatex">\(z_{\mathrm{IP}}=z_{\mathrm{LP}}\)</span>。</li>
+<li>
+<p><strong>完备分枝与排除当前点</strong>：设当前节点 <span class="arithmatex">\(N_k\)</span> 的松弛最优解 <span class="arithmatex">\(x^*\)</span> 在某个要求为整数的索引 <span class="arithmatex">\(j\in I\)</span> 上取值 <span class="arithmatex">\(x_j^*=q\notin\mathbb{Z}\)</span>。将 <span class="arithmatex">\(N_k\)</span> 划分为两个子节点：</p>
+<div class="arithmatex">\[
+N_k^- = \{x\in N_k\colon x_j\le \lfloor q\rfloor\},\qquad N_k^+ = \{x\in N_k\colon x_j\ge \lceil q\rceil\}.
+\]</div>
+<p>则 <span class="arithmatex">\(N_k^-\cap N_k^+=\varnothing\)</span>，<span class="arithmatex">\(N_k^-\cap F_{\mathrm{IP}}\)</span> 与 <span class="arithmatex">\(N_k^+\cap F_{\mathrm{IP}}\)</span> 构成 <span class="arithmatex">\(N_k\cap F_{\mathrm{IP}}\)</span> 的无遗漏划分，且 <span class="arithmatex">\(x^*\notin N_k^-\cup N_k^+\)</span>。</p>
+</li>
+<li>
+<p><strong>三种安全剪枝规则</strong>：处理节点 <span class="arithmatex">\(N_k\)</span> 时，记其 LP 松弛最优值为 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)\)</span>。在以下任一情形下关闭 <span class="arithmatex">\(N_k\)</span>（不再继续分枝），都不会丢失原问题至少一个最优整数解：</p>
+<ul>
+<li><strong>不可行剪枝</strong>：<span class="arithmatex">\(N_k\)</span> 的 LP 松弛不可行；</li>
+<li><strong>整数剪枝</strong>：<span class="arithmatex">\(N_k\)</span> 的 LP 松弛存在满足全部整数要求的最优解 <span class="arithmatex">\(x^{(k)}\)</span>（此时若 <span class="arithmatex">\(x^{(k)}\)</span> 严格优于当前 incumbent，则更新 incumbent 与全局界）；</li>
+<li><strong>按界剪枝</strong>：最大化时 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)\le L\)</span>，最小化时 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)\ge U\)</span>。若目标要求枚举<strong>全部</strong>并列最优解，则按界剪枝须改为严格不等式（最大化 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)&lt;L\)</span>、最小化 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)&gt;U\)</span>）。</li>
+</ul>
+</li>
+<li><strong>整数目标加强剪枝</strong>：若对 <span class="arithmatex">\(N_k\)</span> 内一切整数可行点目标值必为整数（例如目标系数全为整数且全部变量为整数，或目标仅涉及取整数值的变量且系数为整数），则最大化时可用 <span class="arithmatex">\(\lfloor z_{\mathrm{LP}}(N_k)\rfloor\le L\)</span> 剪枝，最小化时可用 <span class="arithmatex">\(\lceil z_{\mathrm{LP}}(N_k)\rceil\ge U\)</span> 剪枝。</li>
+<li><strong>有界有限终止</strong>：若原问题中所有整数变量 <span class="arithmatex">\(x_j\ (j\in I)\)</span> 均在有限闭区间 <span class="arithmatex">\([\ell_j,u_j]\)</span> 内有界，且每个节点的 LP 松弛均可精确求解（如由第二章定理 2.3 判别最优、无界或不可行），则分枝定界法在有限个节点后终止，返回全局最优整数解或证明原问题不可行。</li>
+</ol>
+<p>（证明见 §4.1。）</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">关于全局上界与下界的读取</p>
+<p>最大化问题中，每找到一个整数可行解就更新全局<strong>下界</strong> <span class="arithmatex">\(L\)</span>；而任意时刻未处理节点集合 <span class="arithmatex">\(\mathcal{A}\)</span> 的全局<strong>上界</strong>应取</p>
+<div class="arithmatex">\[
+U_{\mathrm{global}} = \max\bigl(\{L\}\cup\{z_{\mathrm{LP}}(N)\colon N\in\mathcal{A}\}\bigr),
+\]</div>
+<p>不能把单个未处理节点的上界误当作全局上界。最小化问题对称：已有整数可行解给出全局<strong>上界</strong> <span class="arithmatex">\(U\)</span>，全局<strong>下界</strong>取 <span class="arithmatex">\(\min\bigl(\{U\}\cup\{z_{\mathrm{LP}}(N)\colon N\in\mathcal{A}\}\bigr)\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.2（纯整数 Gomory 分数割的有效性与对偶单纯形衔接）</p>
+<p>考虑纯整数标准形线性规划 <span class="arithmatex">\(\min c^Tx\ \text{s.t.}\ Ax=b,\ x\in\mathbb{Z}_{\ge 0}^n\)</span>（若原约束含整数系数与整数右端的不等式，引入的非负松弛变量亦为整数，一并纳入非负整数变量集）。设当前 LP 松弛的最优单纯形表已满足对偶可行性（非基检验数 <span class="arithmatex">\(r_j\ge 0\)</span> 对一切 <span class="arithmatex">\(j\in N\)</span> 成立），某一行规范方程为</p>
+<div class="arithmatex">\[
+x_{B_i} + \sum_{j\in N}\bar a_{ij}x_j = \bar b_i,\qquad \bar b_i\notin\mathbb{Z},
+\]</div>
+<p>其中 <span class="arithmatex">\(B_i\)</span> 为该行对应的基变量，<span class="arithmatex">\(N\)</span> 为非基变量指标集，且该行涉及的变量 <span class="arithmatex">\(x_{B_i}\)</span> 与全体 <span class="arithmatex">\(x_j\ (j\in N)\)</span> 均为非负整数变量。构造线性不等式</p>
+<div class="arithmatex">\[
+\sum_{j\in N}\{\bar a_{ij}\}x_j \ge \{\bar b_i\}.
+\]</div>
+<p>则下列结论成立：</p>
+<ol>
+<li><strong>有效性</strong>：原问题的一切整数可行解 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span> 均满足该不等式。</li>
+<li><strong>切掉当前分数基本解</strong>：在当前 LP 松弛最优基本解 <span class="arithmatex">\(\bar x\)</span> 处（<span class="arithmatex">\(\bar x_N=0\)</span>，<span class="arithmatex">\(\bar x_{B_i}=\bar b_i\)</span>），该不等式严格不成立，因此 <span class="arithmatex">\(\bar x\)</span> 被排除。</li>
+<li>
+<p><strong>新增松弛变量的整数性</strong>：引入松弛变量 <span class="arithmatex">\(s\ge 0\)</span> 将割写成标准等式</p>
+<div class="arithmatex">\[
+-\sum_{j\in N}\{\bar a_{ij}\}x_j + s = -\{\bar b_i\},
+\]</div>
+<p>则在一切原整数可行点处必有 <span class="arithmatex">\(s\in\mathbb{Z}_{\ge 0}\)</span>；因而后续迭代中若含 <span class="arithmatex">\(s\)</span> 的规范行右端仍非整数，仍可合法地对该行再次构造纯整数 Gomory 分数割。</p>
+</li>
+<li>
+<p><strong>衔接对偶单纯形</strong>：将上述割行附加到原最优表并取 <span class="arithmatex">\(s\)</span> 为新增基变量后，原目标检验数 <span class="arithmatex">\(r_j\ (j\in N)\)</span> 保持不变且非负，新增基变量 <span class="arithmatex">\(s\)</span> 的目标系数与检验数均为 <span class="arithmatex">\(0\)</span>，而新行右端 <span class="arithmatex">\(-\{\bar b_i\}&lt;0\)</span>。因此新表满足原始不可行、对偶可行，可直接采用第二章定理 2.6 的对偶单纯形法进行修复（若该行不存在负系数，即 <span class="arithmatex">\(\{\bar a_{ij}\}=0\)</span> 对所有 <span class="arithmatex">\(j\in N\)</span>，则原问题无整数可行解）。</p>
+</li>
+</ol>
+<p>（证明见 §4.2。）</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-31">4.1 松弛界、分枝划分与安全剪枝定理的证明（定理 3.1）</h3>
+<p><strong>1. 松弛界方向与直得最优性。</strong></p>
+<p>因为 <span class="arithmatex">\(F_{\mathrm{IP}}\)</span> 是在 <span class="arithmatex">\(F_{\mathrm{LP}}\)</span> 的基础上附加约束 <span class="arithmatex">\(x_j\in\mathbb{Z}\ (j\in I)\)</span> 得到的，故有集合包含关系 <span class="arithmatex">\(F_{\mathrm{IP}}\subseteq F_{\mathrm{LP}}\)</span>。</p>
+<p>对最小化问题，若 <span class="arithmatex">\(F_{\mathrm{IP}}=\varnothing\)</span>，约定 <span class="arithmatex">\(z_{\mathrm{IP}}=+\infty\)</span>，此时 <span class="arithmatex">\(z_{\mathrm{LP}}\le +\infty\)</span> 恒成立。若 <span class="arithmatex">\(F_{\mathrm{IP}}\ne\varnothing\)</span>，则对任意 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span> 都有 <span class="arithmatex">\(x\in F_{\mathrm{LP}}\)</span>，从而</p>
+<div class="arithmatex">\[
+z_{\mathrm{LP}} = \inf_{y\in F_{\mathrm{LP}}} c^Ty \le c^Tx.
+\]</div>
+<p>对右端关于所有 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span> 取下确界，得 <span class="arithmatex">\(z_{\mathrm{LP}}\le \inf_{x\in F_{\mathrm{IP}}} c^Tx = z_{\mathrm{IP}}\)</span>。对称地，对最大化问题，若 <span class="arithmatex">\(F_{\mathrm{IP}}\ne\varnothing\)</span>，对一切 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span> 有 <span class="arithmatex">\(c^Tx\le \sup_{y\in F_{\mathrm{LP}}} c^Ty = z_{\mathrm{LP}}\)</span>，取上确界得 <span class="arithmatex">\(z_{\mathrm{IP}}\le z_{\mathrm{LP}}\)</span>；若 <span class="arithmatex">\(F_{\mathrm{IP}}=\varnothing\)</span>，则 <span class="arithmatex">\(z_{\mathrm{IP}}=-\infty\le z_{\mathrm{LP}}\)</span>。</p>
+<p>若 LP 松弛存在最优解 <span class="arithmatex">\(x^*\in F_{\mathrm{LP}}\)</span> 且同时满足 <span class="arithmatex">\(x^*\in F_{\mathrm{IP}}\)</span>，则以最小化为例，有</p>
+<div class="arithmatex">\[
+z_{\mathrm{LP}} = c^Tx^* \ge z_{\mathrm{IP}} \ge z_{\mathrm{LP}},
+\]</div>
+<p>故所有不等号取等，得 <span class="arithmatex">\(c^Tx^*=z_{\mathrm{IP}}\)</span>，即 <span class="arithmatex">\(x^*\)</span> 为原整数问题的最优解。最大化情形将两个不等号反向即可得到同样结论。</p>
+<p><strong>2. 完备分枝与排除当前点。</strong></p>
+<p>给定 <span class="arithmatex">\(j\in I\)</span> 且 <span class="arithmatex">\(x_j^*=q\notin\mathbb{Z}\)</span>。由向下与向上取整的定义，有</p>
+<div class="arithmatex">\[
+\lfloor q\rfloor &lt; q &lt; \lceil q\rceil = \lfloor q\rfloor + 1.
+\]</div>
+<p>开区间 <span class="arithmatex">\((\lfloor q\rfloor, \lceil q\rceil)\)</span> 内不存在任何整数。因此，对任意 <span class="arithmatex">\(x\in N_k\cap F_{\mathrm{IP}}\)</span>，由于 <span class="arithmatex">\(x_j\in\mathbb{Z}\)</span>，必满足 <span class="arithmatex">\(x_j\le\lfloor q\rfloor\)</span> 或 <span class="arithmatex">\(x_j\ge\lceil q\rceil\)</span>，但二者不能同时成立（因 <span class="arithmatex">\(\lfloor q\rfloor &lt; \lceil q\rceil\)</span>）。这证明了：</p>
+<ul>
+<li><span class="arithmatex">\(N_k^-\cap N_k^+ = \varnothing\)</span>（互斥性）；</li>
+<li><span class="arithmatex">\((N_k^-\cap F_{\mathrm{IP}})\cup (N_k^+\cap F_{\mathrm{IP}}) = N_k\cap F_{\mathrm{IP}}\)</span>（无遗漏完备性）。</li>
+</ul>
+<p>又因为 <span class="arithmatex">\(\lfloor q\rfloor &lt; x_j^* = q &lt; \lceil q\rceil\)</span>，当前松弛最优点 <span class="arithmatex">\(x^*\)</span> 既不满足 <span class="arithmatex">\(x_j\le\lfloor q\rfloor\)</span>，也不满足 <span class="arithmatex">\(x_j\ge\lceil q\rceil\)</span>，故 <span class="arithmatex">\(x^*\notin N_k^-\cup N_k^+\)</span>，确实被排除在两个子节点的松弛域之外。注意这一步必须要求 <span class="arithmatex">\(j\in I\)</span>；若对允许取非整数值的连续变量施加上述划分，则会错误排除 <span class="arithmatex">\((\lfloor q\rfloor, \lceil q\rceil)\)</span> 内的合法可行解。</p>
+<p><strong>3. 三种安全剪枝规则。</strong></p>
+<ul>
+<li><strong>不可行剪枝</strong>：因为 <span class="arithmatex">\(N_k\cap F_{\mathrm{IP}}\subseteq N_k\)</span>，若 <span class="arithmatex">\(N_k=\varnothing\)</span>，则 <span class="arithmatex">\(N_k\cap F_{\mathrm{IP}}=\varnothing\)</span>，该分支不包含任何整数可行解，安全关闭。</li>
+<li><strong>整数剪枝</strong>：若 <span class="arithmatex">\(N_k\)</span> 的 LP 松弛最优解 <span class="arithmatex">\(x^{(k)}\)</span> 满足全部整数约束，由结论 1 知 <span class="arithmatex">\(x^{(k)}\)</span> 即为子问题 <span class="arithmatex">\(N_k\cap F_{\mathrm{IP}}\)</span> 的最优解，该节点的最优值已被精确确定为 <span class="arithmatex">\(c^Tx^{(k)}\)</span>，无需再分枝。若最大化时 <span class="arithmatex">\(c^Tx^{(k)}&gt;L\)</span>（或最小化时 <span class="arithmatex">\(c^Tx^{(k)}&lt;U\)</span>），用 <span class="arithmatex">\(x^{(k)}\)</span> 更新 incumbent 及全局界，然后关闭节点。</li>
+<li>
+<p><strong>按界剪枝</strong>：以最大化为例，假设 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)\le L\)</span>。由结论 1，对节点 <span class="arithmatex">\(N_k\)</span> 内任意整数可行解 <span class="arithmatex">\(x\in N_k\cap F_{\mathrm{IP}}\)</span>，有</p>
+<div class="arithmatex">\[
+c^Tx \le z_{\mathrm{LP}}(N_k) \le L = c^Tx^{\mathrm{inc}}.
+\]</div>
+<p>因此 <span class="arithmatex">\(N_k\)</span> 内不可能存在目标值严格大于 <span class="arithmatex">\(L\)</span> 的整数可行解。既然已有可行解 <span class="arithmatex">\(x^{\mathrm{inc}}\)</span> 达到了值 <span class="arithmatex">\(L\)</span>，关闭 <span class="arithmatex">\(N_k\)</span> 不影响全局最优值与至少一个最优整数解的获得。若任务要求列举所有并列最优解，则等号 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)=L\)</span> 时节点内仍可能藏有目标值为 <span class="arithmatex">\(L\)</span> 的其他整数解，必须将剪枝条件收紧为 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)&lt;L\)</span>。最小化情形把不等号全部反向（<span class="arithmatex">\(c^Tx\ge z_{\mathrm{LP}}(N_k)\ge U\)</span>，枚举全部最优解时改为 <span class="arithmatex">\(z_{\mathrm{LP}}(N_k)&gt;U\)</span>），推理完全一致。</p>
+</li>
+</ul>
+<p><strong>4. 整数目标加强剪枝。</strong></p>
+<p>假设对所有 <span class="arithmatex">\(x\in N_k\cap F_{\mathrm{IP}}\)</span> 必有 <span class="arithmatex">\(c^Tx\in\mathbb{Z}\)</span>。在最大化情形中，由 <span class="arithmatex">\(c^Tx\le z_{\mathrm{LP}}(N_k)\)</span> 且左端为整数，根据向下取整的定义直接推出</p>
+<div class="arithmatex">\[
+c^Tx \le \lfloor z_{\mathrm{LP}}(N_k)\rfloor.
+\]</div>
+<p>因此只要 <span class="arithmatex">\(\lfloor z_{\mathrm{LP}}(N_k)\rfloor\le L\)</span>，就不存在严格优于 <span class="arithmatex">\(L\)</span> 的整数可行解，可安全剪枝。对称地，最小化情形由 <span class="arithmatex">\(c^Tx\ge z_{\mathrm{LP}}(N_k)\)</span> 且左端为整数推出 <span class="arithmatex">\(c^Tx\ge \lceil z_{\mathrm{LP}}(N_k)\rceil\)</span>，只要 <span class="arithmatex">\(\lceil z_{\mathrm{LP}}(N_k)\rceil\ge U\)</span> 即可安全剪枝。若去掉“目标必为整数”这一前提（例如成本系数含小数），则 <span class="arithmatex">\(c^Tx\)</span> 可落在 <span class="arithmatex">\((\lfloor z_{\mathrm{LP}}(N_k)\rfloor, z_{\mathrm{LP}}(N_k)]\)</span> 内，该加强剪枝失效。</p>
+<p><strong>5. 有界有限终止。</strong></p>
+<p>设对每个 <span class="arithmatex">\(j\in I\)</span>，节点域内均有 <span class="arithmatex">\(\ell_j\le x_j\le u_j\)</span>（不妨以 <span class="arithmatex">\(\lceil\ell_j\rceil\)</span> 替代 <span class="arithmatex">\(\ell_j\)</span>、<span class="arithmatex">\(\lfloor u_j\rfloor\)</span> 替代 <span class="arithmatex">\(u_j\)</span>，整数可行点不变）。每次对某个 <span class="arithmatex">\(j\in I\)</span> 的分数取值 <span class="arithmatex">\(q\in(\lceil\ell_j\rceil, \lfloor u_j\rfloor)\)</span> 分枝，左子节点将 <span class="arithmatex">\(x_j\)</span> 的上界严格收紧至 <span class="arithmatex">\(\lfloor q\rfloor\le \lfloor u_j\rfloor-1\)</span>，右子节点将 <span class="arithmatex">\(x_j\)</span> 的下界严格收紧至 <span class="arithmatex">\(\lceil q\rceil\ge \lceil\ell_j\rceil+1\)</span>。因此每个子节点中至少有一个整数变量的整数区间长度 <span class="arithmatex">\(\lfloor u_j\rfloor-\lceil\ell_j\rceil\)</span> 严格减少至少 <span class="arithmatex">\(1\)</span>（或者区间变空而被不可行剪枝）。</p>
+<p>因为每个变量的初始区间长度有限，整数索引集 <span class="arithmatex">\(I\)</span> 有限，从根节点出发的任意分支路径的深度不超过 <span class="arithmatex">\(\sum_{j\in I}(\lfloor u_j\rfloor - \lceil\ell_j\rceil)\)</span>，整棵分枝树是有限二叉树，节点总数有限。每步处理一个节点要么关闭之、要么生成两个深度加 <span class="arithmatex">\(1\)</span> 的子节点，故算法必在有限步后清空未处理节点集 <span class="arithmatex">\(\mathcal{A}\)</span>。若此时 <span class="arithmatex">\(L&gt;-\infty\)</span>（或最小化 <span class="arithmatex">\(U&lt;+\infty\)</span>），当前 <span class="arithmatex">\(x^{\mathrm{inc}}\)</span> 必为全局最优解（因所有被剪去的节点均已证明不可能严格优于它）；否则说明全树所有叶子节点均不可行或无可行整数解，原问题不可行。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="42-gomory-32">4.2 纯整数 Gomory 分数割定理的证明（定理 3.2）</h3>
+<p><strong>1. 有效性。</strong></p>
+<p>由任意实数分解 <span class="arithmatex">\(a = \lfloor a\rfloor + \{a\}\)</span>，将规范行中的每个系数 <span class="arithmatex">\(\bar a_{ij}\)</span> 与右端 <span class="arithmatex">\(\bar b_i\)</span> 分解为整数部分与小数部分，代入原方程得</p>
+<div class="arithmatex">\[
+x_{B_i} + \sum_{j\in N}\bigl(\lfloor\bar a_{ij}\rfloor + \{\bar a_{ij}\}\bigr)x_j = \lfloor\bar b_i\rfloor + \{\bar b_i\}.
+\]</div>
+<p>整理，把所有整数项移至左侧、所有小数项移至右侧：</p>
+<div class="arithmatex">\[
+\left(x_{B_i} + \sum_{j\in N}\lfloor\bar a_{ij}\rfloor x_j - \lfloor\bar b_i\rfloor\right) = \{\bar b_i\} - \sum_{j\in N}\{\bar a_{ij}\}x_j.
+\]</div>
+<p>现任取原问题的整数可行解 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span>，按如下两步论证：</p>
+<ul>
+<li>
+<p><strong>第一步（放缩上界）</strong>：对每个 <span class="arithmatex">\(j\in N\)</span>，有 <span class="arithmatex">\(\{\bar a_{ij}\}\ge 0\)</span> 与 <span class="arithmatex">\(x_j\ge 0\)</span>，故 <span class="arithmatex">\(\sum_{j\in N}\{\bar a_{ij}\}x_j\ge 0\)</span>。从而上式右端满足</p>
+<div class="arithmatex">\[
+\{\bar b_i\} - \sum_{j\in N}\{\bar a_{ij}\}x_j \le \{\bar b_i\} &lt; 1.
+\]</div>
+<p>这里严格小于 <span class="arithmatex">\(1\)</span> 的依据是小数部分的定义 <span class="arithmatex">\(\{\bar b_i\}\in[0,1)\)</span>。</p>
+</li>
+<li>
+<p><strong>第二步（整数表达式取整）</strong>：观察上式左端</p>
+<div class="arithmatex">\[
+K(x) := x_{B_i} + \sum_{j\in N}\lfloor\bar a_{ij}\rfloor x_j - \lfloor\bar b_i\rfloor.
+\]</div>
+<p>由于 <span class="arithmatex">\(x_{B_i}\)</span> 与所有 <span class="arithmatex">\(x_j\ (j\in N)\)</span> 均为整数变量（含由整数约束松弛而来的整数变量），且 <span class="arithmatex">\(\lfloor\bar a_{ij}\rfloor\)</span>、<span class="arithmatex">\(\lfloor\bar b_i\rfloor\)</span> 均为整数，故 <span class="arithmatex">\(K(x)\)</span> 是整数的整数线性组合，必有 <span class="arithmatex">\(K(x)\in\mathbb{Z}\)</span>。</p>
+<p>一个整数满足 <span class="arithmatex">\(K(x) &lt; 1\)</span>，必然满足 <span class="arithmatex">\(K(x)\le 0\)</span>（不可能取 <span class="arithmatex">\((0,1)\)</span> 内的值）。等价地，将 <span class="arithmatex">\(K(x)\le 0\)</span> 代回上式即得</p>
+<div class="arithmatex">\[
+\{\bar b_i\} - \sum_{j\in N}\{\bar a_{ij}\}x_j \le 0 \iff \sum_{j\in N}\{\bar a_{ij}\}x_j \ge \{\bar b_i\}.
+\]</div>
+</li>
+</ul>
+<p>注意等价写法：从 <span class="arithmatex">\(x_{B_i}+\sum_{j\in N}\lfloor\bar a_{ij}\rfloor x_j \le \bar b_i\)</span> 出发，因左侧在整数点上为整数，故左侧不超过 <span class="arithmatex">\(\lfloor\bar b_i\rfloor\)</span>，再用原等式减去该不等式，结果完全相同。</p>
+<p><strong>2. 切掉当前分数基本解。</strong></p>
+<p>在当前 LP 最优基本解 <span class="arithmatex">\(\bar x\)</span> 处，所有非基变量取零，即 <span class="arithmatex">\(\bar x_j=0\ (\forall j\in N)\)</span>。代入割的左端得</p>
+<div class="arithmatex">\[
+\sum_{j\in N}\{\bar a_{ij}\}\bar x_j = 0.
+\]</div>
+<p>另一方面，假设条件 <span class="arithmatex">\(\bar b_i\notin\mathbb{Z}\)</span> 保证了 <span class="arithmatex">\(\lfloor\bar b_i\rfloor &lt; \bar b_i\)</span>，从而右端满足 <span class="arithmatex">\(\{\bar b_i\} = \bar b_i - \lfloor\bar b_i\rfloor &gt; 0\)</span>。于是</p>
+<div class="arithmatex">\[
+\sum_{j\in N}\{\bar a_{ij}\}\bar x_j = 0 &lt; \{\bar b_i\},
+\]</div>
+<p>割不等式在 <span class="arithmatex">\(\bar x\)</span> 处严格不成立，故 <span class="arithmatex">\(\bar x\)</span> 被切掉。</p>
+<p><strong>3. 新增松弛变量的整数性。</strong></p>
+<p>将割不等式改写为等式 <span class="arithmatex">\(-\sum_{j\in N}\{\bar a_{ij}\}x_j + s = -\{\bar b_i\}\)</span>（<span class="arithmatex">\(s\ge 0\)</span>），解出 <span class="arithmatex">\(s\)</span> 并对照第 1 步中的恒等式：</p>
+<div class="arithmatex">\[
+s = \sum_{j\in N}\{\bar a_{ij}\}x_j - \{\bar b_i\} = -K(x) = \lfloor\bar b_i\rfloor - x_{B_i} - \sum_{j\in N}\lfloor\bar a_{ij}\rfloor x_j.
+\]</div>
+<p>对任意原整数可行解 <span class="arithmatex">\(x\in F_{\mathrm{IP}}\)</span>，第 1 步已证 <span class="arithmatex">\(K(x)\in\mathbb{Z}\)</span> 且 <span class="arithmatex">\(K(x)\le 0\)</span>，因此 <span class="arithmatex">\(s=-K(x)\in\mathbb{Z}_{\ge 0}\)</span>。这一整数性极为关键：后续重复添加 Gomory 割时，即使某一行包含先前加入的割松弛变量 <span class="arithmatex">\(s\)</span>，该行全部变量的整数性前提依然保持成立。</p>
+<p><strong>4. 衔接对偶单纯形。</strong></p>
+<p>将原 LP 最优表写成规范形式（设原基变量为 <span class="arithmatex">\(x_B\)</span>，非基变量为 <span class="arithmatex">\(x_N\)</span>，最优目标值为 <span class="arithmatex">\(z_0\)</span>）：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+x_B + B^{-1}Nx_N &amp;= B^{-1}b,\\
+c^Tx &amp;= z_0 + r_N^Tx_N,
+\end{aligned}
+\]</div>
+<p>其中 <span class="arithmatex">\(B^{-1}b\ge 0\)</span>，<span class="arithmatex">\(r_N\ge 0\)</span>。附加等式行 <span class="arithmatex">\(-\sum_{j\in N}\{\bar a_{ij}\}x_j + s = -\{\bar b_i\}\)</span> 后，扩展系统的基变量为 <span class="arithmatex">\((x_B, s)\)</span>，非基变量仍为 <span class="arithmatex">\(x_N\)</span>。因为新增变量 <span class="arithmatex">\(s\)</span> 不出现在原约束行及目标函数中（目标系数为 <span class="arithmatex">\(0\)</span>），且割行仅含 <span class="arithmatex">\(x_N\)</span> 与 <span class="arithmatex">\(s\)</span>（不含 <span class="arithmatex">\(x_B\)</span>），扩展基矩阵为分块下三角可逆矩阵</p>
+<div class="arithmatex">\[
+\tilde B = \begin{pmatrix} B &amp; 0 \\ 0 &amp; 1 \end{pmatrix},
+\]</div>
+<p>当前表格<strong>已是规范表</strong>！核对三项特征：</p>
+<ul>
+<li><strong>原始可行性</strong>：新基变量取值 <span class="arithmatex">\(\bar s = -\{\bar b_i\} &lt; 0\)</span>，故当前基本解原始不可行；</li>
+<li><strong>对偶可行性</strong>：目标行仍为 <span class="arithmatex">\(c^Tx = z_0 + r_N^Tx_N\)</span>，所有非基变量检验数 <span class="arithmatex">\(r_j\ (j\in N)\)</span> 毫未改变，仍满足 <span class="arithmatex">\(r_j\ge 0\)</span>；</li>
+<li>
+<p><strong>迭代修复</strong>：恰好满足第二章定理 2.6 的对偶单纯形法启动条件。若该割行中存在负系数（即存在 <span class="arithmatex">\(j\in N\)</span> 使 <span class="arithmatex">\(\{\bar a_{ij}\}&gt;0\)</span>），按最小对偶比值规则</p>
+<div class="arithmatex">\[
+\theta = \min_{\{\bar a_{ij}\}&gt;0}\frac{r_j}{\{\bar a_{ij}\}}
+\]</div>
+<p>选取入基非基变量进行枢轴运算，保持检验数非负并逐步消除负右端；若所有 <span class="arithmatex">\(j\in N\)</span> 均有 <span class="arithmatex">\(\{\bar a_{ij}\}=0\)</span>，则该割退化为 <span class="arithmatex">\(0\ge \{\bar b_i\} &gt; 0\)</span>（即 <span class="arithmatex">\(s=-\{\bar b_i\}&lt;0\)</span> 与 <span class="arithmatex">\(s\ge 0\)</span> 矛盾），由第二章定理 2.6 的不可行判据直接推出原整数问题无解。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ul>
+<h3 id="43">4.3 算法边界与有限收敛说明</h3>
+<ol>
+<li><strong>分枝定界中 LP 无界的边界</strong>：当原整数问题的 LP 松弛无界时，不能直接断定整数问题无界。例如某窄带区域内包含无限条实射线，却可能只含有限个甚至零个整数点。必须结合整数变量有界性或其他结构分析单独处理。</li>
+<li><strong>割平面法的有限终止边界</strong>：定理 3.2 保证每条 Gomory 割有效且严格切掉当前分数基本解，但并不意味着任意选行策略与任意加割顺序下都自动在有限步终止。严格的有限收敛证明需要配合专门的选行规则、字典序防循环规则与精确算术；本章重点掌握有效割的推导、对偶单纯形衔接及代表算例。</li>
+<li><strong>混合整数规划的界限</strong>：定理 3.2 的证明核心在于表达式 <span class="arithmatex">\(K(x)=x_{B_i}+\sum_{j\in N}\lfloor\bar a_{ij}\rfloor x_j-\lfloor\bar b_i\rfloor\)</span> 必为整数。一旦 <span class="arithmatex">\(N\)</span> 中存在允许取非整数值的连续非基变量 <span class="arithmatex">\(x_k\)</span>，即使 <span class="arithmatex">\(\lfloor\bar a_{ik}\rfloor\)</span> 是整数，乘积 <span class="arithmatex">\(\lfloor\bar a_{ik}\rfloor x_k\)</span> 仍可取任意实数，<span class="arithmatex">\(K(x)&lt;1\)</span> 无法推出 <span class="arithmatex">\(K(x)\le 0\)</span>，纯整数 Gomory 割随之失效（具体反例见 §6 卡点四）。</li>
+</ol>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.1 · 分枝定界法求解二元纯整数规划</p>
+<p><strong>题目</strong></p>
+<p>用分枝定界法求解纯整数线性规划</p>
+<div class="arithmatex">\[
+\max\ z = 3x_1 + 2x_2 \quad \text{s.t.}\quad
+\begin{cases}
+2x_1 + 3x_2 \le 14,\\
+2x_1 + x_2 \le 9,\\
+x_1, x_2 \in \mathbb{Z}_{\ge 0}.
+\end{cases}
+\]</div>
+<p>要求在每个处理节点给出 LP 松弛最优解、对偶加权最优证书与分枝或剪枝依据，并用三线表汇总节点树。</p>
+<p><strong>思路</strong></p>
+<p>本题为最大化纯整数规划，LP 松弛最优值给对应节点的<strong>上界</strong>，已找到的整数可行解给全局<strong>下界</strong> <span class="arithmatex">\(L\)</span>（初始 <span class="arithmatex">\(L=-\infty\)</span>）。在每个节点处，将目标函数 <span class="arithmatex">\(3x_1+2x_2\)</span> 写成该节点活跃约束的非负线性组合，即可由弱对偶关系给出简洁、可独立复核的最优上界证书（无需重抄整张单纯形表，且等价于最小化 <span class="arithmatex">\(-z\)</span> 时检验数非负）。按分数变量二元分枝后，优先探索上界较大的子节点以尽早抬高 incumbent <span class="arithmatex">\(L\)</span>、剪去其余分支。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>节点 <span class="arithmatex">\(N_0\)</span>（根节点）</strong>：去掉整数限制，令两条原约束取等号：</p>
+<div class="arithmatex">\[
+\begin{cases}
+2x_1 + 3x_2 = 14,\\
+2x_1 + x_2 = 9.
+\end{cases}
+\]</div>
+<p>两式相减得 <span class="arithmatex">\(2x_2=5\implies x_2=\frac{5}{2}\)</span>，代回第二式得 <span class="arithmatex">\(2x_1=\frac{13}{2}\implies x_1=\frac{13}{4}\)</span>。候选点 <span class="arithmatex">\(\bigl(\frac{13}{4},\frac{5}{2}\bigr)\)</span> 非负且满足两约束，目标值为</p>
+<div class="arithmatex">\[
+z = 3\cdot\frac{13}{4} + 2\cdot\frac{5}{2} = \frac{39}{4} + \frac{20}{4} = \frac{59}{4} = 14.75.
+\]</div>
+<p><em>对偶加权最优证书</em>：选取非负乘子 <span class="arithmatex">\(y_1=\frac{1}{4}\ge 0\)</span>、<span class="arithmatex">\(y_2=\frac{5}{4}\ge 0\)</span>，加权两条原约束得</p>
+<div class="arithmatex">\[
+3x_1 + 2x_2 = \frac{1}{4}(2x_1+3x_2) + \frac{5}{4}(2x_1+x_2) \le \frac{1}{4}\cdot 14 + \frac{5}{4}\cdot 9 = \frac{59}{4}.
+\]</div>
+<p>交点 <span class="arithmatex">\(\bigl(\frac{13}{4},\frac{5}{2}\bigr)\)</span> 恰好达到该上界，故为根节点 LP 唯一最优解，上界 <span class="arithmatex">\(U_0=\frac{59}{4}=14.75\)</span>（等价于最小化 <span class="arithmatex">\(-z\)</span> 时松弛变量检验数为 <span class="arithmatex">\(\frac{1}{4},\frac{5}{4}&gt;0\)</span>，符合第二章定理 2.3 最优判据）。</p>
+<p>两变量均为分数，选 <span class="arithmatex">\(x_2=\frac{5}{2}\)</span> 分枝，产生两个子节点：</p>
+<ul>
+<li><span class="arithmatex">\(N_1\)</span>：附加 <span class="arithmatex">\(x_2\le \lfloor 5/2\rfloor = 2\)</span>；</li>
+<li><span class="arithmatex">\(N_2\)</span>：附加 <span class="arithmatex">\(x_2\ge \lceil 5/2\rceil = 3\)</span>。</li>
+</ul>
+<p><strong>节点 <span class="arithmatex">\(N_1\)</span>（<span class="arithmatex">\(x_2\le 2\)</span>）</strong>：令 <span class="arithmatex">\(2x_1+x_2=9\)</span> 与 <span class="arithmatex">\(x_2=2\)</span> 联立，得 <span class="arithmatex">\((x_1,x_2)=\bigl(\frac{7}{2},2\bigr)\)</span>。检查全部约束：<span class="arithmatex">\(x_1,x_2\ge 0\)</span>，<span class="arithmatex">\(2\cdot\frac{7}{2}+3\cdot 2=13\le 14\)</span>，<span class="arithmatex">\(2\cdot\frac{7}{2}+2=9\le 9\)</span>，<span class="arithmatex">\(x_2=2\le 2\)</span>，可行。目标值为</p>
+<div class="arithmatex">\[
+z = 3\cdot\frac{7}{2} + 2\cdot 2 = \frac{29}{2} = 14.5.
+\]</div>
+<p><em>对偶加权最优证书</em>：对约束 <span class="arithmatex">\(2x_1+x_2\le 9\)</span> 与 <span class="arithmatex">\(x_2\le 2\)</span> 取非负乘子 <span class="arithmatex">\(\frac{3}{2}\)</span> 和 <span class="arithmatex">\(\frac{1}{2}\)</span>，得</p>
+<div class="arithmatex">\[
+3x_1 + 2x_2 = \frac{3}{2}(2x_1+x_2) + \frac{1}{2}x_2 \le \frac{3}{2}\cdot 9 + \frac{1}{2}\cdot 2 = \frac{27}{2} + 1 = \frac{29}{2}.
+\]</div>
+<p>故 <span class="arithmatex">\(\bigl(\frac{7}{2},2\bigr)\)</span> 为 <span class="arithmatex">\(N_1\)</span> 的 LP 最优解，上界 <span class="arithmatex">\(U_1=\frac{29}{2}=14.5\)</span>。</p>
+<p><strong>节点 <span class="arithmatex">\(N_2\)</span>（<span class="arithmatex">\(x_2\ge 3\)</span>）</strong>：令 <span class="arithmatex">\(2x_1+3x_2=14\)</span> 与 <span class="arithmatex">\(x_2=3\)</span> 联立，得 <span class="arithmatex">\((x_1,x_2)=\bigl(\frac{5}{2},3\bigr)\)</span>。检查全部约束：<span class="arithmatex">\(x_1,x_2\ge 0\)</span>，<span class="arithmatex">\(2\cdot\frac{5}{2}+3\cdot 3=14\le 14\)</span>，<span class="arithmatex">\(2\cdot\frac{5}{2}+3=8\le 9\)</span>，<span class="arithmatex">\(x_2=3\ge 3\)</span>，可行。目标值为</p>
+<div class="arithmatex">\[
+z = 3\cdot\frac{5}{2} + 2\cdot 3 = \frac{27}{2} = 13.5.
+\]</div>
+<p><em>对偶加权最优证书</em>：将 <span class="arithmatex">\(x_2\ge 3\)</span> 写作 <span class="arithmatex">\(-x_2\le -3\)</span>，对 <span class="arithmatex">\(2x_1+3x_2\le 14\)</span> 与 <span class="arithmatex">\(-x_2\le -3\)</span> 取非负乘子 <span class="arithmatex">\(\frac{3}{2}\)</span> 和 <span class="arithmatex">\(\frac{5}{2}\)</span>，得</p>
+<div class="arithmatex">\[
+3x_1 + 2x_2 = \frac{3}{2}(2x_1+3x_2) + \frac{5}{2}(-x_2) \le \frac{3}{2}\cdot 14 - \frac{5}{2}\cdot 3 = 21 - \frac{15}{2} = \frac{27}{2}.
+\]</div>
+<p>故 <span class="arithmatex">\(\bigl(\frac{5}{2},3\bigr)\)</span> 为 <span class="arithmatex">\(N_2\)</span> 的 LP 最优解，上界 <span class="arithmatex">\(U_2=\frac{27}{2}=13.5\)</span>。暂将 <span class="arithmatex">\(N_2\)</span> 保留在未处理节点集 <span class="arithmatex">\(\mathcal{A}\)</span> 中。</p>
+<p>在 <span class="arithmatex">\(N_1\)</span>（<span class="arithmatex">\(U_1=14.5\)</span>）与 <span class="arithmatex">\(N_2\)</span>（<span class="arithmatex">\(U_2=13.5\)</span>）中选择上界更高的 <span class="arithmatex">\(N_1\)</span> 继续分枝。因 <span class="arithmatex">\(x_1=\frac{7}{2}\notin\mathbb{Z}\)</span>，划分为：</p>
+<ul>
+<li><span class="arithmatex">\(N_{11}\)</span>：<span class="arithmatex">\(x_2\le 2,\ x_1\le 3\)</span>；</li>
+<li><span class="arithmatex">\(N_{12}\)</span>：<span class="arithmatex">\(x_2\le 2,\ x_1\ge 4\)</span>。</li>
+</ul>
+<p><strong>节点 <span class="arithmatex">\(N_{11}\)</span>（<span class="arithmatex">\(x_2\le 2,\ x_1\le 3\)</span>）</strong>：取 <span class="arithmatex">\((x_1,x_2)=(3,2)\)</span>。检查约束：<span class="arithmatex">\(2(3)+3(2)=12\le 14\)</span>，<span class="arithmatex">\(2(3)+2=8\le 9\)</span>，<span class="arithmatex">\(x_1=3\le 3\)</span>，<span class="arithmatex">\(x_2=2\le 2\)</span>，非负且全为整数，目标值 <span class="arithmatex">\(z=3(3)+2(2)=13\)</span>。</p>
+<p><em>对偶加权最优证书</em>：直接对 <span class="arithmatex">\(x_1\le 3\)</span> 与 <span class="arithmatex">\(x_2\le 2\)</span> 取非负乘子 <span class="arithmatex">\(3\)</span> 和 <span class="arithmatex">\(2\)</span>，得</p>
+<div class="arithmatex">\[
+3x_1 + 2x_2 \le 3\cdot 3 + 2\cdot 2 = 13.
+\]</div>
+<p>故 <span class="arithmatex">\((3,2)\)</span> 是 <span class="arithmatex">\(N_{11}\)</span> 的 LP 最优解且已为整数。按<strong>整数剪枝</strong>关闭 <span class="arithmatex">\(N_{11}\)</span>，更新 incumbent 为 <span class="arithmatex">\(x^{\mathrm{inc}}=(3,2)\)</span>，全局下界 <span class="arithmatex">\(L=13\)</span>。</p>
+<p><strong>节点 <span class="arithmatex">\(N_{12}\)</span>（<span class="arithmatex">\(x_2\le 2,\ x_1\ge 4\)</span>）</strong>：令 <span class="arithmatex">\(2x_1+x_2=9\)</span> 与 <span class="arithmatex">\(x_1=4\)</span> 联立，得 <span class="arithmatex">\((x_1,x_2)=(4,1)\)</span>。检查约束：<span class="arithmatex">\(2(4)+3(1)=11\le 14\)</span>，<span class="arithmatex">\(2(4)+1=9\le 9\)</span>，<span class="arithmatex">\(x_1=4\ge 4\)</span>，<span class="arithmatex">\(x_2=1\le 2\)</span>，非负且全为整数，目标值 <span class="arithmatex">\(z=3(4)+2(1)=14\)</span>。</p>
+<p><em>对偶加权最优证书</em>：将 <span class="arithmatex">\(x_1\ge 4\)</span> 写作 <span class="arithmatex">\(-x_1\le -4\)</span>，对 <span class="arithmatex">\(2x_1+x_2\le 9\)</span> 与 <span class="arithmatex">\(-x_1\le -4\)</span> 取非负乘子 <span class="arithmatex">\(2\)</span> 和 <span class="arithmatex">\(1\)</span>，得</p>
+<div class="arithmatex">\[
+3x_1 + 2x_2 = 2(2x_1+x_2) + 1(-x_1) \le 2\cdot 9 - 4 = 14.
+\]</div>
+<p>故 <span class="arithmatex">\((4,1)\)</span> 是 <span class="arithmatex">\(N_{12}\)</span> 的 LP 最优解且已为整数。因 <span class="arithmatex">\(14&gt;L=13\)</span>，更新 incumbent 为 <span class="arithmatex">\(x^{\mathrm{inc}}=(4,1)\)</span>，全局下界 <span class="arithmatex">\(L=14\)</span>，按<strong>整数剪枝</strong>关闭 <span class="arithmatex">\(N_{12}\)</span>。</p>
+<p><strong>节点 <span class="arithmatex">\(N_2\)</span> 的关闭</strong>：当前未处理节点仅剩 <span class="arithmatex">\(N_2\)</span>，其上界为 <span class="arithmatex">\(U_2=13.5\)</span>。由于</p>
+<div class="arithmatex">\[
+U_2 = 13.5 &lt; 14 = L,
+\]</div>
+<p>按定理 3.1 的<strong>按界剪枝</strong>规则关闭 <span class="arithmatex">\(N_2\)</span>（且因目标值为整数，该节点内任一整数解目标至多为 <span class="arithmatex">\(\lfloor 13.5\rfloor=13&lt;14\)</span>）。至此未处理节点集为空，算法终止。</p>
+<p><strong>节点树汇总表</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>附加整数约束</th>
+<th>LP 最优解 <span class="arithmatex">\((x_1,x_2)\)</span></th>
+<th>上界 <span class="arithmatex">\(U_k\)</span></th>
+<th>对偶乘子证书（约束与系数）</th>
+<th>当前下界 <span class="arithmatex">\(L\)</span></th>
+<th>处置方式与依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(N_0\)</span></td>
+<td>无（根节点）</td>
+<td><span class="arithmatex">\((13/4,\ 5/2)\)</span></td>
+<td><span class="arithmatex">\(59/4=14.75\)</span></td>
+<td>原(1)<span class="arithmatex">\(\times\frac{1}{4}\)</span> + 原(2)<span class="arithmatex">\(\times\frac{5}{4}\)</span></td>
+<td><span class="arithmatex">\(-\infty\)</span></td>
+<td>对 <span class="arithmatex">\(x_2=5/2\)</span> 分枝为 <span class="arithmatex">\(N_1,N_2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_1\)</span></td>
+<td><span class="arithmatex">\(x_2\le 2\)</span></td>
+<td><span class="arithmatex">\((7/2,\ 2)\)</span></td>
+<td><span class="arithmatex">\(29/2=14.5\)</span></td>
+<td>原(2)<span class="arithmatex">\(\times\frac{3}{2}\)</span> + <span class="arithmatex">\((x_2\le 2)\times\frac{1}{2}\)</span></td>
+<td><span class="arithmatex">\(-\infty\)</span></td>
+<td>对 <span class="arithmatex">\(x_1=7/2\)</span> 分枝为 <span class="arithmatex">\(N_{11},N_{12}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_2\)</span></td>
+<td><span class="arithmatex">\(x_2\ge 3\)</span></td>
+<td><span class="arithmatex">\((5/2,\ 3)\)</span></td>
+<td><span class="arithmatex">\(27/2=13.5\)</span></td>
+<td>原(1)<span class="arithmatex">\(\times\frac{3}{2}\)</span> + <span class="arithmatex">\((-x_2\le -3)\times\frac{5}{2}\)</span></td>
+<td><span class="arithmatex">\(14\)</span></td>
+<td><strong>按界剪枝</strong>（<span class="arithmatex">\(13.5&lt;14\)</span>）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_{11}\)</span></td>
+<td><span class="arithmatex">\(x_2\le 2,\ x_1\le 3\)</span></td>
+<td><span class="arithmatex">\((3,\ 2)\)</span></td>
+<td><span class="arithmatex">\(13\)</span></td>
+<td><span class="arithmatex">\((x_1\le 3)\times 3\)</span> + <span class="arithmatex">\((x_2\le 2)\times 2\)</span></td>
+<td><span class="arithmatex">\(13\)</span></td>
+<td><strong>整数剪枝</strong>，更新 <span class="arithmatex">\(L=13\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_{12}\)</span></td>
+<td><span class="arithmatex">\(x_2\le 2,\ x_1\ge 4\)</span></td>
+<td><span class="arithmatex">\((4,\ 1)\)</span></td>
+<td><span class="arithmatex">\(14\)</span></td>
+<td>原(2)<span class="arithmatex">\(\times 2\)</span> + <span class="arithmatex">\((-x_1\le -4)\times 1\)</span></td>
+<td><span class="arithmatex">\(14\)</span></td>
+<td><strong>整数剪枝</strong>，更新 <span class="arithmatex">\(L=14\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>结果</strong></p>
+<p>原整数规划的最优解为 <span class="arithmatex">\((x_1^*,x_2^*)=(4,1)\)</span>，最优目标值为 <span class="arithmatex">\(z^*=14\)</span>。</p>
+<p><strong>验证</strong></p>
+<ol>
+<li><em>可行性</em>：<span class="arithmatex">\(x_1^*=4,x_2^*=1\in\mathbb{Z}_{\ge 0}\)</span>；第一条约束 <span class="arithmatex">\(2(4)+3(1)=11\le 14\)</span>；第二条约束 <span class="arithmatex">\(2(4)+1=9\le 9\)</span>；目标值 <span class="arithmatex">\(3(4)+2(1)=14\)</span>。</li>
+<li><em>全局最优与唯一性</em>：三个叶子节点覆盖全部整数可行点——<span class="arithmatex">\(N_{11}\)</span> 中 <span class="arithmatex">\(z\le 13&lt;14\)</span>；<span class="arithmatex">\(N_2\)</span> 中 <span class="arithmatex">\(z\le 13.5&lt;14\)</span>；<span class="arithmatex">\(N_{12}\)</span> 中 <span class="arithmatex">\(3x_1+2x_2=2(2x_1+x_2)-x_1\le 18-4=14\)</span>，等号成立要求 <span class="arithmatex">\(2x_1+x_2=9\)</span> 且 <span class="arithmatex">\(x_1=4\)</span>，唯一解出 <span class="arithmatex">\(x_2=1\)</span>。因此 <span class="arithmatex">\((4,1)\)</span> 不仅是全局最优整数解，而且是<strong>唯一</strong>全局最优整数解。</li>
+<li><em>取整对照</em>：若将根松弛解 <span class="arithmatex">\((3.25,2.5)\)</span> 直接四舍五入为 <span class="arithmatex">\((3,3)\)</span>，则 <span class="arithmatex">\(2(3)+3(3)=15&gt;14\)</span> 违反第一条约束；向下取整得 <span class="arithmatex">\((3,2)\)</span> 虽可行，但目标值 <span class="arithmatex">\(13&lt;14\)</span> 次优。</li>
+</ol>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.2 · 纯整数 Gomory 分数割两次切割求解</p>
+<p><strong>题目</strong></p>
+<p>用 Gomory 分数割平面法求解纯整数线性规划</p>
+<div class="arithmatex">\[
+\max\ z = x_2 \quad \text{s.t.}\quad
+\begin{cases}
+3x_1 + 2x_2 \le 6,\\
+-3x_1 + 2x_2 \le 0,\\
+x_1, x_2 \in \mathbb{Z}_{\ge 0}.
+\end{cases}
+\]</div>
+<p>要求写出化为最小化标准形后的最优表、每次分数割（特别核对负系数的小数部分）及对偶单纯形枢轴运算，并独立验算最优目标值。</p>
+<p><strong>思路</strong></p>
+<p>先将目标改写为最小化 <span class="arithmatex">\(-x_2\)</span>，并引入非负松弛变量 <span class="arithmatex">\(s_1,s_2\)</span> 化为标准形。由于约束系数与右端全为整数，原整数可行点上的 <span class="arithmatex">\(s_1,s_2\)</span> 必为整数，满足定理 3.2 的纯整数前提。先求出 LP 最优规范表，再依次选取右端非整数的行构造 Gomory 分数割，每次附加割行后严格按第二章定理 2.6 的对偶单纯形最小比值规则换基修复，直至全部基变量取值非负且原变量与松弛变量均为整数。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步：标准化与 LP 松弛最优表。</strong></p>
+<p>引入松弛变量 <span class="arithmatex">\(s_1,s_2\ge 0\)</span>，原约束化为</p>
+<div class="arithmatex">\[
+\begin{cases}
+3x_1 + 2x_2 + s_1 = 6,\\
+-3x_1 + 2x_2 + s_2 = 0.
+\end{cases}
+\]</div>
+<p>因 <span class="arithmatex">\(s_1=6-3x_1-2x_2\)</span>、<span class="arithmatex">\(s_2=3x_1-2x_2\)</span>，对任意 <span class="arithmatex">\(x_1,x_2\in\mathbb{Z}\)</span> 均有 <span class="arithmatex">\(s_1,s_2\in\mathbb{Z}\)</span>，故为纯整数标准形。</p>
+<p>将两式相加除以 <span class="arithmatex">\(4\)</span>，以及两式相减除以 <span class="arithmatex">\(6\)</span>，可直接解出以 <span class="arithmatex">\((x_1,x_2)\)</span> 为基变量的规范表及目标行（最小化 <span class="arithmatex">\(-x_2\)</span>）：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+x_1 + \tfrac{1}{6}s_1 - \tfrac{1}{6}s_2 &amp;= 1,\\
+x_2 + \tfrac{1}{4}s_1 + \tfrac{1}{4}s_2 &amp;= \tfrac{3}{2},\\
+-x_2 &amp;= -\tfrac{3}{2} + \tfrac{1}{4}s_1 + \tfrac{1}{4}s_2.
+\end{aligned}
+\]</div>
+<p>非基变量 <span class="arithmatex">\((s_1,s_2)\)</span> 的检验数为 <span class="arithmatex">\(r_{s_1}=\frac{1}{4}&gt;0\)</span>、<span class="arithmatex">\(r_{s_2}=\frac{1}{4}&gt;0\)</span>，右端 <span class="arithmatex">\((1,\frac{3}{2})^T\ge 0\)</span>。由第二章定理 2.3，当前 LP 最优解为 <span class="arithmatex">\((x_1,x_2,s_1,s_2)=(1,\frac{3}{2},0,0)\)</span>，上界 <span class="arithmatex">\(z_{\mathrm{LP}}=\frac{3}{2}\)</span>。</p>
+<p><strong>第 2 步：构造第一次 Gomory 割并执行对偶单纯形修复。</strong></p>
+<p>第 1 行右端为整数 <span class="arithmatex">\(1\)</span>，第 2 行右端 <span class="arithmatex">\(\frac{3}{2}\notin\mathbb{Z}\)</span>，选取第 2 行：</p>
+<div class="arithmatex">\[
+x_2 + \frac{1}{4}s_1 + \frac{1}{4}s_2 = \frac{3}{2}.
+\]</div>
+<p>计算各小数部分：<span class="arithmatex">\(\bigl\{\frac{1}{4}\bigr\}=\frac{1}{4}\)</span>，<span class="arithmatex">\(\bigl\{\frac{1}{4}\bigr\}=\frac{1}{4}\)</span>，<span class="arithmatex">\(\bigl\{\frac{3}{2}\bigr\}=\frac{3}{2}-1=\frac{1}{2}\)</span>。由定理 3.2 得第一条割：</p>
+<div class="arithmatex">\[
+\frac{1}{4}s_1 + \frac{1}{4}s_2 \ge \frac{1}{2}\quad (\text{即 } s_1+s_2\ge 2).
+\]</div>
+<p>引入非负整数松弛变量 <span class="arithmatex">\(s_3\ge 0\)</span>，将割行</p>
+<div class="arithmatex">\[
+-\frac{1}{4}s_1 - \frac{1}{4}s_2 + s_3 = -\frac{1}{2}
+\]</div>
+<p>附加到当前规范表。新表原始不可行（<span class="arithmatex">\(\bar s_3=-\frac{1}{2}&lt;0\)</span>），而检验数 <span class="arithmatex">\((r_{s_1},r_{s_2})=(\frac{1}{4},\frac{1}{4})\ge 0\)</span> 保持对偶可行。</p>
+<p>按第二章定理 2.6 执行对偶单纯形换基：<span class="arithmatex">\(s_3\)</span> 出基；第 3 行非基系数均为负，计算对偶比值：</p>
+<div class="arithmatex">\[
+\frac{r_{s_1}}{\lvert -1/4\rvert} = \frac{1/4}{1/4} = 1,\qquad
+\frac{r_{s_2}}{\lvert -1/4\rvert} = \frac{1/4}{1/4} = 1.
+\]</div>
+<p>两比值并列最小，任选 <span class="arithmatex">\(s_1\)</span> 入基。将割行乘以 <span class="arithmatex">\(-4\)</span> 得 <span class="arithmatex">\(s_1+s_2-4s_3=2\)</span>，即 <span class="arithmatex">\(s_1=2-s_2+4s_3\)</span>，代回前两行与目标行：</p>
+<ul>
+<li>第 1 行：<span class="arithmatex">\(x_1 + \frac{1}{6}(2-s_2+4s_3) - \frac{1}{6}s_2 = 1 \implies x_1 - \frac{1}{3}s_2 + \frac{2}{3}s_3 = \frac{2}{3}\)</span>；</li>
+<li>第 2 行：<span class="arithmatex">\(x_2 + \frac{1}{4}(2-s_2+4s_3) + \frac{1}{4}s_2 = \frac{3}{2} \implies x_2 + s_3 = 1\)</span>；</li>
+<li>目标行：<span class="arithmatex">\(-x_2 = -\frac{3}{2} + \frac{1}{4}(2-s_2+4s_3) + \frac{1}{4}s_2 = -1 + s_3\)</span>。</li>
+</ul>
+<p>整理得新规范表：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+x_1 - \tfrac{1}{3}s_2 + \tfrac{2}{3}s_3 &amp;= \tfrac{2}{3},\\
+x_2 + s_3 &amp;= 1,\\
+s_1 + s_2 - 4s_3 &amp;= 2,\\
+-x_2 &amp;= -1 + s_3.
+\end{aligned}
+\]</div>
+<p>此时基本解为 <span class="arithmatex">\((x_1,x_2,s_1,s_2,s_3)=\bigl(\frac{2}{3},1,2,0,0\bigr)\)</span>，右端全非负且新检验数 <span class="arithmatex">\(r_{s_2}=0\ge 0\)</span>、<span class="arithmatex">\(r_{s_3}=1\ge 0\)</span>，已恢复最优。注意此时虽有目标 <span class="arithmatex">\(x_2=1\)</span> 为整数，但 <span class="arithmatex">\(x_1=\frac{2}{3}\notin\mathbb{Z}\)</span>，<strong>不能停止</strong>（它只把目标上界从 <span class="arithmatex">\(\frac{3}{2}\)</span> 压低到了 <span class="arithmatex">\(1\)</span>）。</p>
+<p><strong>第 3 步：构造第二次 Gomory 割并执行对偶单纯形修复。</strong></p>
+<p>仅第 1 行右端非整数 <span class="arithmatex">\(\frac{2}{3}\notin\mathbb{Z}\)</span>：</p>
+<div class="arithmatex">\[
+x_1 - \frac{1}{3}s_2 + \frac{2}{3}s_3 = \frac{2}{3}.
+\]</div>
+<p>由定理 3.2(3)，新增变量 <span class="arithmatex">\(s_3\)</span> 在一切原整数可行点处也为整数，故该行仍满足纯整数条件。逐项向下取整计算小数部分（<strong>注意负系数</strong>）：</p>
+<ul>
+<li><span class="arithmatex">\(\lfloor -1/3\rfloor = -1 \implies \{-1/3\} = -\frac{1}{3} - (-1) = \frac{2}{3}\)</span>；</li>
+<li><span class="arithmatex">\(\lfloor 2/3\rfloor = 0 \implies \{2/3\} = \frac{2}{3}\)</span>；</li>
+<li><span class="arithmatex">\(\lfloor 2/3\rfloor = 0 \implies \{2/3\} = \frac{2}{3}\)</span>。</li>
+</ul>
+<p>于是第二条割为</p>
+<div class="arithmatex">\[
+\frac{2}{3}s_2 + \frac{2}{3}s_3 \ge \frac{2}{3}\quad (\text{即 } s_2+s_3\ge 1).
+\]</div>
+<p>引入非负整数松弛变量 <span class="arithmatex">\(s_4\ge 0\)</span>，附加割行</p>
+<div class="arithmatex">\[
+-\frac{2}{3}s_2 - \frac{2}{3}s_3 + s_4 = -\frac{2}{3}.
+\]</div>
+<p>按第二章定理 2.6 执行对偶单纯形换基：<span class="arithmatex">\(s_4\)</span> 出基；第 4 行两个非基系数均为 <span class="arithmatex">\(-\frac{2}{3}&lt;0\)</span>，计算对偶比值：</p>
+<div class="arithmatex">\[
+\frac{r_{s_2}}{\lvert -2/3\rvert} = \frac{0}{2/3} = 0,\qquad
+\frac{r_{s_3}}{\lvert -2/3\rvert} = \frac{1}{2/3} = \frac{3}{2}.
+\]</div>
+<p>最小比值对应 <span class="arithmatex">\(s_2\)</span>，故 <span class="arithmatex">\(s_2\)</span> 入基。将割行乘以 <span class="arithmatex">\(-\frac{3}{2}\)</span> 得 <span class="arithmatex">\(s_2+s_3-\frac{3}{2}s_4=1\)</span>，即 <span class="arithmatex">\(s_2=1-s_3+\frac{3}{2}s_4\)</span>，代回其余行与目标行：</p>
+<ul>
+<li>第 1 行：<span class="arithmatex">\(x_1 - \frac{1}{3}\bigl(1-s_3+\frac{3}{2}s_4\bigr) + \frac{2}{3}s_3 = \frac{2}{3} \implies x_1 + s_3 - \frac{1}{2}s_4 = 1\)</span>；</li>
+<li>第 2 行：<span class="arithmatex">\(x_2 + s_3 = 1\)</span>（不含 <span class="arithmatex">\(s_2\)</span>，保持不变）；</li>
+<li>第 3 行：<span class="arithmatex">\(s_1 + \bigl(1-s_3+\frac{3}{2}s_4\bigr) - 4s_3 = 2 \implies s_1 - 5s_3 + \frac{3}{2}s_4 = 1\)</span>；</li>
+<li>目标行：<span class="arithmatex">\(-x_2 = -1 + s_3\)</span>（因 <span class="arithmatex">\(r_{s_2}=0\)</span>，保持不变）。</li>
+</ul>
+<p>终表规范形式为</p>
+<div class="arithmatex">\[
+\begin{aligned}
+x_1 + s_3 - \tfrac{1}{2}s_4 &amp;= 1,\\
+x_2 + s_3 &amp;= 1,\\
+s_1 - 5s_3 + \tfrac{3}{2}s_4 &amp;= 1,\\
+s_2 + s_3 - \tfrac{3}{2}s_4 &amp;= 1,\\
+-x_2 &amp;= -1 + s_3.
+\end{aligned}
+\]</div>
+<p>令非基变量 <span class="arithmatex">\(s_3=s_4=0\)</span>，得基本解 <span class="arithmatex">\((x_1,x_2,s_1,s_2,s_3,s_4)=(1,1,1,1,0,0)\)</span>。右端全非负、检验数 <span class="arithmatex">\(r_{s_3}=1\ge 0\)</span>、<span class="arithmatex">\(r_{s_4}=0\ge 0\)</span>，且所有变量均为整数，达到整数最优。</p>
+<p><strong>结果</strong></p>
+<p>原纯整数线性规划的最优解为 <span class="arithmatex">\((x_1^*,x_2^*)=(1,1)\)</span>，最优目标值为 <span class="arithmatex">\(z^*=1\)</span>。</p>
+<p><strong>验证</strong></p>
+<ol>
+<li>
+<p><em>独立最优性证书</em>：将两条原不等式直接相加得</p>
+<div class="arithmatex">\[
+(3x_1+2x_2) + (-3x_1+2x_2) \le 6 + 0 \implies 4x_2 \le 6 \implies x_2 \le \frac{3}{2}.
+\]</div>
+<p>因 <span class="arithmatex">\(x_2\in\mathbb{Z}\)</span>，必有 <span class="arithmatex">\(x_2\le \lfloor 3/2\rfloor = 1\)</span>。而 <span class="arithmatex">\((1,1)\in\mathbb{Z}_{\ge 0}^2\)</span> 满足 <span class="arithmatex">\(3(1)+2(1)=5\le 6\)</span>（<span class="arithmatex">\(s_1=1\)</span>）与 <span class="arithmatex">\(-3(1)+2(1)=-1\le 0\)</span>（<span class="arithmatex">\(s_2=1\)</span>），恰好达到 <span class="arithmatex">\(z=1\)</span>，从而独立证明 <span class="arithmatex">\(z^*=1\)</span>。</p>
+</li>
+<li>
+<p><em>割平面几何含义复核</em>：将两条割回代原变量 <span class="arithmatex">\((x_1,x_2)\)</span>：</p>
+<ul>
+<li>第一割 <span class="arithmatex">\(s_1+s_2\ge 2 \iff (6-3x_1-2x_2)+(3x_1-2x_2)\ge 2 \iff x_2\le 1\)</span>，确切排除了 <span class="arithmatex">\(\bigl(1,\frac{3}{2}\bigr)\)</span> 而保留 <span class="arithmatex">\((1,1)\)</span>；</li>
+<li>由修复后的第 2 行知 <span class="arithmatex">\(s_3=1-x_2\)</span>，于是第二割 <span class="arithmatex">\(s_2+s_3\ge 1 \iff (3x_1-2x_2)+(1-x_2)\ge 1 \iff x_1\ge x_2\)</span>，确切排除了 <span class="arithmatex">\(\bigl(\frac{2}{3},1\bigr)\)</span>（因 <span class="arithmatex">\(\frac{2}{3}&lt;1\)</span>）而保留 <span class="arithmatex">\((1,1)\)</span>（因 <span class="arithmatex">\(s_3=0,\ s_4=0\)</span>）。</li>
+</ul>
+</li>
+</ol>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 高频卡点辨析</h3>
+<details class="note">
+<summary>卡点一：直接对 LP 松弛最优解四舍五入，结果不可行或次优</summary>
+<p><strong>常见误区</strong>：求出 LP 松弛最优解后，逐分量四舍五入到最近整数，误以为离连续最优点最近的整点就是整数最优解。</p>
+<p><strong>具体反例</strong>：在例 3.1 中，LP 松弛最优解为 <span class="arithmatex">\(\bigl(\frac{13}{4},\frac{5}{2}\bigr)=(3.25,2.5)\)</span>，目标值 <span class="arithmatex">\(14.75\)</span>。逐分量四舍五入得到 <span class="arithmatex">\((3,3)\)</span>，代入第一条约束却有</p>
+<div class="arithmatex">\[
+2(3) + 3(3) = 15 &gt; 14,
+\]</div>
+<p>直接不可行；若改为向下取整得到 <span class="arithmatex">\((3,2)\)</span>，虽然可行但目标值只有 <span class="arithmatex">\(13\)</span>，严格低于真正最优值 <span class="arithmatex">\(14\)</span>（在 <span class="arithmatex">\((4,1)\)</span> 处达到）。类似地，在例 3.2 中将松弛最优解 <span class="arithmatex">\(\bigl(1,\frac{3}{2}\bigr)\)</span> 向上取整为 <span class="arithmatex">\((1,2)\)</span> 会同时违反两条原约束：<span class="arithmatex">\(3(1)+2(2)=7&gt;6\)</span> 且 <span class="arithmatex">\(-3(1)+2(2)=1&gt;0\)</span>。</p>
+<p><strong>避坑做法</strong>：松弛解只能提供目标<strong>界</strong>与分枝/加割的起点；任何整点候选必须逐条回代原约束核验可行性，并通过分枝定界树或有效割证书排除更优整数解的存在可能。</p>
+</details>
+<details class="note">
+<summary>卡点二：混淆最大化与最小化的上下界及剪枝方向（含整数目标加强剪枝误用）</summary>
+<p><strong>常见误区</strong>：死记“节点值小于 incumbent 就剪枝”，不区分目标方向；或在目标系数非整数时误用 <span class="arithmatex">\(\lfloor z_{\mathrm{LP}}(N_k)\rfloor\)</span> 剪枝。</p>
+<p><strong>具体对比与反例</strong>：设当前已找到的整数可行解目标值为 <span class="arithmatex">\(14\)</span>，某未处理节点的 LP 松弛最优值为 <span class="arithmatex">\(13.5\)</span>：</p>
+<ul>
+<li><strong>最大化问题</strong>：已有整数解给出全局<strong>下界</strong> <span class="arithmatex">\(L=14\)</span>，节点 LP 给出局部<strong>上界</strong> <span class="arithmatex">\(U_N=13.5\)</span>。该节点内一切整数解均满足 <span class="arithmatex">\(z\le 13.5&lt;14=L\)</span>，<strong>可以安全剪枝</strong>。</li>
+<li><strong>最小化问题</strong>：已有整数解给出全局<strong>上界</strong> <span class="arithmatex">\(U=14\)</span>，节点 LP 给出局部<strong>下界</strong> <span class="arithmatex">\(L_N=13.5\)</span>。此时 <span class="arithmatex">\(L_N=13.5&lt;14=U\)</span> 绝<strong>不能剪枝</strong>——该节点内完全可能存在目标值为 <span class="arithmatex">\(13.7\)</span>（目标系数非整数时）的更优整数解，甚至在枚举全部最优解时存在目标值为 <span class="arithmatex">\(14\)</span> 的并列最优解。最小化的正确按界剪枝条件是 <span class="arithmatex">\(L_N\ge U\)</span>（枚举全部最优解时为 <span class="arithmatex">\(L_N&gt;U\)</span>）。</li>
+</ul>
+<p>再看<strong>整数目标加强剪枝</strong>：设最大化节点 <span class="arithmatex">\(U_N=14.8\)</span>、当前 <span class="arithmatex">\(L=14\)</span>。仅当该节点内一切整数可行点的目标值<strong>必为整数</strong>时，才可由 <span class="arithmatex">\(z\le \lfloor 14.8\rfloor=14=L\)</span> 安全剪枝（仅求一个最优解时）；若目标允许取非整数（如 <span class="arithmatex">\(\max 2x_1+1.5x_2\)</span>），则节点内可能出现 <span class="arithmatex">\(z=14.5&gt;14\)</span> 的整数解，向下取整剪枝会误剪最优解。</p>
+</details>
+<details class="note">
+<summary>卡点三：负系数小数部分向零截断或直接取绝对值，误切合法整数解</summary>
+<p><strong>常见误区</strong>：计算 <span class="arithmatex">\(\{-1/3\}\)</span> 时误按朝零截断写成 <span class="arithmatex">\(-1/3\)</span>，或者直接去掉负号写成 <span class="arithmatex">\(\lvert -1/3\rvert = 1/3\)</span>。</p>
+<p><strong>具体核验与反例</strong>：</p>
+<ol>
+<li>
+<p><em>正确算例</em>：考虑纯整数行 <span class="arithmatex">\(x_B-\frac{1}{3}u+\frac{5}{4}v=\frac{7}{6}\)</span>（<span class="arithmatex">\(x_B,u,v\in\mathbb{Z}_{\ge 0}\)</span>）。因 <span class="arithmatex">\(\lfloor -1/3\rfloor=-1\)</span>，正确的小数部分是 <span class="arithmatex">\(\{-1/3\}=-\frac{1}{3}-(-1)=\frac{2}{3}\)</span>，连同 <span class="arithmatex">\(\{5/4\}=\frac{1}{4}\)</span>、<span class="arithmatex">\(\{7/6\}=\frac{1}{6}\)</span>，得到有效割</p>
+<div class="arithmatex">\[
+\frac{2}{3}u + \frac{1}{4}v \ge \frac{1}{6}.
+\]</div>
+</li>
+<li>
+<p><em>误切合法整数解的反例</em>：考虑更简纯整数行 <span class="arithmatex">\(x_B-\frac{1}{3}u=\frac{2}{3}\)</span>（<span class="arithmatex">\(x_B,u\in\mathbb{Z}_{\ge 0}\)</span>）。代入验证知 <span class="arithmatex">\((x_B,u)=(1,1)\)</span> 是合法整数解（<span class="arithmatex">\(1-\frac{1}{3}(1)=\frac{2}{3}\)</span>）。正确割为 <span class="arithmatex">\(\frac{2}{3}u\ge \frac{2}{3}\)</span>（即 <span class="arithmatex">\(u\ge 1\)</span>），保留了 <span class="arithmatex">\((1,1)\)</span>。但若出错：</p>
+<ul>
+<li>按朝零截断写成 <span class="arithmatex">\(-\frac{1}{3}u\ge \frac{2}{3}\)</span>，代入 <span class="arithmatex">\((1,1)\)</span> 得 <span class="arithmatex">\(-\frac{1}{3}&lt;\frac{2}{3}\)</span>，误切！</li>
+<li>直接取绝对值写成 <span class="arithmatex">\(\frac{1}{3}u\ge \frac{2}{3}\)</span>（即 <span class="arithmatex">\(u\ge 2\)</span>），代入 <span class="arithmatex">\((1,1)\)</span> 得 <span class="arithmatex">\(\frac{1}{3}&lt;\frac{2}{3}\)</span>，<strong>同样误切了合法整数解 <span class="arithmatex">\((1,1)\)</span></strong>！</li>
+</ul>
+</li>
+</ol>
+<p><strong>避坑做法</strong>：每次算负分数 <span class="arithmatex">\(a\)</span> 的小数部分时，强制先写出 <span class="arithmatex">\(\lfloor a\rfloor\)</span>（比 <span class="arithmatex">\(a\)</span> 小或等于 <span class="arithmatex">\(a\)</span> 的最大整数），再用 <span class="arithmatex">\(a-\lfloor a\rfloor\)</span> 验算结果是否落在 <span class="arithmatex">\([0,1)\)</span> 内。</p>
+</details>
+<details class="note">
+<summary>卡点四：混合整数规范行含连续非基变量，误套纯整数 Gomory 割</summary>
+<p><strong>常见误区</strong>：以为只要该行的<strong>基变量</strong> <span class="arithmatex">\(x_{B_i}\)</span> 取值为分数且要求为整数，就可以直接套用 <span class="arithmatex">\(\sum_{j\in N}\{\bar a_{ij}\}x_j\ge\{\bar b_i\}\)</span>。</p>
+<p><strong>具体反例</strong>：在规范行</p>
+<div class="arithmatex">\[
+x_B - \frac{1}{3}u + \frac{5}{4}v = \frac{7}{6}
+\]</div>
+<p>中，假设仅要求 <span class="arithmatex">\(x_B\in\mathbb{Z}_{\ge 0}\)</span>，而 <span class="arithmatex">\(u,v\in\mathbb{R}_{\ge 0}\)</span> 为<strong>连续变量</strong>。若误套纯整数割公式，得到 <span class="arithmatex">\(\frac{2}{3}u+\frac{1}{4}v\ge\frac{1}{6}\)</span>。</p>
+<p>现取点 <span class="arithmatex">\((x_B,u,v)=\bigl(1,0,\frac{2}{15}\bigr)\)</span>：</p>
+<ul>
+<li>
+<p><em>可行性检查</em>：<span class="arithmatex">\(x_B=1\in\mathbb{Z}_{\ge 0}\)</span>，<span class="arithmatex">\(u=0\ge 0\)</span>，<span class="arithmatex">\(v=\frac{2}{15}\ge 0\)</span>，代入原规范行得</p>
+<div class="arithmatex">\[
+1 - \frac{1}{3}\cdot 0 + \frac{5}{4}\cdot\frac{2}{15} = 1 + \frac{10}{60} = \frac{7}{6},
+\]</div>
+<p>完全可行。</p>
+</li>
+<li>
+<p><em>割不等式检查</em>：将该点代入误套的割不等式左侧得</p>
+<div class="arithmatex">\[
+\frac{2}{3}\cdot 0 + \frac{1}{4}\cdot\frac{2}{15} = \frac{1}{30} &lt; \frac{5}{30} = \frac{1}{6},
+\]</div>
+<p>该合法混合整数可行解被错误切除！</p>
+</li>
+</ul>
+<p><strong>失效根源</strong>：回到定理 3.2 的证明第 1 步，在该点处表达式</p>
+<div class="arithmatex">\[
+x_B + \lfloor -1/3\rfloor u + \lfloor 5/4\rfloor v = 1 - 0 + \frac{2}{15} = \frac{17}{15}\notin\mathbb{Z},
+\]</div>
+<p>不再是整数，因此不能把上界 <span class="arithmatex">\(\frac{7}{6}\)</span> 向下取整为 <span class="arithmatex">\(1\)</span>。遇混合整数规范行时，须改用专门的混合整数割公式，不可直接套用定理 3.2。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心脉络与自检清单</p>
+<ol>
+<li><strong>松弛定界</strong>：<span class="arithmatex">\(F_{\mathrm{IP}}\subseteq F_{\mathrm{LP}}\)</span> 决定最大化松弛给上界、最小化松弛给下界；松弛最优解一旦满足全部整数约束即直得原问题最优解。</li>
+<li><strong>分枝定界</strong>：对整数变量的分数取值 <span class="arithmatex">\(q\)</span> 作 <span class="arithmatex">\(x_j\le\lfloor q\rfloor\)</span> 与 <span class="arithmatex">\(x_j\ge\lceil q\rceil\)</span> 二分，兼顾完备性与排除当前点；剪枝逐一写明“不可行”“已整数”或“界比较”（最大化 <span class="arithmatex">\(U_N\le L\)</span>，最小化 <span class="arithmatex">\(L_N\ge U\)</span>）；整数目标才允许对松弛界取整加强剪枝；有限终止需整数变量有界等前提。</li>
+<li><strong>纯整数 Gomory 分数割</strong>：核心动作是“整数线性表达式的实数上界可向下取整”，得到 <span class="arithmatex">\(\sum_{j\in N}\{\bar a_{ij}\}x_j\ge\{\bar b_i\}\)</span>。动手前必核两项条件：全部相关变量（含松弛变量）非负整数、小数部分按向下取整计算（如 <span class="arithmatex">\(\{-1/3\}=2/3\)</span>）。新增松弛变量保持整数性，且新表对偶可行、原始不可行，直接衔接第二章定理 2.6 的对偶单纯形法修复。</li>
+<li><strong>验算习惯</strong>：每道分枝定界题给出节点对偶加权最优证书与节点汇总表；每道割平面题最终将解回代原约束，并尽量构造直接不等式验证最优值。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-opt-ch2-linear-programming.html"><span class="pager-label">← 上一章</span><span class="pager-title">第二章 线性规划与对偶理论</span></a><a class="pager-item next" href="2027-01-02-opt-ch4-unconstrained-1.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 无约束最优化：线搜索、最速下降与牛顿法（一）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a></li>
+<li><a href="#2">2. 定义与记号</a></li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-31">4.1 松弛界、分枝划分与安全剪枝定理的证明（定理 3.1）</a></li>
+<li><a href="#42-gomory-32">4.2 纯整数 Gomory 分数割定理的证明（定理 3.2）</a></li>
+<li><a href="#43">4.3 算法边界与有限收敛说明</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 高频卡点辨析</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>
