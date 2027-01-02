@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽象代数I · 课程库 · 与风同频</title>
+<meta name="description" content="群论基础、正规子群与同态同构、共轭作用与 Cauchy 定理、循环群与对称群及交错群，环与除环、素理想与极大理想、整环因子分解（UFD/PID/ED）与多项式环，以及域论基础与代数扩张。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="active" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="page course-page">
+
+  <nav class="breadcrumb">
+    <a href="../index.html">首页</a>
+    <span>/</span>
+    <a href="../courses.html">课程库</a>
+    <span>/</span>
+    <span>抽象代数I</span>
+  </nav>
+
+  <header class="course-head">
+    <div class="course-head-top">
+      <h1>抽象代数I</h1>
+      <span class="course-status">已开设</span>
+    </div>
+    <p class="course-en">Abstract Algebra I</p>
+    <p class="course-desc">群论基础、正规子群与同态同构、共轭作用与 Cauchy 定理、循环群与对称群及交错群，环与除环、素理想与极大理想、整环因子分解（UFD/PID/ED）与多项式环，以及域论基础与代数扩张。</p>
+    
+    <dl class="kb-stats">
+      <div><dt>章节</dt><dd>6</dd></div>
+      <div><dt>文章</dt><dd>7</dd></div>
+      <div><dt>总字数</dt><dd>144821</dd></div>
+      <div><dt>最近更新</dt><dd class="stat-date">2027-01-02</dd></div>
+    </dl>
+  </header>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>章节目录</h2></div>
+    <ol class="chapter-list"><li><a href="../notes/2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a><span class="ch-meta">约 8864 字 · 25 分钟</span></li><li><a href="../notes/2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a><span class="ch-meta">约 12325 字 · 35 分钟</span></li><li><a href="../notes/2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a><span class="ch-meta">约 13001 字 · 37 分钟</span></li><li><a href="../notes/2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a><span class="ch-meta">约 11202 字 · 32 分钟</span></li><li><a href="../notes/2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a><span class="ch-meta">约 13746 字 · 39 分钟</span></li><li><a href="../notes/2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a><span class="ch-meta">约 13192 字 · 38 分钟</span></li><li class="ch-full"><a href="../notes/2027-01-02-aa-full-book.html">抽象代数I 全册通读</a><span class="ch-meta">全册通读版 · 约 72491 字</span><a class="ch-pdf" href="../pdf/2027-01-02-aa-full-book.pdf">PDF</a></li></ol>
+  </section>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>各章节文章</h2></div>
+    <div class="note-list"><article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a></h2>
+        <p class="summary">从半群与群公理出发，系统建立子群判定、元素阶的运算律与互素分解、Lagrange 定理及指数不等式、Euler–Fermat–Wilson 定理与 Abel 群判定。</p>
+        <div class="card-foot">
+          <span class="stat">约 8864 字 · 25 分钟</span>
+          <span class="tags"><span class="tag">群论</span><span class="tag">半群</span><span class="tag">子群</span><span class="tag">元素的阶</span><span class="tag">Lagrange定理</span><span class="tag">指数不等式</span><span class="tag">Euler定理</span><span class="tag">Wilson定理</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a></h2>
+        <p class="summary">建立同余关系与正规子群理论、群同态与三大同构定理、Cayley 嵌入与幂自同构、共轭作用与类方程，并完整证明 Cauchy 定理。</p>
+        <div class="card-foot">
+          <span class="stat">约 12325 字 · 35 分钟</span>
+          <span class="tags"><span class="tag">正规子群</span><span class="tag">商群</span><span class="tag">同态基本定理</span><span class="tag">同构定理</span><span class="tag">Cayley定理</span><span class="tag">正规化子</span><span class="tag">共轭类方程</span><span class="tag">Cauchy定理</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a></h2>
+        <p class="summary">完整刻画循环群的结构、子群格与五类判别准则，系统建立对称群与交错群的轮换分解、共轭类计数、A_n 单性及 S_n 自同构群定理。</p>
+        <div class="card-foot">
+          <span class="stat">约 13001 字 · 37 分钟</span>
+          <span class="tags"><span class="tag">循环群</span><span class="tag">群的指数</span><span class="tag">对称群</span><span class="tag">交错群</span><span class="tag">轮换分解</span><span class="tag">共轭类</span><span class="tag">单群</span><span class="tag">自同构群</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a></h2>
+        <p class="summary">系统建立环与除环的基本性质、特征与 Frobenius 恒等式、单侧幺元与右逆元个数定理、理想与商环同态体系，以及素理想与极大理想的商环刻画。</p>
+        <div class="card-foot">
+          <span class="stat">约 11202 字 · 32 分钟</span>
+          <span class="tags"><span class="tag">环论</span><span class="tag">除环</span><span class="tag">特征</span><span class="tag">理想</span><span class="tag">商环</span><span class="tag">环同态</span><span class="tag">素理想</span><span class="tag">极大理想</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a></h2>
+        <p class="summary">建立整环整除的理想语言，系统证明 UFD 等价刻画与域 ⊊ ED ⊊ PID ⊊ UFD ⊊ 整环的严格层级（含 Z[(1+√−19)/2] 反例），并完成 Gauss 引理与 Eisenstein 判别法。</p>
+        <div class="card-foot">
+          <span class="stat">约 13746 字 · 39 分钟</span>
+          <span class="tags"><span class="tag">整环</span><span class="tag">不可约元</span><span class="tag">素元</span><span class="tag">UFD</span><span class="tag">PID</span><span class="tag">ED</span><span class="tag">Dedekind-Hasse范数</span><span class="tag">Gauss引理</span><span class="tag">Eisenstein判别法</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a></h2>
+        <p class="summary">建立域同态、素域、分式域与有限域的阶定理，系统证明单扩张结构、次数乘法公式、代数扩张传递性与相对代数闭包、Steinitz 单扩张判别及单超越扩张性质。</p>
+        <div class="card-foot">
+          <span class="stat">约 13192 字 · 38 分钟</span>
+          <span class="tags"><span class="tag">域论</span><span class="tag">素域</span><span class="tag">分式域</span><span class="tag">代数扩张</span><span class="tag">极小多项式</span><span class="tag">次数公式</span><span class="tag">相对代数闭包</span><span class="tag">Steinitz定理</span></span>
+        </div>
+      </article>
+<article class="note-card">
+        <div class="card-meta">
+          
+          <span class="mode-badge">通读版</span>
+          
+          <time datetime="2027-01-02">2027-01-02</time>
+        </div>
+        <h2><a href="../notes/2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></h2>
+        <p class="summary">抽象代数I全册六章合并通读：群与元素的阶、正规子群与同态及共轭作用、循环群与对称群及交错群、环与除环及理想同态、整环因子分解与多项式环、域论基础与代数扩张。</p>
+        <div class="card-foot">
+          <span class="stat">约 72491 字 · 207 分钟</span>
+          <span class="tags"><span class="tag">群论</span><span class="tag">正规子群</span><span class="tag">同构定理</span><span class="tag">循环群</span><span class="tag">对称群</span><span class="tag">环论</span><span class="tag">理想</span><span class="tag">UFD</span><span class="tag">PID</span><span class="tag">ED</span><span class="tag">域扩张</span></span>
+        </div>
+      </article></div>
+  </section>
+
+  <section class="kb-section ">
+    <div class="kb-section-head"><h2>最近更新记录</h2></div>
+    <ul class="recent-list"><li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a><span class="recent-meta">抽象代数I · 2027-01-02 · 约 8864 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a><span class="recent-meta">抽象代数I · 2027-01-02 · 约 12325 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a><span class="recent-meta">抽象代数I · 2027-01-02 · 约 13001 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a><span class="recent-meta">抽象代数I · 2027-01-02 · 约 11202 字</span></li>
+<li class="recent-item"><a class="recent-title" href="../notes/2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a><span class="recent-meta">抽象代数I · 2027-01-02 · 约 13746 字</span></li></ul>
+  </section>
+
+  <section class="kb-section">
+    <div class="kb-section-head"><h2>相关知识点</h2></div>
+    <div class="tag-row"><a class="tag tag-click" href="../search.html?tag=群论">群论<em>2</em></a><a class="tag tag-click" href="../search.html?tag=正规子群">正规子群<em>2</em></a><a class="tag tag-click" href="../search.html?tag=同构定理">同构定理<em>2</em></a><a class="tag tag-click" href="../search.html?tag=循环群">循环群<em>2</em></a><a class="tag tag-click" href="../search.html?tag=对称群">对称群<em>2</em></a><a class="tag tag-click" href="../search.html?tag=环论">环论<em>2</em></a><a class="tag tag-click" href="../search.html?tag=理想">理想<em>2</em></a><a class="tag tag-click" href="../search.html?tag=UFD">UFD<em>2</em></a><a class="tag tag-click" href="../search.html?tag=PID">PID<em>2</em></a><a class="tag tag-click" href="../search.html?tag=ED">ED<em>2</em></a><a class="tag tag-click" href="../search.html?tag=半群">半群<em>1</em></a><a class="tag tag-click" href="../search.html?tag=子群">子群<em>1</em></a><a class="tag tag-click" href="../search.html?tag=元素的阶">元素的阶<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Lagrange定理">Lagrange定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=指数不等式">指数不等式<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Euler定理">Euler定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Wilson定理">Wilson定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=商群">商群<em>1</em></a><a class="tag tag-click" href="../search.html?tag=同态基本定理">同态基本定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Cayley定理">Cayley定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=正规化子">正规化子<em>1</em></a><a class="tag tag-click" href="../search.html?tag=共轭类方程">共轭类方程<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Cauchy定理">Cauchy定理<em>1</em></a><a class="tag tag-click" href="../search.html?tag=群的指数">群的指数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=交错群">交错群<em>1</em></a><a class="tag tag-click" href="../search.html?tag=轮换分解">轮换分解<em>1</em></a><a class="tag tag-click" href="../search.html?tag=共轭类">共轭类<em>1</em></a><a class="tag tag-click" href="../search.html?tag=单群">单群<em>1</em></a><a class="tag tag-click" href="../search.html?tag=自同构群">自同构群<em>1</em></a><a class="tag tag-click" href="../search.html?tag=除环">除环<em>1</em></a><a class="tag tag-click" href="../search.html?tag=特征">特征<em>1</em></a><a class="tag tag-click" href="../search.html?tag=商环">商环<em>1</em></a><a class="tag tag-click" href="../search.html?tag=环同态">环同态<em>1</em></a><a class="tag tag-click" href="../search.html?tag=素理想">素理想<em>1</em></a><a class="tag tag-click" href="../search.html?tag=极大理想">极大理想<em>1</em></a><a class="tag tag-click" href="../search.html?tag=整环">整环<em>1</em></a><a class="tag tag-click" href="../search.html?tag=不可约元">不可约元<em>1</em></a><a class="tag tag-click" href="../search.html?tag=素元">素元<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Dedekind-Hasse范数">Dedekind-Hasse范数<em>1</em></a><a class="tag tag-click" href="../search.html?tag=Gauss引理">Gauss引理<em>1</em></a></div>
+  </section>
+
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

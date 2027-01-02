@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 环、除环、理想与环同态 · 与风同频</title>
+<meta name="description" content="系统建立环与除环的基本性质、特征与 Frobenius 恒等式、单侧幺元与右逆元个数定理、理想与商环同态体系，以及素理想与极大理想的商环刻画。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/chouxiangdaishu1.html">抽象代数I</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a></li><li><a href="2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a></li><li><a href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a></li><li class="current"><a href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html" aria-current="page">第四章 环、除环、理想与环同态</a></li><li><a href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a></li><li><a href="2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a></li><li class="rail-full"><a href="2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/chouxiangdaishu1.html">抽象代数I</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">抽象代数I</span>
+      <h1 class="note-title">第四章 环、除环、理想与环同态</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 11202 字</span>
+        <span class="dot">·</span>
+        <span>预计 32 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=环论">环论</a><a class="tag tag-click" href="../search.html?tag=除环">除环</a><a class="tag tag-click" href="../search.html?tag=特征">特征</a><a class="tag tag-click" href="../search.html?tag=理想">理想</a><a class="tag tag-click" href="../search.html?tag=商环">商环</a><a class="tag tag-click" href="../search.html?tag=环同态">环同态</a><a class="tag tag-click" href="../search.html?tag=素理想">素理想</a><a class="tag tag-click" href="../search.html?tag=极大理想">极大理想</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-aa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>群论研究带有<strong>一种</strong>二元运算的代数结构，能够刻画对称性与变换。然而，数系（<span class="arithmatex">\(\mathbb{Z},\mathbb{Q},\mathbb{R},\mathbb{C}\)</span>）、多项式集合 <span class="arithmatex">\(F[x]\)</span>、矩阵集合 <span class="arithmatex">\(M_n(F)\)</span> 以及连续函数空间都同时配备了加法与乘法两种运算，并且二者由分配律耦合在一起。<strong>环</strong>（ring）正是对这一类双运算结构的公理化抽象。</p>
+<p>在引入环之后，有三个核心问题自然浮现：</p>
+<ol>
+<li><strong>环与域之间差多远？</strong> 一般环既可能没有乘法幺元、不满足交换律，也可能出现两个非零元相乘为零（零因子）。一个无零因子环何时自动拥有乘法幺元，甚至成为除环或域？环的加法特征 <span class="arithmatex">\(\operatorname{char} R\)</span> 又能强制施加怎样的代数约束（例如 Frobenius 恒等式与素数阶环的分类）？</li>
+<li><strong>如何用“内部子结构”构造商结构？</strong> 类比群论中正规子群之于商群（见第二章），在环中能够同时相容加法与乘法、从而定义商环 <span class="arithmatex">\(R/I\)</span> 的子结构是<strong>双边理想</strong>（two-sided ideal）。环同态基本定理与三条同构定理如何把理想、商环与同态映射统一到一个框架里？</li>
+<li><strong>商环何时“更好”？</strong> 当 <span class="arithmatex">\(R\)</span> 是含非零幺元的交换环时，商环 <span class="arithmatex">\(R/I\)</span> 成为整环或域，恰好对应于理想 <span class="arithmatex">\(I\)</span> 自身纯粹的集合—运算性质——分别是<strong>素理想</strong>与<strong>极大理想</strong>。这把环论与后续的因子分解、域扩张直接打通。</li>
+</ol>
+<blockquote>
+<p><strong>本章核心约定</strong>：本章定义的环<strong>不默认含乘法幺元，也不默认满足乘法交换律</strong>。凡是需要幺元、非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）或交换律的结论，都会在定理条件中逐一显式声明。</p>
+</blockquote>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>关键对象 / 判别条件</th>
+<th>对应结论与方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>确定无零因子环的特征</td>
+<td>非零元在加法群 <span class="arithmatex">\((R,+)\)</span> 中的阶</td>
+<td>定理 4.1(i)：所有非零元阶相等，<span class="arithmatex">\(\operatorname{char} R=0\)</span> 或素数 <span class="arithmatex">\(p\)</span></td>
+</tr>
+<tr>
+<td>展开特征 <span class="arithmatex">\(p\)</span> 环中的 <span class="arithmatex">\(p^n\)</span> 次幂</td>
+<td>附加条件：<strong><span class="arithmatex">\(R\)</span> 为交换环</strong></td>
+<td>定理 4.1(i)：<span class="arithmatex">\((a\pm b)^{p^n}=a^{p^n}\pm b^{p^n}\)</span></td>
+</tr>
+<tr>
+<td>判定素数 <span class="arithmatex">\(p\)</span> 阶环的结构</td>
+<td><span class="arithmatex">\(\lvert R\rvert=p\)</span>（素数），加法循环</td>
+<td>定理 4.1(ii)：必交换；若无零因子则 <span class="arithmatex">\(R\cong\mathbb{Z}_p\)</span></td>
+</tr>
+<tr>
+<td>单侧幺元能否升级为双边幺元</td>
+<td>唯一单侧幺元，或环无零因子</td>
+<td>定理 4.2(i)：构造 <span class="arithmatex">\(e'=e+ae-a\)</span> 或利用 <span class="arithmatex">\((ae-a)e=0\)</span></td>
+</tr>
+<tr>
+<td>右逆元是否必为左逆元</td>
+<td>幺环中右逆元不唯一则有无穷个</td>
+<td>定理 4.2(ii)：有限幺环中 <span class="arithmatex">\(ab=1\implies ba=1\)</span></td>
+</tr>
+<tr>
+<td>有限无零因子环何时是除环</td>
+<td><span class="arithmatex">\(\lvert R\rvert&lt;\infty\)</span>，<span class="arithmatex">\(\lvert R\rvert\ge 2\)</span>，无零因子</td>
+<td>定理 4.2(iii)：左乘单射即满射，结合 (i)(ii)</td>
+</tr>
+<tr>
+<td>判定子环、双边理想与商环同构</td>
+<td>减法封闭、左右乘吸收、核的包含关系</td>
+<td>定理 4.3(i)–(v)：环同态三大同构定理与对应定理</td>
+</tr>
+<tr>
+<td>判定环同态是否保幺元</td>
+<td>含非零幺元，目标环无零因子，且 <span class="arithmatex">\(f\neq 0\)</span></td>
+<td>定理 4.3(ii)：<span class="arithmatex">\(f(1_{R_1})\)</span> 为幂等元</td>
+</tr>
+<tr>
+<td>判定素理想与极大理想</td>
+<td>交换含非零幺元环下考察商环 <span class="arithmatex">\(R/I\)</span></td>
+<td>定理 4.4(i)(ii)(iii)：整环、域、除环与理想刻画</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.1（环、交换环与幺环）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为非空集合，配备两个二元运算：加法 <span class="arithmatex">\(+\)</span> 与乘法 <span class="arithmatex">\(\cdot\)</span>。若满足下列三条公理：</p>
+<ol>
+<li><span class="arithmatex">\((R,+)\)</span> 是 Abel 群（其加法单位元记为 <span class="arithmatex">\(0\)</span>，元素 <span class="arithmatex">\(a\)</span> 的加法逆元记为 <span class="arithmatex">\(-a\)</span>）；</li>
+<li><span class="arithmatex">\((R,\cdot)\)</span> 是半群（即乘法满足结合律：<span class="arithmatex">\((ab)c=a(bc)\)</span>）；</li>
+<li>
+<p>乘法对加法满足左右分配律：对任意 <span class="arithmatex">\(a,b,c\in R\)</span>，</p>
+<div class="arithmatex">\[
+a(b+c)=ab+ac,\qquad (a+b)c=ac+bc,
+\]</div>
+</li>
+</ol>
+<p>则称 <span class="arithmatex">\((R,+,\cdot)\)</span> 为<strong>环</strong>（ring）。</p>
+<ul>
+<li>若乘法满足交换律（对任意 <span class="arithmatex">\(a,b\in R\)</span>，<span class="arithmatex">\(ab=ba\)</span>），则称 <span class="arithmatex">\(R\)</span> 为<strong>交换环</strong>（commutative ring）。</li>
+<li>若存在 <span class="arithmatex">\(1\in R\)</span> 使对任意 <span class="arithmatex">\(a\in R\)</span> 有 <span class="arithmatex">\(1\cdot a=a\cdot 1=a\)</span>，则称 <span class="arithmatex">\(R\)</span> 为<strong>幺环</strong>或<strong>含幺环</strong>（unital ring），称 <span class="arithmatex">\(1\)</span> 为 <span class="arithmatex">\(R\)</span> 的乘法单位元或<strong>幺元</strong>（若存在，由 <span class="arithmatex">\(1=1\cdot 1'=1'\)</span> 知其唯一）。</li>
+<li>当 <span class="arithmatex">\(R=\{0\}\)</span> 时，满足 <span class="arithmatex">\(1=0\)</span>，称为<strong>零环</strong>（zero ring）；任何非零幺环均自动满足 <span class="arithmatex">\(1\neq 0\)</span>（因为若 <span class="arithmatex">\(1=0\)</span>，则对任意 <span class="arithmatex">\(a\in R\)</span> 有 <span class="arithmatex">\(a=1\cdot a=0\cdot a=0\)</span>）。</li>
+<li>在含幺环 <span class="arithmatex">\(R\)</span> 中，称满足 <span class="arithmatex">\(ab=ba=1\)</span> 的元素 <span class="arithmatex">\(a\)</span> 为<strong>可逆元</strong>（unit），全体可逆元构成乘法群，记作 <span class="arithmatex">\(U(R)\)</span> 或 <span class="arithmatex">\(R^\times\)</span>。若仅满足 <span class="arithmatex">\(ab=1\)</span>，称 <span class="arithmatex">\(b\)</span> 为 <span class="arithmatex">\(a\)</span> 的<strong>右逆元</strong>；若仅满足 <span class="arithmatex">\(ba=1\)</span>，称 <span class="arithmatex">\(b\)</span> 为 <span class="arithmatex">\(a\)</span> 的<strong>左逆元</strong>。若 <span class="arithmatex">\(e\in R\)</span> 满足 <span class="arithmatex">\(e^2=e\)</span>，称 <span class="arithmatex">\(e\)</span> 为<strong>幂等元</strong>（idempotent）。</li>
+</ul>
+</div>
+<div class="admonition note">
+<p class="admonition-title">环中直接由公理推出的基本运算法则</p>
+<p>对任意环 <span class="arithmatex">\(R\)</span> 及 <span class="arithmatex">\(a,b\in R\)</span>、<span class="arithmatex">\(m\in\mathbb{Z}\)</span>（整数倍 <span class="arithmatex">\(ma\)</span> 表示加法群 <span class="arithmatex">\((R,+)\)</span> 中的 <span class="arithmatex">\(m\)</span> 次重复相加），以下等式均不需交换律或幺元：</p>
+<ol>
+<li><span class="arithmatex">\(a\cdot 0=0\cdot a=0\)</span>（由 <span class="arithmatex">\(a\cdot 0=a(0+0)=a\cdot 0+a\cdot 0\)</span> 消去得）；</li>
+<li><span class="arithmatex">\(a(-b)=(-a)b=-(ab)\)</span> 及 <span class="arithmatex">\((-a)(-b)=ab\)</span>（由 <span class="arithmatex">\(ab+a(-b)=a(b-b)=a\cdot 0=0\)</span> 等得）；</li>
+<li><span class="arithmatex">\(a(b-c)=ab-ac\)</span>，<span class="arithmatex">\((a-b)c=ac-bc\)</span>；</li>
+<li><span class="arithmatex">\(m(ab)=(ma)b=a(mb)\)</span>（先对 <span class="arithmatex">\(m\ge 0\)</span> 归纳，再由 (2) 推广至 <span class="arithmatex">\(m&lt;0\)</span>）。</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.2（零因子、整环、除环与域）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为环。</p>
+<ol>
+<li>若存在非零元 <span class="arithmatex">\(a,b\in R\)</span> 使得 <span class="arithmatex">\(ab=0\)</span>，则称 <span class="arithmatex">\(a\)</span> 为<strong>左零因子</strong>（left zero-divisor），<span class="arithmatex">\(b\)</span> 为<strong>右零因子</strong>（right zero-divisor）。若 <span class="arithmatex">\(R\)</span> 中不存在这样的非零元对（即 <span class="arithmatex">\(ab=0\implies a=0\)</span> 或 <span class="arithmatex">\(b=0\)</span>），则称 <span class="arithmatex">\(R\)</span> 为<strong>无零因子环</strong>（ring without zero-divisors）。</li>
+<li>含非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）的交换无零因子环称为<strong>整环</strong>（integral domain）。</li>
+<li>含非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）且每个非零元均有（双边）乘法逆元的环称为<strong>除环</strong>（division ring，也称<strong>体</strong>），即 <span class="arithmatex">\(R^\times = R\setminus\{0\}\)</span> 在乘法下成群。</li>
+<li>交换的除环称为<strong>域</strong>（field）。</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.3（环的特征）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为环。若存在正整数 <span class="arithmatex">\(n\)</span> 使得对所有 <span class="arithmatex">\(a\in R\)</span> 都有 <span class="arithmatex">\(na=0\)</span>，则称满足此条件的最小正整数 <span class="arithmatex">\(n\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>特征</strong>（characteristic），记作 <span class="arithmatex">\(\operatorname{char} R=n\)</span>；若不存在这样的正整数，则称 <span class="arithmatex">\(R\)</span> 的特征为 <span class="arithmatex">\(0\)</span>，记作 <span class="arithmatex">\(\operatorname{char} R=0\)</span>。</p>
+<p>特别地，当 <span class="arithmatex">\(R\)</span> 为含幺环时，对任意正整数 <span class="arithmatex">\(n\)</span>，有 <span class="arithmatex">\(n\cdot 1=0\iff \forall a\in R,\; na=(n\cdot 1)a=0\)</span>，因此 <span class="arithmatex">\(\operatorname{char} R\)</span> 恰好等于幺元 <span class="arithmatex">\(1\)</span> 在加法群 <span class="arithmatex">\((R,+)\)</span> 中的阶（规定阶为 <span class="arithmatex">\(\infty\)</span> 时特征为 <span class="arithmatex">\(0\)</span>）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.4（子环、理想、生成理想与主理想）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为环。</p>
+<ol>
+<li>若非空子集 <span class="arithmatex">\(S\subseteq R\)</span> 关于 <span class="arithmatex">\(R\)</span> 的加法与乘法自身构成一个环，则称 <span class="arithmatex">\(S\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>子环</strong>（subring），记作 <span class="arithmatex">\(S\le R\)</span>。</li>
+<li>若加法子群 <span class="arithmatex">\(I\le (R,+)\)</span> 满足对任意 <span class="arithmatex">\(r\in R\)</span>、<span class="arithmatex">\(x\in I\)</span> 都有 <span class="arithmatex">\(rx\in I\)</span>（左吸收），则称 <span class="arithmatex">\(I\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>左理想</strong>（left ideal）；若都有 <span class="arithmatex">\(xr\in I\)</span>（右吸收），则称 <span class="arithmatex">\(I\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>右理想</strong>（right ideal）；若同时为左理想与右理想，则称 <span class="arithmatex">\(I\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>双边理想</strong>（two-sided ideal，简称<strong>理想</strong>），记作 <span class="arithmatex">\(I\trianglelefteq R\)</span>。</li>
+<li>若 <span class="arithmatex">\(I\trianglelefteq R\)</span> 且 <span class="arithmatex">\(I\subsetneq R\)</span>，则称 <span class="arithmatex">\(I\)</span> 为<strong>真理想</strong>。仅含 <span class="arithmatex">\(\{0\}\)</span> 与 <span class="arithmatex">\(R\)</span> 两个双边理想的非零环称为<strong>单环</strong>（simple ring）。</li>
+<li>
+<p>设 <span class="arithmatex">\(S\subseteq R\)</span> 为任意子集，包含 <span class="arithmatex">\(S\)</span> 的所有双边理想之交仍是双边理想（也是包含 <span class="arithmatex">\(S\)</span> 的最小双边理想），称为由 <span class="arithmatex">\(S\)</span> <strong>生成的理想</strong>，记作 <span class="arithmatex">\(\langle S\rangle\)</span>。当 <span class="arithmatex">\(S=\{a\}\)</span> 时称为<strong>主理想</strong>（principal ideal），记作 <span class="arithmatex">\(\langle a\rangle\)</span>：</p>
+<ul>
+<li>
+<p>在一般环 <span class="arithmatex">\(R\)</span>（不预设交换或含幺）中，</p>
+<div class="arithmatex">\[
+\langle a\rangle = \left\{ na + ra + as + \sum_{i=1}^m r_i a s_i \colon n\in\mathbb{Z},\; r,s,r_i,s_i\in R,\; m\ge 0 \right\}.
+\]</div>
+<p>其中 <span class="arithmatex">\(m=0\)</span> 时空和理解为 <span class="arithmatex">\(0\)</span>；易于核验该集合含 <span class="arithmatex">\(a\)</span>、对减法与左右乘 <span class="arithmatex">\(R\)</span> 中元素封闭，且包含于任何含 <span class="arithmatex">\(a\)</span> 的双边理想中。</p>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(R\)</span> 为含幺环，由于 <span class="arithmatex">\(na=(n\cdot 1)a\)</span>、<span class="arithmatex">\(ra=ra\cdot 1\)</span>、<span class="arithmatex">\(as=1\cdot as\)</span>，化简为 <span class="arithmatex">\(\langle a\rangle=\bigl\{\sum_{i=1}^m r_i a s_i\colon r_i,s_i\in R,\; m\ge 1\bigr\}\)</span>。</p>
+</li>
+<li>若 <span class="arithmatex">\(R\)</span> 为<strong>交换幺环</strong>，进一步化简为 <span class="arithmatex">\(\langle a\rangle = Ra = \{ra\colon r\in R\}\)</span>；类似地，由有限集 <span class="arithmatex">\(\{a_1,\dots,a_k\}\)</span> 生成的理想为 <span class="arithmatex">\(\langle a_1,\dots,a_k\rangle = Ra_1+\cdots+Ra_k = \bigl\{\sum_{i=1}^k r_i a_i\colon r_i\in R\bigr\}\)</span>。</li>
+</ul>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.5（商环）</p>
+<p>设 <span class="arithmatex">\(I\trianglelefteq R\)</span> 为双边理想。在加法商群 <span class="arithmatex">\(R/I=\{a+I\colon a\in R\}\)</span> 上定义乘法</p>
+<div class="arithmatex">\[
+(a+I)(b+I) = ab + I.
+\]</div>
+<p>若 <span class="arithmatex">\(a'=a+x\)</span>、<span class="arithmatex">\(b'=b+y\)</span>（<span class="arithmatex">\(x,y\in I\)</span>），则</p>
+<div class="arithmatex">\[
+a'b' - ab = (a+x)(b+y) - ab = ay + xb + xy \in I
+\]</div>
+<p>（依次用到右吸收、左吸收与吸收及加法封闭），故乘法良定义。加法群公理已由商群保证，结合律与分配律直接继承自 <span class="arithmatex">\(R\)</span>，因此 <span class="arithmatex">\(R/I\)</span> 成为环，称为 <span class="arithmatex">\(R\)</span> 模 <span class="arithmatex">\(I\)</span> 的<strong>商环</strong>（quotient ring）。若 <span class="arithmatex">\(R\)</span> 为交换环，则 <span class="arithmatex">\(R/I\)</span> 也交换；若 <span class="arithmatex">\(R\)</span> 为含幺环，则 <span class="arithmatex">\(R/I\)</span> 含幺元 <span class="arithmatex">\(1+I\)</span>（且 <span class="arithmatex">\(1+I\neq 0+I\iff 1\notin I\iff I\subsetneq R\)</span>）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.6（环同态、核、像与同构）</p>
+<p>设 <span class="arithmatex">\(R_1,R_2\)</span> 为环。映射 <span class="arithmatex">\(f\colon R_1\to R_2\)</span> 若对任意 <span class="arithmatex">\(a,b\in R_1\)</span> 满足</p>
+<div class="arithmatex">\[
+f(a+b)=f(a)+f(b),\qquad f(ab)=f(a)f(b),
+\]</div>
+<p>则称 <span class="arithmatex">\(f\)</span> 为<strong>环同态</strong>（ring homomorphism）。</p>
+<ul>
+<li><span class="arithmatex">\(f\)</span> 的<strong>核</strong>（kernel）定义为 <span class="arithmatex">\(\ker f = \{a\in R_1\colon f(a)=0_{R_2}\}\)</span>；</li>
+<li><span class="arithmatex">\(f\)</span> 的<strong>像</strong>（image）定义为 <span class="arithmatex">\(f(R_1) = \{f(a)\colon a\in R_1\}\)</span>；</li>
+<li>双射的环同态称为<strong>环同构</strong>（ring isomorphism），此时称 <span class="arithmatex">\(R_1\)</span> 与 <span class="arithmatex">\(R_2\)</span> 同构，记作 <span class="arithmatex">\(R_1\cong R_2\)</span>（易于验证逆映射 <span class="arithmatex">\(f^{-1}\)</span> 亦为环同态）。</li>
+</ul>
+<p>注意：定义 4.6 <strong>不强制要求</strong> <span class="arithmatex">\(f(1_{R_1})=1_{R_2}\)</span>（即便 <span class="arithmatex">\(R_1,R_2\)</span> 均为幺环）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 4.7（素理想与极大理想）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为环，<span class="arithmatex">\(I\trianglelefteq R\)</span> 为双边理想。</p>
+<ol>
+<li>
+<p>若 <span class="arithmatex">\(I\subsetneq R\)</span>，且对任意 <span class="arithmatex">\(a,b\in R\)</span> 有</p>
+<div class="arithmatex">\[
+ab\in I \implies a\in I \text{ 或 } b\in I,
+\]</div>
+<p>则称 <span class="arithmatex">\(I\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>素理想</strong>（prime ideal）。</p>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(I\subsetneq R\)</span>，且不存在双边理想 <span class="arithmatex">\(J\trianglelefteq R\)</span> 满足 <span class="arithmatex">\(I\subsetneq J\subsetneq R\)</span>（即若 <span class="arithmatex">\(J\trianglelefteq R\)</span> 且 <span class="arithmatex">\(I\subseteq J\subseteq R\)</span>，则 <span class="arithmatex">\(J=I\)</span> 或 <span class="arithmatex">\(J=R\)</span>），则称 <span class="arithmatex">\(I\)</span> 为 <span class="arithmatex">\(R\)</span> 的<strong>极大理想</strong>（maximal ideal，为避免与单侧理想混淆，亦明确称为<strong>极大双边理想</strong>）。</p>
+</li>
+</ol>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(R\)</span>、<span class="arithmatex">\(0\)</span>、<span class="arithmatex">\(1\)</span></td>
+<td>环及其加法零元、乘法幺元</td>
+<td>未声明“含幺”时，默认不预设 <span class="arithmatex">\(1\)</span> 存在</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(U(R)\)</span> 或 <span class="arithmatex">\(R^\times\)</span></td>
+<td>幺环的可逆元群</td>
+<td>除环或域中 <span class="arithmatex">\(R^\times=R\setminus\{0\}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\operatorname{char} R\)</span></td>
+<td>环 <span class="arithmatex">\(R\)</span> 的特征</td>
+<td>对任意环由全体元素共同的最小正加法倍零数定义</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S\le R\)</span>、<span class="arithmatex">\(I\trianglelefteq R\)</span></td>
+<td>子环、双边理想</td>
+<td>严格包含记 <span class="arithmatex">\(I\subsetneq R\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\langle S\rangle\)</span>、<span class="arithmatex">\(\langle a\rangle\)</span></td>
+<td>生成理想、主理想</td>
+<td>避免与最大公因子 <span class="arithmatex">\((a,b)\)</span> 混淆</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbb{Z}_m\)</span></td>
+<td>模 <span class="arithmatex">\(m\)</span> 剩余类环 <span class="arithmatex">\(\mathbb{Z}/\langle m\rangle\)</span></td>
+<td>加法群即第三章定理 3.1(ii) 中的循环群 <span class="arithmatex">\(\mathbb{Z}_m\)</span>，整数 <span class="arithmatex">\(a\)</span> 的剩余类记 <span class="arithmatex">\(\overline{a}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R[x]\)</span></td>
+<td>环 <span class="arithmatex">\(R\)</span> 上的一元多项式环</td>
+<td>定理 4.3(v) 中用于刻画赋值同态</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(M_n(F)\)</span></td>
+<td>域 <span class="arithmatex">\(F\)</span> 上的 <span class="arithmatex">\(n\times n\)</span> 全矩阵环</td>
+<td><span class="arithmatex">\(E_{ij}\)</span> 表示仅 <span class="arithmatex">\((i,j)\)</span> 位为 <span class="arithmatex">\(1\)</span>、其余位为 <span class="arithmatex">\(0\)</span> 的矩阵单位</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.1（无零因子环的特征、Frobenius 恒等式与素数阶环）</p>
+<ol>
+<li>
+<p><strong>(i) 特征与 Frobenius 恒等式</strong>：设 <span class="arithmatex">\(R\)</span> 为非零无零因子环（不预设含幺或交换）。则 <span class="arithmatex">\(R\)</span> 中所有非零元在加法群 <span class="arithmatex">\((R,+)\)</span> 中的阶相等，因而 <span class="arithmatex">\(\operatorname{char} R\)</span> 只能为 <span class="arithmatex">\(0\)</span> 或素数 <span class="arithmatex">\(p\)</span>。若进一步假设 <span class="arithmatex">\(R\)</span> 为<strong>交换环</strong>且 <span class="arithmatex">\(\operatorname{char} R=p\)</span>（素数），则对任意 <span class="arithmatex">\(a,b\in R\)</span> 与任意整数 <span class="arithmatex">\(n\ge 1\)</span>，有</p>
+<div class="arithmatex">\[
+(a\pm b)^{p^n} = a^{p^n} \pm b^{p^n}.
+\]</div>
+</li>
+<li>
+<p><strong>(ii) 素数阶环</strong>：设 <span class="arithmatex">\(R\)</span> 为素数 <span class="arithmatex">\(p\)</span> 阶环（不预设含幺或交换）。则 <span class="arithmatex">\(R\)</span> 必为交换环，且其加法群 <span class="arithmatex">\((R,+)\cong (\mathbb{Z}_p,+)\)</span>。若进一步假设 <span class="arithmatex">\(R\)</span> 无零因子，则作为环有 <span class="arithmatex">\(R\cong \mathbb{Z}_p\)</span>（特别地，<span class="arithmatex">\(R\)</span> 为域）。</p>
+</li>
+</ol>
+<p>（证明见 4.1 节。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.2（单侧幺元、右逆元个数与有限无零因子环）</p>
+<ol>
+<li><strong>(i) 单侧幺元升级</strong>：设 <span class="arithmatex">\(R\)</span> 为环。若 <span class="arithmatex">\(R\)</span> 存在<strong>唯一</strong>的左幺元 <span class="arithmatex">\(e\)</span>（即满足 <span class="arithmatex">\(\forall x\in R,\; ex=x\)</span> 的元素 <span class="arithmatex">\(e\)</span> 唯一），则 <span class="arithmatex">\(e\)</span> 必为双边幺元；对偶地，若存在唯一的右幺元 <span class="arithmatex">\(e\)</span>，则 <span class="arithmatex">\(e\)</span> 必为双边幺元。此外，若 <span class="arithmatex">\(R\)</span> 为无零因子环且存在左幺元 <span class="arithmatex">\(e\)</span>（或右幺元 <span class="arithmatex">\(e\)</span>），则 <span class="arithmatex">\(e\)</span> 必为双边幺元。</li>
+<li><strong>(ii) 右逆元个数与有限幺环</strong>：设 <span class="arithmatex">\(R\)</span> 为含非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）的幺环。若元素 <span class="arithmatex">\(a\in R\)</span> 的右逆元存在且不唯一，则 <span class="arithmatex">\(a\)</span> 有<strong>无穷多个</strong>右逆元。特别地，在任意有限幺环 <span class="arithmatex">\(R\)</span> 中，若 <span class="arithmatex">\(a,b\in R\)</span> 满足 <span class="arithmatex">\(ab=1\)</span>，则必有 <span class="arithmatex">\(ba=1\)</span>。</li>
+<li><strong>(iii) 除环与有限无零因子环</strong>：任何除环必为无零因子环；反之，任意元素个数 <span class="arithmatex">\(\lvert R\rvert\ge 2\)</span> 的有限无零因子环必为除环。</li>
+</ol>
+<p>（证明见 4.2 节。）</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">补充：Wedderburn 小定理</p>
+<p>定理 4.2(iii) 仅断定有限无零因子环（<span class="arithmatex">\(\lvert R\rvert\ge 2\)</span>）必为<strong>除环</strong>。事实上，由著名的 <strong>Wedderburn 小定理</strong>（Wedderburn's little theorem），<strong>有限除环必为交换环，即必为域</strong>。其经典证明借助分圆多项式与第二章定理 2.4(iv) 的共轭类方程（作用于乘法群 <span class="arithmatex">\(R^\times\)</span> 的共轭作用）完成。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.3（子环、理想判定与环同态同构定理）</p>
+<ol>
+<li>
+<p><strong>(i) 子环与理想判定</strong>：设 <span class="arithmatex">\(R\)</span> 为环，<span class="arithmatex">\(S\subseteq R\)</span> 为非空子集。</p>
+<ul>
+<li><span class="arithmatex">\(S\)</span> 为子环 <span class="arithmatex">\(\iff\)</span> 对任意 <span class="arithmatex">\(a,b\in S\)</span>，有 <span class="arithmatex">\(a-b\in S\)</span> 且 <span class="arithmatex">\(ab\in S\)</span>；</li>
+<li><span class="arithmatex">\(S\)</span> 为双边理想 <span class="arithmatex">\(\iff\)</span> 对任意 <span class="arithmatex">\(a,b\in S\)</span> 与 <span class="arithmatex">\(r\in R\)</span>，有 <span class="arithmatex">\(a-b\in S\)</span>、<span class="arithmatex">\(ra\in S\)</span> 且 <span class="arithmatex">\(ar\in S\)</span>。</li>
+</ul>
+</li>
+<li>
+<p><strong>(ii) 环同态基本性质与第一同构定理</strong>：设 <span class="arithmatex">\(f\colon R_1\to R_2\)</span> 为环同态。则 <span class="arithmatex">\(f(0)=0\)</span>、<span class="arithmatex">\(f(-a)=-f(a)\)</span>、<span class="arithmatex">\(\ker f\trianglelefteq R_1\)</span>、<span class="arithmatex">\(f(R_1)\le R_2\)</span>，且</p>
+<div class="arithmatex">\[
+R_1/\ker f \cong f(R_1).
+\]</div>
+<p>若 <span class="arithmatex">\(R_1,R_2\)</span> 均为含非零幺元的幺环、<span class="arithmatex">\(R_2\)</span> 为无零因子环且 <span class="arithmatex">\(f\)</span> 为非零环同态，则 <span class="arithmatex">\(f(1_{R_1})=1_{R_2}\)</span>。特别地，任意从幺环映入域的非零环同态必保持幺元。</p>
+</li>
+<li>
+<p><strong>(iii) 同态下的商环与第二同构定理</strong>：设 <span class="arithmatex">\(f\colon R_1\to R_2\)</span> 为环同态，<span class="arithmatex">\(I\trianglelefteq R_1\)</span> 满足 <span class="arithmatex">\(\ker f\subseteq I\)</span>。则 <span class="arithmatex">\(f(I)\trianglelefteq f(R_1)\)</span> 且</p>
+<div class="arithmatex">\[
+R_1/I \cong f(R_1)/f(I).
+\]</div>
+<p>对环 <span class="arithmatex">\(R\)</span> 中任意两个双边理想 <span class="arithmatex">\(I,J\trianglelefteq R\)</span>，有 <span class="arithmatex">\(I+J\trianglelefteq R\)</span>、<span class="arithmatex">\(I\cap J\trianglelefteq J\)</span>，且</p>
+<div class="arithmatex">\[
+(I+J)/I \cong J/(I\cap J).
+\]</div>
+</li>
+<li>
+<p><strong>(iv) 第三同构定理与理想对应定理</strong>：设 <span class="arithmatex">\(I\subseteq J\trianglelefteq R\)</span>。则 <span class="arithmatex">\(J/I\trianglelefteq R/I\)</span> 且</p>
+<div class="arithmatex">\[
+(R/I)/(J/I) \cong R/J.
+\]</div>
+<p>而且，自然投射 <span class="arithmatex">\(\pi\colon R\to R/I\)</span> 诱导了 <span class="arithmatex">\(R\)</span> 中包含 <span class="arithmatex">\(I\)</span> 的所有双边理想与 <span class="arithmatex">\(R/I\)</span> 的所有双边理想之间的保包含关系的一一对应 <span class="arithmatex">\(J\mapsto J/I\)</span>，该对应同时保持<strong>素理想</strong>与<strong>极大理想</strong>。作为具体应用：若整数 <span class="arithmatex">\(m\ge 2\)</span> 的素因子分解为 <span class="arithmatex">\(m=p_1^{k_1}\cdots p_r^{k_r}\)</span>（<span class="arithmatex">\(p_1,\dots,p_r\)</span> 为两两互异的素数，<span class="arithmatex">\(k_i\ge 1\)</span>），则 <span class="arithmatex">\(\mathbb{Z}_m\)</span> 恰有 <span class="arithmatex">\(\prod_{i=1}^r (k_i+1)\)</span> 个理想，恰有 <span class="arithmatex">\(r\)</span> 个素理想，且素理想与极大理想完全重合（均恰为 <span class="arithmatex">\(\langle\overline{p_1}\rangle,\dots,\langle\overline{p_r}\rangle\)</span>）。</p>
+</li>
+<li>
+<p><strong>(v) 多项式环的商环</strong>：对任意交换幺环 <span class="arithmatex">\(R\)</span>，有</p>
+<div class="arithmatex">\[
+R[x]/\langle x\rangle \cong R;
+\]</div>
+<p>对任意整数 <span class="arithmatex">\(n\ge 2\)</span>，有</p>
+<div class="arithmatex">\[
+\mathbb{Z}[x]/\langle x,n\rangle \cong \mathbb{Z}_n.
+\]</div>
+</li>
+</ol>
+<p>（证明见 4.3 节。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.4（素理想、极大理想与域的理想刻画）</p>
+<ol>
+<li>
+<p><strong>(i) 交换幺环中的素理想与极大理想</strong>：设 <span class="arithmatex">\(R\)</span> 为含非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）的交换幺环，<span class="arithmatex">\(I\subsetneq R\)</span> 为真理想。则</p>
+<ul>
+<li><span class="arithmatex">\(I\)</span> 是极大理想 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(R/I\)</span> 是域；</li>
+<li><span class="arithmatex">\(I\)</span> 是素理想 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(R/I\)</span> 是整环。
+因而，在含非零幺元的交换幺环中，<strong>极大理想必为素理想</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>(ii) 一般幺环中的充分条件</strong>：设 <span class="arithmatex">\(R\)</span> 为含非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）的幺环（不预设交换），<span class="arithmatex">\(I\trianglelefteq R\)</span> 为双边理想。若 <span class="arithmatex">\(R/I\)</span> 是除环，则 <span class="arithmatex">\(I\)</span> 必为极大双边理想。</p>
+</li>
+<li><strong>(iii) 域的理想刻画</strong>：设 <span class="arithmatex">\(F\)</span> 为含非零幺元（<span class="arithmatex">\(1\neq 0\)</span>）的交换幺环。则 <span class="arithmatex">\(F\)</span> 为域 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(F\)</span> 仅有平凡理想 <span class="arithmatex">\(\{0\}\)</span> 与 <span class="arithmatex">\(F\)</span>。</li>
+</ol>
+<p>（证明见 4.4 节。）</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-frobenius-41">4.1 无零因子环的特征、Frobenius 恒等式与素数阶环的证明（定理 4.1）</h3>
+<p><strong>证明 (i)</strong>：由于 <span class="arithmatex">\(R\)</span> 非零，可任取两个非零元 <span class="arithmatex">\(a,b\in R\setminus\{0\}\)</span>。</p>
+<p>先证 <span class="arithmatex">\(a\)</span> 与 <span class="arithmatex">\(b\)</span> 在加法群 <span class="arithmatex">\((R,+)\)</span> 中具有相同的阶。若 <span class="arithmatex">\(a\)</span> 的加法阶为有限正整数 <span class="arithmatex">\(n\)</span>（即 <span class="arithmatex">\(na=0\)</span> 且 <span class="arithmatex">\(n\)</span> 最小），利用 2.1 节的基本运算法则可得</p>
+<div class="arithmatex">\[
+(nb)a = n(ba) = b(na) = b\cdot 0 = 0.
+\]</div>
+<p>由于 <span class="arithmatex">\(R\)</span> 无零因子且 <span class="arithmatex">\(a\neq 0\)</span>，必有 <span class="arithmatex">\(nb=0\)</span>。因此 <span class="arithmatex">\(b\)</span> 的加法阶 <span class="arithmatex">\(m\)</span> 也是有限的，且 <span class="arithmatex">\(m\mid n\)</span>（由第一章定理 1.2(ii)）。对称地，交换 <span class="arithmatex">\(a,b\)</span> 的角色可得 <span class="arithmatex">\(n\mid m\)</span>，故 <span class="arithmatex">\(m=n\)</span>。反之，若 <span class="arithmatex">\(a\)</span> 的加法阶为无限，则 <span class="arithmatex">\(b\)</span> 的加法阶也必为无限（否则对称论证会迫使 <span class="arithmatex">\(a\)</span> 的阶有限）。</p>
+<p>于是所有非零元拥有同一个加法阶。若该阶为无限，则对任何正整数 <span class="arithmatex">\(n\)</span> 与 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span> 均有 <span class="arithmatex">\(na\neq 0\)</span>，故 <span class="arithmatex">\(\operatorname{char} R=0\)</span>。若该阶为有限正整数 <span class="arithmatex">\(n\)</span>，则对所有 <span class="arithmatex">\(x\in R\)</span>（包括 <span class="arithmatex">\(x=0\)</span>）都有 <span class="arithmatex">\(nx=0\)</span>，而对任何 <span class="arithmatex">\(1\le k&lt;n\)</span> 及 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span> 都有 <span class="arithmatex">\(ka\neq 0\)</span>，故 <span class="arithmatex">\(\operatorname{char} R=n\)</span>。下面证明 <span class="arithmatex">\(n\)</span> 必为素数：首先 <span class="arithmatex">\(n&gt;1\)</span>（因 <span class="arithmatex">\(1\cdot a=a\neq 0\)</span>）。若 <span class="arithmatex">\(n=rs\)</span> 且 <span class="arithmatex">\(1&lt;r,s&lt;n\)</span>，则任取 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span>，有</p>
+<div class="arithmatex">\[
+(ra)(sa) = (rs)(a^2) = n(a^2) = (na)a = 0\cdot a = 0.
+\]</div>
+<p>由无零因子性得 <span class="arithmatex">\(ra=0\)</span> 或 <span class="arithmatex">\(sa=0\)</span>，与 <span class="arithmatex">\(a\)</span> 的加法阶为 <span class="arithmatex">\(n\)</span> 矛盾。因此 <span class="arithmatex">\(n=p\)</span> 为素数。</p>
+<p>现进一步假设 <span class="arithmatex">\(R\)</span> 为<strong>交换环</strong>且 <span class="arithmatex">\(\operatorname{char} R=p\)</span>（素数）。对任意整数 <span class="arithmatex">\(1\le k\le p-1\)</span>，考虑整数恒等式</p>
+<div class="arithmatex">\[
+p! = \binom{p}{k}\, k!\,(p-k)!.
+\]</div>
+<p>因 <span class="arithmatex">\(p\mid p!\)</span>，而 <span class="arithmatex">\(p\)</span> 为素数且 <span class="arithmatex">\(k!\)</span>、<span class="arithmatex">\((p-k)!\)</span> 中的所有因子均严格小于 <span class="arithmatex">\(p\)</span>，故 <span class="arithmatex">\(p\nmid k!(p-k)!\)</span>，由 Euclid 引理得 <span class="arithmatex">\(p\mid \binom{p}{k}\)</span>。</p>
+<p>我们先证 <span class="arithmatex">\(n=1\)</span> 的情形。由于 <span class="arithmatex">\(R\)</span> 交换，二项式展开在 <span class="arithmatex">\(R\)</span> 中成立（对 <span class="arithmatex">\(p\ge 2\)</span>，首尾项分别为 <span class="arithmatex">\(a^p\)</span> 与 <span class="arithmatex">\(b^p\)</span>，不依赖幺元存在）：</p>
+<div class="arithmatex">\[
+(a+b)^p = a^p + \sum_{k=1}^{p-1}\binom{p}{k}a^{p-k}b^k + b^p.
+\]</div>
+<p>因 <span class="arithmatex">\(p\mid \binom{p}{k}\)</span>（<span class="arithmatex">\(1\le k\le p-1\)</span>）且 <span class="arithmatex">\(\operatorname{char} R=p\)</span>，中间各项全为 <span class="arithmatex">\(0\)</span>，于是</p>
+<div class="arithmatex">\[
+(a+b)^p = a^p + b^p.
+\]</div>
+<p>再来验证减法情形 <span class="arithmatex">\((a-b)^p = a^p - b^p\)</span>：写 <span class="arithmatex">\(a-b=a+(-b)\)</span>，由加法情形得 <span class="arithmatex">\((a-b)^p = a^p + (-b)^p\)</span>。重复运用法则 <span class="arithmatex">\((-x)y=-(xy)\)</span> 与 <span class="arithmatex">\((-x)(-y)=xy\)</span>：</p>
+<ul>
+<li>若 <span class="arithmatex">\(p\)</span> 为奇素数，则 <span class="arithmatex">\((-b)^p = -b^p\)</span>，故 <span class="arithmatex">\((a-b)^p = a^p - b^p\)</span>；</li>
+<li>若 <span class="arithmatex">\(p=2\)</span>，则 <span class="arithmatex">\((-b)^2 = b^2\)</span>；而 <span class="arithmatex">\(\operatorname{char} R=2\)</span> 给出 <span class="arithmatex">\(2b^2=0\)</span>，即 <span class="arithmatex">\(b^2=-b^2\)</span>，故 <span class="arithmatex">\((a-b)^2 = a^2 + b^2 = a^2 - b^2\)</span>。</li>
+</ul>
+<p>（以上论证未假定 <span class="arithmatex">\(1\in R\)</span>。）</p>
+<p>最后对正整数 <span class="arithmatex">\(n\)</span> 作数学归纳：<span class="arithmatex">\(n=1\)</span> 已证；假设 <span class="arithmatex">\((a\pm b)^{p^n}=a^{p^n}\pm b^{p^n}\)</span> 对某个 <span class="arithmatex">\(n\ge 1\)</span> 成立，则由乘法结合律与 <span class="arithmatex">\(n=1\)</span> 情形得</p>
+<div class="arithmatex">\[
+(a\pm b)^{p^{n+1}} = \bigl((a\pm b)^{p^n}\bigr)^p = \bigl(a^{p^n}\pm b^{p^n}\bigr)^p = (a^{p^n})^p \pm (b^{p^n})^p = a^{p^{n+1}} \pm b^{p^{n+1}}.
+\]</div>
+<p>归纳完成。</p>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(\lvert R\rvert = p\)</span>（素数），则加法群 <span class="arithmatex">\((R,+)\)</span> 是 <span class="arithmatex">\(p\)</span> 阶有限群。任取非零元 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span>，由第一章定理 1.3（Lagrange 定理），<span class="arithmatex">\(a\)</span> 的加法阶整除 <span class="arithmatex">\(p\)</span> 且大于 <span class="arithmatex">\(1\)</span>，故必为 <span class="arithmatex">\(p\)</span>。因此 <span class="arithmatex">\((R,+)=\langle a\rangle_+ = \{0,a,2a,\dots,(p-1)a\}\)</span>，即加法群 <span class="arithmatex">\((R,+)\cong (\mathbb{Z}_p,+)\)</span>。</p>
+<p>对任意 <span class="arithmatex">\(x,y\in R\)</span>，可写为 <span class="arithmatex">\(x=ma\)</span>、<span class="arithmatex">\(y=na\)</span>（<span class="arithmatex">\(m,n\in\mathbb{Z}\)</span>）。利用运算法则 <span class="arithmatex">\(m(uv)=(mu)v=u(mv)\)</span> 得</p>
+<div class="arithmatex">\[
+xy = (ma)(na) = m(a(na)) = mn(a^2) = nm(a^2) = (na)(ma) = yx,
+\]</div>
+<p>所以 <span class="arithmatex">\(R\)</span> 为交换环。</p>
+<p>若进一步假设 <span class="arithmatex">\(R\)</span> 无零因子，则由 <span class="arithmatex">\(a\neq 0\)</span> 知 <span class="arithmatex">\(a^2=a\cdot a\neq 0\)</span>。因 <span class="arithmatex">\(a^2\in R=\{0,a,2a,\dots,(p-1)a\}\)</span>，存在整数 <span class="arithmatex">\(c\in\{1,2,\dots,p-1\}\)</span> 使 <span class="arithmatex">\(a^2=ca\)</span>。由于 <span class="arithmatex">\(p\)</span> 为素数且 <span class="arithmatex">\(1\le c\le p-1\)</span>，有 <span class="arithmatex">\(\gcd(c,p)=1\)</span>，由 Bézout 恒等式存在整数 <span class="arithmatex">\(k,l\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(ck+pl=1\)</span>。令 <span class="arithmatex">\(e=ka\in R\)</span>，则对任意 <span class="arithmatex">\(ma\in R\)</span>，</p>
+<div class="arithmatex">\[
+e(ma) = (ka)(ma) = (km)a^2 = (km)(ca) = m(ck)a = m(1-pl)a = ma - ml(pa) = ma,
+\]</div>
+<p>其中最后一步用到 <span class="arithmatex">\(pa=0\)</span>。由交换性得 <span class="arithmatex">\((ma)e=e(ma)=ma\)</span>，故 <span class="arithmatex">\(e\)</span> 为 <span class="arithmatex">\(R\)</span> 的双边乘法幺元。且 <span class="arithmatex">\(e\neq 0\)</span>（否则 <span class="arithmatex">\(a=ea=0\)</span>，矛盾），所以 <span class="arithmatex">\(e\)</span> 的加法阶亦为 <span class="arithmatex">\(p\)</span>。</p>
+<p>定义映射 <span class="arithmatex">\(\varphi\colon \mathbb{Z}_p\to R\)</span> 为 <span class="arithmatex">\(\varphi(\overline{m})=me\)</span>。核验如下：</p>
+<ul>
+<li><strong>良定义</strong>：若 <span class="arithmatex">\(\overline{m_1}=\overline{m_2}\)</span>，则 <span class="arithmatex">\(p\mid(m_1-m_2)\)</span>，因 <span class="arithmatex">\(pe=0\)</span> 得 <span class="arithmatex">\((m_1-m_2)e=0\)</span>，即 <span class="arithmatex">\(m_1e=m_2e\)</span>；</li>
+<li>
+<p><strong>保持加法与乘法</strong>：<span class="arithmatex">\(\varphi(\overline{m_1}+\overline{m_2})=(m_1+m_2)e=m_1e+m_2e=\varphi(\overline{m_1})+\varphi(\overline{m_2})\)</span>；利用 <span class="arithmatex">\(e^2=e\)</span> 得</p>
+<div class="arithmatex">\[
+\varphi(\overline{m_1}\overline{m_2})=(m_1m_2)e=(m_1m_2)e^2=(m_1e)(m_2e)=\varphi(\overline{m_1})\varphi(\overline{m_2});
+\]</div>
+</li>
+<li>
+<p><strong>双射</strong>：若 <span class="arithmatex">\(\varphi(\overline{m})=0\)</span>，即 <span class="arithmatex">\(me=0\)</span>，因 <span class="arithmatex">\(e\)</span> 的加法阶为 <span class="arithmatex">\(p\)</span> 得 <span class="arithmatex">\(p\mid m\)</span>，即 <span class="arithmatex">\(\overline{m}=\overline{0}\)</span>，故 <span class="arithmatex">\(\varphi\)</span> 单射；又 <span class="arithmatex">\(\lvert \mathbb{Z}_p\rvert=p=\lvert R\rvert\)</span>，有限集间同基数的单射必为双射。</p>
+</li>
+</ul>
+<p>故 <span class="arithmatex">\(\varphi\colon \mathbb{Z}_p\xrightarrow{\sim} R\)</span> 为环同构。因 <span class="arithmatex">\(p\)</span> 为素数，<span class="arithmatex">\(\mathbb{Z}_p\)</span> 为域（每个非零剩余类与 <span class="arithmatex">\(p\)</span> 互素，由 Bézout 恒等式有逆），从而 <span class="arithmatex">\(R\)</span> 也为域。 <span class="arithmatex">\(\square\)</span></p>
+<h3 id="42-42">4.2 单侧幺元、右逆元个数与有限无零因子环的证明（定理 4.2）</h3>
+<p><strong>证明 (i)</strong>：先设 <span class="arithmatex">\(R\)</span> 有唯一的左幺元 <span class="arithmatex">\(e\)</span>。任取 <span class="arithmatex">\(a\in R\)</span>，构造元素</p>
+<div class="arithmatex">\[
+e' = e + ae - a \in R.
+\]</div>
+<p>对任意 <span class="arithmatex">\(x\in R\)</span>，利用分配律、结合律与 <span class="arithmatex">\(ex=x\)</span> 计算：</p>
+<div class="arithmatex">\[
+e'x = (e + ae - a)x = ex + (ae)x - ax = x + a(ex) - ax = x + ax - ax = x.
+\]</div>
+<p>这表明 <span class="arithmatex">\(e'\)</span> 也是 <span class="arithmatex">\(R\)</span> 的左幺元。由左幺元的唯一性得 <span class="arithmatex">\(e'=e\)</span>，即 <span class="arithmatex">\(e+ae-a=e\)</span>，消去 <span class="arithmatex">\(e\)</span> 得 <span class="arithmatex">\(ae=a\)</span>。因 <span class="arithmatex">\(a\in R\)</span> 任意，故 <span class="arithmatex">\(e\)</span> 同时也是右幺元，即双边幺元。若 <span class="arithmatex">\(R\)</span> 有唯一的右幺元 <span class="arithmatex">\(e\)</span>，对偶地取 <span class="arithmatex">\(e'=e+ea-a\)</span>，对任意 <span class="arithmatex">\(x\in R\)</span> 有 <span class="arithmatex">\(xe'=xe+x(ea)-xa=x+(xe)a-xa=x+xa-xa=x\)</span>，由唯一性得 <span class="arithmatex">\(ea=a\)</span>，故 <span class="arithmatex">\(e\)</span> 为双边幺元。</p>
+<p>再设 <span class="arithmatex">\(R\)</span> 无零因子且有左幺元 <span class="arithmatex">\(e\)</span>。若 <span class="arithmatex">\(e=0\)</span>，则对所有 <span class="arithmatex">\(a\in R\)</span> 有 <span class="arithmatex">\(a=ea=0\)</span>，即 <span class="arithmatex">\(R=\{0\}\)</span>，显然 <span class="arithmatex">\(ae=0=a\)</span>；若 <span class="arithmatex">\(e\neq 0\)</span>，则对任意 <span class="arithmatex">\(a\in R\)</span> 计算</p>
+<div class="arithmatex">\[
+(ae - a)e = a(ee) - ae = ae - ae = 0.
+\]</div>
+<p>因 <span class="arithmatex">\(R\)</span> 无零因子且 <span class="arithmatex">\(e\neq 0\)</span>，必有 <span class="arithmatex">\(ae-a=0\)</span>，即 <span class="arithmatex">\(ae=a\)</span>，故 <span class="arithmatex">\(e\)</span> 为双边幺元。右幺元的无零因子情形对称地由 <span class="arithmatex">\(e(ea-a)=e^2a-ea=0\)</span> 得到。</p>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(R\)</span> 为含非零幺元 <span class="arithmatex">\(1\neq 0\)</span> 的幺环，且 <span class="arithmatex">\(a\in R\)</span> 有两个不同的右逆元 <span class="arithmatex">\(b,c\in R\)</span>（<span class="arithmatex">\(ab=1\)</span>，<span class="arithmatex">\(ac=1\)</span>，<span class="arithmatex">\(b\neq c\)</span>）。</p>
+<p>先证 <span class="arithmatex">\(ba\neq 1\)</span>：若不然，则</p>
+<div class="arithmatex">\[
+b = b\cdot 1 = b(ac) = (ba)c = 1\cdot c = c,
+\]</div>
+<p>与 <span class="arithmatex">\(b\neq c\)</span> 矛盾。于是元素 <span class="arithmatex">\(u = 1 - ba \in R\)</span> 满足 <span class="arithmatex">\(u\neq 0\)</span>。进一步计算：</p>
+<div class="arithmatex">\[
+au = a(1 - ba) = a - (ab)a = a - a = 0,\qquad ub = (1 - ba)b = b - b(ab) = b - b = 0.
+\]</div>
+<p>约定 <span class="arithmatex">\(a^0=b^0=1\)</span>。对整数 <span class="arithmatex">\(r\ge 0\)</span> 归纳可知 <span class="arithmatex">\(a^r b^r = 1\)</span>：<span class="arithmatex">\(r=0\)</span> 时为 <span class="arithmatex">\(1\cdot 1=1\)</span>；若 <span class="arithmatex">\(a^r b^r=1\)</span>，则</p>
+<div class="arithmatex">\[
+a^{r+1}b^{r+1} = a^r (ab) b^r = a^r\cdot 1\cdot b^r = a^r b^r = 1.
+\]</div>
+<p>现在对每个非负整数 <span class="arithmatex">\(k\ge 0\)</span> 定义</p>
+<div class="arithmatex">\[
+x_k = b + u a^k \in R.
+\]</div>
+<ul>
+<li>
+<p><strong>检验右逆性</strong>：对每个 <span class="arithmatex">\(k\ge 0\)</span>，</p>
+<div class="arithmatex">\[
+a x_k = ab + (au)a^k = 1 + 0\cdot a^k = 1,
+\]</div>
+<p>故每个 <span class="arithmatex">\(x_k\)</span> 都是 <span class="arithmatex">\(a\)</span> 的右逆元。</p>
+</li>
+<li>
+<p><strong>检验两两互异</strong>：假设存在整数 <span class="arithmatex">\(0\le j &lt; k\)</span> 使 <span class="arithmatex">\(x_j=x_k\)</span>，则 <span class="arithmatex">\(ua^j = ua^k\)</span>。将等式两端同时<strong>右乘 <span class="arithmatex">\(b^k\)</span></strong>：</p>
+<ul>
+<li>左端为 <span class="arithmatex">\(u a^j b^k = u (a^j b^j) b^{k-j} = u\cdot 1\cdot b^{k-j} = (ub) b^{k-j-1} = 0\cdot b^{k-j-1} = 0\)</span>（此处 <span class="arithmatex">\(k-j\ge 1\)</span>，故 <span class="arithmatex">\(k-j-1\ge 0\)</span> 良定义）；</li>
+<li>右端为 <span class="arithmatex">\(u a^k b^k = u (a^k b^k) = u\cdot 1 = u\)</span>。</li>
+</ul>
+<p>由此推出 <span class="arithmatex">\(u=0\)</span>，与 <span class="arithmatex">\(u\neq 0\)</span> 矛盾！</p>
+</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\{x_k\}_{k=0}^\infty\)</span> 是 <span class="arithmatex">\(a\)</span> 的无穷多个两两不同的右逆元。</p>
+<p>特别地，设 <span class="arithmatex">\(R\)</span> 为<strong>有限</strong>幺环且 <span class="arithmatex">\(ab=1\)</span>。若 <span class="arithmatex">\(R=\{0\}\)</span>（零环），则 <span class="arithmatex">\(ab=ba=0=1\)</span> 平凡成立；若 <span class="arithmatex">\(1\neq 0\)</span>，则由刚证结论，<span class="arithmatex">\(a\)</span> 不可能有两个不同的右逆元（否则 <span class="arithmatex">\(R\)</span> 将含无穷多个元素）。注意 <span class="arithmatex">\(b'=b+1-ba\)</span> 满足</p>
+<div class="arithmatex">\[
+ab' = ab + a - (ab)a = 1 + a - a = 1,
+\]</div>
+<p>故 <span class="arithmatex">\(b'\)</span> 也是 <span class="arithmatex">\(a\)</span> 的右逆元。由唯一性得 <span class="arithmatex">\(b'=b\)</span>，即 <span class="arithmatex">\(1-ba=0\)</span>，从而 <span class="arithmatex">\(ba=1\)</span>。</p>
+<blockquote>
+<p><strong>附：有限幺环情形的直接证明</strong>。定义左乘映射 <span class="arithmatex">\(L_b\colon R\to R\)</span>，<span class="arithmatex">\(L_b(x)=bx\)</span>。若 <span class="arithmatex">\(bx=by\)</span>，左乘 <span class="arithmatex">\(a\)</span> 得 <span class="arithmatex">\((ab)x=(ab)y\)</span> 即 <span class="arithmatex">\(x=y\)</span>，故 <span class="arithmatex">\(L_b\)</span> 单射。因 <span class="arithmatex">\(R\)</span> 有限，<span class="arithmatex">\(L_b\)</span> 必满射，于是存在 <span class="arithmatex">\(d\in R\)</span> 使 <span class="arithmatex">\(bd=1\)</span>。此时 <span class="arithmatex">\(a=a(bd)=(ab)d=d\)</span>，从而 <span class="arithmatex">\(ba=bd=1\)</span>。</p>
+</blockquote>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(R\)</span> 为除环，且 <span class="arithmatex">\(ab=0\)</span>。若 <span class="arithmatex">\(a\neq 0\)</span>，则 <span class="arithmatex">\(a^{-1}\in R\)</span> 存在，等式左乘 <span class="arithmatex">\(a^{-1}\)</span> 得 <span class="arithmatex">\(b=(a^{-1}a)b=a^{-1}(ab)=a^{-1}\cdot 0=0\)</span>。因此除环必无零因子。</p>
+<p>反之，设 <span class="arithmatex">\(R\)</span> 为有限无零因子环且 <span class="arithmatex">\(\lvert R\rvert\ge 2\)</span>。任取非零元 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span>，考察左乘映射 <span class="arithmatex">\(L_a\colon R\to R\)</span>，<span class="arithmatex">\(L_a(x)=ax\)</span>。若 <span class="arithmatex">\(ax=ay\)</span>，则 <span class="arithmatex">\(a(x-y)=0\)</span>；由 <span class="arithmatex">\(a\neq 0\)</span> 及无零因子性得 <span class="arithmatex">\(x=y\)</span>，故 <span class="arithmatex">\(L_a\)</span> 单射。因 <span class="arithmatex">\(R\)</span> 有限，<span class="arithmatex">\(L_a\)</span> 必为满射。</p>
+<p>于是存在 <span class="arithmatex">\(e\in R\)</span> 使 <span class="arithmatex">\(ae=a\)</span>。对任意 <span class="arithmatex">\(x\in R\)</span>，有</p>
+<div class="arithmatex">\[
+a(ex - x) = (ae)x - ax = ax - ax = 0.
+\]</div>
+<p>再由 <span class="arithmatex">\(a\neq 0\)</span> 与无零因子性得 <span class="arithmatex">\(ex=x\)</span>。故 <span class="arithmatex">\(e\)</span> 是 <span class="arithmatex">\(R\)</span> 的左幺元。由 (i) 的无零因子结论，<span class="arithmatex">\(e\)</span> 必为 <span class="arithmatex">\(R\)</span> 的双边幺元，记作 <span class="arithmatex">\(1\)</span>。且 <span class="arithmatex">\(1\neq 0\)</span>（因为 <span class="arithmatex">\(\lvert R\rvert\ge 2\)</span>，若 <span class="arithmatex">\(1=0\)</span> 则所有元素 <span class="arithmatex">\(x=1\cdot x=0\)</span>，矛盾）。</p>
+<p>最后，对任意 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span>，由于 <span class="arithmatex">\(L_a\)</span> 满射，存在 <span class="arithmatex">\(b\in R\)</span> 满足 <span class="arithmatex">\(ab=1\)</span>。由 (ii)（<span class="arithmatex">\(R\)</span> 为有限幺环），必有 <span class="arithmatex">\(ba=1\)</span>，因此 <span class="arithmatex">\(b\)</span> 为 <span class="arithmatex">\(a\)</span> 的双边逆元。故 <span class="arithmatex">\(R\)</span> 为除环。 <span class="arithmatex">\(\square\)</span></p>
+<h3 id="43-43">4.3 子环、理想判定与环同态同构定理的证明（定理 4.3）</h3>
+<p><strong>证明 (i)</strong>：先看子环判定。必要性显然（子环自身为环，故对减法与乘法封闭）。充分性：设 <span class="arithmatex">\(\emptyset\neq S\subseteq R\)</span> 对减法与乘法封闭。由第一章 2.1 节的子群判定法，<span class="arithmatex">\((S,+)\)</span> 是 <span class="arithmatex">\((R,+)\)</span> 的子群，故为 Abel 群；乘法封闭保证乘法为 <span class="arithmatex">\(S\)</span> 上的二元运算；乘法结合律与左右分配律作为等式恒等律，在子集 <span class="arithmatex">\(S\)</span> 上自动继承自 <span class="arithmatex">\(R\)</span>。因此 <span class="arithmatex">\(S\le R\)</span>。</p>
+<p>再看双边理想判定。必要性直接由定义 4.4(2) 得出；充分性：设 <span class="arithmatex">\(\emptyset\neq I\subseteq R\)</span> 对减法及左右乘 <span class="arithmatex">\(R\)</span> 中元素封闭，则 <span class="arithmatex">\((I,+)\le (R,+)\)</span> 且满足定义 4.4(2) 中的左右吸收律，故 <span class="arithmatex">\(I\trianglelefteq R\)</span>。</p>
+<p><strong>证明 (ii)</strong>：因为 <span class="arithmatex">\(f\)</span> 保持加法，它是加法群同态 <span class="arithmatex">\((R_1,+)\to(R_2,+)\)</span>，故由群同态性质知 <span class="arithmatex">\(f(0)=0\)</span>、<span class="arithmatex">\(f(-a)=-f(a)\)</span>。</p>
+<ul>
+<li><span class="arithmatex">\(\ker f\trianglelefteq R_1\)</span>：<span class="arithmatex">\(0\in\ker f\)</span> 故非空；对 <span class="arithmatex">\(a,b\in\ker f\)</span>，<span class="arithmatex">\(f(a-b)=f(a)-f(b)=0\)</span>；对 <span class="arithmatex">\(r\in R_1,a\in\ker f\)</span>，<span class="arithmatex">\(f(ra)=f(r)f(a)=f(r)\cdot 0=0\)</span> 且 <span class="arithmatex">\(f(ar)=f(a)f(r)=0\cdot f(r)=0\)</span>。由 (i) 得 <span class="arithmatex">\(\ker f\trianglelefteq R_1\)</span>。</li>
+<li><span class="arithmatex">\(f(R_1)\le R_2\)</span>：<span class="arithmatex">\(0=f(0)\in f(R_1)\)</span> 故非空；对 <span class="arithmatex">\(f(a),f(b)\in f(R_1)\)</span>，有 <span class="arithmatex">\(f(a)-f(b)=f(a-b)\in f(R_1)\)</span> 且 <span class="arithmatex">\(f(a)f(b)=f(ab)\in f(R_1)\)</span>。由 (i) 得 <span class="arithmatex">\(f(R_1)\le R_2\)</span>。</li>
+<li>
+<p>第一同构定理：记 <span class="arithmatex">\(K=\ker f\)</span>，定义 <span class="arithmatex">\(\bar{f}\colon R_1/K\to f(R_1)\)</span> 为 <span class="arithmatex">\(\bar{f}(a+K)=f(a)\)</span>。对任意 <span class="arithmatex">\(a,b\in R_1\)</span>，</p>
+<div class="arithmatex">\[
+a+K=b+K \iff a-b\in K \iff f(a-b)=0 \iff f(a)=f(b),
+\]</div>
+<p>向右蕴含 <span class="arithmatex">\(\bar{f}\)</span> 良定义，向左蕴含 <span class="arithmatex">\(\bar{f}\)</span> 单射。明显地 <span class="arithmatex">\(\bar{f}\)</span> 满射。且</p>
+<div class="arithmatex">\[
+\bar{f}\bigl((a+K)+(b+K)\bigr)=f(a+b)=f(a)+f(b)=\bar{f}(a+K)+\bar{f}(b+K),
+\]</div>
+<div class="arithmatex">\[
+\bar{f}\bigl((a+K)(b+K)\bigr)=f(ab)=f(a)f(b)=\bar{f}(a+K)\bar{f}(b+K).
+\]</div>
+<p>故 <span class="arithmatex">\(\bar{f}\)</span> 为环同构，即 <span class="arithmatex">\(R_1/\ker f\cong f(R_1)\)</span>。</p>
+</li>
+<li>
+<p>保幺元性：设 <span class="arithmatex">\(R_1,R_2\)</span> 均为含非零幺元的幺环，<span class="arithmatex">\(R_2\)</span> 无零因子，<span class="arithmatex">\(f\neq 0\)</span>。令 <span class="arithmatex">\(e=f(1_{R_1})\in R_2\)</span>，则 <span class="arithmatex">\(e^2=f(1_{R_1})f(1_{R_1})=f(1_{R_1}^2)=f(1_{R_1})=e\)</span>，即 <span class="arithmatex">\(e\)</span> 为幂等元，从而</p>
+<div class="arithmatex">\[
+e(e - 1_{R_2}) = e^2 - e = 0.
+\]</div>
+<p>因 <span class="arithmatex">\(R_2\)</span> 无零因子，得 <span class="arithmatex">\(e=0\)</span> 或 <span class="arithmatex">\(e=1_{R_2}\)</span>。若 <span class="arithmatex">\(e=0\)</span>，则对任意 <span class="arithmatex">\(r\in R_1\)</span> 有 <span class="arithmatex">\(f(r)=f(r\cdot 1_{R_1})=f(r)f(1_{R_1})=f(r)\cdot 0=0\)</span>，与 <span class="arithmatex">\(f\)</span> 非零矛盾。故 <span class="arithmatex">\(f(1_{R_1})=1_{R_2}\)</span>。特别地，域必为除环从而无零因子（定理 4.2(iii)），故非零环同态映入域必保幺元。</p>
+</li>
+</ul>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(\ker f\subseteq I\trianglelefteq R_1\)</span>。先用 (i) 核验 <span class="arithmatex">\(f(I)\trianglelefteq f(R_1)\)</span>：<span class="arithmatex">\(0=f(0)\in f(I)\)</span>；对 <span class="arithmatex">\(a,b\in I\)</span>，<span class="arithmatex">\(f(a)-f(b)=f(a-b)\in f(I)\)</span>；对 <span class="arithmatex">\(r\in R_1,a\in I\)</span>，因 <span class="arithmatex">\(I\trianglelefteq R_1\)</span> 有 <span class="arithmatex">\(ra,ar\in I\)</span>，故 <span class="arithmatex">\(f(r)f(a)=f(ra)\in f(I)\)</span> 且 <span class="arithmatex">\(f(a)f(r)=f(ar)\in f(I)\)</span>。</p>
+<p>现定义 <span class="arithmatex">\(g\colon R_1\to f(R_1)/f(I)\)</span> 为 <span class="arithmatex">\(g(r)=f(r)+f(I)\)</span>，即满环同态 <span class="arithmatex">\(f\colon R_1\to f(R_1)\)</span> 与自然投射 <span class="arithmatex">\(f(R_1)\to f(R_1)/f(I)\)</span> 的复合，因此 <span class="arithmatex">\(g\)</span> 为满环同态。计算其核：</p>
+<ul>
+<li>若 <span class="arithmatex">\(r\in I\)</span>，则 <span class="arithmatex">\(f(r)\in f(I)\)</span>，故 <span class="arithmatex">\(g(r)=0+f(I)\)</span>，即 <span class="arithmatex">\(r\in\ker g\)</span>；</li>
+<li>反之，若 <span class="arithmatex">\(r\in\ker g\)</span>，则 <span class="arithmatex">\(f(r)\in f(I)\)</span>，于是存在 <span class="arithmatex">\(a\in I\)</span> 使 <span class="arithmatex">\(f(r)=f(a)\)</span>，即 <span class="arithmatex">\(r-a\in\ker f\)</span>。由于 <span class="arithmatex">\(\ker f\subseteq I\)</span>，得 <span class="arithmatex">\(r-a\in I\)</span>，从而 <span class="arithmatex">\(r=(r-a)+a\in I\)</span>。</li>
+</ul>
+<p>故 <span class="arithmatex">\(\ker g=I\)</span>。由 (ii) 得 <span class="arithmatex">\(R_1/I = R_1/\ker g \cong f(R_1)/f(I)\)</span>。</p>
+<p>对于第二同构定理，设 <span class="arithmatex">\(I,J\trianglelefteq R\)</span>。先核验 <span class="arithmatex">\(I+J=\{a+b\colon a\in I,b\in J\}\trianglelefteq R\)</span>：<span class="arithmatex">\(0=0+0\in I+J\)</span>；<span class="arithmatex">\((a_1+b_1)-(a_2+b_2)=(a_1-a_2)+(b_1-b_2)\in I+J\)</span>；对 <span class="arithmatex">\(r\in R\)</span>，<span class="arithmatex">\(r(a+b)=ra+rb\in I+J\)</span> 且 <span class="arithmatex">\((a+b)r=ar+br\in I+J\)</span>。显然 <span class="arithmatex">\(I\subseteq I+J\)</span> 且 <span class="arithmatex">\(I\cap J\trianglelefteq J\)</span>。</p>
+<p>定义映射 <span class="arithmatex">\(h\colon J\to (I+J)/I\)</span> 为 <span class="arithmatex">\(h(b)=b+I\)</span>（即自然投射 <span class="arithmatex">\(\pi\colon I+J\to (I+J)/I\)</span> 在子环 <span class="arithmatex">\(J\)</span> 上的限制）。因此 <span class="arithmatex">\(h\)</span> 为环同态。对任意 <span class="arithmatex">\((a+b)+I\in (I+J)/I\)</span>（<span class="arithmatex">\(a\in I,b\in J\)</span>），因 <span class="arithmatex">\(a\in I\)</span> 有 <span class="arithmatex">\((a+b)+I=b+I=h(b)\)</span>，故 <span class="arithmatex">\(h\)</span> 满射。而</p>
+<div class="arithmatex">\[
+\ker h = \{b\in J\colon b+I=I\} = \{b\in J\colon b\in I\} = I\cap J.
+\]</div>
+<p>由 (ii) 即得 <span class="arithmatex">\(J/(I\cap J)\cong (I+J)/I\)</span>。</p>
+<p><strong>证明 (iv)</strong>：设 <span class="arithmatex">\(I\subseteq J\trianglelefteq R\)</span>，考察自然投射 <span class="arithmatex">\(\pi\colon R\to R/I\)</span>，<span class="arithmatex">\(\pi(r)=r+I\)</span>。它是满环同态，且 <span class="arithmatex">\(\ker\pi=I\subseteq J\)</span>。直接应用 (iii) 即得 <span class="arithmatex">\(J/I=\pi(J)\trianglelefteq \pi(R)=R/I\)</span>，且</p>
+<div class="arithmatex">\[
+(R/I)/(J/I) = \pi(R)/\pi(J) \cong R/J.
+\]</div>
+<p>令 <span class="arithmatex">\(\mathcal{A}=\{J\trianglelefteq R\colon I\subseteq J\}\)</span>，<span class="arithmatex">\(\mathcal{B}=\{\overline{J}\trianglelefteq R/I\}\)</span>，定义 <span class="arithmatex">\(\Phi\colon\mathcal{A}\to\mathcal{B}\)</span> 为 <span class="arithmatex">\(\Phi(J)=\pi(J)=J/I\)</span>，<span class="arithmatex">\(\Psi\colon\mathcal{B}\to\mathcal{A}\)</span> 为 <span class="arithmatex">\(\Psi(\overline{J})=\pi^{-1}(\overline{J})\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(\overline{J}\trianglelefteq R/I\)</span>，容易用 (i) 核验 <span class="arithmatex">\(\pi^{-1}(\overline{J})\trianglelefteq R\)</span>（例如 <span class="arithmatex">\(x\in\pi^{-1}(\overline{J}),r\in R\implies \pi(rx)=\pi(r)\pi(x)\in\overline{J}\)</span>），且 <span class="arithmatex">\(I=\pi^{-1}(\{0+I\})\subseteq \pi^{-1}(\overline{J})\)</span>，故 <span class="arithmatex">\(\Psi(\overline{J})\in\mathcal{A}\)</span>；</li>
+<li>因 <span class="arithmatex">\(\pi\)</span> 满射，对任意 <span class="arithmatex">\(\overline{J}\in\mathcal{B}\)</span> 有 <span class="arithmatex">\(\Phi(\Psi(\overline{J}))=\pi(\pi^{-1}(\overline{J}))=\overline{J}\)</span>；</li>
+<li>对任意 <span class="arithmatex">\(J\in\mathcal{A}\)</span>，因 <span class="arithmatex">\(I=\ker\pi\subseteq J\)</span>，若 <span class="arithmatex">\(r\in\pi^{-1}(\pi(J))\)</span> 则 <span class="arithmatex">\(\pi(r)=\pi(a)\)</span>（<span class="arithmatex">\(a\in J\)</span>），故 <span class="arithmatex">\(r-a\in I\subseteq J\)</span> 从而 <span class="arithmatex">\(r\in J\)</span>；反向包含显然，于是 <span class="arithmatex">\(\Psi(\Phi(J))=J\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\Phi\)</span> 与 <span class="arithmatex">\(\Psi\)</span> 互为逆映射，且二者均保持包含关系（<span class="arithmatex">\(J_1\subseteq J_2\iff J_1/I\subseteq J_2/I\)</span>），并满足 <span class="arithmatex">\(\Phi(R)=R/I\)</span>。由此立得：<span class="arithmatex">\(J\)</span> 是极大理想 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(J/I\)</span> 是极大理想。对于素理想，因 <span class="arithmatex">\(I\subseteq J\)</span>，对任意 <span class="arithmatex">\(a,b\in R\)</span> 有</p>
+<div class="arithmatex">\[
+(a+I)(b+I)=ab+I\in J/I \iff ab\in J,
+\]</div>
+<p>以及 <span class="arithmatex">\(a+I\in J/I\iff a\in J\)</span>、<span class="arithmatex">\(b+I\in J/I\iff b\in J\)</span>，同时 <span class="arithmatex">\(J\subsetneq R\iff J/I\subsetneq R/I\)</span>，故 <span class="arithmatex">\(J\)</span> 是素理想 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(J/I\)</span> 是素理想。</p>
+<p>下面证明 <span class="arithmatex">\(\mathbb{Z}_m=\mathbb{Z}/\langle m\rangle\)</span> 的应用结论（<span class="arithmatex">\(m=p_1^{k_1}\cdots p_r^{k_r}\ge 2\)</span>）。先回忆 <span class="arithmatex">\(\mathbb{Z}\)</span> 的所有理想都是主理想 <span class="arithmatex">\(\langle d\rangle=d\mathbb{Z}\)</span>（<span class="arithmatex">\(d\ge 0\)</span>）：若 <span class="arithmatex">\(J=\{0\}\)</span> 则 <span class="arithmatex">\(J=\langle 0\rangle\)</span>；若 <span class="arithmatex">\(J\neq\{0\}\)</span>，取 <span class="arithmatex">\(J\)</span> 中最小正整数 <span class="arithmatex">\(d\)</span>，对任意 <span class="arithmatex">\(a\in J\)</span> 作带余除法 <span class="arithmatex">\(a=qd+t\)</span>（<span class="arithmatex">\(0\le t&lt;d\)</span>），因 <span class="arithmatex">\(t=a-qd\in J\)</span> 及 <span class="arithmatex">\(d\)</span> 的最小性得 <span class="arithmatex">\(t=0\)</span>，故 <span class="arithmatex">\(J=\langle d\rangle\)</span>。</p>
+<p>对于 <span class="arithmatex">\(d\ge 0\)</span>，<span class="arithmatex">\(\langle m\rangle\subseteq\langle d\rangle\iff m\in d\mathbb{Z}\iff d\mid m\)</span>（特别地，<span class="arithmatex">\(m\neq 0\)</span> 排除 <span class="arithmatex">\(d=0\)</span>）。因此，由上述对应定理，<span class="arithmatex">\(\mathbb{Z}_m\)</span> 的理想与 <span class="arithmatex">\(m\)</span> 的正因子 <span class="arithmatex">\(d\)</span> 一一对应（<span class="arithmatex">\(d\mapsto\langle d\rangle/\langle m\rangle=\langle\overline{d}\rangle\)</span>）。由算术基本定理，<span class="arithmatex">\(m=p_1^{k_1}\cdots p_r^{k_r}\)</span> 的正因子恰好形如 <span class="arithmatex">\(p_1^{e_1}\cdots p_r^{e_r}\)</span>（<span class="arithmatex">\(0\le e_i\le k_i\)</span>），故正因子个数、亦即 <span class="arithmatex">\(\mathbb{Z}_m\)</span> 的理想总数为 <span class="arithmatex">\(\prod_{i=1}^r(k_i+1)\)</span>。</p>
+<p>再确定其中的素理想与极大理想：对应到 <span class="arithmatex">\(\mathbb{Z}\)</span> 中包含 <span class="arithmatex">\(\langle m\rangle\)</span> 的真理想 <span class="arithmatex">\(\langle d\rangle\)</span>（<span class="arithmatex">\(d\mid m\)</span> 且 <span class="arithmatex">\(d&gt;1\)</span>）。</p>
+<ul>
+<li><strong>素理想</strong>：若 <span class="arithmatex">\(d\)</span> 为合数，<span class="arithmatex">\(d=uv\)</span> 且 <span class="arithmatex">\(1&lt;u,v&lt;d\)</span>，则 <span class="arithmatex">\(uv\in\langle d\rangle\)</span> 但 <span class="arithmatex">\(u,v\notin\langle d\rangle\)</span>，故 <span class="arithmatex">\(\langle d\rangle\)</span> 非素；若 <span class="arithmatex">\(d=p\)</span> 为素数（即 <span class="arithmatex">\(p\in\{p_1,\dots,p_r\}\)</span>），则由 Euclid 引理 <span class="arithmatex">\(ab\in p\mathbb{Z}\implies p\mid ab\implies p\mid a\)</span> 或 <span class="arithmatex">\(p\mid b\)</span>，故 <span class="arithmatex">\(\langle p\rangle\)</span> 为素理想。因此 <span class="arithmatex">\(\mathbb{Z}_m\)</span> 恰有 <span class="arithmatex">\(r\)</span> 个素理想 <span class="arithmatex">\(\langle\overline{p_1}\rangle,\dots,\langle\overline{p_r}\rangle\)</span>。</li>
+<li><strong>极大理想</strong>：对 <span class="arithmatex">\(d_1,d_2\mid m\)</span>，有 <span class="arithmatex">\(\langle d_1\rangle\subseteq\langle d_2\rangle\iff d_2\mid d_1\)</span>。因而 <span class="arithmatex">\(\langle d\rangle\)</span>（<span class="arithmatex">\(d&gt;1\)</span>）不被任何其他真理想 <span class="arithmatex">\(\langle d'\rangle\)</span>（<span class="arithmatex">\(1&lt;d'&lt;d\)</span>）包含，当且仅当 <span class="arithmatex">\(d\)</span> 没有真因子，即 <span class="arithmatex">\(d\)</span> 为素数！故 <span class="arithmatex">\(\mathbb{Z}_m\)</span> 的极大理想与素理想完全一致，亦恰为 <span class="arithmatex">\(\langle\overline{p_1}\rangle,\dots,\langle\overline{p_r}\rangle\)</span>。</li>
+</ul>
+<p><strong>证明 (v)</strong>：设 <span class="arithmatex">\(R\)</span> 为交换幺环。定义赋值映射 <span class="arithmatex">\(\varphi\colon R[x]\to R\)</span> 为</p>
+<div class="arithmatex">\[
+\varphi\left(\sum_{i=0}^d a_i x^i\right) = a_0.
+\]</div>
+<p>两个多项式和的常数项为各自常数项之和，积的常数项为各自常数项之积，故 <span class="arithmatex">\(\varphi\)</span> 为环同态。对任意 <span class="arithmatex">\(a\in R\)</span>，常数多项式 <span class="arithmatex">\(a\in R[x]\)</span> 满足 <span class="arithmatex">\(\varphi(a)=a\)</span>，故 <span class="arithmatex">\(\varphi\)</span> 满射。此外，</p>
+<div class="arithmatex">\[
+f(x)=\sum_{i=0}^d a_i x^i\in\ker\varphi \iff a_0=0 \iff f(x)=x\sum_{i=1}^d a_i x^{i-1}\in xR[x]=\langle x\rangle.
+\]</div>
+<p>由 (ii) 得 <span class="arithmatex">\(R[x]/\langle x\rangle\cong R\)</span>。</p>
+<p>对于第二个同构，令 <span class="arithmatex">\(n\ge 2\)</span>，考察复合映射</p>
+<div class="arithmatex">\[
+\psi = \pi\circ\varphi \colon \mathbb{Z}[x] \xrightarrow{\;\varphi\;} \mathbb{Z} \xrightarrow{\;\pi\;} \mathbb{Z}_n,\qquad \psi\left(\sum_{i=0}^d a_i x^i\right)=\overline{a_0}.
+\]</div>
+<p>两个满环同态的复合仍是满环同态。求其核：</p>
+<ul>
+<li>若 <span class="arithmatex">\(f(x)\in\langle x,n\rangle\)</span>，则 <span class="arithmatex">\(f(x)=xg(x)+nh(x)\)</span>（<span class="arithmatex">\(g,h\in\mathbb{Z}[x]\)</span>），于是 <span class="arithmatex">\(\varphi(f)=nh(0)\in\langle n\rangle\)</span>，从而 <span class="arithmatex">\(\psi(f)=\overline{0}\)</span>；</li>
+<li>
+<p>反之，若 <span class="arithmatex">\(f(x)=\sum_{i=0}^d a_i x^i\in\ker\psi\)</span>，则 <span class="arithmatex">\(n\mid a_0\)</span>，可写 <span class="arithmatex">\(a_0=nk\)</span>（<span class="arithmatex">\(k\in\mathbb{Z}\)</span>），于是</p>
+<div class="arithmatex">\[
+f(x) = x\sum_{i=1}^d a_i x^{i-1} + nk \in \langle x,n\rangle.
+\]</div>
+</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\ker\psi=\langle x,n\rangle\)</span>。由 (ii) 得 <span class="arithmatex">\(\mathbb{Z}[x]/\langle x,n\rangle\cong\mathbb{Z}_n\)</span>（亦可直接用 (iii) 配合 <span class="arithmatex">\(\ker\varphi=\langle x\rangle\subseteq\langle x,n\rangle\)</span> 与 <span class="arithmatex">\(\varphi(\langle x,n\rangle)=\langle n\rangle\)</span> 得到）。 <span class="arithmatex">\(\square\)</span></p>
+<h3 id="44-44">4.4 素理想、极大理想与域的理想刻画的证明（定理 4.4）</h3>
+<p>为避免循环论证，按 <strong>(iii) <span class="arithmatex">\(\to\)</span> (i) <span class="arithmatex">\(\to\)</span> (ii)</strong> 的顺序证明。</p>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(F\)</span> 为含非零幺元 <span class="arithmatex">\(1\neq 0\)</span> 的交换幺环。</p>
+<ul>
+<li>(<span class="arithmatex">\(\Rightarrow\)</span>) 若 <span class="arithmatex">\(F\)</span> 为域，设 <span class="arithmatex">\(I\trianglelefteq F\)</span> 且 <span class="arithmatex">\(I\neq\{0\}\)</span>。取非零元 <span class="arithmatex">\(a\in I\setminus\{0\}\)</span>，则 <span class="arithmatex">\(a^{-1}\in F\)</span>，由理想吸收性得 <span class="arithmatex">\(1=a^{-1}a\in I\)</span>。再对任意 <span class="arithmatex">\(r\in F\)</span>，有 <span class="arithmatex">\(r=r\cdot 1\in I\)</span>，故 <span class="arithmatex">\(I=F\)</span>。因此 <span class="arithmatex">\(F\)</span> 仅有平凡理想 <span class="arithmatex">\(\{0\}\)</span> 与 <span class="arithmatex">\(F\)</span>。</li>
+<li>(<span class="arithmatex">\(\Leftarrow\)</span>) 若 <span class="arithmatex">\(F\)</span> 仅有理想 <span class="arithmatex">\(\{0\}\)</span> 与 <span class="arithmatex">\(F\)</span>，任取 <span class="arithmatex">\(a\in F\setminus\{0\}\)</span>，考虑主理想 <span class="arithmatex">\(\langle a\rangle = Fa\)</span>（因 <span class="arithmatex">\(F\)</span> 为交换幺环）。由于 <span class="arithmatex">\(a=1\cdot a\in\langle a\rangle\)</span>，知 <span class="arithmatex">\(\langle a\rangle\neq\{0\}\)</span>，从而必有 <span class="arithmatex">\(\langle a\rangle=F\)</span>。于是 <span class="arithmatex">\(1\in Fa\)</span>，存在 <span class="arithmatex">\(b\in F\)</span> 使 <span class="arithmatex">\(ba=1\)</span>；由交换性得 <span class="arithmatex">\(ab=ba=1\)</span>，即 <span class="arithmatex">\(a\)</span> 可逆。故 <span class="arithmatex">\(F\)</span> 为域。</li>
+</ul>
+<p><strong>证明 (i)</strong>：设 <span class="arithmatex">\(R\)</span> 为含非零幺元 <span class="arithmatex">\(1\neq 0\)</span> 的交换幺环，<span class="arithmatex">\(I\subsetneq R\)</span> 为真理想。由定义 4.5，<span class="arithmatex">\(R/I\)</span> 为交换幺环，其幺元为 <span class="arithmatex">\(1+I\)</span>，且因 <span class="arithmatex">\(I\subsetneq R\)</span> 知 <span class="arithmatex">\(1\notin I\)</span>，故 <span class="arithmatex">\(1+I\neq 0+I\)</span>。</p>
+<ul>
+<li>
+<p><strong>素理想刻画</strong>：<span class="arithmatex">\(R/I\)</span> 已是含非零幺元的交换幺环，因此</p>
+<div class="arithmatex">\[
+\begin{aligned}
+R/I \text{ 为整环}
+&amp;\iff R/I \text{ 无零因子} \\
+&amp;\iff \forall a,b\in R,\; (a+I)(b+I)=0+I \implies a+I=0+I \text{ 或 } b+I=0+I \\
+&amp;\iff \forall a,b\in R,\; ab\in I \implies a\in I \text{ 或 } b\in I \\
+&amp;\iff I \text{ 为素理想}.
+\end{aligned}
+\]</div>
+</li>
+<li>
+<p><strong>极大理想刻画</strong>：由定理 4.3(iv) 的理想对应定理，<span class="arithmatex">\(R/I\)</span> 的所有理想与 <span class="arithmatex">\(R\)</span> 中包含 <span class="arithmatex">\(I\)</span> 的所有理想一一对应。因此</p>
+<div class="arithmatex">\[
+\begin{aligned}
+I \text{ 为极大理想}
+&amp;\iff R \text{ 中包含 } I \text{ 的理想仅有 } I \text{ 与 } R \\
+&amp;\iff R/I \text{ 的理想仅有 } \{0+I\} \text{ 与 } R/I \\
+&amp;\iff R/I \text{ 为域} \qquad\text{（由 (iii)）}.
+\end{aligned}
+\]</div>
+</li>
+<li>
+<p><strong>极大 <span class="arithmatex">\(\implies\)</span> 素</strong>：若 <span class="arithmatex">\(I\)</span> 为极大理想，则 <span class="arithmatex">\(R/I\)</span> 为域（从而为除环）；由定理 4.2(iii)，<span class="arithmatex">\(R/I\)</span> 无零因子，故为整环，进而 <span class="arithmatex">\(I\)</span> 为素理想。</p>
+</li>
+</ul>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(R\)</span> 为含非零幺元 <span class="arithmatex">\(1\neq 0\)</span> 的一般幺环（不预设交换），<span class="arithmatex">\(I\trianglelefteq R\)</span> 且 <span class="arithmatex">\(R/I\)</span> 为除环。首先，因除环满足 <span class="arithmatex">\(1_{R/I}\neq 0_{R/I}\)</span>，即 <span class="arithmatex">\(1+I\neq 0+I\)</span>，故 <span class="arithmatex">\(1\notin I\)</span> 从而 <span class="arithmatex">\(I\subsetneq R\)</span>。其次，(iii) 的 (<span class="arithmatex">\(\Rightarrow\)</span>) 论证完全不依赖交换律：在除环 <span class="arithmatex">\(R/I\)</span> 中，任意非零双边理想 <span class="arithmatex">\(\overline{J}\trianglelefteq R/I\)</span> 含某非零元 <span class="arithmatex">\(\alpha\)</span>，于是 <span class="arithmatex">\(\alpha^{-1}\alpha=1_{R/I}\in\overline{J}\)</span>，从而 <span class="arithmatex">\(\overline{J}=R/I\)</span>。因此 <span class="arithmatex">\(R/I\)</span> 仅有 <span class="arithmatex">\(\{0+I\}\)</span> 与 <span class="arithmatex">\(R/I\)</span> 两个双边理想。由定理 4.3(iv) 的双边理想对应定理，<span class="arithmatex">\(R\)</span> 中包含 <span class="arithmatex">\(I\)</span> 的双边理想仅有 <span class="arithmatex">\(I\)</span> 与 <span class="arithmatex">\(R\)</span>，故 <span class="arithmatex">\(I\)</span> 为极大双边理想。 <span class="arithmatex">\(\square\)</span></p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.1 · 除环的加法群与乘法群不同构</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(R\)</span> 为除环，<span class="arithmatex">\(R^\times=R\setminus\{0\}\)</span> 为其非零元乘法群。证明：加法群 <span class="arithmatex">\((R,+)\)</span> 与乘法群 <span class="arithmatex">\((R^\times,\cdot)\)</span> 不同构，即 <span class="arithmatex">\((R,+)\not\cong (R^\times,\cdot)\)</span>。</p>
+<p><strong>思路</strong>：反设存在群同构 <span class="arithmatex">\(f\colon(R,+)\xrightarrow{\sim}(R^\times,\cdot)\)</span>，则加法零元 <span class="arithmatex">\(0\)</span> 映到乘法幺元 <span class="arithmatex">\(1\)</span>。乘法群中天然含有一个“二阶或一阶”候选元素 <span class="arithmatex">\(-1\)</span>，考察其在加法群中的原像 <span class="arithmatex">\(a\)</span> 即可迫使 <span class="arithmatex">\(\operatorname{char} R=2\)</span>；而在特征 <span class="arithmatex">\(2\)</span> 的除环中，方程 <span class="arithmatex">\(b^2=1\)</span> 只有唯一解 <span class="arithmatex">\(b=1\)</span>，把 <span class="arithmatex">\(b=f(1)\)</span> 代入即与单射性矛盾。整个过程无须假设 <span class="arithmatex">\(R\)</span> 交换，也不依赖基数比较。</p>
+<p><strong>证明</strong>：</p>
+<ul>
+<li><strong>第 1 步（反设与原像定位）</strong>：假设存在群同构 <span class="arithmatex">\(f\colon (R,+)\xrightarrow{\sim}(R^\times,\cdot)\)</span>，则 <span class="arithmatex">\(f(0)=1\)</span> 且对所有 <span class="arithmatex">\(x,y\in R\)</span> 有 <span class="arithmatex">\(f(x+y)=f(x)f(y)\)</span>。因为 <span class="arithmatex">\(R\)</span> 为除环，<span class="arithmatex">\(1\neq 0\)</span>，故 <span class="arithmatex">\(-1\in R^\times\)</span>。由 <span class="arithmatex">\(f\)</span> 满射，存在 <span class="arithmatex">\(a\in R\)</span> 使 <span class="arithmatex">\(f(a)=-1\)</span>。</li>
+<li>
+<p><strong>第 2 步（推出 <span class="arithmatex">\(\operatorname{char} R=2\)</span>）</strong>：计算</p>
+<div class="arithmatex">\[
+f(2a) = f(a+a) = f(a)^2 = (-1)^2 = 1 = f(0).
+\]</div>
+<p>由 <span class="arithmatex">\(f\)</span> 单射得 <span class="arithmatex">\(2a=0\)</span>。按 <span class="arithmatex">\(a\)</span> 是否为零分两种情形讨论：</p>
+<ul>
+<li>情形 1：<span class="arithmatex">\(a=0\)</span>。则 <span class="arithmatex">\(-1=f(0)=1\)</span>，两边加 <span class="arithmatex">\(1\)</span> 得 <span class="arithmatex">\(2\cdot 1=1+1=0\)</span>。</li>
+<li>情形 2：<span class="arithmatex">\(a\neq 0\)</span>。注意到 <span class="arithmatex">\(2a=(1+1)a=(2\cdot 1)a=0\)</span>。因 <span class="arithmatex">\(R\)</span> 为除环，由定理 4.2(iii) 知 <span class="arithmatex">\(R\)</span> 无零因子；结合 <span class="arithmatex">\(a\neq 0\)</span>，必有 <span class="arithmatex">\(2\cdot 1=0\)</span>。</li>
+</ul>
+<p>两种情形均得到 <span class="arithmatex">\(2\cdot 1=0\)</span>（因 <span class="arithmatex">\(1\neq 0\)</span>，即 <span class="arithmatex">\(\operatorname{char} R=2\)</span>）。</p>
+</li>
+<li>
+<p><strong>第 3 步（导出矛盾）</strong>：令 <span class="arithmatex">\(b=f(1)\in R^\times\)</span>。则</p>
+<div class="arithmatex">\[
+b^2 = f(1)^2 = f(1+1) = f(2\cdot 1) = f(0) = 1.
+\]</div>
+<p>由于乘法幺元 <span class="arithmatex">\(1\)</span> 与任何元素 <span class="arithmatex">\(b\)</span> 交换（即使 <span class="arithmatex">\(R\)</span> 非交换），可展开 <span class="arithmatex">\((b-1)^2\)</span>：</p>
+<div class="arithmatex">\[
+(b-1)^2 = b^2 - b\cdot 1 - 1\cdot b + 1^2 = b^2 - 2b + 1.
+\]</div>
+<p>代入 <span class="arithmatex">\(b^2=1\)</span>、<span class="arithmatex">\(2b=(2\cdot 1)b=0\cdot b=0\)</span> 以及 <span class="arithmatex">\(1+1=2\cdot 1=0\)</span>，得</p>
+<div class="arithmatex">\[
+(b-1)^2 = 1 - 0 + 1 = 2\cdot 1 = 0.
+\]</div>
+<p>再由除环无零因子（定理 4.2(iii)）得 <span class="arithmatex">\(b-1=0\)</span>，即 <span class="arithmatex">\(f(1)=b=1=f(0)\)</span>。由 <span class="arithmatex">\(f\)</span> 单射推出 <span class="arithmatex">\(1=0\)</span>，与除环定义中 <span class="arithmatex">\(1\neq 0\)</span> 矛盾！</p>
+</li>
+</ul>
+<p><strong>结论</strong>：对任何除环 <span class="arithmatex">\(R\)</span>，均有 <span class="arithmatex">\((R,+)\not\cong(R^\times,\cdot)\)</span>。</p>
+<p><strong>检验</strong>：</p>
+<ol>
+<li>有限情形如 <span class="arithmatex">\(R=\mathbb{F}_2\)</span>：<span class="arithmatex">\(\lvert R\rvert=2\neq 1=\lvert R^\times\rvert\)</span>，直接符合结论。</li>
+<li>无穷情形如 <span class="arithmatex">\(R=\mathbb{R}\)</span> 或非交换四元数除环 <span class="arithmatex">\(\mathbb{H}\)</span>：二者基数相等，单纯数元素个数失效，但上述论证仅用到 <span class="arithmatex">\(-1\in R^\times\)</span>、<span class="arithmatex">\(1\)</span> 与 <span class="arithmatex">\(b\)</span> 交换、除环无零因子与 <span class="arithmatex">\(1\neq 0\)</span>，完全覆盖交换与非交换、有限与无限所有除环。</li>
+<li>核验关键等式：<span class="arithmatex">\(\operatorname{char} R=2\)</span> 时在 <span class="arithmatex">\(R=\mathbb{F}_4\)</span> 中，<span class="arithmatex">\(f(1)\)</span> 若满足 <span class="arithmatex">\(b^2=1\)</span>，则 <span class="arithmatex">\((b-1)^2=b^2-2b+1=b^2+1=0\implies b=1\)</span>，确实没有第二个平方根。</li>
+</ol>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.2 · 正则方程唯一解推出无零因子幺环</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(R\)</span> 为非零环（不预设含幺，也不预设交换）。若对每个非零元 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span>，都存在<strong>唯一</strong>的 <span class="arithmatex">\(b\in R\)</span> 使 <span class="arithmatex">\(aba=a\)</span>，证明：</p>
+<ol>
+<li><span class="arithmatex">\(R\)</span> 为无零因子环；</li>
+<li><span class="arithmatex">\(R\)</span> 含有双边乘法幺元。</li>
+</ol>
+<p><strong>思路</strong>：第 (1) 问中，若 <span class="arithmatex">\(ac=0\)</span> 或 <span class="arithmatex">\(ca=0\)</span>，则 <span class="arithmatex">\(aca=0\)</span>，将其加到 <span class="arithmatex">\(aba=a\)</span> 上便得到 <span class="arithmatex">\(a(b+c)a=a\)</span>，唯一性立即迫使 <span class="arithmatex">\(c=0\)</span>。第 (2) 问中，从任一 <span class="arithmatex">\(a\neq 0\)</span> 及其对应 <span class="arithmatex">\(b\)</span> 构造幂等元 <span class="arithmatex">\(e=ab\)</span>，检验 <span class="arithmatex">\(e\neq 0\)</span> 后，利用等式 <span class="arithmatex">\(e(ex-x)=0\)</span> 与 <span class="arithmatex">\((xe-x)e=0\)</span> 配合第 (1) 问无零因子性即可推出 <span class="arithmatex">\(e\)</span> 为双边幺元。</p>
+<p><strong>证明</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（证明无零因子性）</strong>：设 <span class="arithmatex">\(a,c\in R\)</span> 且 <span class="arithmatex">\(a\neq 0\)</span>。由题设，存在唯一的 <span class="arithmatex">\(b\in R\)</span> 满足 <span class="arithmatex">\(aba=a\)</span>。</p>
+<ul>
+<li>
+<p>若 <span class="arithmatex">\(ac=0\)</span>，则利用分配律与结合律得</p>
+<div class="arithmatex">\[
+a(b+c)a = aba + (ac)a = a + 0\cdot a = a.
+\]</div>
+<p>由 <span class="arithmatex">\(b\)</span> 的唯一性得 <span class="arithmatex">\(b+c=b\)</span>，消去 <span class="arithmatex">\(b\)</span> 得 <span class="arithmatex">\(c=0\)</span>。</p>
+</li>
+<li>
+<p>若 <span class="arithmatex">\(ca=0\)</span>，同理有</p>
+<div class="arithmatex">\[
+a(b+c)a = aba + a(ca) = a + a\cdot 0 = a,
+\]</div>
+<p>由 <span class="arithmatex">\(b\)</span> 的唯一性亦得 <span class="arithmatex">\(c=0\)</span>。</p>
+</li>
+</ul>
+<p>因此，对任意 <span class="arithmatex">\(x,y\in R\)</span>，若 <span class="arithmatex">\(xy=0\)</span> 且 <span class="arithmatex">\(x\neq 0\)</span>，必有 <span class="arithmatex">\(y=0\)</span>。故 <span class="arithmatex">\(R\)</span> 无零因子。</p>
+</li>
+<li>
+<p><strong>第 2 步（构造非零幂等元）</strong>：因 <span class="arithmatex">\(R\)</span> 非零，任取 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span>，并取其唯一对应的 <span class="arithmatex">\(b\in R\)</span> 满足 <span class="arithmatex">\(aba=a\)</span>。令 <span class="arithmatex">\(e=ab\in R\)</span>。计算其平方：</p>
+<div class="arithmatex">\[
+e^2 = (ab)(ab) = (aba)b = ab = e.
+\]</div>
+<p>同时 <span class="arithmatex">\(e\neq 0\)</span>：若 <span class="arithmatex">\(e=0\)</span>，则 <span class="arithmatex">\(a=aba=(ab)a=ea=0\cdot a=0\)</span>，与 <span class="arithmatex">\(a\neq 0\)</span> 矛盾。</p>
+</li>
+<li>
+<p><strong>第 3 步（证明 <span class="arithmatex">\(e\)</span> 为双边幺元）</strong>：对任意 <span class="arithmatex">\(x\in R\)</span>，利用 <span class="arithmatex">\(e^2=e\)</span> 计算：</p>
+<div class="arithmatex">\[
+e(ex - x) = e^2 x - ex = ex - ex = 0, \qquad (xe - x)e = xe^2 - xe = xe - xe = 0.
+\]</div>
+<p>由第 1 步知 <span class="arithmatex">\(R\)</span> 无零因子，且第 2 步已证 <span class="arithmatex">\(e\neq 0\)</span>，故必有 <span class="arithmatex">\(ex-x=0\)</span> 与 <span class="arithmatex">\(xe-x=0\)</span>，即对任意 <span class="arithmatex">\(x\in R\)</span> 均有 <span class="arithmatex">\(ex=xe=x\)</span>。因此 <span class="arithmatex">\(e\)</span> 为 <span class="arithmatex">\(R\)</span> 的双边乘法幺元（且 <span class="arithmatex">\(e\neq 0\)</span>）。</p>
+</li>
+</ul>
+<p><strong>结论</strong>：<span class="arithmatex">\(R\)</span> 为含非零幺元的无零因子环。</p>
+<p><strong>检验</strong>：</p>
+<ol>
+<li>进一步检查可知，<span class="arithmatex">\(R\)</span> 事实上必为<strong>除环</strong>：对任意 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span> 及其对应的 <span class="arithmatex">\(b\)</span>（<span class="arithmatex">\(aba=a\)</span>），有 <span class="arithmatex">\((ab-e)a=aba-a=0\)</span> 与 <span class="arithmatex">\(a(ba-e)=aba-a=0\)</span>；由无零因子性及 <span class="arithmatex">\(a\neq 0\)</span> 得 <span class="arithmatex">\(ab=ba=e\)</span>，即 <span class="arithmatex">\(b=a^{-1}\)</span>。</li>
+<li>必要性验证：任何除环均满足题设——<span class="arithmatex">\(aba=a\)</span> 两边左乘、右乘 <span class="arithmatex">\(a^{-1}\)</span> 唯一给出 <span class="arithmatex">\(b=a^{-1}\)</span>。</li>
+<li>边界情形验证：在 <span class="arithmatex">\(\mathbb{Z}\)</span> 中对 <span class="arithmatex">\(a=2\)</span>，<span class="arithmatex">\(2b\cdot 2=2\)</span> 无解（存在性失效）；在 <span class="arithmatex">\(M_2(\mathbb{F}_2)\)</span> 中对 <span class="arithmatex">\(A=E_{11}\)</span>，有 <span class="arithmatex">\(E_{11}E_{11}E_{11}=E_{11}\)</span> 且 <span class="arithmatex">\(E_{11}(E_{11}+E_{22})E_{11}=E_{11}\)</span>（唯一性失效），恰对应于 <span class="arithmatex">\(M_2(\mathbb{F}_2)\)</span> 含零因子。</li>
+</ol>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见误区与卡点</h3>
+<details class="note">
+<summary>卡点一：环同态未必保持幺元</summary>
+<p>直觉上容易类比群同态（必把幺元映到幺元），误以为含幺环之间的环同态也必满足 <span class="arithmatex">\(f(1_{R_1})=1_{R_2}\)</span>。这是<strong>错的</strong>！</p>
+<p><strong>反例</strong>：在乘积环 <span class="arithmatex">\(\mathbb{Z}\times\mathbb{Z}\)</span>（逐分量加法与乘法，幺元为 <span class="arithmatex">\((1,1)\)</span>）上，定义</p>
+<div class="arithmatex">\[
+f\colon \mathbb{Z}\to \mathbb{Z}\times\mathbb{Z},\qquad f(n)=(n,0).
+\]</div>
+<p>易验证 <span class="arithmatex">\(f(m+n)=(m+n,0)=f(m)+f(n)\)</span> 且 <span class="arithmatex">\(f(mn)=(mn,0)=f(m)f(n)\)</span>，且 <span class="arithmatex">\(f\neq 0\)</span>。但 <span class="arithmatex">\(f(1)=(1,0)\neq (1,1)\)</span>！</p>
+<p><strong>原因诊断</strong>：由定理 4.3(ii) 的证明，任何环同态都把 <span class="arithmatex">\(1_{R_1}\)</span> 映成幂等元 <span class="arithmatex">\(e=f(1_{R_1})\)</span>（满足 <span class="arithmatex">\(e(e-1_{R_2})=0\)</span>）。在目标环无零因子时，只剩下 <span class="arithmatex">\(e=0\)</span>（迫使 <span class="arithmatex">\(f=0\)</span>）和 <span class="arithmatex">\(e=1_{R_2}\)</span> 两种可能；而 <span class="arithmatex">\(\mathbb{Z}\times\mathbb{Z}\)</span> 含有零因子（如 <span class="arithmatex">\((1,0)(0,1)=(0,0)\)</span>），从而允许非平凡幂等元 <span class="arithmatex">\((1,0)\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：子环未必共享母环幺元；非交换特征 <span class="arithmatex">\(p\)</span> 环中 <span class="arithmatex">\((a+b)^p\neq a^p+b^p\)</span></summary>
+<p>这里有两个极易漏掉的前提条件：</p>
+<ol>
+<li><strong>子环与母环未必同幺元</strong>：仍看 <span class="arithmatex">\(S=\mathbb{Z}\times\{0\}\le\mathbb{Z}\times\mathbb{Z}\)</span>。<span class="arithmatex">\(S\)</span> 本身是含幺环（其幺元为 <span class="arithmatex">\((1,0)\)</span>），但它并不包含母环的幺元 <span class="arithmatex">\((1,1)\)</span>。因此谈“子环含幺”时必须指明是子环自身的幺元还是母环的幺元。</li>
+<li><strong>Frobenius 恒等式必须要求 <span class="arithmatex">\(R\)</span> 交换</strong>：在特征 <span class="arithmatex">\(p\)</span> 的非交换环中，二项式定理本身失效，<span class="arithmatex">\((a+b)^p=a^p+b^p\)</span> 一般<strong>不成立</strong>。</li>
+</ol>
+<p><strong>反例</strong>：取 <span class="arithmatex">\(R=M_2(\mathbb{F}_2)\)</span>（非交换，且 <span class="arithmatex">\(\operatorname{char} R=2\)</span>），令</p>
+<div class="arithmatex">\[
+A = \begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix},\qquad B = \begin{pmatrix} 0 &amp; 0 \\ 1 &amp; 0 \end{pmatrix}.
+\]</div>
+<p>直接计算矩阵乘积：</p>
+<div class="arithmatex">\[
+A^2 = \begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 0 \end{pmatrix},\qquad B^2 = \begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 0 \end{pmatrix},\qquad A^2+B^2 = \begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}.
+\]</div>
+<p>另一方面，</p>
+<div class="arithmatex">\[
+A+B = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix},\qquad (A+B)^2 = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{pmatrix} = I_2 \neq A^2+B^2.
+\]</div>
+<p>原因在于交叉项 <span class="arithmatex">\(AB+BA = E_{11}+E_{22}=I_2\neq 0\)</span>；在特征 <span class="arithmatex">\(2\)</span> 环中，<span class="arithmatex">\((A+B)^2=A^2+B^2\)</span> 等价于 <span class="arithmatex">\(AB=BA\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点三：非交换含幺环中，极大双边理想未必商出除环</summary>
+<p>定理 4.4(i) 在交换含非零幺元环中给出了完美等价：<span class="arithmatex">\(I\)</span> 极大 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(R/I\)</span> 为域。但在非交换含幺环中，定理 4.4(ii) 只保留了单向蕴含（<span class="arithmatex">\(R/I\)</span> 为除环 <span class="arithmatex">\(\implies\)</span> <span class="arithmatex">\(I\)</span> 为极大双边理想），<strong>逆命题不成立</strong>！</p>
+<p><strong>反例</strong>：设 <span class="arithmatex">\(F\)</span> 为任意域，整数 <span class="arithmatex">\(n\ge 2\)</span>，取 <span class="arithmatex">\(R=M_n(F)\)</span> 及 <span class="arithmatex">\(I=\{0\}\)</span>。</p>
+<ol>
+<li>
+<p><strong><span class="arithmatex">\(\{0\}\)</span> 是极大双边理想（即 <span class="arithmatex">\(M_n(F)\)</span> 为单环）</strong>：设 <span class="arithmatex">\(J\trianglelefteq M_n(F)\)</span> 为任意非零双边理想，取非零矩阵 <span class="arithmatex">\(A=(a_{ij})\in J\)</span>，存在 <span class="arithmatex">\(r,s\)</span> 使 <span class="arithmatex">\(a_{rs}\neq 0\)</span>。利用矩阵单位乘法恒等式 <span class="arithmatex">\(E_{pq}AE_{uv}=a_{qu}E_{pv}\)</span>，对每个 <span class="arithmatex">\(i=1,\dots,n\)</span> 有</p>
+<div class="arithmatex">\[
+E_{ii} = a_{rs}^{-1} E_{ir} A E_{si} \in J.
+\]</div>
+<p>将它们相加即得单位矩阵 <span class="arithmatex">\(I_n=\sum_{i=1}^n E_{ii}\in J\)</span>，从而 <span class="arithmatex">\(J=M_n(F)\)</span>。故 <span class="arithmatex">\(\{0\}\)</span> 为极大双边理想。</p>
+</li>
+<li>
+<p><strong>商环 <span class="arithmatex">\(R/\{0\}\cong M_n(F)\)</span> 不是除环</strong>：因为 <span class="arithmatex">\(n\ge 2\)</span>，<span class="arithmatex">\(M_n(F)\)</span> 中有零因子，例如 <span class="arithmatex">\(E_{11}E_{22}=0\)</span>（而 <span class="arithmatex">\(E_{11}\neq 0\)</span>、<span class="arithmatex">\(E_{22}\neq 0\)</span>），由定理 4.2(iii) 知它不可能是除环。</p>
+</li>
+</ol>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第四章核心脉络</p>
+<ul>
+<li><strong>环的层次与公理边界</strong>：本章从不预设交换律与幺元的一般环出发，依次添加条件得到交换环、幺环、无零因子环、整环、除环与域。时刻检查定理是否用到交换律、幺元或 <span class="arithmatex">\(1\neq 0\)</span>，是避免误用的第一原则。</li>
+<li><strong>特征、单侧幺元与有限性</strong>：无零因子环中非零元加法阶相等，强制 <span class="arithmatex">\(\operatorname{char} R=0\)</span> 或素数 <span class="arithmatex">\(p\)</span>；交换时有 Frobenius 恒等式 <span class="arithmatex">\((a\pm b)^{p^n}=a^{p^n}\pm b^{p^n}\)</span>；素数 <span class="arithmatex">\(p\)</span> 阶环必交换，无零因子时必同构于域 <span class="arithmatex">\(\mathbb{Z}_p\)</span>。唯一单侧幺元或无零因子下的单侧幺元皆为双边幺元；幺环中右逆元不唯一必导致无穷多个右逆元，从而有限无零因子环（<span class="arithmatex">\(\lvert R\rvert\ge 2\)</span>）自动升级为除环。</li>
+<li><strong>理想与商环同态体系</strong>：环同态的核是双边理想，像为子环；第一、第二、第三同构定理与理想对应定理完全平行于群论框架，并在 <span class="arithmatex">\(\mathbb{Z}_m\)</span>、<span class="arithmatex">\(R[x]/\langle x\rangle\)</span> 与 <span class="arithmatex">\(\mathbb{Z}[x]/\langle x,n\rangle\)</span> 上给出直接计算工具。</li>
+<li><strong>素理想与极大理想的商环刻画</strong>：在含非零幺元的交换幺环中，<span class="arithmatex">\(I\)</span> 为素理想 <span class="arithmatex">\(\iff R/I\)</span> 为整环，<span class="arithmatex">\(I\)</span> 为极大理想 <span class="arithmatex">\(\iff R/I\)</span> 为域，极大理想必为素理想；一般含非零幺元环中仅保留单向蕴含“<span class="arithmatex">\(R/I\)</span> 为除环 <span class="arithmatex">\(\implies I\)</span> 为极大双边理想”。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html"><span class="pager-label">← 上一章</span><span class="pager-title">第三章 循环群、对称群与交错群</span></a><a class="pager-item next" href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html"><span class="pager-label">下一章 →</span><span class="pager-title">第五章 整环的因子分解、PID/ED 与多项式环</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-frobenius-41">4.1 无零因子环的特征、Frobenius 恒等式与素数阶环的证明（定理 4.1）</a></li>
+<li><a href="#42-42">4.2 单侧幺元、右逆元个数与有限无零因子环的证明（定理 4.2）</a></li>
+<li><a href="#43-43">4.3 子环、理想判定与环同态同构定理的证明（定理 4.3）</a></li>
+<li><a href="#44-44">4.4 素理想、极大理想与域的理想刻画的证明（定理 4.4）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见误区与卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

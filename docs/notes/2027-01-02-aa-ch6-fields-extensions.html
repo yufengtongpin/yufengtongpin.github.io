@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第六章 域论基础与代数扩张 · 与风同频</title>
+<meta name="description" content="建立域同态、素域、分式域与有限域的阶定理，系统证明单扩张结构、次数乘法公式、代数扩张传递性与相对代数闭包、Steinitz 单扩张判别及单超越扩张性质。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/chouxiangdaishu1.html">抽象代数I</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a></li><li><a href="2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a></li><li><a href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a></li><li><a href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a></li><li><a href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a></li><li class="current"><a href="2027-01-02-aa-ch6-fields-extensions.html" aria-current="page">第六章 域论基础与代数扩张</a></li><li class="rail-full"><a href="2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/chouxiangdaishu1.html">抽象代数I</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">抽象代数I</span>
+      <h1 class="note-title">第六章 域论基础与代数扩张</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 13192 字</span>
+        <span class="dot">·</span>
+        <span>预计 38 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=域论">域论</a><a class="tag tag-click" href="../search.html?tag=素域">素域</a><a class="tag tag-click" href="../search.html?tag=分式域">分式域</a><a class="tag tag-click" href="../search.html?tag=代数扩张">代数扩张</a><a class="tag tag-click" href="../search.html?tag=极小多项式">极小多项式</a><a class="tag tag-click" href="../search.html?tag=次数公式">次数公式</a><a class="tag tag-click" href="../search.html?tag=相对代数闭包">相对代数闭包</a><a class="tag tag-click" href="../search.html?tag=Steinitz定理">Steinitz定理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-aa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>从环论走到域论（field theory），核心问题发生了一次视角转换：在一般环中，我们关注理想分解与商环构造；而在域中，除了 <span class="arithmatex">\(\{0\}\)</span> 和自身外没有其他理想（第四章定理 4.4(iii)），所有非零元都可逆。因此，域的内部结构反而由两件“外部关系”决定：</p>
+<ol>
+<li><strong>内部骨架与最小载体</strong>：任何域都包含一个极小的“素域”（同构于 <span class="arithmatex">\(\mathbb{Q}\)</span> 或 <span class="arithmatex">\(\mathbb{F}_p\)</span>），任何整环都能唯一地（在同构意义下）嵌入最小包含它的分式域；而有限域的规模被强约束为素数幂 <span class="arithmatex">\(p^n\)</span>。</li>
+<li><strong>域扩张的代数与线性结构</strong>：给定域扩张 <span class="arithmatex">\(E/F\)</span>，把 <span class="arithmatex">\(E\)</span> 看作 <span class="arithmatex">\(F\)</span> 上的向量空间，就同时拥有了线性代数的“维数”（扩张次数 <span class="arithmatex">\([E:F]\)</span>）与多项式环的“不可约分解”（极小多项式 <span class="arithmatex">\(\operatorname{Irr}(\alpha,F)\)</span>）。两者通过 <span class="arithmatex">\(F(\alpha)\cong F[x]/\langle\operatorname{Irr}(\alpha,F)\rangle\)</span> 精确耦合。</li>
+</ol>
+<p>本章正是把这几根支柱搭起来：从域同态与素域出发，通过次数公式与代数扩张传递性控制复合扩张，再用相对代数闭包把代数部分与超越部分彻底分离，最后用 Steinitz 本原元定理判别何时可以把多生成元有限扩张压成一个单扩张 <span class="arithmatex">\(F(\gamma)\)</span>，并顺手处理单超越扩张的中间域。</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>遇到的问题特征</th>
+<th>核心概念 / 工具</th>
+<th>对应结论与方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判断域同态是否单射、子域与扩域是否共享 <span class="arithmatex">\(1\)</span> 和特征</td>
+<td>域同态与素域 <span class="arithmatex">\(\Pi\)</span></td>
+<td>定理 6.1(i)–(ii)：域同态必单射、保特征、固定公共素域</td>
+</tr>
+<tr>
+<td>从整环（如 <span class="arithmatex">\(\mathbb{Z}\)</span>、<span class="arithmatex">\(F[x]\)</span>）构造最小包含域</td>
+<td>分式域 <span class="arithmatex">\(Q(D)\)</span> 与泛性质</td>
+<td>定理 6.1(iii)：等价类构造与嵌入唯一延拓</td>
+</tr>
+<tr>
+<td>确定有限域的可能元素个数</td>
+<td>特征 <span class="arithmatex">\(p\)</span> 与 <span class="arithmatex">\(\mathbb{F}_p\)</span>-向量空间维数</td>
+<td>定理 6.1(iv)：有限域必有 <span class="arithmatex">\(\lvert E\rvert=p^n\)</span>（<span class="arithmatex">\(n\ge 1\)</span>）</td>
+</tr>
+<tr>
+<td>刻画 <span class="arithmatex">\(F(\alpha)\)</span>、求 <span class="arithmatex">\([F(\alpha):F]\)</span> 与一组基</td>
+<td>极小多项式 <span class="arithmatex">\(\operatorname{Irr}(\alpha,F)\)</span></td>
+<td>定理 6.2(i)：<span class="arithmatex">\(F(\alpha)=F[\alpha]\cong F[x]/\langle\operatorname{Irr}(\alpha,F)\rangle\)</span></td>
+</tr>
+<tr>
+<td>计算域塔 <span class="arithmatex">\(F\subseteq K\subseteq E\)</span> 的扩张次数</td>
+<td>次数乘法公式</td>
+<td>定理 6.2(ii)：<span class="arithmatex">\([E:F]=[E:K][K:F]\)</span></td>
+</tr>
+<tr>
+<td>证明扩张是代数扩张或把两层代数扩张合并</td>
+<td>有限生成判别、传递性与相对代数闭包 <span class="arithmatex">\(E_0\)</span></td>
+<td>定理 6.2(iv)–(v)、定理 6.3(i)–(iii)</td>
+</tr>
+<tr>
+<td>判断有限扩张能否写成单扩张 <span class="arithmatex">\(F(\gamma)\)</span></td>
+<td>中间域有限性、有限域乘法群循环性</td>
+<td>定理 6.4(i)（Steinitz 定理）、定理 6.4(ii)</td>
+</tr>
+<tr>
+<td>快速判断 <span class="arithmatex">\(F(\alpha^2)=F(\alpha)\)</span> 或 <span class="arithmatex">\([F(\alpha,\beta):F]\)</span></td>
+<td>奇数次与互素次数整除分析</td>
+<td>定理 6.4(iii)</td>
+</tr>
+<tr>
+<td>分析单超越扩张 <span class="arithmatex">\(F(\alpha)/F\)</span> 的非平凡中间域 <span class="arithmatex">\(F(u)\)</span></td>
+<td>以 <span class="arithmatex">\(u\)</span> 为参数构造多项式 <span class="arithmatex">\(f(T)-u\,g(T)\)</span></td>
+<td>定理 6.4(iv)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.1（域扩张、扩张次数与有限扩张）</p>
+<p>设 <span class="arithmatex">\(F\)</span> 与 <span class="arithmatex">\(E\)</span> 是两个域，若 <span class="arithmatex">\(F\)</span> 是 <span class="arithmatex">\(E\)</span> 的子域，则称 <span class="arithmatex">\(E\)</span> 为 <span class="arithmatex">\(F\)</span> 的<strong>扩域</strong>（extension field），<span class="arithmatex">\(F\)</span> 为 <span class="arithmatex">\(E\)</span> 的<strong>基域</strong>，并称 <span class="arithmatex">\(E/F\)</span> 为一个<strong>域扩张</strong>（field extension）。</p>
+<p>在域扩张 <span class="arithmatex">\(E/F\)</span> 中，利用 <span class="arithmatex">\(E\)</span> 的加法以及 <span class="arithmatex">\(F\subseteq E\)</span> 对 <span class="arithmatex">\(E\)</span> 的乘法限制，可将 <span class="arithmatex">\(E\)</span> 自然视为 <span class="arithmatex">\(F\)</span> 上的向量空间。该向量空间的维数称为扩张 <span class="arithmatex">\(E/F\)</span> 的<strong>次数</strong>（degree），记作</p>
+<div class="arithmatex">\[
+[E:F]=\dim_F E.
+\]</div>
+<p>若 <span class="arithmatex">\([E:F]&lt;\infty\)</span>，称 <span class="arithmatex">\(E/F\)</span> 为<strong>有限扩张</strong>（finite extension）；否则称 <span class="arithmatex">\(E/F\)</span> 为<strong>无限扩张</strong>（infinite extension），记作 <span class="arithmatex">\([E:F]=\infty\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.2（域同态与素域）</p>
+<p>设 <span class="arithmatex">\(F\)</span> 与 <span class="arithmatex">\(E\)</span> 为域。<strong>约定</strong>：本章中<strong>域同态</strong>（field homomorphism）指非零环同态 <span class="arithmatex">\(f\colon F\to E\)</span>（由定理 6.1(i)，此类映射自动满足 <span class="arithmatex">\(f(1_F)=1_E\)</span> 且为单射）。双射的域同态称为<strong>域同构</strong>（field isomorphism），记作 <span class="arithmatex">\(F\cong E\)</span>；域 <span class="arithmatex">\(F\)</span> 到自身的域同构称为<strong>域自同构</strong>（field automorphism）。</p>
+<p>不含真子域的域称为<strong>素域</strong>（prime field）。对任意域 <span class="arithmatex">\(F\)</span>，其所有子域的交记作 <span class="arithmatex">\(\Pi\)</span>（称为 <span class="arithmatex">\(F\)</span> 的<strong>素域</strong>，即 <span class="arithmatex">\(F\)</span> 的最小子域）。对素数 <span class="arithmatex">\(p\)</span>，有限域 <span class="arithmatex">\(\mathbb{Z}_p\)</span> 记作 <span class="arithmatex">\(\mathbb{F}_p\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.3（整环的分式域）</p>
+<p>设 <span class="arithmatex">\(D\)</span> 为整环（有幺交换无零因子环，且 <span class="arithmatex">\(1\neq 0\)</span>）。在集合 <span class="arithmatex">\(S=D\times(D\setminus\{0\})\)</span> 上定义关系</p>
+<div class="arithmatex">\[
+(a,b)\sim(c,d)\iff ad=bc.
+\]</div>
+<p>该关系是等价关系（验证见 4.1 节）。将等价类 <span class="arithmatex">\([(a,b)]\)</span> 记作 <span class="arithmatex">\(\dfrac{a}{b}\)</span>，全部等价类的集合记作 <span class="arithmatex">\(Q(D)=S/{\sim}\)</span>，并在其上定义加法与乘法</p>
+<div class="arithmatex">\[
+\frac{a}{b}+\frac{c}{d}=\frac{ad+bc}{bd},\qquad \frac{a}{b}\cdot\frac{c}{d}=\frac{ac}{bd}.
+\]</div>
+<p>按上述运算构成的域 <span class="arithmatex">\(Q(D)\)</span> 称为整环 <span class="arithmatex">\(D\)</span> 的<strong>分式域</strong>（field of fractions）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.4（代数元、超越元、极小多项式与代数扩张）</p>
+<p>设 <span class="arithmatex">\(E/F\)</span> 为域扩张，<span class="arithmatex">\(\alpha\in E\)</span>。</p>
+<ol>
+<li>若存在非零多项式 <span class="arithmatex">\(f(x)\in F[x]\)</span> 使得 <span class="arithmatex">\(f(\alpha)=0\)</span>，则称 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上是<strong>代数的</strong>（algebraic over <span class="arithmatex">\(F\)</span>），简称 <span class="arithmatex">\(F\)</span>-代数元；否则称 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上是<strong>超越的</strong>（transcendental over <span class="arithmatex">\(F\)</span>），简称 <span class="arithmatex">\(F\)</span>-超越元。</li>
+<li>若 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，且 <span class="arithmatex">\(p(x)\in F[x]\)</span> 是<strong>首一</strong>（首项系数为 <span class="arithmatex">\(1\)</span>）、在 <span class="arithmatex">\(F[x]\)</span> 中<strong>不可约</strong>并满足 <span class="arithmatex">\(p(\alpha)=0\)</span> 的多项式，则称 <span class="arithmatex">\(p(x)\)</span> 为 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上的<strong>极小多项式</strong>（minimal polynomial），记作 <span class="arithmatex">\(\operatorname{Irr}(\alpha,F)\)</span>（存在唯一性见定理 6.2(i)）。称 <span class="arithmatex">\(\deg\operatorname{Irr}(\alpha,F)\)</span> 为 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上的<strong>次数</strong>（degree），记作 <span class="arithmatex">\(\deg(\alpha,F)\)</span>。</li>
+<li>若 <span class="arithmatex">\(E\)</span> 中每个元素都在 <span class="arithmatex">\(F\)</span> 上代数，则称 <span class="arithmatex">\(E/F\)</span> 为<strong>代数扩张</strong>（algebraic extension）。</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 6.5（生成子环、生成子域、单扩张与相对代数闭包）</p>
+<p>设 <span class="arithmatex">\(E/F\)</span> 为域扩张，<span class="arithmatex">\(S\subseteq E\)</span> 为任意子集。</p>
+<ol>
+<li><span class="arithmatex">\(E\)</span> 中包含 <span class="arithmatex">\(F\cup S\)</span> 的所有子环的交称为由 <span class="arithmatex">\(S\)</span> 在 <span class="arithmatex">\(F\)</span> 上生成的<strong>子环</strong>，记作 <span class="arithmatex">\(F[S]\)</span>；<span class="arithmatex">\(E\)</span> 中包含 <span class="arithmatex">\(F\cup S\)</span> 的所有子域的交称为由 <span class="arithmatex">\(S\)</span> 在 <span class="arithmatex">\(F\)</span> 上生成的<strong>子域</strong>，记作 <span class="arithmatex">\(F(S)\)</span>。当 <span class="arithmatex">\(S=\{\alpha_1,\dots,\alpha_n\}\)</span> 有限时，分别简记为 <span class="arithmatex">\(F[\alpha_1,\dots,\alpha_n]\)</span> 与 <span class="arithmatex">\(F(\alpha_1,\dots,\alpha_n)\)</span>。</li>
+<li>若存在单个元素 <span class="arithmatex">\(\alpha\in E\)</span> 使得 <span class="arithmatex">\(E=F(\alpha)\)</span>，则称 <span class="arithmatex">\(E/F\)</span> 为<strong>单扩张</strong>（simple extension），并称 <span class="arithmatex">\(\alpha\)</span> 为 <span class="arithmatex">\(E/F\)</span> 的<strong>本原元</strong>（primitive element）。若 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上超越，则称 <span class="arithmatex">\(F(\alpha)/F\)</span> 为<strong>单超越扩张</strong>（simple transcendental extension）。</li>
+<li>
+<p>集合</p>
+<div class="arithmatex">\[
+E_0=\{\alpha\in E\colon \alpha\text{ 在 }F\text{ 上代数}\}
+\]</div>
+<p>称为 <span class="arithmatex">\(F\)</span> 在 <span class="arithmatex">\(E\)</span> 中的<strong>相对代数闭包</strong>（relative algebraic closure；它确为子域，见定理 6.3(iii)）。</p>
+</li>
+</ol>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义与约定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(E/F\)</span></td>
+<td>域扩张，<span class="arithmatex">\(F\)</span> 为 <span class="arithmatex">\(E\)</span> 的子域（并非商结构）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\([E:F]\)</span></td>
+<td><span class="arithmatex">\(E\)</span> 作为 <span class="arithmatex">\(F\)</span>-向量空间的维数 <span class="arithmatex">\(\dim_F E\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\operatorname{char} F\)</span></td>
+<td>域 <span class="arithmatex">\(F\)</span> 的特征（<span class="arithmatex">\(0\)</span> 或素数 <span class="arithmatex">\(p\)</span>）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Pi\)</span>、<span class="arithmatex">\(\mathbb{F}_p\)</span></td>
+<td>域的素域、含 <span class="arithmatex">\(p\)</span> 个元素的有限域 <span class="arithmatex">\(\mathbb{Z}_p\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q(D)\)</span>、<span class="arithmatex">\(F(x)\)</span></td>
+<td>整环 <span class="arithmatex">\(D\)</span> 的分式域、多项式环 <span class="arithmatex">\(F[x]\)</span> 的分式域（有理函数域）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\operatorname{ev}_\alpha\)</span></td>
+<td>求值环同态 <span class="arithmatex">\(F[x]\to E\)</span>，<span class="arithmatex">\(f(x)\mapsto f(\alpha)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\operatorname{Irr}(\alpha,F)\)</span>、<span class="arithmatex">\(\deg(\alpha,F)\)</span></td>
+<td><span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上的极小多项式及其次数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(F[S]\)</span>、<span class="arithmatex">\(F(S)\)</span></td>
+<td>在 <span class="arithmatex">\(E\)</span> 中由 <span class="arithmatex">\(S\)</span> 在 <span class="arithmatex">\(F\)</span> 上生成的子环与子域</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E_0\)</span></td>
+<td><span class="arithmatex">\(F\)</span> 在 <span class="arithmatex">\(E\)</span> 中的相对代数闭包</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\lvert X\rvert\)</span>、<span class="arithmatex">\(\mid\)</span></td>
+<td>集合 <span class="arithmatex">\(X\)</span> 的基数（阶）、整数或多项式整除关系</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.1（域同态、素域、分式域与有限域的阶）</p>
+<ol>
+<li><strong>(i) 域同态与子域的基本性质</strong>：任意域同态 <span class="arithmatex">\(f\colon F\to E\)</span>（非零环同态）必满足 <span class="arithmatex">\(f(1_F)=1_E\)</span>，必为单射，且保持特征（<span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E\)</span>）。特别地，若 <span class="arithmatex">\(F\)</span> 是域 <span class="arithmatex">\(E\)</span> 的子域，则 <span class="arithmatex">\(F\)</span> 与 <span class="arithmatex">\(E\)</span> 共享幺元（<span class="arithmatex">\(1_F=1_E\)</span>）与特征（<span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E\)</span>）。</li>
+<li><strong>(ii) 素域分类与刚性</strong>：任意域 <span class="arithmatex">\(F\)</span> 的特征必为 <span class="arithmatex">\(0\)</span> 或某个素数 <span class="arithmatex">\(p\)</span>。其素域 <span class="arithmatex">\(\Pi\)</span> 在 <span class="arithmatex">\(\operatorname{char} F=0\)</span> 时同构于 <span class="arithmatex">\(\mathbb{Q}\)</span>，在 <span class="arithmatex">\(\operatorname{char} F=p\)</span> 时同构于 <span class="arithmatex">\(\mathbb{F}_p\)</span>。此外，任意域同态 <span class="arithmatex">\(f\colon F\to E\)</span> 在公共素域上（经上述标准同构识别后）均为恒等映射；特别地，域 <span class="arithmatex">\(F\)</span> 的任意自同构都逐点固定其素域 <span class="arithmatex">\(\Pi\)</span>。</li>
+<li><strong>(iii) 分式域与泛性质</strong>：对任意整环 <span class="arithmatex">\(D\)</span>，定义 6.3 构造的 <span class="arithmatex">\(Q(D)\)</span> 是一个域，映射 <span class="arithmatex">\(\iota\colon D\to Q(D)\)</span>，<span class="arithmatex">\(a\mapsto a/1\)</span> 是单环同态。<span class="arithmatex">\(Q(D)\)</span> 满足如下泛性质：对任意域 <span class="arithmatex">\(E\)</span> 与任意单环同态 <span class="arithmatex">\(f\colon D\to E\)</span>，存在<strong>唯一</strong>的域同态 <span class="arithmatex">\(\tilde{f}\colon Q(D)\to E\)</span> 使得 <span class="arithmatex">\(\tilde{f}\circ\iota=f\)</span>（且 <span class="arithmatex">\(\tilde{f}\)</span> 自动为单射；特别地，若 <span class="arithmatex">\(D\subseteq E\)</span>，则 <span class="arithmatex">\(Q(D)\)</span> 可视为 <span class="arithmatex">\(E\)</span> 中包含 <span class="arithmatex">\(D\)</span> 的最小子域）。进而，若 <span class="arithmatex">\(D_1\cong D_2\)</span> 为整环同构，则 <span class="arithmatex">\(Q(D_1)\cong Q(D_2)\)</span>。</li>
+<li><strong>(iv) 有限域的阶</strong>：任意有限域 <span class="arithmatex">\(E\)</span> 的特征必为某个素数 <span class="arithmatex">\(p\)</span>，且其元素个数必为 <span class="arithmatex">\(\lvert E\rvert=p^n\)</span>，其中 <span class="arithmatex">\(n=[E:\mathbb{F}_p]\ge 1\)</span>。</li>
+</ol>
+<p><em>证明见 4.1 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.2（单扩张结构、次数乘法公式与有限生成代数扩张）</p>
+<p>设 <span class="arithmatex">\(E/F\)</span> 为域扩张。</p>
+<ol>
+<li>
+<p><strong>(i) 单扩张结构</strong>：设 <span class="arithmatex">\(\alpha\in E\)</span>。若 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，则极小多项式 <span class="arithmatex">\(p(x)=\operatorname{Irr}(\alpha,F)\in F[x]\)</span> 存在且唯一，且</p>
+<div class="arithmatex">\[
+F(\alpha)=F[\alpha]\cong F[x]/\langle p(x)\rangle.
+\]</div>
+<p>记 <span class="arithmatex">\(n=\deg(\alpha,F)=\deg p(x)\ge 1\)</span>，则 <span class="arithmatex">\([F(\alpha):F]=n\)</span>，且 <span class="arithmatex">\(\{1,\alpha,\dots,\alpha^{n-1}\}\)</span> 是 <span class="arithmatex">\(F(\alpha)\)</span> 的一组 <span class="arithmatex">\(F\)</span>-基。若 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上超越，则 <span class="arithmatex">\(F[\alpha]\cong F[x]\)</span>，<span class="arithmatex">\(F(\alpha)\cong F(x)\)</span>（均固定 <span class="arithmatex">\(F\)</span>），且 <span class="arithmatex">\([F(\alpha):F]=\infty\)</span>。</p>
+</li>
+<li>
+<p><strong>(ii) 次数乘法公式</strong>：对域塔 <span class="arithmatex">\(F\subseteq K\subseteq E\)</span>，扩张 <span class="arithmatex">\([E:F]\)</span> 为有限扩张当且仅当 <span class="arithmatex">\([E:K]\)</span> 与 <span class="arithmatex">\([K:F]\)</span> 均为有限扩张；在有限情形下有精确整数乘积</p>
+<div class="arithmatex">\[
+[E:F]=[E:K][K:F],
+\]</div>
+<p>在无限情形下两侧均为 <span class="arithmatex">\(\infty\)</span>。</p>
+</li>
+<li>
+<p><strong>(iii) 生成子域结合律</strong>：对任意子集 <span class="arithmatex">\(S_1,S_2\subseteq E\)</span>，有 <span class="arithmatex">\(F(S_1\cup S_2)=F(S_1)(S_2)\)</span>。特别地，若 <span class="arithmatex">\(F(\alpha_1)\subseteq F(\alpha_2)\)</span>，则 <span class="arithmatex">\(F(\alpha_1,\alpha_2)=F(\alpha_2)\)</span>。</p>
+</li>
+<li>
+<ul>
+<li>(a) <span class="arithmatex">\(E/F\)</span> 是代数扩张；</li>
+<li>(b) <span class="arithmatex">\(E/F\)</span> 是有限扩张；</li>
+<li>(c) 每个 <span class="arithmatex">\(\alpha_i\)</span>（<span class="arithmatex">\(i=1,\dots,n\)</span>）均在 <span class="arithmatex">\(F\)</span> 上代数。</li>
+</ul>
+<p><strong>(iv) 有限生成扩张的等价刻画</strong>：对有限生成扩张 <span class="arithmatex">\(E=F(\alpha_1,\dots,\alpha_n)/F\)</span>（<span class="arithmatex">\(n\ge 1\)</span>），以下三条等价：</p>
+<p>而且当上述条件成立时，必有 <span class="arithmatex">\(F[\alpha_1,\dots,\alpha_n]=F(\alpha_1,\dots,\alpha_n)\)</span>。</p>
+</li>
+<li>
+<p><strong>(v) 代数扩张的中间子环</strong>：若 <span class="arithmatex">\(E/F\)</span> 为代数扩张，则任意满足 <span class="arithmatex">\(F\subseteq D\subseteq E\)</span> 的中间子环 <span class="arithmatex">\(D\)</span> 必为域。</p>
+</li>
+</ol>
+<p><em>证明见 4.2 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.3（代数扩张的传递性与相对代数闭包）</p>
+<p>设 <span class="arithmatex">\(E/F\)</span> 为域扩张。</p>
+<ol>
+<li><strong>(i) 有限扩张与代数元生成扩张</strong>：任何有限扩张必为代数扩张。此外，若子集 <span class="arithmatex">\(S\subseteq E\)</span> 中每个元素都在 <span class="arithmatex">\(F\)</span> 上代数，则 <span class="arithmatex">\(F(S)/F\)</span> 为代数扩张。</li>
+<li><strong>(ii) 代数扩张的传递性</strong>：设 <span class="arithmatex">\(F\subseteq K\subseteq E\)</span> 为域塔。若 <span class="arithmatex">\(E/K\)</span> 与 <span class="arithmatex">\(K/F\)</span> 均为代数扩张，则 <span class="arithmatex">\(E/F\)</span> 为代数扩张。</li>
+<li><strong>(iii) 相对代数闭包</strong>：设 <span class="arithmatex">\(E_0=\{\alpha\in E\colon \alpha\text{ 在 }F\text{ 上代数}\}\)</span>。则 <span class="arithmatex">\(E_0\)</span> 是 <span class="arithmatex">\(E\)</span> 中包含 <span class="arithmatex">\(F\)</span> 的唯一最大代数扩域（即 <span class="arithmatex">\(F\)</span> 在 <span class="arithmatex">\(E\)</span> 中的相对代数闭包）。并且以下两个等价条件成立：对任意 <span class="arithmatex">\(\delta\in E\setminus E_0\)</span>，<span class="arithmatex">\(\delta\)</span> 在 <span class="arithmatex">\(E_0\)</span> 上必为超越元；等价地，若 <span class="arithmatex">\(\gamma\in E\)</span> 在 <span class="arithmatex">\(E_0\)</span> 上代数，则 <span class="arithmatex">\(\gamma\in E_0\)</span>。</li>
+</ol>
+<p><em>证明见 4.3 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 6.4（单扩张判别、次数性质与单超越扩张）</p>
+<ol>
+<li><strong>(i) Steinitz 本原元定理</strong>：有限扩张 <span class="arithmatex">\(E/F\)</span> 为单扩张（即存在 <span class="arithmatex">\(\gamma\in E\)</span> 使得 <span class="arithmatex">\(E=F(\gamma)\)</span>）当且仅当 <span class="arithmatex">\(E\)</span> 与 <span class="arithmatex">\(F\)</span> 之间只有<strong>有限个</strong>中间域。</li>
+<li><strong>(ii) 有限域的有限扩张</strong>：若 <span class="arithmatex">\(F\)</span> 为有限域，则其任意有限扩张 <span class="arithmatex">\(E/F\)</span> 必为单扩张。</li>
+<li><strong>(iii) 次数性质</strong>：设 <span class="arithmatex">\(E/F\)</span> 为域扩张，<span class="arithmatex">\(\alpha,\beta\in E\)</span> 均在 <span class="arithmatex">\(F\)</span> 上代数。<ul>
+<li>(a) 若 <span class="arithmatex">\(\deg(\alpha,F)\)</span> 为奇数，则 <span class="arithmatex">\(F(\alpha^2)=F(\alpha)\)</span>。</li>
+<li>(b) 若 <span class="arithmatex">\(\gcd(\deg(\alpha,F),\deg(\beta,F))=1\)</span>，则 <span class="arithmatex">\([F(\alpha,\beta):F]=\deg(\alpha,F)\deg(\beta,F)\)</span>。</li>
+</ul>
+</li>
+<li><strong>(iv) 单超越扩张的中间域</strong>：设 <span class="arithmatex">\(F(\alpha)/F\)</span> 为单超越扩张。若 <span class="arithmatex">\(u\in F(\alpha)\setminus F\)</span>，则 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F(u)\)</span> 上代数，从而 <span class="arithmatex">\(F(\alpha)/F(u)\)</span> 为有限扩张。</li>
+</ol>
+<p><em>证明见 4.4 节。</em></p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-61">4.1 域同态、素域、分式域与有限域的阶的证明（定理 6.1）</h3>
+<p><strong>证明 (i)</strong>：设 <span class="arithmatex">\(f\colon F\to E\)</span> 为非零环同态。</p>
+<ul>
+<li><strong>保幺元</strong>：由于 <span class="arithmatex">\(f\)</span> 非零，存在 <span class="arithmatex">\(a\in F\)</span> 使 <span class="arithmatex">\(f(a)\neq 0_E\)</span>。由 <span class="arithmatex">\(f(a)=f(a\cdot 1_F)=f(a)f(1_F)\)</span> 得 <span class="arithmatex">\(f(a)(f(1_F)-1_E)=0_E\)</span>。因为域 <span class="arithmatex">\(E\)</span> 无零因子且 <span class="arithmatex">\(f(a)\neq 0_E\)</span>，故 <span class="arithmatex">\(f(1_F)=1_E\)</span>（这与第四章定理 4.3(ii) 中非零环同态映向整环时保幺元的结论一致）。</li>
+<li><strong>单射性</strong>：<span class="arithmatex">\(\ker f\)</span> 是域 <span class="arithmatex">\(F\)</span> 的理想。由第四章定理 4.4(iii)，域只有平凡理想 <span class="arithmatex">\(\{0\}\)</span> 与 <span class="arithmatex">\(F\)</span>。因 <span class="arithmatex">\(f(1_F)=1_E\neq 0_E\)</span>，有 <span class="arithmatex">\(1_F\notin\ker f\)</span>，故 <span class="arithmatex">\(\ker f\neq F\)</span>，从而 <span class="arithmatex">\(\ker f=\{0\}\)</span>，即 <span class="arithmatex">\(f\)</span> 为单射。</li>
+<li>
+<p><strong>保特征</strong>：对任意 <span class="arithmatex">\(n\in\mathbb{Z}\)</span>，利用 <span class="arithmatex">\(f\)</span> 的单射性与 <span class="arithmatex">\(f(1_F)=1_E\)</span>，有</p>
+<div class="arithmatex">\[
+n\cdot 1_F=0_F \iff f(n\cdot 1_F)=0_E \iff n\cdot f(1_F)=0_E \iff n\cdot 1_E=0_E.
+\]</div>
+<p>因此集合 <span class="arithmatex">\(\{n\in\mathbb{Z}_{&gt;0}\colon n\cdot 1_F=0_F\}\)</span> 与 <span class="arithmatex">\(\{n\in\mathbb{Z}_{&gt;0}\colon n\cdot 1_E=0_E\}\)</span> 完全相同，从而 <span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E\)</span>（同为 <span class="arithmatex">\(0\)</span> 或同为某一正整数）。
+- <strong>子域情形</strong>：若 <span class="arithmatex">\(F\)</span> 是域 <span class="arithmatex">\(E\)</span> 的子域，则包含映射 <span class="arithmatex">\(\iota\colon F\hookrightarrow E\)</span> 是环同态。因 <span class="arithmatex">\(F\)</span> 为域，<span class="arithmatex">\(1_F\neq 0_F=0_E\)</span>，故 <span class="arithmatex">\(\iota(1_F)=1_F\neq 0_E\)</span>，即 <span class="arithmatex">\(\iota\)</span> 非零，从而是域同态。由上述结论得 <span class="arithmatex">\(1_F=\iota(1_F)=1_E\)</span> 且 <span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E\)</span>。（注：一般子环未必与母环共享幺元，例如 <span class="arithmatex">\(2\mathbb{Z}\subset\mathbb{Z}\)</span> 无幺元，或 <span class="arithmatex">\(R\times\{0\}\subset R\times S\)</span> 的幺元 <span class="arithmatex">\((1,0)\neq(1,1)\)</span>；这里用到子域自身有非零幺元且母环无零因子。）</p>
+</li>
+</ul>
+<p><strong>证明 (ii)</strong>：先确认 <span class="arithmatex">\(\operatorname{char} F\)</span> 为 <span class="arithmatex">\(0\)</span> 或素数。若 <span class="arithmatex">\(m=\operatorname{char} F&gt;0\)</span> 可分解为 <span class="arithmatex">\(m=rs\)</span>（<span class="arithmatex">\(1&lt;r,s&lt;m\)</span>），则 <span class="arithmatex">\((r\cdot 1_F)(s\cdot 1_F)=m\cdot 1_F=0_F\)</span>，与域无零因子矛盾（因为 <span class="arithmatex">\(m\)</span> 的极小性保证 <span class="arithmatex">\(r\cdot 1_F\neq 0_F\)</span> 与 <span class="arithmatex">\(s\cdot 1_F\neq 0_F\)</span>）。故 <span class="arithmatex">\(\operatorname{char} F\)</span> 要么为 <span class="arithmatex">\(0\)</span>，要么为素数 <span class="arithmatex">\(p\)</span>。</p>
+<p>再确认 <span class="arithmatex">\(\Pi\)</span> 是 <span class="arithmatex">\(F\)</span> 的最小子域（也是素域）：<span class="arithmatex">\(F\)</span> 的所有子域之交 <span class="arithmatex">\(\Pi\)</span> 非空（含 <span class="arithmatex">\(F\)</span>）；由 (i)，<span class="arithmatex">\(F\)</span> 的每个子域都包含 <span class="arithmatex">\(0_F\)</span> 与 <span class="arithmatex">\(1_F\)</span>，故 <span class="arithmatex">\(0_F,1_F\in\Pi\)</span>；任意 <span class="arithmatex">\(x,y\in\Pi\)</span> 同属于 <span class="arithmatex">\(F\)</span> 的每个子域，从而 <span class="arithmatex">\(x-y,xy\in\Pi\)</span>（且 <span class="arithmatex">\(y\neq 0\)</span> 时 <span class="arithmatex">\(y^{-1}\in\Pi\)</span>）。因此 <span class="arithmatex">\(\Pi\)</span> 是 <span class="arithmatex">\(F\)</span> 的子域，且包含于 <span class="arithmatex">\(F\)</span> 的每个子域之中（故也不含真子域）。</p>
+<p>构造环同态 <span class="arithmatex">\(\iota\colon\mathbb{Z}\to F\)</span>，<span class="arithmatex">\(n\mapsto n\cdot 1_F\)</span>（由分配律与结合律直接验证 <span class="arithmatex">\((m+n)\cdot 1_F=m\cdot 1_F+n\cdot 1_F\)</span> 且 <span class="arithmatex">\((mn)\cdot 1_F=(m\cdot 1_F)(n\cdot 1_F)\)</span>）。其核 <span class="arithmatex">\(\ker\iota=\{n\in\mathbb{Z}\colon n\cdot 1_F=0_F\}=\langle\operatorname{char} F\rangle\)</span>。分两种情形讨论：</p>
+<ul>
+<li>
+<p><strong>情形 1：<span class="arithmatex">\(\operatorname{char} F=0\)</span></strong>。此时 <span class="arithmatex">\(\ker\iota=\{0\}\)</span>，故对所有 <span class="arithmatex">\(n\in\mathbb{Z}\setminus\{0\}\)</span> 有 <span class="arithmatex">\(n\cdot 1_F\neq 0_F\)</span>，<span class="arithmatex">\((n\cdot 1_F)^{-1}\)</span> 在 <span class="arithmatex">\(F\)</span> 中存在。定义 <span class="arithmatex">\(\varphi\colon\mathbb{Q}\to F\)</span> 为</p>
+<div class="arithmatex">\[
+\varphi\left(\frac{m}{n}\right)=(m\cdot 1_F)(n\cdot 1_F)^{-1}\qquad (m\in\mathbb{Z},\ n\in\mathbb{Z}\setminus\{0\}).
+\]</div>
+<p><em>良定义</em>：若 <span class="arithmatex">\(m/n=m'/n'\)</span>，则 <span class="arithmatex">\(mn'=m'n\)</span>，故 <span class="arithmatex">\((m\cdot 1_F)(n'\cdot 1_F)=(m'\cdot 1_F)(n\cdot 1_F)\)</span>；两侧同乘 <span class="arithmatex">\((n\cdot 1_F)^{-1}(n'\cdot 1_F)^{-1}\)</span> 得 <span class="arithmatex">\((m\cdot 1_F)(n\cdot 1_F)^{-1}=(m'\cdot 1_F)(n'\cdot 1_F)^{-1}\)</span>。</p>
+<p><em>域同态</em>：直接计算</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\varphi\left(\frac{m}{n}+\frac{m'}{n'}\right)
+&amp;=\varphi\left(\frac{mn'+m'n}{nn'}\right) \\
+&amp;=\bigl((m\cdot 1_F)(n'\cdot 1_F)+(m'\cdot 1_F)(n\cdot 1_F)\bigr)(n\cdot 1_F)^{-1}(n'\cdot 1_F)^{-1} \\
+&amp;=(m\cdot 1_F)(n\cdot 1_F)^{-1}+(m'\cdot 1_F)(n'\cdot 1_F)^{-1}
+=\varphi\left(\frac{m}{n}\right)+\varphi\left(\frac{m'}{n'}\right),
+\end{aligned}
+\]</div>
+<div class="arithmatex">\[
+\varphi\left(\frac{m}{n}\cdot\frac{m'}{n'}\right)=\bigl((mm')\cdot 1_F\bigr)\bigl((nn')\cdot 1_F\bigr)^{-1}=\varphi\left(\frac{m}{n}\right)\varphi\left(\frac{m'}{n'}\right),
+\]</div>
+<p>且 <span class="arithmatex">\(\varphi(1)=1_F\neq 0_F\)</span>。由 (i)，<span class="arithmatex">\(\varphi\)</span> 为单射。</p>
+<p><em>像即为 <span class="arithmatex">\(\Pi\)</span></em>：<span class="arithmatex">\(\operatorname{im}\varphi\)</span> 是 <span class="arithmatex">\(F\)</span> 的子域，故 <span class="arithmatex">\(\Pi\subseteq\operatorname{im}\varphi\)</span>；另一方面，任何包含 <span class="arithmatex">\(1_F\)</span> 的子域必包含全部 <span class="arithmatex">\(m\cdot 1_F\)</span> 与 <span class="arithmatex">\((n\cdot 1_F)^{-1}\)</span>（<span class="arithmatex">\(n\neq 0\)</span>），故 <span class="arithmatex">\(\operatorname{im}\varphi\subseteq\Pi\)</span>。因此 <span class="arithmatex">\(\Pi=\operatorname{im}\varphi\cong\mathbb{Q}\)</span>。</p>
+</li>
+<li>
+<p><strong>情形 2：<span class="arithmatex">\(\operatorname{char} F=p\)</span>（素数）</strong>。此时 <span class="arithmatex">\(\ker\iota=\langle p\rangle\)</span>。由环第一同构定理（第四章定理 4.4(i)），<span class="arithmatex">\(\iota\)</span> 诱导单环同态 <span class="arithmatex">\(\bar{\iota}\colon\mathbb{Z}_p=\mathbb{Z}/\langle p\rangle\to F\)</span>，<span class="arithmatex">\(\bar{n}\mapsto n\cdot 1_F\)</span>。因 <span class="arithmatex">\(p\)</span> 为素数，<span class="arithmatex">\(\mathbb{F}_p=\mathbb{Z}_p\)</span> 是域，故 <span class="arithmatex">\(\operatorname{im}\bar{\iota}=\operatorname{im}\iota\)</span> 是 <span class="arithmatex">\(F\)</span> 的子域。又 <span class="arithmatex">\(F\)</span> 的任意子域均含 <span class="arithmatex">\(1_F\)</span>，从而包含 <span class="arithmatex">\(\{n\cdot 1_F\colon n\in\mathbb{Z}\}=\operatorname{im}\iota\)</span>。故 <span class="arithmatex">\(\Pi=\operatorname{im}\bar{\iota}\cong\mathbb{F}_p\)</span>。</p>
+</li>
+</ul>
+<p><em>域同态在公共素域上的作用</em>：设 <span class="arithmatex">\(f\colon F\to E\)</span> 为域同态。由 (i)，<span class="arithmatex">\(f(1_F)=1_E\)</span> 且 <span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E\)</span>。对任意 <span class="arithmatex">\(n\in\mathbb{Z}\)</span>，有 <span class="arithmatex">\(f(n\cdot 1_F)=n\cdot f(1_F)=n\cdot 1_E\)</span>。当 <span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E=p\)</span> 时，这说明 <span class="arithmatex">\(f\circ\bar{\iota}_F=\bar{\iota}_E\)</span>；当 <span class="arithmatex">\(\operatorname{char} F=\operatorname{char} E=0\)</span> 时，对任意 <span class="arithmatex">\(m\in\mathbb{Z},n\in\mathbb{Z}\setminus\{0\}\)</span>，利用 <span class="arithmatex">\(f\)</span> 保持乘法逆元得</p>
+<div class="arithmatex">\[
+f\bigl(\varphi_F(m/n)\bigr)=f(m\cdot 1_F)f(n\cdot 1_F)^{-1}=(m\cdot 1_E)(n\cdot 1_E)^{-1}=\varphi_E(m/n),
+\]</div>
+<p>即 <span class="arithmatex">\(f\circ\varphi_F=\varphi_E\)</span>。因此，在公共素域的标准识别下，<span class="arithmatex">\(f\)</span> 限制在素域上是恒等映射；特别地，对任意自同构 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(F)\)</span> 及 <span class="arithmatex">\(x\in\Pi\)</span>，均有 <span class="arithmatex">\(\sigma(x)=x\)</span>。</p>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(D\)</span> 为整环，<span class="arithmatex">\(S=D\times(D\setminus\{0\})\)</span>，关系 <span class="arithmatex">\((a,b)\sim(c,d)\iff ad=bc\)</span>。</p>
+<ul>
+<li>
+<p><strong>等价关系</strong>：</p>
+<ul>
+<li><em>自反性</em>：由 <span class="arithmatex">\(D\)</span> 交换，<span class="arithmatex">\(ab=ba\)</span>，故 <span class="arithmatex">\((a,b)\sim(a,b)\)</span>。</li>
+<li><em>对称性</em>：若 <span class="arithmatex">\(ad=bc\)</span>，则 <span class="arithmatex">\(cb=da\)</span>，故 <span class="arithmatex">\((c,d)\sim(a,b)\)</span>。</li>
+<li>
+<p><em>传递性</em>：若 <span class="arithmatex">\((a,b)\sim(c,d)\)</span> 且 <span class="arithmatex">\((c,d)\sim(e,f)\)</span>，即 <span class="arithmatex">\(ad=bc\)</span> 且 <span class="arithmatex">\(cf=de\)</span>（其中 <span class="arithmatex">\(b,d,f\neq 0\)</span>），则</p>
+<div class="arithmatex">\[
+d(af)=adf=(ad)f=(bc)f=b(cf)=b(de)=d(be),
+\]</div>
+<p>即 <span class="arithmatex">\(d(af-be)=0\)</span>。因 <span class="arithmatex">\(d\neq 0\)</span> 且 <span class="arithmatex">\(D\)</span> 无零因子，得 <span class="arithmatex">\(af=be\)</span>，故 <span class="arithmatex">\((a,b)\sim(e,f)\)</span>。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>运算封闭与良定义</strong>：若 <span class="arithmatex">\(b,d\in D\setminus\{0\}\)</span>，因 <span class="arithmatex">\(D\)</span> 无零因子，必有 <span class="arithmatex">\(bd\neq 0\)</span>，故 <span class="arithmatex">\((ad+bc,bd)\)</span> 与 <span class="arithmatex">\((ac,bd)\)</span> 均在 <span class="arithmatex">\(S\)</span> 中。设 <span class="arithmatex">\((a,b)\sim(a',b')\)</span> 且 <span class="arithmatex">\((c,d)\sim(c',d')\)</span>，即 <span class="arithmatex">\(ab'=a'b\)</span> 且 <span class="arithmatex">\(cd'=c'd\)</span>。则：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+(ad+bc)(b'd') &amp;= (ab')dd'+(cd')bb'=(a'b)dd'+(c'd)bb'=(a'd'+b'c')(bd), \\
+(ac)(b'd') &amp;= (ab')(cd')=(a'b)(c'd)=(a'c')(bd).
+\end{aligned}
+\]</div>
+<p>这说明加法与乘法均不依赖代表元的选取，是良定义的二元运算。</p>
+</li>
+<li>
+<p><strong>验证域公理</strong>：</p>
+<ul>
+<li><em>加法交换律</em>：<span class="arithmatex">\(\dfrac{a}{b}+\dfrac{c}{d}=\dfrac{ad+bc}{bd}=\dfrac{cb+da}{db}=\dfrac{c}{d}+\dfrac{a}{b}\)</span>。</li>
+<li>
+<p><em>加法结合律</em>：</p>
+<div class="arithmatex">\[
+\left(\frac{a}{b}+\frac{c}{d}\right)+\frac{e}{f}=\frac{(ad+bc)f+bde}{(bd)f}=\frac{adf+bcf+bde}{bdf}=\frac{a(df)+b(cf+de)}{b(df)}=\frac{a}{b}+\left(\frac{c}{d}+\frac{e}{f}\right).
+\]</div>
+</li>
+<li>
+<p><em>零元与负元</em>：<span class="arithmatex">\(\dfrac{0}{1}\)</span> 满足 <span class="arithmatex">\(\dfrac{a}{b}+\dfrac{0}{1}=\dfrac{a\cdot 1+b\cdot 0}{b\cdot 1}=\dfrac{a}{b}\)</span>（且对任意 <span class="arithmatex">\(b\neq 0\)</span> 有 <span class="arithmatex">\(\dfrac{0}{b}=\dfrac{0}{1}\)</span>）；<span class="arithmatex">\(\dfrac{-a}{b}\)</span> 满足 <span class="arithmatex">\(\dfrac{a}{b}+\dfrac{-a}{b}=\dfrac{ab-ab}{b^2}=\dfrac{0}{b^2}=\dfrac{0}{1}\)</span>。</p>
+</li>
+<li><em>乘法交换律与结合律</em>：由 <span class="arithmatex">\(D\)</span> 的乘法交换律与结合律，直接有 <span class="arithmatex">\(\dfrac{a}{b}\dfrac{c}{d}=\dfrac{ac}{bd}=\dfrac{ca}{db}=\dfrac{c}{d}\dfrac{a}{b}\)</span> 与 <span class="arithmatex">\(\Bigl(\dfrac{a}{b}\dfrac{c}{d}\Bigr)\dfrac{e}{f}=\dfrac{ace}{bdf}=\dfrac{a}{b}\Bigl(\dfrac{c}{d}\dfrac{e}{f}\Bigr)\)</span>。</li>
+<li>
+<p><em>分配律</em>（第二步用到 <span class="arithmatex">\(b\neq 0\)</span> 及 <span class="arithmatex">\((a(cf+de),bdf)\sim(ab(cf+de),b^2df)\)</span>）：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\frac{a}{b}\left(\frac{c}{d}+\frac{e}{f}\right)
+&amp;=\frac{a(cf+de)}{bdf}=\frac{ab(cf+de)}{b^2df} \\
+&amp;=\frac{(ac)(bf)+(ae)(bd)}{(bd)(bf)}=\frac{ac}{bd}+\frac{ae}{bf}=\frac{a}{b}\frac{c}{d}+\frac{a}{b}\frac{e}{f}.
+\end{aligned}
+\]</div>
+</li>
+<li>
+<p><em>幺元、非退化与逆元</em>：<span class="arithmatex">\(\dfrac{1}{1}\)</span> 满足 <span class="arithmatex">\(\dfrac{a}{b}\cdot\dfrac{1}{1}=\dfrac{a}{b}\)</span>；因 <span class="arithmatex">\(1\cdot 1=1\neq 0=0\cdot 1\)</span>，有 <span class="arithmatex">\(\dfrac{1}{1}\neq\dfrac{0}{1}\)</span>。若 <span class="arithmatex">\(\dfrac{a}{b}\neq\dfrac{0}{1}\)</span>，则 <span class="arithmatex">\(a\cdot 1\neq b\cdot 0\)</span>，即 <span class="arithmatex">\(a\neq 0\)</span>，于是 <span class="arithmatex">\(\dfrac{b}{a}\in Q(D)\)</span> 且 <span class="arithmatex">\(\dfrac{a}{b}\cdot\dfrac{b}{a}=\dfrac{ab}{ba}=\dfrac{1}{1}\)</span>。</p>
+</li>
+</ul>
+<p>综上，<span class="arithmatex">\(Q(D)\)</span> 是域。</p>
+</li>
+<li>
+<p><strong>典范嵌入</strong>：定义 <span class="arithmatex">\(\iota\colon D\to Q(D)\)</span>，<span class="arithmatex">\(a\mapsto\dfrac{a}{1}\)</span>。直接验算 <span class="arithmatex">\(\iota(a+b)=\dfrac{a+b}{1}=\dfrac{a\cdot 1+1\cdot b}{1\cdot 1}=\dfrac{a}{1}+\dfrac{b}{1}\)</span>，<span class="arithmatex">\(\iota(ab)=\dfrac{ab}{1}=\dfrac{a}{1}\dfrac{b}{1}\)</span>，<span class="arithmatex">\(\iota(1)=\dfrac{1}{1}\)</span>；若 <span class="arithmatex">\(\iota(a)=\iota(b)\)</span>，则 <span class="arithmatex">\(a\cdot 1=b\cdot 1\)</span> 即 <span class="arithmatex">\(a=b\)</span>，故 <span class="arithmatex">\(\iota\)</span> 为单环同态。</p>
+</li>
+<li>
+<p><strong>泛性质</strong>：设 <span class="arithmatex">\(E\)</span> 为任意域，<span class="arithmatex">\(f\colon D\to E\)</span> 为单环同态。因 <span class="arithmatex">\(1_D\neq 0_D\)</span> 且 <span class="arithmatex">\(f\)</span> 单射，有 <span class="arithmatex">\(f(1_D)\neq 0_E\)</span>，且 <span class="arithmatex">\(f(1_D)^2=f(1_D)\)</span>，由 <span class="arithmatex">\(E\)</span> 无零因子得 <span class="arithmatex">\(f(1_D)=1_E\)</span>。对任意 <span class="arithmatex">\(b\in D\setminus\{0\}\)</span>，<span class="arithmatex">\(f(b)\neq 0_E\)</span>，故 <span class="arithmatex">\(f(b)^{-1}\in E\)</span> 存在。定义 <span class="arithmatex">\(\tilde{f}\colon Q(D)\to E\)</span> 为</p>
+<div class="arithmatex">\[
+\tilde{f}\left(\frac{a}{b}\right)=f(a)f(b)^{-1}.
+\]</div>
+<p><em>良定义</em>：若 <span class="arithmatex">\(ad=bc\)</span>，则 <span class="arithmatex">\(f(a)f(d)=f(b)f(c)\)</span>，同乘 <span class="arithmatex">\(f(b)^{-1}f(d)^{-1}\)</span> 得 <span class="arithmatex">\(f(a)f(b)^{-1}=f(c)f(d)^{-1}\)</span>。</p>
+<p><em>域同态与单射</em>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\tilde{f}\left(\frac{a}{b}+\frac{c}{d}\right)
+&amp;=\bigl(f(a)f(d)+f(b)f(c)\bigr)f(b)^{-1}f(d)^{-1} \\
+&amp;=f(a)f(b)^{-1}+f(c)f(d)^{-1}=\tilde{f}\left(\frac{a}{b}\right)+\tilde{f}\left(\frac{c}{d}\right),
+\end{aligned}
+\]</div>
+<div class="arithmatex">\[
+\tilde{f}\left(\frac{a}{b}\cdot\frac{c}{d}\right)=f(a)f(c)f(b)^{-1}f(d)^{-1}=\tilde{f}\left(\frac{a}{b}\right)\tilde{f}\left(\frac{c}{d}\right),
+\]</div>
+<p>且 <span class="arithmatex">\(\tilde{f}(\frac{1}{1})=f(1_D)f(1_D)^{-1}=1_E\neq 0_E\)</span>。由 (i)，<span class="arithmatex">\(\tilde{f}\)</span> 为单域同态。</p>
+<p><em>延拓与唯一性</em>：对任意 <span class="arithmatex">\(a\in D\)</span>，<span class="arithmatex">\(\tilde{f}(\iota(a))=\tilde{f}(\frac{a}{1})=f(a)f(1_D)^{-1}=f(a)\)</span>，故 <span class="arithmatex">\(\tilde{f}\circ\iota=f\)</span>。若 <span class="arithmatex">\(g\colon Q(D)\to E\)</span> 是任意满足 <span class="arithmatex">\(g\circ\iota=f\)</span> 的域同态，则</p>
+<div class="arithmatex">\[
+g\left(\frac{a}{b}\right)=g\left(\frac{a}{1}\cdot\left(\frac{b}{1}\right)^{-1}\right)=g\bigl(\iota(a)\bigr)g\bigl(\iota(b)\bigr)^{-1}=f(a)f(b)^{-1}=\tilde{f}\left(\frac{a}{b}\right),
+\]</div>
+<p>故 <span class="arithmatex">\(\tilde{f}\)</span> 唯一。（当 <span class="arithmatex">\(D\subseteq E\)</span> 时，取 <span class="arithmatex">\(f\)</span> 为包含映射，则 <span class="arithmatex">\(\operatorname{im}\tilde{f}=\{ab^{-1}\colon a\in D,\ b\in D\setminus\{0\}\}\)</span> 恰为 <span class="arithmatex">\(E\)</span> 中包含 <span class="arithmatex">\(D\)</span> 的最小子域。）</p>
+</li>
+<li>
+<p><strong>同构不变性</strong>：设 <span class="arithmatex">\(\phi\colon D_1\to D_2\)</span> 为整环同构，<span class="arithmatex">\(\iota_1,\iota_2\)</span> 分别为典范嵌入。对单环同态 <span class="arithmatex">\(\iota_2\circ\phi\colon D_1\to Q(D_2)\)</span> 应用泛性质，得单域同态 <span class="arithmatex">\(\tilde{\phi}\colon Q(D_1)\to Q(D_2)\)</span>，<span class="arithmatex">\(\tilde{\phi}(\frac{a}{b})=\frac{\phi(a)}{\phi(b)}\)</span>。对任意 <span class="arithmatex">\(\frac{x}{y}\in Q(D_2)\)</span>（<span class="arithmatex">\(y\neq 0\)</span>），因 <span class="arithmatex">\(\phi\)</span> 为双射，存在 <span class="arithmatex">\(a,b\in D_1\)</span> 使 <span class="arithmatex">\(\phi(a)=x,\phi(b)=y\)</span>，且 <span class="arithmatex">\(b\neq 0\)</span>（否则 <span class="arithmatex">\(y=\phi(0)=0\)</span>），于是 <span class="arithmatex">\(\tilde{\phi}(\frac{a}{b})=\frac{x}{y}\)</span>。故 <span class="arithmatex">\(\tilde{\phi}\)</span> 为双射，即 <span class="arithmatex">\(Q(D_1)\cong Q(D_2)\)</span>。</p>
+</li>
+</ul>
+<p><strong>证明 (iv)</strong>：设 <span class="arithmatex">\(E\)</span> 为有限域。元素列 <span class="arithmatex">\(1_E, 2\cdot 1_E, 3\cdot 1_E,\dots\)</span> 均属于有限集 <span class="arithmatex">\(E\)</span>，由鸽巢原理存在正整数 <span class="arithmatex">\(i&lt;j\)</span> 使 <span class="arithmatex">\(i\cdot 1_E=j\cdot 1_E\)</span>，于是 <span class="arithmatex">\((j-i)\cdot 1_E=0_E\)</span>。因此 <span class="arithmatex">\(\operatorname{char} E&gt;0\)</span>，由 (ii) 知 <span class="arithmatex">\(\operatorname{char} E=p\)</span> 为素数，且 <span class="arithmatex">\(E\)</span> 的素域 <span class="arithmatex">\(\Pi\cong\mathbb{F}_p\)</span>。</p>
+<p>将 <span class="arithmatex">\(E\)</span> 视为 <span class="arithmatex">\(\Pi\)</span>（即 <span class="arithmatex">\(\mathbb{F}_p\)</span>）上的向量空间。因 <span class="arithmatex">\(E\)</span> 有限，其维数 <span class="arithmatex">\(n=[E:\mathbb{F}_p]\)</span> 必有限；又 <span class="arithmatex">\(\lvert E\rvert\ge 2\)</span>（因为 <span class="arithmatex">\(0_E\neq 1_E\)</span>），故 <span class="arithmatex">\(n\ge 1\)</span>。取一组 <span class="arithmatex">\(\mathbb{F}_p\)</span>-基 <span class="arithmatex">\(\{v_1,\dots,v_n\}\)</span>，则 <span class="arithmatex">\(E\)</span> 中每个元素都<strong>唯一</strong>地表示为</p>
+<div class="arithmatex">\[
+c_1v_1+c_2v_2+\cdots+c_nv_n\qquad (c_1,\dots,c_n\in\mathbb{F}_p).
+\]</div>
+<p>每个系数 <span class="arithmatex">\(c_i\)</span> 独立地有 <span class="arithmatex">\(p\)</span> 种取法，因此 <span class="arithmatex">\(\lvert E\rvert=p^n\)</span>。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="42-62">4.2 单扩张结构、次数乘法公式与有限生成代数扩张的证明（定理 6.2）</h3>
+<p><strong>证明 (i)</strong>：考虑求值环同态 <span class="arithmatex">\(\operatorname{ev}_\alpha\colon F[x]\to E\)</span>，<span class="arithmatex">\(f(x)\mapsto f(\alpha)\)</span>。先确认其像 <span class="arithmatex">\(\operatorname{im}(\operatorname{ev}_\alpha)=\{f(\alpha)\colon f\in F[x]\}\)</span> 等于 <span class="arithmatex">\(F[\alpha]\)</span>：该集合含 <span class="arithmatex">\(F\)</span>（常多项式）与 <span class="arithmatex">\(\alpha\)</span>（取 <span class="arithmatex">\(x\)</span>），且对加减乘封闭（因它是环同态的像），故为包含 <span class="arithmatex">\(F\cup\{\alpha\}\)</span> 的子环，从而 <span class="arithmatex">\(F[\alpha]\subseteq\operatorname{im}(\operatorname{ev}_\alpha)\)</span>；反之，任何包含 <span class="arithmatex">\(F\cup\{\alpha\}\)</span> 的子环必含全部形如 <span class="arithmatex">\(\sum_{i=0}^k c_i\alpha^i\)</span> 的元素，故 <span class="arithmatex">\(\operatorname{im}(\operatorname{ev}_\alpha)\subseteq F[\alpha]\)</span>。</p>
+<ul>
+<li>
+<p><strong>代数情形</strong>：<span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数意味着 <span class="arithmatex">\(\ker(\operatorname{ev}_\alpha)\neq\{0\}\)</span>。由第五章定理 5.4(i)，<span class="arithmatex">\(F[x]\)</span> 是欧几里得整环（ED），从而是主理想整环（PID）。故存在非零多项式 <span class="arithmatex">\(p(x)\in F[x]\)</span> 使 <span class="arithmatex">\(\ker(\operatorname{ev}_\alpha)=\langle p(x)\rangle\)</span>。因 <span class="arithmatex">\(F\)</span> 为域，<span class="arithmatex">\(p\)</span> 的首项系数可逆；乘以该逆元不改变生成理想，故可取 <span class="arithmatex">\(p(x)\)</span> 为首一多项式。</p>
+<ul>
+<li><em>次数 <span class="arithmatex">\(\ge 1\)</span> 与不可约性</em>：因 <span class="arithmatex">\(\operatorname{ev}_\alpha(1)=1_E\neq 0_E\)</span>，有 <span class="arithmatex">\(1\notin\ker(\operatorname{ev}_\alpha)\)</span>，故 <span class="arithmatex">\(p\)</span> 不是单位，即 <span class="arithmatex">\(n:=\deg p\ge 1\)</span>。若 <span class="arithmatex">\(p=gh\)</span>（<span class="arithmatex">\(g,h\in F[x]\)</span>），则 <span class="arithmatex">\(g(\alpha)h(\alpha)=p(\alpha)=0\)</span>。由于 <span class="arithmatex">\(E\)</span> 无零因子，不妨设 <span class="arithmatex">\(g(\alpha)=0\)</span>，则 <span class="arithmatex">\(g\in\langle p\rangle\)</span>，即 <span class="arithmatex">\(p\mid g\)</span>。于是 <span class="arithmatex">\(\deg g\ge\deg p=\deg g+\deg h\)</span>，迫使 <span class="arithmatex">\(\deg h=0\)</span>，即 <span class="arithmatex">\(h\in F^\times\)</span>。故 <span class="arithmatex">\(p\)</span> 在 <span class="arithmatex">\(F[x]\)</span> 中不可约。</li>
+<li><em>唯一性</em>：若 <span class="arithmatex">\(q(x)\in F[x]\)</span> 为任意首一、不可约且满足 <span class="arithmatex">\(q(\alpha)=0\)</span> 的多项式，则 <span class="arithmatex">\(q\in\ker(\operatorname{ev}_\alpha)=\langle p\rangle\)</span>，即 <span class="arithmatex">\(p\mid q\)</span>。设 <span class="arithmatex">\(q=up\)</span>（<span class="arithmatex">\(u\in F[x]\)</span>）。因 <span class="arithmatex">\(q\)</span> 不可约且 <span class="arithmatex">\(p\)</span> 非单位，<span class="arithmatex">\(u\)</span> 必为单位，即 <span class="arithmatex">\(u\in F^\times\)</span>。比较首项系数（<span class="arithmatex">\(q\)</span> 与 <span class="arithmatex">\(p\)</span> 均为首一）得 <span class="arithmatex">\(u=1\)</span>，故 <span class="arithmatex">\(q=p\)</span>。于是 <span class="arithmatex">\(\operatorname{Irr}(\alpha,F)=p(x)\)</span> 存在且唯一。</li>
+<li>
+<p><em>同构与 <span class="arithmatex">\(F(\alpha)=F[\alpha]\)</span></em>：先证 <span class="arithmatex">\(\langle p\rangle\)</span> 是 <span class="arithmatex">\(F[x]\)</span> 的极大理想。若理想 <span class="arithmatex">\(I\trianglelefteq F[x]\)</span> 满足 <span class="arithmatex">\(\langle p\rangle\subseteq I\subseteq F[x]\)</span>，因 <span class="arithmatex">\(F[x]\)</span> 是 PID，可写 <span class="arithmatex">\(I=\langle d\rangle\)</span>，从而 <span class="arithmatex">\(d\mid p\)</span>。由 <span class="arithmatex">\(p\)</span> 不可约知，要么 <span class="arithmatex">\(d\in F^\times\)</span>（此时 <span class="arithmatex">\(I=F[x]\)</span>），要么 <span class="arithmatex">\(d\sim p\)</span>（此时 <span class="arithmatex">\(I=\langle p\rangle\)</span>）。故 <span class="arithmatex">\(\langle p\rangle\)</span> 极大。由第四章定理 4.4(i) 与定理 4.4(iii)，</p>
+<div class="arithmatex">\[
+F[\alpha]=\operatorname{im}(\operatorname{ev}_\alpha)\cong F[x]/\langle p\rangle
+\]</div>
+<p>是一个域。因为 <span class="arithmatex">\(F[\alpha]\)</span> 是包含 <span class="arithmatex">\(F\cup\{\alpha\}\)</span> 的子域，由最小性得 <span class="arithmatex">\(F(\alpha)\subseteq F[\alpha]\)</span>；反之 <span class="arithmatex">\(F(\alpha)\)</span> 是包含 <span class="arithmatex">\(F\cup\{\alpha\}\)</span> 的子环，故 <span class="arithmatex">\(F[\alpha]\subseteq F(\alpha)\)</span>。因此 <span class="arithmatex">\(F(\alpha)=F[\alpha]\cong F[x]/\langle p\rangle\)</span>。
+    - <em>基与次数</em>：证明 <span class="arithmatex">\(\{1,\alpha,\dots,\alpha^{n-1}\}\)</span> 是 <span class="arithmatex">\(F(\alpha)=F[\alpha]\)</span> 的一组 <span class="arithmatex">\(F\)</span>-基。
+- <em>张成性</em>：任取 <span class="arithmatex">\(y\in F[\alpha]\)</span>，可写 <span class="arithmatex">\(y=f(\alpha)\)</span>（<span class="arithmatex">\(f\in F[x]\)</span>）。在 ED <span class="arithmatex">\(F[x]\)</span> 中对 <span class="arithmatex">\(f\)</span> 与 <span class="arithmatex">\(p\)</span> 作带余除法（第五章定理 5.4(i)），存在 <span class="arithmatex">\(q,r\in F[x]\)</span> 使 <span class="arithmatex">\(f=qp+r\)</span>，且 <span class="arithmatex">\(r=0\)</span> 或 <span class="arithmatex">\(\deg r&lt;n\)</span>。代入 <span class="arithmatex">\(\alpha\)</span> 得 <span class="arithmatex">\(y=f(\alpha)=q(\alpha)p(\alpha)+r(\alpha)=r(\alpha)\)</span>，可见 <span class="arithmatex">\(y\)</span> 是 <span class="arithmatex">\(1,\alpha,\dots,\alpha^{n-1}\)</span> 的 <span class="arithmatex">\(F\)</span>-线性组合。
+- <em>线性无关性</em>：设 <span class="arithmatex">\(c_0+c_1\alpha+\cdots+c_{n-1}\alpha^{n-1}=0\)</span>（<span class="arithmatex">\(c_i\in F\)</span>）。令 <span class="arithmatex">\(h(x)=c_0+c_1x+\cdots+c_{n-1}x^{n-1}\in F[x]\)</span>，则 <span class="arithmatex">\(h(\alpha)=0\)</span>，故 <span class="arithmatex">\(h\in\ker(\operatorname{ev}_\alpha)=\langle p\rangle\)</span>，即 <span class="arithmatex">\(p\mid h\)</span>。若 <span class="arithmatex">\(h\neq 0\)</span>，则 <span class="arithmatex">\(\deg h\ge\deg p=n\)</span>，与 <span class="arithmatex">\(\deg h\le n-1\)</span> 矛盾。因此 <span class="arithmatex">\(h=0\)</span>，即 <span class="arithmatex">\(c_0=c_1=\cdots=c_{n-1}=0\)</span>。</p>
+<p>由此得 <span class="arithmatex">\(\{1,\alpha,\dots,\alpha^{n-1}\}\)</span> 为一组 <span class="arithmatex">\(F\)</span>-基，且 <span class="arithmatex">\([F(\alpha):F]=n=\deg(\alpha,F)\)</span>。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>超越情形</strong>：此时 <span class="arithmatex">\(\ker(\operatorname{ev}_\alpha)=\{0\}\)</span>，故 <span class="arithmatex">\(\operatorname{ev}_\alpha\colon F[x]\to E\)</span> 为单环同态，像为 <span class="arithmatex">\(F[\alpha]\)</span>，即 <span class="arithmatex">\(F[\alpha]\cong F[x]\)</span>（固定 <span class="arithmatex">\(F\)</span>）。由定理 6.1(iii) 的泛性质，<span class="arithmatex">\(\operatorname{ev}_\alpha\)</span> 唯一延拓为单域同态 <span class="arithmatex">\(\widetilde{\operatorname{ev}_\alpha}\colon F(x)=Q(F[x])\to E\)</span>，<span class="arithmatex">\(f(x)/g(x)\mapsto f(\alpha)/g(\alpha)\)</span>。其像是包含 <span class="arithmatex">\(F\cup\{\alpha\}\)</span> 的子域，且每个元素 <span class="arithmatex">\(f(\alpha)g(\alpha)^{-1}\)</span> 必属于 <span class="arithmatex">\(E\)</span> 中任意包含 <span class="arithmatex">\(F\cup\{\alpha\}\)</span> 的子域，故 <span class="arithmatex">\(\operatorname{im}(\widetilde{\operatorname{ev}_\alpha})=F(\alpha)\)</span>，即 <span class="arithmatex">\(F(\alpha)\cong F(x)\)</span>（固定 <span class="arithmatex">\(F\)</span>）。最后，无限集合 <span class="arithmatex">\(\{1,\alpha,\alpha^2,\dots\}\)</span> 是 <span class="arithmatex">\(F\)</span>-线性无关的（任何非平凡线性关系 <span class="arithmatex">\(\sum_{i=0}^k c_i\alpha^i=0\)</span> 都会给出 <span class="arithmatex">\(\ker(\operatorname{ev}_\alpha)\)</span> 中的非零多项式），因此 <span class="arithmatex">\([F(\alpha):F]=\infty\)</span>。</p>
+</li>
+</ul>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(F\subseteq K\subseteq E\)</span> 为域塔。</p>
+<ul>
+<li>
+<p><strong>有限情形</strong>：设 <span class="arithmatex">\([E:K]=m&lt;\infty\)</span>，<span class="arithmatex">\([K:F]=n&lt;\infty\)</span>。取 <span class="arithmatex">\(E\)</span> 的一组 <span class="arithmatex">\(K\)</span>-基 <span class="arithmatex">\(\{u_1,\dots,u_m\}\)</span> 与 <span class="arithmatex">\(K\)</span> 的一组 <span class="arithmatex">\(F\)</span>-基 <span class="arithmatex">\(\{v_1,\dots,v_n\}\)</span>。考虑族 <span class="arithmatex">\(B=(u_iv_j)_{1\le i\le m,\,1\le j\le n}\)</span>。</p>
+<ul>
+<li>
+<p><em>张成性</em>：任取 <span class="arithmatex">\(x\in E\)</span>，存在 <span class="arithmatex">\(c_1,\dots,c_m\in K\)</span> 使 <span class="arithmatex">\(x=\sum_{i=1}^m c_i u_i\)</span>；对每个 <span class="arithmatex">\(i\)</span>，存在 <span class="arithmatex">\(a_{i1},\dots,a_{in}\in F\)</span> 使 <span class="arithmatex">\(c_i=\sum_{j=1}^n a_{ij}v_j\)</span>。代入得</p>
+<div class="arithmatex">\[
+x=\sum_{i=1}^m\sum_{j=1}^n a_{ij}(u_iv_j).
+\]</div>
+</li>
+<li>
+<p><em>线性无关性（兼证元素两两相异）</em>：设 <span class="arithmatex">\(\sum_{i=1}^m\sum_{j=1}^n a_{ij}(u_iv_j)=0\)</span>（<span class="arithmatex">\(a_{ij}\in F\)</span>）。重组为</p>
+<div class="arithmatex">\[
+\sum_{i=1}^m\left(\sum_{j=1}^n a_{ij}v_j\right)u_i=0.
+\]</div>
+<p>因 <span class="arithmatex">\(a_{ij}\in F\subseteq K\)</span> 且 <span class="arithmatex">\(v_j\in K\)</span>，每个内层和 <span class="arithmatex">\(c_i:=\sum_{j=1}^n a_{ij}v_j\)</span> 均属于 <span class="arithmatex">\(K\)</span>。由 <span class="arithmatex">\(\{u_1,\dots,u_m\}\)</span> 的 <span class="arithmatex">\(K\)</span>-线性无关性，对每个 <span class="arithmatex">\(i\)</span> 有 <span class="arithmatex">\(c_i=0\)</span>；再由 <span class="arithmatex">\(\{v_1,\dots,v_n\}\)</span> 的 <span class="arithmatex">\(F\)</span>-线性无关性，对所有 <span class="arithmatex">\(i,j\)</span> 有 <span class="arithmatex">\(a_{ij}=0\)</span>。（这同时说明当 <span class="arithmatex">\((i,j)\neq(i',j')\)</span> 时 <span class="arithmatex">\(u_iv_j\neq u_{i'}v_{j'}\)</span>，否则 <span class="arithmatex">\(u_iv_j-u_{i'}v_{j'}=0\)</span> 与线性无关性矛盾。）</p>
+</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\{u_iv_j\colon 1\le i\le m,\ 1\le j\le n\}\)</span> 是 <span class="arithmatex">\(E\)</span> 的一组含 <span class="arithmatex">\(mn\)</span> 个元素的 <span class="arithmatex">\(F\)</span>-基，即 <span class="arithmatex">\([E:F]=mn=[E:K][K:F]\)</span>。</p>
+</li>
+<li>
+<p><strong>无限情形</strong>：若 <span class="arithmatex">\([E:F]&lt;\infty\)</span>，则 <span class="arithmatex">\(K\)</span> 是有限维 <span class="arithmatex">\(F\)</span>-向量空间 <span class="arithmatex">\(E\)</span> 的子空间，故 <span class="arithmatex">\([K:F]=\dim_F K\le[E:F]&lt;\infty\)</span>；同时，<span class="arithmatex">\(E\)</span> 的任意有限 <span class="arithmatex">\(F\)</span>-张成集因 <span class="arithmatex">\(F\subseteq K\)</span> 也是 <span class="arithmatex">\(E\)</span> 的 <span class="arithmatex">\(K\)</span>-张成集，故 <span class="arithmatex">\([E:K]\le[E:F]&lt;\infty\)</span>。反之，若 <span class="arithmatex">\([E:K]\)</span> 与 <span class="arithmatex">\([K:F]\)</span> 均有限，则由上一段知 <span class="arithmatex">\([E:F]=[E:K][K:F]&lt;\infty\)</span>。因此 <span class="arithmatex">\([E:F]&lt;\infty\)</span> 当且仅当 <span class="arithmatex">\([E:K]&lt;\infty\)</span> 且 <span class="arithmatex">\([K:F]&lt;\infty\)</span>；在任一侧为无限时，两侧同为 <span class="arithmatex">\(\infty\)</span>。</p>
+</li>
+</ul>
+<p><strong>证明 (iii)</strong>：</p>
+<ul>
+<li><span class="arithmatex">\(F(S_1\cup S_2)\)</span> 是包含 <span class="arithmatex">\(F\cup S_1\)</span> 的子域，由最小性知 <span class="arithmatex">\(F(S_1)\subseteq F(S_1\cup S_2)\)</span>。又 <span class="arithmatex">\(S_2\subseteq F(S_1\cup S_2)\)</span>，故 <span class="arithmatex">\(F(S_1)\cup S_2\subseteq F(S_1\cup S_2)\)</span>。由 <span class="arithmatex">\(F(S_1)(S_2)\)</span> 的最小性得 <span class="arithmatex">\(F(S_1)(S_2)\subseteq F(S_1\cup S_2)\)</span>。</li>
+<li>反之，<span class="arithmatex">\(F(S_1)(S_2)\)</span> 是包含 <span class="arithmatex">\(F(S_1)\supseteq F\cup S_1\)</span> 以及 <span class="arithmatex">\(S_2\)</span> 的子域，故包含 <span class="arithmatex">\(F\cup(S_1\cup S_2)\)</span>。由 <span class="arithmatex">\(F(S_1\cup S_2)\)</span> 的最小性得 <span class="arithmatex">\(F(S_1\cup S_2)\subseteq F(S_1)(S_2)\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(F(S_1\cup S_2)=F(S_1)(S_2)\)</span>。特别地，若 <span class="arithmatex">\(F(\alpha_1)\subseteq F(\alpha_2)\)</span>，则 <span class="arithmatex">\(\alpha_1\in F(\alpha_2)\)</span>，从而 <span class="arithmatex">\(F(\alpha_2)\cup\{\alpha_1\}=F(\alpha_2)\)</span>，故</p>
+<div class="arithmatex">\[
+F(\alpha_1,\alpha_2)=F(\alpha_2,\alpha_1)=F(\alpha_2)(\alpha_1)=F(\alpha_2).
+\]</div>
+<p><strong>证明 (iv)</strong>：设 <span class="arithmatex">\(E=F(\alpha_1,\dots,\alpha_n)\)</span>（<span class="arithmatex">\(n\ge 1\)</span>）。</p>
+<ul>
+<li><strong>(a) <span class="arithmatex">\(\implies\)</span> (c)</strong>：因每个 <span class="arithmatex">\(\alpha_i\in E\)</span>，由代数扩张的定义即知每个 <span class="arithmatex">\(\alpha_i\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数。</li>
+<li>
+<p><strong>(c) <span class="arithmatex">\(\implies\)</span> (b)</strong>：由 (iii)，建立域塔 <span class="arithmatex">\(F=K_0\subseteq K_1\subseteq\cdots\subseteq K_n=E\)</span>，其中 <span class="arithmatex">\(K_i=F(\alpha_1,\dots,\alpha_i)=K_{i-1}(\alpha_i)\)</span>（<span class="arithmatex">\(i=1,\dots,n\)</span>）。因 <span class="arithmatex">\(\alpha_i\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，存在非零 <span class="arithmatex">\(f_i\in F[x]\)</span> 使 <span class="arithmatex">\(f_i(\alpha_i)=0\)</span>。由于 <span class="arithmatex">\(F\subseteq K_{i-1}\)</span>，也有 <span class="arithmatex">\(f_i\in K_{i-1}[x]\)</span> 且 <span class="arithmatex">\(f_i\neq 0\)</span>，故 <span class="arithmatex">\(\alpha_i\)</span> 在 <span class="arithmatex">\(K_{i-1}\)</span> 上代数。由 (i) 得 <span class="arithmatex">\([K_i:K_{i-1}]=\deg(\alpha_i,K_{i-1})\le\deg f_i&lt;\infty\)</span>。反复应用 (ii) 得</p>
+<div class="arithmatex">\[
+[E:F]=\prod_{i=1}^n [K_i:K_{i-1}]&lt;\infty.
+\]</div>
+</li>
+<li>
+<p><strong>(b) <span class="arithmatex">\(\implies\)</span> (a)</strong>：设 <span class="arithmatex">\(d=[E:F]&lt;\infty\)</span>，任取 <span class="arithmatex">\(\beta\in E\)</span>。<span class="arithmatex">\(d+1\)</span> 个元素 <span class="arithmatex">\(1,\beta,\beta^2,\dots,\beta^d\in E\)</span> 在 <span class="arithmatex">\(d\)</span> 维 <span class="arithmatex">\(F\)</span>-向量空间中必线性相关，故存在不全为零的 <span class="arithmatex">\(c_0,\dots,c_d\in F\)</span> 使 <span class="arithmatex">\(c_0+c_1\beta+\cdots+c_d\beta^d=0\)</span>。多项式 <span class="arithmatex">\(h(x)=\sum_{j=0}^d c_j x^j\in F[x]\)</span> 非零且以 <span class="arithmatex">\(\beta\)</span> 为根，故 <span class="arithmatex">\(\beta\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数。于是 <span class="arithmatex">\(E/F\)</span> 为代数扩张。</p>
+</li>
+</ul>
+<p>最后，当 (a)–(c) 成立时，对 <span class="arithmatex">\(n\)</span> 归纳证 <span class="arithmatex">\(F[\alpha_1,\dots,\alpha_n]=F(\alpha_1,\dots,\alpha_n)\)</span>：</p>
+<ul>
+<li>当 <span class="arithmatex">\(n=1\)</span> 时，<span class="arithmatex">\(\alpha_1\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，由 (i) 得 <span class="arithmatex">\(F[\alpha_1]=F(\alpha_1)\)</span>。</li>
+<li>
+<p>设对 <span class="arithmatex">\(n-1\)</span> 成立，令 <span class="arithmatex">\(K_{n-1}=F[\alpha_1,\dots,\alpha_{n-1}]=F(\alpha_1,\dots,\alpha_{n-1})\)</span>。对任意 <span class="arithmatex">\(F\)</span>-系数多项式 <span class="arithmatex">\(g(\alpha_1,\dots,\alpha_n)\)</span>，按 <span class="arithmatex">\(\alpha_n\)</span> 的幂次整理其系数落在 <span class="arithmatex">\(F[\alpha_1,\dots,\alpha_{n-1}]=K_{n-1}\)</span> 中，故 <span class="arithmatex">\(F[\alpha_1,\dots,\alpha_n]\subseteq K_{n-1}[\alpha_n]\)</span>；反之 <span class="arithmatex">\(K_{n-1}[\alpha_n]\)</span> 是由 <span class="arithmatex">\(K_{n-1}\cup\{\alpha_n\}\subseteq F[\alpha_1,\dots,\alpha_n]\)</span> 生成的子环，故 <span class="arithmatex">\(K_{n-1}[\alpha_n]\subseteq F[\alpha_1,\dots,\alpha_n]\)</span>，从而 <span class="arithmatex">\(F[\alpha_1,\dots,\alpha_n]=K_{n-1}[\alpha_n]\)</span>。又 <span class="arithmatex">\(\alpha_n\)</span> 在 <span class="arithmatex">\(F\subseteq K_{n-1}\)</span> 上代数，故由 (i) 与 (iii) 得</p>
+<div class="arithmatex">\[
+F[\alpha_1,\dots,\alpha_n]=K_{n-1}[\alpha_n]=K_{n-1}(\alpha_n)=F(\alpha_1,\dots,\alpha_n).
+\]</div>
+</li>
+</ul>
+<p><strong>证明 (v)</strong>：设 <span class="arithmatex">\(E/F\)</span> 为代数扩张，<span class="arithmatex">\(D\)</span> 为满足 <span class="arithmatex">\(F\subseteq D\subseteq E\)</span> 的子环。因 <span class="arithmatex">\(D\)</span> 是域 <span class="arithmatex">\(E\)</span> 的子环且含 <span class="arithmatex">\(F\)</span>，故 <span class="arithmatex">\(D\)</span> 交换、无零因子，且由定理 6.1(i) 知 <span class="arithmatex">\(1_F=1_E\in D\)</span>（故 <span class="arithmatex">\(1_D=1_E\neq 0\)</span>）。任取非零元 <span class="arithmatex">\(d\in D\setminus\{0\}\)</span>。由于 <span class="arithmatex">\(E/F\)</span> 为代数扩张，<span class="arithmatex">\(d\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，由 (i) 知 <span class="arithmatex">\(F[d]=F(d)\)</span> 是域，从而 <span class="arithmatex">\(d^{-1}\in F(d)=F[d]\)</span>。又因为 <span class="arithmatex">\(F\subseteq D\)</span> 且 <span class="arithmatex">\(d\in D\)</span>，子环 <span class="arithmatex">\(D\)</span> 对加减乘封闭，故 <span class="arithmatex">\(F[d]\subseteq D\)</span>，于是 <span class="arithmatex">\(d^{-1}\in D\)</span>。因此 <span class="arithmatex">\(D\)</span> 为域。<span class="arithmatex">\(\square\)</span></p>
+<h3 id="43-63">4.3 代数扩张的传递性与相对代数闭包的证明（定理 6.3）</h3>
+<p><strong>证明 (i)</strong>：</p>
+<ul>
+<li><strong>有限扩张必为代数扩张</strong>：设 <span class="arithmatex">\(d=[E:F]&lt;\infty\)</span>，任取 <span class="arithmatex">\(\beta\in E\)</span>。<span class="arithmatex">\(d+1\)</span> 个元素 <span class="arithmatex">\(1,\beta,\dots,\beta^d\in E\)</span> 必 <span class="arithmatex">\(F\)</span>-线性相关，即存在不全为零的 <span class="arithmatex">\(c_0,\dots,c_d\in F\)</span> 使 <span class="arithmatex">\(\sum_{j=0}^d c_j\beta^j=0\)</span>，从而 <span class="arithmatex">\(\beta\)</span> 是非零多项式 <span class="arithmatex">\(\sum_{j=0}^d c_j x^j\in F[x]\)</span> 的根，即 <span class="arithmatex">\(\beta\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数。故 <span class="arithmatex">\(E/F\)</span> 为代数扩张。</li>
+<li>
+<p><strong>代数元集合生成的扩张</strong>：设 <span class="arithmatex">\(S\subseteq E\)</span> 中每个元素都在 <span class="arithmatex">\(F\)</span> 上代数。先证明</p>
+<div class="arithmatex">\[
+F(S)=\bigcup_{\substack{T\subseteq S\\ T\text{ 有限}}} F(T).
+\]</div>
+<p>记右端为 <span class="arithmatex">\(L\)</span>。对每个有限子集 <span class="arithmatex">\(T\subseteq S\)</span> 有 <span class="arithmatex">\(F(T)\subseteq F(S)\)</span>，故 <span class="arithmatex">\(L\subseteq F(S)\)</span>。反之，<span class="arithmatex">\(L\)</span> 包含 <span class="arithmatex">\(F\)</span>（取 <span class="arithmatex">\(T=\emptyset\)</span>）与每个 <span class="arithmatex">\(s\in S\)</span>（取 <span class="arithmatex">\(T=\{s\}\)</span>）；若 <span class="arithmatex">\(x,y\in L\)</span>，则存在有限子集 <span class="arithmatex">\(T_1,T_2\subseteq S\)</span> 使 <span class="arithmatex">\(x\in F(T_1)\)</span>、<span class="arithmatex">\(y\in F(T_2)\)</span>，令有限集 <span class="arithmatex">\(T=T_1\cup T_2\subseteq S\)</span>，则 <span class="arithmatex">\(x,y\in F(T)\)</span>，从而 <span class="arithmatex">\(x-y,xy\in F(T)\subseteq L\)</span>（若 <span class="arithmatex">\(y\neq 0\)</span>，亦有 <span class="arithmatex">\(y^{-1}\in F(T)\subseteq L\)</span>）。故 <span class="arithmatex">\(L\)</span> 是包含 <span class="arithmatex">\(F\cup S\)</span> 的子域，由最小性得 <span class="arithmatex">\(F(S)\subseteq L\)</span>，于是 <span class="arithmatex">\(F(S)=L\)</span>。</p>
+<p>现任取 <span class="arithmatex">\(\beta\in F(S)\)</span>，则存在有限集 <span class="arithmatex">\(T=\{\alpha_1,\dots,\alpha_n\}\subseteq S\)</span> 使 <span class="arithmatex">\(\beta\in F(\alpha_1,\dots,\alpha_n)\)</span>（若 <span class="arithmatex">\(T=\emptyset\)</span>，则 <span class="arithmatex">\(\beta\in F\)</span> 是 <span class="arithmatex">\(x-\beta\in F[x]\)</span> 的根，在 <span class="arithmatex">\(F\)</span> 上代数）。因每个 <span class="arithmatex">\(\alpha_i\)</span> 均在 <span class="arithmatex">\(F\)</span> 上代数，由定理 6.2(iv) 知 <span class="arithmatex">\(F(\alpha_1,\dots,\alpha_n)/F\)</span> 是代数扩张，故 <span class="arithmatex">\(\beta\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数。因此 <span class="arithmatex">\(F(S)/F\)</span> 为代数扩张。</p>
+</li>
+</ul>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(F\subseteq K\subseteq E\)</span>，且 <span class="arithmatex">\(E/K\)</span> 与 <span class="arithmatex">\(K/F\)</span> 均为代数扩张。任取 <span class="arithmatex">\(\alpha\in E\)</span>。因 <span class="arithmatex">\(E/K\)</span> 为代数扩张，<span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(K\)</span> 上代数；取其极小多项式（或任意以 <span class="arithmatex">\(\alpha\)</span> 为根的非零多项式除以首项系数）</p>
+<div class="arithmatex">\[
+f(x)=x^m+c_{m-1}x^{m-1}+\cdots+c_1x+c_0\in K[x]\qquad (m\ge 1,\ f(\alpha)=0).
+\]</div>
+<p>令 <span class="arithmatex">\(K'=F(c_0,c_1,\dots,c_{m-1})\subseteq K\)</span>。因 <span class="arithmatex">\(K/F\)</span> 为代数扩张，每个系数 <span class="arithmatex">\(c_j\)</span> 均在 <span class="arithmatex">\(F\)</span> 上代数，由定理 6.2(iv) 得 <span class="arithmatex">\([K':F]&lt;\infty\)</span>。另一方面，由于 <span class="arithmatex">\(f(x)\in K'[x]\)</span> 非零且 <span class="arithmatex">\(f(\alpha)=0\)</span>，<span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(K'\)</span> 上代数，由定理 6.2(i) 得</p>
+<div class="arithmatex">\[
+[K'(\alpha):K']=\deg(\alpha,K')\le m&lt;\infty.
+\]</div>
+<p>对域塔 <span class="arithmatex">\(F\subseteq K'\subseteq K'(\alpha)\)</span> 应用次数乘法公式（定理 6.2(ii)），得</p>
+<div class="arithmatex">\[
+[K'(\alpha):F]=[K'(\alpha):K'][K':F]&lt;\infty.
+\]</div>
+<p>由 (i) 知 <span class="arithmatex">\(K'(\alpha)/F\)</span> 为代数扩张。因 <span class="arithmatex">\(\alpha\in K'(\alpha)\)</span>，故 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数。由 <span class="arithmatex">\(\alpha\in E\)</span> 的任意性，<span class="arithmatex">\(E/F\)</span> 为代数扩张。</p>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(E_0=\{\alpha\in E\colon \alpha\text{ 在 }F\text{ 上代数}\}\)</span>。</p>
+<ul>
+<li><strong>含 <span class="arithmatex">\(F\)</span></strong>：对任意 <span class="arithmatex">\(a\in F\)</span>，非零多项式 <span class="arithmatex">\(x-a\in F[x]\)</span> 以 <span class="arithmatex">\(a\)</span> 为根，故 <span class="arithmatex">\(a\in E_0\)</span>，即 <span class="arithmatex">\(F\subseteq E_0\)</span>（特别地 <span class="arithmatex">\(0,1\in E_0\)</span>）。</li>
+<li><strong>是子域</strong>：任取 <span class="arithmatex">\(\alpha,\beta\in E_0\)</span>。因 <span class="arithmatex">\(\alpha,\beta\)</span> 均在 <span class="arithmatex">\(F\)</span> 上代数，由定理 6.2(iv) 知 <span class="arithmatex">\(F(\alpha,\beta)/F\)</span> 为有限（从而代数）扩张。由于 <span class="arithmatex">\(F(\alpha,\beta)\)</span> 是域且含 <span class="arithmatex">\(\alpha,\beta\)</span>，有 <span class="arithmatex">\(\alpha-\beta,\alpha\beta\in F(\alpha,\beta)\)</span>，且若 <span class="arithmatex">\(\beta\neq 0\)</span> 则 <span class="arithmatex">\(\beta^{-1}\in F(\alpha,\beta)\)</span>。而 <span class="arithmatex">\(F(\alpha,\beta)\)</span> 的每个元素均在 <span class="arithmatex">\(F\)</span> 上代数，故 <span class="arithmatex">\(\alpha-\beta,\alpha\beta\in E_0\)</span>（以及 <span class="arithmatex">\(\beta\neq 0\)</span> 时 <span class="arithmatex">\(\beta^{-1}\in E_0\)</span>）。因此 <span class="arithmatex">\(E_0\)</span> 是 <span class="arithmatex">\(E\)</span> 的子域。</li>
+<li><strong>唯一最大性</strong>：由定义 <span class="arithmatex">\(E_0/F\)</span> 为代数扩张。若 <span class="arithmatex">\(K\)</span> 是满足 <span class="arithmatex">\(F\subseteq K\subseteq E\)</span> 且 <span class="arithmatex">\(K/F\)</span> 为代数扩张的任意中间域，则 <span class="arithmatex">\(K\)</span> 的每个元素均在 <span class="arithmatex">\(F\)</span> 上代数，故 <span class="arithmatex">\(K\subseteq E_0\)</span>。因此 <span class="arithmatex">\(E_0\)</span> 是 <span class="arithmatex">\(E\)</span> 中包含 <span class="arithmatex">\(F\)</span> 的唯一最大代数扩域。</li>
+<li><strong>相对代数封闭性</strong>：设 <span class="arithmatex">\(\gamma\in E\)</span> 在 <span class="arithmatex">\(E_0\)</span> 上代数。由定理 6.2(i) 得 <span class="arithmatex">\([E_0(\gamma):E_0]&lt;\infty\)</span>，从而由 (i) 知 <span class="arithmatex">\(E_0(\gamma)/E_0\)</span> 为代数扩张。因 <span class="arithmatex">\(E_0/F\)</span> 亦为代数扩张，由传递性 (ii) 知 <span class="arithmatex">\(E_0(\gamma)/F\)</span> 为代数扩张。特别地，<span class="arithmatex">\(\gamma\in E_0(\gamma)\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，即 <span class="arithmatex">\(\gamma\in E_0\)</span>。取其逆否命题即得：对任意 <span class="arithmatex">\(\delta\in E\setminus E_0\)</span>，<span class="arithmatex">\(\delta\)</span> 在 <span class="arithmatex">\(E_0\)</span> 上必为超越元（反过来，该命题的逆否命题又还原出前一表述，故二者等价）。<span class="arithmatex">\(\square\)</span></li>
+</ul>
+<h3 id="44-64">4.4 单扩张判别、次数性质与单超越扩张的证明（定理 6.4）</h3>
+<blockquote>
+<p>注：为彻底消除循环依赖，下面先证 (ii)，再在 (i) 的逆向证明中直接引用 (ii)。</p>
+</blockquote>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(F\)</span> 为有限域，<span class="arithmatex">\(E/F\)</span> 为有限扩张，记 <span class="arithmatex">\(\lvert F\rvert=q\)</span>、<span class="arithmatex">\(n=[E:F]&lt;\infty\)</span>。选定 <span class="arithmatex">\(E\)</span> 的一组 <span class="arithmatex">\(F\)</span>-基后，每个元素唯一对应 <span class="arithmatex">\(n\)</span> 个来自 <span class="arithmatex">\(F\)</span> 的坐标，故 <span class="arithmatex">\(\lvert E\rvert=q^n&lt;\infty\)</span>，即 <span class="arithmatex">\(E\)</span> 也是有限域。由第三章定理 3.2(iv)，有限域的乘法群 <span class="arithmatex">\(E^\times\)</span> 为循环群。取生成元 <span class="arithmatex">\(\gamma\in E^\times\)</span> 使 <span class="arithmatex">\(E^\times=\langle\gamma\rangle\)</span>。则子域 <span class="arithmatex">\(F(\gamma)\)</span> 包含 <span class="arithmatex">\(0\)</span> 以及所有幂次 <span class="arithmatex">\(\gamma^k\)</span>（<span class="arithmatex">\(k\in\mathbb{Z}\)</span>），从而包含 <span class="arithmatex">\(\{0\}\cup E^\times=E\)</span>。故 <span class="arithmatex">\(E=F(\gamma)\)</span> 为单扩张。</p>
+<p><strong>证明 (i)（Steinitz 本原元定理）</strong>：设 <span class="arithmatex">\(E/F\)</span> 为有限扩张，记 <span class="arithmatex">\(\mathcal{M}=\{K\colon K\text{ 为域且 }F\subseteq K\subseteq E\}\)</span> 为全部中间域构成的集合。</p>
+<ul>
+<li>
+<p><strong>正向（单扩张 <span class="arithmatex">\(\implies\)</span> 有限个中间域）</strong>：设 <span class="arithmatex">\(E=F(\alpha)\)</span>。因 <span class="arithmatex">\([E:F]&lt;\infty\)</span>，由定理 6.3(i) 知 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数。记 <span class="arithmatex">\(f(x)=\operatorname{Irr}(\alpha,F)\in F[x]\)</span>，并记 <span class="arithmatex">\(\mathcal{D}\)</span> 为 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(E[x]\)</span> 中全体<strong>首一因式</strong>构成的集合。</p>
+<p>首先说明 <span class="arithmatex">\(\mathcal{D}\)</span> 有限：由第五章定理 5.4(i)，<span class="arithmatex">\(E[x]\)</span> 是唯一分解整环（UFD），故首一多项式 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(E[x]\)</span> 中可唯一分解（不计次序）为有限个首一不可约多项式的乘积：</p>
+<div class="arithmatex">\[
+f(x)=p_1(x)^{e_1}p_2(x)^{e_2}\cdots p_r(x)^{e_r}\qquad (e_i\ge 1).
+\]</div>
+<p><span class="arithmatex">\(f(x)\)</span> 的每个首一因式必形如 <span class="arithmatex">\(p_1(x)^{d_1}\cdots p_r(x)^{d_r}\)</span>（<span class="arithmatex">\(0\le d_i\le e_i\)</span>），因此 <span class="arithmatex">\(\lvert\mathcal{D}\rvert=\prod_{i=1}^r(e_i+1)&lt;\infty\)</span>。</p>
+<p>构造映射 <span class="arithmatex">\(\Phi\colon\mathcal{M}\to\mathcal{D}\)</span>，<span class="arithmatex">\(K\mapsto g_K:=\operatorname{Irr}(\alpha,K)\)</span>。</p>
+<ul>
+<li><em>良定义</em>：对任意 <span class="arithmatex">\(K\in\mathcal{M}\)</span>，因 <span class="arithmatex">\(f\in F[x]\subseteq K[x]\)</span> 非零且 <span class="arithmatex">\(f(\alpha)=0\)</span>，<span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(K\)</span> 上代数，其极小多项式 <span class="arithmatex">\(g_K=\operatorname{Irr}(\alpha,K)\in K[x]\subseteq E[x]\)</span> 唯一存在且首一。由 <span class="arithmatex">\(f\in\ker(\operatorname{ev}_{\alpha,K})=\langle g_K\rangle\)</span> 知 <span class="arithmatex">\(g_K\mid f\)</span> 在 <span class="arithmatex">\(K[x]\)</span> 中成立，从而也在 <span class="arithmatex">\(E[x]\)</span> 中成立，故 <span class="arithmatex">\(g_K\in\mathcal{D}\)</span>。</li>
+<li>
+<p><em>单射性</em>：任取 <span class="arithmatex">\(K\in\mathcal{M}\)</span>，设 <span class="arithmatex">\(g_K\)</span> 的全体系数构成集合 <span class="arithmatex">\(C_K\subseteq K\)</span>，令 <span class="arithmatex">\(K_0=F(C_K)\)</span> 为 <span class="arithmatex">\(C_K\)</span> 在 <span class="arithmatex">\(F\)</span> 上生成的子域。因 <span class="arithmatex">\(F\subseteq K\)</span> 且 <span class="arithmatex">\(C_K\subseteq K\)</span>，由最小性有 <span class="arithmatex">\(F\subseteq K_0\subseteq K\subseteq E\)</span>；同时 <span class="arithmatex">\(g_K\in K_0[x]\)</span> 是首一多项式并满足 <span class="arithmatex">\(g_K(\alpha)=0\)</span>。进一步，<span class="arithmatex">\(g_K\)</span> 在 <span class="arithmatex">\(K_0[x]\)</span> 中不可约：若 <span class="arithmatex">\(g_K=uv\)</span>（<span class="arithmatex">\(u,v\in K_0[x]\)</span> 均为非常数多项式），则因 <span class="arithmatex">\(K_0[x]\subseteq K[x]\)</span>，这也会给出 <span class="arithmatex">\(g_K\)</span> 在 <span class="arithmatex">\(K[x]\)</span> 中的非平凡分解，矛盾。由极小多项式的唯一性（定理 6.2(i)），得 <span class="arithmatex">\(g_K=\operatorname{Irr}(\alpha,K_0)\)</span>。</p>
+<p>注意到 <span class="arithmatex">\(F\subseteq K_0\subseteq K\subseteq E=F(\alpha)\)</span>，必有 <span class="arithmatex">\(K_0(\alpha)=K(\alpha)=E\)</span>。由定理 6.2(i)，</p>
+<div class="arithmatex">\[
+[E:K_0]=[K_0(\alpha):K_0]=\deg g_K=[K(\alpha):K]=[E:K].
+\]</div>
+<p>对域塔 <span class="arithmatex">\(K_0\subseteq K\subseteq E\)</span> 应用次数乘法公式（定理 6.2(ii)），得</p>
+<div class="arithmatex">\[
+[E:K_0]=[E:K][K:K_0].
+\]</div>
+<p>因 <span class="arithmatex">\([E:K_0]=[E:K]\)</span> 为有限正整数，消去后得 <span class="arithmatex">\([K:K_0]=1\)</span>，即 <span class="arithmatex">\(K=K_0=F(C_K)\)</span>。</p>
+<p>因此，若 <span class="arithmatex">\(\Phi(K_1)=\Phi(K_2)\)</span>（即 <span class="arithmatex">\(g_{K_1}=g_{K_2}\)</span>），则 <span class="arithmatex">\(C_{K_1}=C_{K_2}\)</span>，从而 <span class="arithmatex">\(K_1=F(C_{K_1})=F(C_{K_2})=K_2\)</span>。这证明 <span class="arithmatex">\(\Phi\)</span> 为单射，故 <span class="arithmatex">\(\lvert\mathcal{M}\rvert\le\lvert\mathcal{D}\rvert&lt;\infty\)</span>。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>逆向（有限个中间域 <span class="arithmatex">\(\implies\)</span> 单扩张）</strong>：设 <span class="arithmatex">\(\mathcal{M}\)</span> 为有限集。</p>
+<p>若 <span class="arithmatex">\(F\)</span> 为有限域，直接由 (ii) 得 <span class="arithmatex">\(E/F\)</span> 为单扩张。</p>
+<p>现设 <span class="arithmatex">\(F\)</span> 为无限域。先证明<strong>两生成元情形</strong>：设 <span class="arithmatex">\(E=F(\alpha,\beta)\)</span> 且 <span class="arithmatex">\(E\)</span> 与 <span class="arithmatex">\(F\)</span> 之间只有有限个中间域。对每个 <span class="arithmatex">\(c\in F\)</span>，考虑中间域 <span class="arithmatex">\(K_c=F(\alpha+c\beta)\in\mathcal{M}\)</span>。由于 <span class="arithmatex">\(F\)</span> 无限而 <span class="arithmatex">\(\mathcal{M}\)</span> 有限，由鸽巢原理存在不同的 <span class="arithmatex">\(c_1,c_2\in F\)</span>（<span class="arithmatex">\(c_1\neq c_2\)</span>）使得 <span class="arithmatex">\(K_{c_1}=K_{c_2}\)</span>。记此共同子域为 <span class="arithmatex">\(K\)</span>。于是 <span class="arithmatex">\(\alpha+c_1\beta\in K\)</span> 且 <span class="arithmatex">\(\alpha+c_2\beta\in K\)</span>，两式相减得</p>
+<div class="arithmatex">\[
+(c_1-c_2)\beta\in K.
+\]</div>
+<p>因 <span class="arithmatex">\(c_1\neq c_2\)</span> 且 <span class="arithmatex">\(F\subseteq K\)</span>，有 <span class="arithmatex">\((c_1-c_2)^{-1}\in F\subseteq K\)</span>，故 <span class="arithmatex">\(\beta\in K\)</span>；进而 <span class="arithmatex">\(\alpha=(\alpha+c_1\beta)-c_1\beta\in K\)</span>。于是 <span class="arithmatex">\(E=F(\alpha,\beta)\subseteq K=F(\alpha+c_1\beta)\subseteq E\)</span>，即 <span class="arithmatex">\(E=F(\alpha+c_1\beta)\)</span>。</p>
+<p>再对生成元个数 <span class="arithmatex">\(m\)</span> 作归纳：因 <span class="arithmatex">\([E:F]&lt;\infty\)</span>，取 <span class="arithmatex">\(E\)</span> 的一组 <span class="arithmatex">\(F\)</span>-基 <span class="arithmatex">\(\{v_1,\dots,v_m\}\)</span>（<span class="arithmatex">\(m\ge 1\)</span>），便有 <span class="arithmatex">\(E=F(v_1,\dots,v_m)\)</span>。我们证明：任意具有有限个中间域的有限扩张 <span class="arithmatex">\(E=F(\alpha_1,\dots,\alpha_m)\)</span> 都是单扩张。</p>
+<ul>
+<li><em>基础步 <span class="arithmatex">\(m=1\)</span></em>：<span class="arithmatex">\(E=F(\alpha_1)\)</span> 已是单扩张。</li>
+<li>
+<p><em>归纳步（<span class="arithmatex">\(m\ge 2\)</span>）</em>：假设命题对 <span class="arithmatex">\(m-1\)</span> 个生成元成立。令 <span class="arithmatex">\(L=F(\alpha_1,\dots,\alpha_{m-1})\)</span>，则 <span class="arithmatex">\(F\subseteq L\subseteq E\)</span>。<span class="arithmatex">\(L\)</span> 与 <span class="arithmatex">\(F\)</span> 之间的每个中间域也都是 <span class="arithmatex">\(E\)</span> 与 <span class="arithmatex">\(F\)</span> 之间的中间域，故 <span class="arithmatex">\(L/F\)</span> 也只有有限个中间域，且由定理 6.2(ii) 知 <span class="arithmatex">\([L:F]&lt;\infty\)</span>。由归纳假设，存在 <span class="arithmatex">\(\gamma\in L\)</span> 使 <span class="arithmatex">\(L=F(\gamma)\)</span>。再由定理 6.2(iii) 得</p>
+<div class="arithmatex">\[
+E=F(\alpha_1,\dots,\alpha_{m-1},\alpha_m)=L(\alpha_m)=F(\gamma,\alpha_m).
+\]</div>
+<p>对 <span class="arithmatex">\(E=F(\gamma,\alpha_m)\)</span> 应用两生成元情形，即得存在 <span class="arithmatex">\(c\in F\)</span> 使 <span class="arithmatex">\(E=F(\gamma+c\alpha_m)\)</span>。</p>
+</li>
+</ul>
+<p>归纳完成。</p>
+</li>
+</ul>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(\alpha,\beta\in E\)</span> 均在 <span class="arithmatex">\(F\)</span> 上代数。</p>
+<ul>
+<li>
+<p><strong>(a) 奇数次</strong>：因 <span class="arithmatex">\(\alpha\in F(\alpha)\)</span>，子域 <span class="arithmatex">\(F(\alpha)\)</span> 对乘法封闭，故 <span class="arithmatex">\(\alpha^2\in F(\alpha)\)</span>，从而有域塔 <span class="arithmatex">\(F\subseteq F(\alpha^2)\subseteq F(\alpha)\)</span>。考虑多项式 <span class="arithmatex">\(T^2-\alpha^2\in F(\alpha^2)[T]\)</span>：它在任何特征下都是首一二次多项式（<span class="arithmatex">\(T^2\)</span> 的系数为 <span class="arithmatex">\(1\neq 0\)</span>）且以 <span class="arithmatex">\(\alpha\)</span> 为根，故 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F(\alpha^2)\)</span> 上代数且 <span class="arithmatex">\([F(\alpha):F(\alpha^2)]=[F(\alpha^2)(\alpha):F(\alpha^2)]\le 2\)</span>。由次数乘法公式（定理 6.2(ii)），</p>
+<div class="arithmatex">\[
+\deg(\alpha,F)=[F(\alpha):F]=[F(\alpha):F(\alpha^2)][F(\alpha^2):F],
+\]</div>
+<p>故 <span class="arithmatex">\([F(\alpha):F(\alpha^2)]\mid\deg(\alpha,F)\)</span>。由于 <span class="arithmatex">\(\deg(\alpha,F)\)</span> 为奇数，<span class="arithmatex">\([F(\alpha):F(\alpha^2)]\)</span> 不能为 <span class="arithmatex">\(2\)</span>，只能等于 <span class="arithmatex">\(1\)</span>，即 <span class="arithmatex">\(F(\alpha^2)=F(\alpha)\)</span>。</p>
+</li>
+<li>
+<p><strong>(b) 互素次</strong>：记 <span class="arithmatex">\(m=\deg(\alpha,F)\)</span>，<span class="arithmatex">\(n=\deg(\beta,F)\)</span>，且 <span class="arithmatex">\(\gcd(m,n)=1\)</span>。由定理 6.2(iv)，<span class="arithmatex">\(D:=[F(\alpha,\beta):F]&lt;\infty\)</span>。对域塔 <span class="arithmatex">\(F\subseteq F(\alpha)\subseteq F(\alpha,\beta)\)</span> 与 <span class="arithmatex">\(F\subseteq F(\beta)\subseteq F(\alpha,\beta)\)</span> 分别应用定理 6.2(ii)，得 <span class="arithmatex">\(m\mid D\)</span> 且 <span class="arithmatex">\(n\mid D\)</span>。因 <span class="arithmatex">\(\gcd(m,n)=1\)</span>，必有 <span class="arithmatex">\(mn\mid D\)</span>，特别地 <span class="arithmatex">\(mn\le D\)</span>。</p>
+<p>另一方面，由定理 6.2(iii) 知 <span class="arithmatex">\(F(\alpha,\beta)=F(\alpha)(\beta)\)</span>。极小多项式 <span class="arithmatex">\(q=\operatorname{Irr}(\beta,F)\)</span> 属于 <span class="arithmatex">\(F[x]\subseteq F(\alpha)[x]\)</span>、非零且以 <span class="arithmatex">\(\beta\)</span> 为根，故 <span class="arithmatex">\(\deg(\beta,F(\alpha))\le\deg q=n\)</span>。由定理 6.2(i) 与定理 6.2(ii)，</p>
+<div class="arithmatex">\[
+D=[F(\alpha,\beta):F]=[F(\alpha)(\beta):F(\alpha)][F(\alpha):F]=\deg(\beta,F(\alpha))\cdot m\le nm.
+\]</div>
+<p>结合 <span class="arithmatex">\(mn\le D\)</span> 与 <span class="arithmatex">\(D\le mn\)</span>，得 <span class="arithmatex">\([F(\alpha,\beta):F]=mn=\deg(\alpha,F)\deg(\beta,F)\)</span>。</p>
+</li>
+</ul>
+<p><strong>证明 (iv)</strong>：设 <span class="arithmatex">\(F(\alpha)/F\)</span> 为单超越扩张，<span class="arithmatex">\(u\in F(\alpha)\setminus F\)</span>。由定理 6.2(i)，<span class="arithmatex">\(F(\alpha)\cong F(x)\)</span>（固定 <span class="arithmatex">\(F\)</span>），故存在多项式 <span class="arithmatex">\(f,g\in F[x]\)</span>（<span class="arithmatex">\(g\neq 0\)</span>，且因 <span class="arithmatex">\(\alpha\)</span> 超越必有 <span class="arithmatex">\(g(\alpha)\neq 0\)</span>）使得 <span class="arithmatex">\(u=\dfrac{f(\alpha)}{g(\alpha)}\)</span>。将 <span class="arithmatex">\(f,g\)</span> 按相同最高次数补零后写为</p>
+<div class="arithmatex">\[
+f(T)=\sum_{i=0}^N a_i T^i,\qquad g(T)=\sum_{i=0}^N b_i T^i\qquad (a_i,b_i\in F).
+\]</div>
+<p>因 <span class="arithmatex">\(g\neq 0\)</span>，存在下标 <span class="arithmatex">\(j\in\{0,\dots,N\}\)</span> 使 <span class="arithmatex">\(b_j\neq 0\)</span>。在 <span class="arithmatex">\(F(u)[T]\)</span> 中构造多项式</p>
+<div class="arithmatex">\[
+P(T)=f(T)-u\,g(T)=\sum_{i=0}^N(a_i-u b_i)T^i\in F(u)[T].
+\]</div>
+<p>代入 <span class="arithmatex">\(T=\alpha\)</span> 得 <span class="arithmatex">\(P(\alpha)=f(\alpha)-u\,g(\alpha)=f(\alpha)-\dfrac{f(\alpha)}{g(\alpha)}\cdot g(\alpha)=0\)</span>。再证 <span class="arithmatex">\(P(T)\)</span> 不是零多项式：假设 <span class="arithmatex">\(P(T)=0\)</span>，则比较 <span class="arithmatex">\(T\)</span> 的各次系数得对所有 <span class="arithmatex">\(i\)</span> 有 <span class="arithmatex">\(a_i-ub_i=0\)</span>。特别地，取 <span class="arithmatex">\(i=j\)</span> 得 <span class="arithmatex">\(a_j-ub_j=0\)</span>；因 <span class="arithmatex">\(b_j\in F^\times\)</span>，于是 <span class="arithmatex">\(u=a_jb_j^{-1}\in F\)</span>，与 <span class="arithmatex">\(u\notin F\)</span> 矛盾！因此 <span class="arithmatex">\(P(T)\)</span> 是 <span class="arithmatex">\(F(u)[T]\)</span> 中以 <span class="arithmatex">\(\alpha\)</span> 为根的非零多项式，即 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F(u)\)</span> 上代数。</p>
+<p>最后，由 <span class="arithmatex">\(F\subseteq F(u)\subseteq F(\alpha)\)</span> 得 <span class="arithmatex">\(F(\alpha)\subseteq F(u)(\alpha)\subseteq F(\alpha)\)</span>，即 <span class="arithmatex">\(F(\alpha)=F(u)(\alpha)\)</span>。由定理 6.2(i)，<span class="arithmatex">\([F(\alpha):F(u)]=[F(u)(\alpha):F(u)]=\deg(\alpha,F(u))\le\deg P&lt;\infty\)</span>，故 <span class="arithmatex">\(F(\alpha)/F(u)\)</span> 为有限扩张。<span class="arithmatex">\(\square\)</span></p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 6.1 · 互素次数扩张的次数与本原元构造</p>
+<p><strong>题目</strong>：求 <span class="arithmatex">\([\mathbb{Q}(\sqrt{2},\sqrt[3]{2}):\mathbb{Q}]\)</span>，证明 <span class="arithmatex">\(\mathbb{Q}(\sqrt{2},\sqrt[3]{2})=\mathbb{Q}(\sqrt{2}+\sqrt[3]{2})\)</span>，并求出 <span class="arithmatex">\(\gamma=\sqrt{2}+\sqrt[3]{2}\)</span> 在 <span class="arithmatex">\(\mathbb{Q}\)</span> 上的极小多项式 <span class="arithmatex">\(\operatorname{Irr}(\gamma,\mathbb{Q})\)</span>。</p>
+<p><strong>思路</strong>：先用 Eisenstein 判别法求 <span class="arithmatex">\(\deg(\sqrt{2},\mathbb{Q})=2\)</span> 与 <span class="arithmatex">\(\deg(\sqrt[3]{2},\mathbb{Q})=3\)</span>，由定理 6.4(iii)(b) 直接得总次数为 <span class="arithmatex">\(6\)</span>。再从 <span class="arithmatex">\(\gamma-\sqrt{2}=\sqrt[3]{2}\)</span> 两边立方，整理出 <span class="arithmatex">\(\sqrt{2}\)</span> 作为 <span class="arithmatex">\(\gamma\)</span> 的有理函数（须严格确认分母非零！），即可证明 <span class="arithmatex">\(\mathbb{Q}(\gamma)=\mathbb{Q}(\sqrt{2},\sqrt[3]{2})\)</span>；同时将等式平方得到首一 <span class="arithmatex">\(6\)</span> 次多项式 <span class="arithmatex">\(f(x)\in\mathbb{Q}[x]\)</span>，结合次数为 <span class="arithmatex">\(6\)</span> 立即断言 <span class="arithmatex">\(f(x)=\operatorname{Irr}(\gamma,\mathbb{Q})\)</span>。</p>
+<p><strong>关键步骤</strong>：</p>
+<ol>
+<li>
+<p><strong>计算扩张次数</strong>：<span class="arithmatex">\(\sqrt{2}\)</span> 是 <span class="arithmatex">\(x^2-2\in\mathbb{Q}[x]\)</span> 的根，<span class="arithmatex">\(\sqrt[3]{2}\)</span> 是 <span class="arithmatex">\(x^3-2\in\mathbb{Q}[x]\)</span> 的根。对素数 <span class="arithmatex">\(p=2\)</span>，两个首一多项式均满足 Eisenstein 判别法（第五章定理 5.4(iii)），故在 <span class="arithmatex">\(\mathbb{Q}[x]\)</span> 中不可约，即 <span class="arithmatex">\(\deg(\sqrt{2},\mathbb{Q})=2\)</span>、<span class="arithmatex">\(\deg(\sqrt[3]{2},\mathbb{Q})=3\)</span>。因 <span class="arithmatex">\(\gcd(2,3)=1\)</span>，由定理 6.4(iii)(b) 得</p>
+<div class="arithmatex">\[
+[\mathbb{Q}(\sqrt{2},\sqrt[3]{2}):\mathbb{Q}]=2\cdot 3=6.
+\]</div>
+</li>
+<li>
+<p><strong>消去 <span class="arithmatex">\(\sqrt[3]{2}\)</span> 并反解 <span class="arithmatex">\(\sqrt{2}\)</span></strong>：由 <span class="arithmatex">\(\gamma=\sqrt{2}+\sqrt[3]{2}\)</span> 得 <span class="arithmatex">\(\gamma-\sqrt{2}=\sqrt[3]{2}\)</span>，两边立方并展开：</p>
+<div class="arithmatex">\[
+\gamma^3-3\gamma^2\sqrt{2}+6\gamma-2\sqrt{2}=2,
+\]</div>
+<p>移项整理为</p>
+<div class="arithmatex">\[
+\gamma^3+6\gamma-2=\sqrt{2}\,(3\gamma^2+2).
+\]</div>
+<p>因为 <span class="arithmatex">\(\sqrt{2},\sqrt[3]{2}\in\mathbb{Q}(\sqrt{2},\sqrt[3]{2})\)</span>，其和 <span class="arithmatex">\(\gamma\)</span> 也在该域内，故 <span class="arithmatex">\(\mathbb{Q}(\gamma)\subseteq\mathbb{Q}(\sqrt{2},\sqrt[3]{2})\)</span>。另一方面，因 <span class="arithmatex">\(\gamma=\sqrt{2}+\sqrt[3]{2}\in\mathbb{R}\)</span>，有 <span class="arithmatex">\(3\gamma^2+2\ge 2&gt;0\)</span>，故分母 <span class="arithmatex">\(3\gamma^2+2\neq 0\)</span>。两边同除以 <span class="arithmatex">\(3\gamma^2+2\)</span> 得</p>
+<div class="arithmatex">\[
+\sqrt{2}=\frac{\gamma^3+6\gamma-2}{3\gamma^2+2}\in\mathbb{Q}(\gamma).
+\]</div>
+<p>进而 <span class="arithmatex">\(\sqrt[3]{2}=\gamma-\sqrt{2}\in\mathbb{Q}(\gamma)\)</span>。因此 <span class="arithmatex">\(\mathbb{Q}(\sqrt{2},\sqrt[3]{2})\subseteq\mathbb{Q}(\gamma)\)</span>，故 <span class="arithmatex">\(\mathbb{Q}(\sqrt{2},\sqrt[3]{2})=\mathbb{Q}(\gamma)\)</span>。</p>
+</li>
+<li>
+<p><strong>求出极小多项式</strong>：将 <span class="arithmatex">\(\gamma^3+6\gamma-2=\sqrt{2}\,(3\gamma^2+2)\)</span> 两边平方：</p>
+<div class="arithmatex">\[
+(\gamma^3+6\gamma-2)^2=2(3\gamma^2+2)^2.
+\]</div>
+<p>分别展开两侧：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+(\gamma^3+6\gamma-2)^2 &amp;= \gamma^6+36\gamma^2+4+12\gamma^4-4\gamma^3-24\gamma \\
+&amp;= \gamma^6+12\gamma^4-4\gamma^3+36\gamma^2-24\gamma+4, \\
+2(3\gamma^2+2)^2 &amp;= 2(9\gamma^4+12\gamma^2+4)=18\gamma^4+24\gamma^2+8.
+\end{aligned}
+\]</div>
+<p>左式减右式得</p>
+<div class="arithmatex">\[
+\gamma^6-6\gamma^4-4\gamma^3+12\gamma^2-24\gamma-4=0.
+\]</div>
+<p>令 <span class="arithmatex">\(f(x)=x^6-6x^4-4x^3+12x^2-24x-4\in\mathbb{Q}[x]\)</span>。由第 1、2 步及定理 6.2(i)，</p>
+<div class="arithmatex">\[
+\deg\operatorname{Irr}(\gamma,\mathbb{Q})=[\mathbb{Q}(\gamma):\mathbb{Q}]=[\mathbb{Q}(\sqrt{2},\sqrt[3]{2}):\mathbb{Q}]=6.
+\]</div>
+<p>又 <span class="arithmatex">\(f(\gamma)=0\)</span>，故 <span class="arithmatex">\(\operatorname{Irr}(\gamma,\mathbb{Q})\mid f(x)\)</span>；两者均为 <span class="arithmatex">\(\mathbb{Q}[x]\)</span> 中的首一 <span class="arithmatex">\(6\)</span> 次多项式，必有 <span class="arithmatex">\(f(x)=\operatorname{Irr}(\gamma,\mathbb{Q})\)</span>。</p>
+</li>
+</ol>
+<p><strong>结果</strong>：<span class="arithmatex">\([\mathbb{Q}(\sqrt{2},\sqrt[3]{2}):\mathbb{Q}]=6\)</span>，<span class="arithmatex">\(\mathbb{Q}(\sqrt{2},\sqrt[3]{2})=\mathbb{Q}(\sqrt{2}+\sqrt[3]{2})\)</span>，且</p>
+<div class="arithmatex">\[
+\operatorname{Irr}(\sqrt{2}+\sqrt[3]{2},\mathbb{Q})=x^6-6x^4-4x^3+12x^2-24x-4.
+\]</div>
+<p><strong>验证</strong>：记 <span class="arithmatex">\(a=\sqrt{2}\)</span>（<span class="arithmatex">\(a^2=2\)</span>）、<span class="arithmatex">\(b=\sqrt[3]{2}\)</span>（<span class="arithmatex">\(b^3=2\)</span>），逐项计算 <span class="arithmatex">\(\gamma=a+b\)</span> 的各次幂：
+- <span class="arithmatex">\(\gamma=a+b\)</span>；
+- <span class="arithmatex">\(\gamma^2=2+2ab+b^2\)</span>；
+- <span class="arithmatex">\(\gamma^3=a^3+3a^2b+3ab^2+b^3=2+2a+6b+3ab^2\)</span>；
+- <span class="arithmatex">\(\gamma^4=a^4+4a^3b+6a^2b^2+4ab^3+b^4=4+8a+2b+8ab+12b^2\)</span>；
+- <span class="arithmatex">\(\gamma^6=a^6+6a^5b+15a^4b^2+20a^3b^3+15a^2b^4+6ab^5+b^6=12+80a+60b+24ab+60b^2+12ab^2\)</span>。</p>
+<p>逐个检验 <span class="arithmatex">\(f(\gamma)=\gamma^6-6\gamma^4-4\gamma^3+12\gamma^2-24\gamma-4\)</span> 在 <span class="arithmatex">\(\{1,a,b,ab,b^2,ab^2\}\)</span> 上的系数：
+- <span class="arithmatex">\(1\)</span> 的系数：<span class="arithmatex">\(12-6\cdot 4-4\cdot 2+12\cdot 2-4=12-24-8+24-4=0\)</span>；
+- <span class="arithmatex">\(a\)</span> 的系数：<span class="arithmatex">\(80-6\cdot 8-4\cdot 2-24=80-48-8-24=0\)</span>；
+- <span class="arithmatex">\(b\)</span> 的系数：<span class="arithmatex">\(60-6\cdot 2-4\cdot 6-24=60-12-24-24=0\)</span>；
+- <span class="arithmatex">\(ab\)</span> 的系数：<span class="arithmatex">\(24-6\cdot 8+12\cdot 2=24-48+24=0\)</span>；
+- <span class="arithmatex">\(b^2\)</span> 的系数：<span class="arithmatex">\(60-6\cdot 12+12=60-72+12=0\)</span>；
+- <span class="arithmatex">\(ab^2\)</span> 的系数：<span class="arithmatex">\(12-4\cdot 3=12-12=0\)</span>。</p>
+<p>全部系数精确为零，故 <span class="arithmatex">\(f(\gamma)=0\)</span>；同时直接验算 <span class="arithmatex">\(a(3\gamma^2+2)=a(8+6ab+3b^2)=8a+12b+3ab^2=\gamma^3+6\gamma-2\)</span>，反解公式完全正确。（作为副产品，本例也顺便证明了 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(\mathbb{Q}[x]\)</span> 中不可约。）</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 6.2 · 单超越扩张中间域的代数次数计算</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(F\)</span> 为任意域（特征任意，包括 <span class="arithmatex">\(\operatorname{char} F=2\)</span>），<span class="arithmatex">\(F(\alpha)/F\)</span> 为单超越扩张，令</p>
+<div class="arithmatex">\[
+u=\frac{\alpha^2+1}{\alpha}\in F(\alpha).
+\]</div>
+<p>证明 <span class="arithmatex">\(u\notin F\)</span> 且 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F(u)\)</span> 上代数，并求出 <span class="arithmatex">\([F(\alpha):F(u)]\)</span> 与极小多项式 <span class="arithmatex">\(\operatorname{Irr}(\alpha,F(u))\)</span>。</p>
+<p><strong>思路</strong>：先用 <span class="arithmatex">\(\alpha\)</span> 的超越性否定 <span class="arithmatex">\(u\in F\)</span>，再由定理 6.4(iv)（并显式写出 <span class="arithmatex">\(P(T)=T^2-uT+1\)</span>）知 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F(u)\)</span> 上代数且 <span class="arithmatex">\([F(\alpha):F(u)]\le 2\)</span>。反过来，这立即迫使 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(F\)</span> 上超越（否则塔律给出 <span class="arithmatex">\([F(\alpha):F]&lt;\infty\)</span> 矛盾），于是 <span class="arithmatex">\(F[u]\)</span> 同构于一元多项式环（UFD）。在 <span class="arithmatex">\(F[u]\)</span> 中用互素整除分析证明二次首一多项式 <span class="arithmatex">\(P(T)\)</span> 无根，从而不可约。</p>
+<p><strong>关键步骤</strong>：</p>
+<ol>
+<li>
+<p><strong>证明 <span class="arithmatex">\(u\notin F\)</span></strong>：因 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F\)</span> 上超越，必有 <span class="arithmatex">\(\alpha\neq 0\)</span>，<span class="arithmatex">\(u\)</span> 有定义。若 <span class="arithmatex">\(u=c\in F\)</span>，则 <span class="arithmatex">\(\alpha^2-c\alpha+1=0\)</span>，即 <span class="arithmatex">\(\alpha\)</span> 是非零多项式 <span class="arithmatex">\(x^2-cx+1\in F[x]\)</span> 的根，与 <span class="arithmatex">\(\alpha\)</span> 超越矛盾。故 <span class="arithmatex">\(u\in F(\alpha)\setminus F\)</span>。</p>
+</li>
+<li>
+<p><strong>构造零化多项式并确认 <span class="arithmatex">\(u\)</span> 超越</strong>：由定理 6.4(iv) 知 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F(u)\)</span> 上代数。显式构造首一二次多项式</p>
+<div class="arithmatex">\[
+P(T)=T^2-uT+1\in F(u)[T].
+\]</div>
+<p>直接代入得 <span class="arithmatex">\(P(\alpha)=\alpha^2-\dfrac{\alpha^2+1}{\alpha}\cdot\alpha+1=0\)</span>。因 <span class="arithmatex">\(F(\alpha)=F(u)(\alpha)\)</span>，由定理 6.2(i) 得 <span class="arithmatex">\([F(\alpha):F(u)]\le\deg P=2\)</span>。</p>
+<p>再确认 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(F\)</span> 上超越：若 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(F\)</span> 上代数，则 <span class="arithmatex">\([F(u):F]&lt;\infty\)</span>（定理 6.2(i)），由次数乘法公式（定理 6.2(ii)）得 <span class="arithmatex">\([F(\alpha):F]=[F(\alpha):F(u)][F(u):F]&lt;\infty\)</span>，与定理 6.2(i) 中 <span class="arithmatex">\([F(\alpha):F]=\infty\)</span> 矛盾。因此 <span class="arithmatex">\(u\)</span> 在 <span class="arithmatex">\(F\)</span> 上超越，从而 <span class="arithmatex">\(F[u]\cong F[y]\)</span> 是一元多项式环，由第五章定理 5.4(i) 知 <span class="arithmatex">\(F[u]\)</span> 是 UFD，其单位群为 <span class="arithmatex">\(F^\times\)</span>，分式域为 <span class="arithmatex">\(F(u)\)</span>。</p>
+</li>
+<li>
+<p><strong>证明 <span class="arithmatex">\(P(T)\)</span> 在 <span class="arithmatex">\(F(u)[T]\)</span> 中不可约</strong>：假设 <span class="arithmatex">\(P(T)\)</span> 在 <span class="arithmatex">\(F(u)[T]\)</span> 中可约。因 <span class="arithmatex">\(\deg_T P=2\)</span>，<span class="arithmatex">\(P(T)\)</span> 必在 <span class="arithmatex">\(F(u)\)</span> 中有根 <span class="arithmatex">\(r\)</span>。利用 <span class="arithmatex">\(F[u]\)</span> 是 PID（从而 UFD），约去公因子后可将 <span class="arithmatex">\(r\)</span> 写成 <span class="arithmatex">\(r=p/q\)</span>，其中 <span class="arithmatex">\(p,q\in F[u]\)</span>，<span class="arithmatex">\(q\neq 0\)</span>，且 <span class="arithmatex">\(\gcd(p,q)=1\)</span>。代入 <span class="arithmatex">\(r^2-ur+1=0\)</span> 并同乘 <span class="arithmatex">\(q^2\neq 0\)</span> 得</p>
+<div class="arithmatex">\[
+p^2-u\,pq+q^2=0\quad\text{in }F[u].
+\]</div>
+<ul>
+<li>改写为 <span class="arithmatex">\(p^2=q(up-q)\)</span>，得 <span class="arithmatex">\(q\mid p^2\)</span>。因 <span class="arithmatex">\(\gcd(p,q)=1\)</span> 且 <span class="arithmatex">\(F[u]\)</span> 是 UFD，<span class="arithmatex">\(q\)</span> 不可能含任何不可约因子（若不可约元 <span class="arithmatex">\(\pi\mid q\)</span>，则 <span class="arithmatex">\(\pi\mid p^2\)</span>，作为素元必 <span class="arithmatex">\(\pi\mid p\)</span>，与互素矛盾），故 <span class="arithmatex">\(q\in F^\times\)</span>。</li>
+<li>改写为 <span class="arithmatex">\(q^2=p(uq-p)\)</span>，得 <span class="arithmatex">\(p\mid q^2\)</span>（且 <span class="arithmatex">\(p\neq 0\)</span>，否则 <span class="arithmatex">\(q^2=0\implies q=0\)</span>，与 <span class="arithmatex">\(q\neq 0\)</span> 矛盾）。因 <span class="arithmatex">\(\gcd(p,q)=1\)</span> 且 <span class="arithmatex">\(F[u]\)</span> 是 UFD，<span class="arithmatex">\(p\)</span> 也不可能含任何不可约因子（若不可约元 <span class="arithmatex">\(\pi\mid p\)</span>，则 <span class="arithmatex">\(\pi\mid q^2\)</span>，从而 <span class="arithmatex">\(\pi\mid q\)</span>，与互素矛盾），故 <span class="arithmatex">\(p\in F^\times\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(r=p/q=:c\in F^\times\)</span>。将 <span class="arithmatex">\(r=c\)</span> 代回 <span class="arithmatex">\(r^2-ur+1=0\)</span> 得 <span class="arithmatex">\(c^2-uc+1=0\)</span>，解出 <span class="arithmatex">\(u=c+c^{-1}\in F\)</span>，与第 1 步 <span class="arithmatex">\(u\notin F\)</span> 矛盾！故 <span class="arithmatex">\(P(T)\)</span> 在 <span class="arithmatex">\(F(u)[T]\)</span> 中不可约（整个推导未除以 <span class="arithmatex">\(2\)</span>，对 <span class="arithmatex">\(\operatorname{char} F=2\)</span> 同样成立）。</p>
+</li>
+</ol>
+<p><strong>结果</strong>：<span class="arithmatex">\(\operatorname{Irr}(\alpha,F(u))=T^2-uT+1\)</span>，且 <span class="arithmatex">\([F(\alpha):F(u)]=2\)</span>。</p>
+<p><strong>验证</strong>：在 <span class="arithmatex">\(F(\alpha)[T]\)</span> 中，<span class="arithmatex">\(P(T)\)</span> 恰好分解为</p>
+<div class="arithmatex">\[
+(T-\alpha)(T-\alpha^{-1})=T^2-(\alpha+\alpha^{-1})T+\alpha\cdot\alpha^{-1}=T^2-uT+1=P(T).
+\]</div>
+<p>由定理 6.2(i)，<span class="arithmatex">\(\{1,\alpha\}\)</span> 构成 <span class="arithmatex">\(F(\alpha)\)</span> 的一组 <span class="arithmatex">\(F(u)\)</span>-基，另一根 <span class="arithmatex">\(\alpha^{-1}\)</span> 可在该基下写成 <span class="arithmatex">\(\alpha^{-1}=u-\alpha\)</span>。即使在 <span class="arithmatex">\(\operatorname{char} F=2\)</span> 的特殊情形下，仍有 <span class="arithmatex">\(P(T)=T^2+uT+1=(T+\alpha)(T+\alpha^{-1})\)</span>，且 <span class="arithmatex">\(\alpha\neq\alpha^{-1}\)</span>（否则 <span class="arithmatex">\(\alpha^2=1\)</span>，即 <span class="arithmatex">\((\alpha+1)^2=0\implies\alpha=1\)</span>，与超越性矛盾），结论依然无误。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 三个易错卡点</h3>
+<details class="note">
+<summary>卡点一：代数扩张未必是有限扩张</summary>
+<p>定理 6.2(iv) 给出“代数扩张 <span class="arithmatex">\(\iff\)</span> 有限扩张”的<strong>前提是扩张有限生成</strong>；定理 6.3(i) 只保证“有限 <span class="arithmatex">\(\implies\)</span> 代数”，逆命题对无限生成扩张不成立。</p>
+<p><strong>反例</strong>：取 <span class="arithmatex">\(S=\{\sqrt[n]{2}\colon n\in\mathbb{Z}_{&gt;0}\}\subseteq\mathbb{R}\)</span> 并令 <span class="arithmatex">\(K=\mathbb{Q}(S)\)</span>。</p>
+<ul>
+<li>对每个 <span class="arithmatex">\(n\ge 1\)</span>，<span class="arithmatex">\(\sqrt[n]{2}\)</span> 是 <span class="arithmatex">\(x^n-2\in\mathbb{Q}[x]\)</span> 的根，故 <span class="arithmatex">\(S\)</span> 中每个元素均在 <span class="arithmatex">\(\mathbb{Q}\)</span> 上代数。由定理 6.3(i)，<span class="arithmatex">\(K/\mathbb{Q}\)</span> 是<strong>代数扩张</strong>。</li>
+<li>另一方面，对每个 <span class="arithmatex">\(n\ge 1\)</span>，由 Eisenstein 判别法（取素数 <span class="arithmatex">\(p=2\)</span>，第五章定理 5.4(iii)）知 <span class="arithmatex">\(x^n-2\)</span> 在 <span class="arithmatex">\(\mathbb{Q}[x]\)</span> 中不可约，故 <span class="arithmatex">\([\mathbb{Q}(\sqrt[n]{2}):\mathbb{Q}]=n\)</span>。因 <span class="arithmatex">\(\mathbb{Q}\subseteq\mathbb{Q}(\sqrt[n]{2})\subseteq K\)</span>，由次数乘法公式（定理 6.2(ii)）得 <span class="arithmatex">\([K:\mathbb{Q}]\ge n\)</span>。由于 <span class="arithmatex">\(n\)</span> 可任意大，必有 <span class="arithmatex">\([K:\mathbb{Q}]=\infty\)</span>。</li>
+</ul>
+<p>类似地，<span class="arithmatex">\(\mathbb{Q}\)</span> 在 <span class="arithmatex">\(\mathbb{C}\)</span> 中的相对代数闭包 <span class="arithmatex">\(E_0\)</span>（全体代数数构成的域）包含 <span class="arithmatex">\(K\)</span>，从而 <span class="arithmatex">\([E_0:\mathbb{Q}]\ge[K:\mathbb{Q}]=\infty\)</span>，也是无限次代数扩张。</p>
+</details>
+<details class="note">
+<summary>卡点二：定理 6.2(v) 中“代数扩张”与“包含 <span class="arithmatex">\(F\)</span>”缺一不可</summary>
+<p>定理 6.2(v) 断言：若 <span class="arithmatex">\(E/F\)</span> 是代数扩张，则满足 <span class="arithmatex">\(F\subseteq D\subseteq E\)</span> 的任何中间子环 <span class="arithmatex">\(D\)</span> 必为域。</p>
+<ul>
+<li><strong>去掉“代数扩张”条件的反例</strong>：设 <span class="arithmatex">\(E=F(x)\)</span> 为域 <span class="arithmatex">\(F\)</span> 上的一元有理函数域，<span class="arithmatex">\(D=F[x]\)</span> 为多项式环。则 <span class="arithmatex">\(F\subsetneq F[x]\subsetneq F(x)\)</span> 是中间子环，但 <span class="arithmatex">\(F[x]\)</span> 不是域（<span class="arithmatex">\(x\in F[x]\setminus\{0\}\)</span> 的逆元 <span class="arithmatex">\(x^{-1}\notin F[x]\)</span>）。证明失效的精确位置在于：对超越元 <span class="arithmatex">\(d\)</span>，有 <span class="arithmatex">\(F[d]\cong F[x]\not\cong F(x)=F(d)\)</span>，不能保证 <span class="arithmatex">\(d^{-1}\in F[d]\)</span>。</li>
+<li><strong>去掉“<span class="arithmatex">\(F\subseteq D\)</span>”条件的反例</strong>：取 <span class="arithmatex">\(E=F=\mathbb{Q}\)</span>（每个元素 <span class="arithmatex">\(a\in\mathbb{Q}\)</span> 满足 <span class="arithmatex">\(x-a=0\in\mathbb{Q}[x]\)</span>，故 <span class="arithmatex">\(\mathbb{Q}/\mathbb{Q}\)</span> 是代数扩张），<span class="arithmatex">\(D=\mathbb{Z}\subset\mathbb{Q}\)</span> 是子环，但不是域（<span class="arithmatex">\(2^{-1}\notin\mathbb{Z}\)</span>）。原因在于只有包含 <span class="arithmatex">\(F\)</span> 的子环才能推出 <span class="arithmatex">\(F[d]\subseteq D\)</span>。</li>
+</ul>
+</details>
+<details class="note">
+<summary>卡点三：定理 6.4(iii) 的奇数次条件与互素次数条件均不可缺</summary>
+<ul>
+<li><strong>去掉“奇数次”条件的反例</strong>：取 <span class="arithmatex">\(F=\mathbb{Q}\)</span>，<span class="arithmatex">\(\alpha=\sqrt{2}\)</span>。此时 <span class="arithmatex">\(\deg(\alpha,\mathbb{Q})=2\)</span>（偶数），而 <span class="arithmatex">\(\alpha^2=2\in\mathbb{Q}\)</span>，故 <span class="arithmatex">\(\mathbb{Q}(\alpha^2)=\mathbb{Q}\subsetneq\mathbb{Q}(\sqrt{2})\)</span>。在证明中，<span class="arithmatex">\([F(\alpha):F(\alpha^2)]\mid\deg(\alpha,F)\)</span> 不再能排除取值 <span class="arithmatex">\(2\)</span>。</li>
+<li><strong>去掉“互素次数”条件的反例</strong>：取 <span class="arithmatex">\(F=\mathbb{Q}\)</span>，<span class="arithmatex">\(\alpha=\sqrt{2}\)</span>，<span class="arithmatex">\(\beta=\sqrt{8}=2\sqrt{2}\)</span>。两者分别以不可约多项式 <span class="arithmatex">\(x^2-2\)</span> 与 <span class="arithmatex">\(x^2-8\)</span> 为极小多项式（若 <span class="arithmatex">\(q^2=8\)</span> 则 <span class="arithmatex">\((q/2)^2=2\)</span>，不可能），故 <span class="arithmatex">\(\deg(\alpha,\mathbb{Q})=\deg(\beta,\mathbb{Q})=2\)</span>，而 <span class="arithmatex">\(\gcd(2,2)=2\neq 1\)</span>。因 <span class="arithmatex">\(\beta=2\alpha\in\mathbb{Q}(\alpha)\)</span>，有 <span class="arithmatex">\([\mathbb{Q}(\alpha,\beta):\mathbb{Q}]=[\mathbb{Q}(\sqrt{2}):\mathbb{Q}]=2\neq 2\cdot 2=4\)</span>。</li>
+<li><strong>更隐蔽的提醒</strong>：即使满足 <span class="arithmatex">\(\mathbb{Q}(\alpha)\cap\mathbb{Q}(\beta)=\mathbb{Q}\)</span>，若次数不互素，等式仍可能失效。例如 <span class="arithmatex">\(\alpha=\sqrt[3]{2}\)</span>、<span class="arithmatex">\(\beta=\omega\sqrt[3]{2}\)</span>（<span class="arithmatex">\(\omega=e^{2\pi i/3}\)</span>）满足 <span class="arithmatex">\(\deg(\alpha,\mathbb{Q})=\deg(\beta,\mathbb{Q})=3\)</span>，且因 <span class="arithmatex">\(\mathbb{Q}(\alpha)\subseteq\mathbb{R}\)</span>、<span class="arithmatex">\(\beta\notin\mathbb{R}\)</span> 知 <span class="arithmatex">\(\mathbb{Q}(\alpha)\cap\mathbb{Q}(\beta)\)</span> 是 <span class="arithmatex">\(\mathbb{Q}(\alpha)\)</span> 的真子域，次数整除 <span class="arithmatex">\(3\)</span>，故必为 <span class="arithmatex">\(\mathbb{Q}\)</span>；但 <span class="arithmatex">\(\mathbb{Q}(\alpha,\beta)=\mathbb{Q}(\sqrt[3]{2},\omega)\)</span> 的次数仅为 <span class="arithmatex">\(2\cdot 3=6\neq 9\)</span>。</li>
+</ul>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第六章 核心结论速览</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>定理要点</th>
+<th>关键条件 / 证明抓手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定理 6.1</td>
+<td>域同态单射且保特征；素域为 <span class="arithmatex">\(\mathbb{Q}\)</span> 或 <span class="arithmatex">\(\mathbb{F}_p\)</span> 且被域同态固定；整环 <span class="arithmatex">\(D\hookrightarrow Q(D)\)</span> 满足泛性质；有限域阶为 <span class="arithmatex">\(p^n\)</span></td>
+<td>非零环同态自动 <span class="arithmatex">\(f(1)=1\)</span>；域仅有平凡理想；对 <span class="arithmatex">\(\mathbb{Z}\to F\)</span> 分核；<span class="arithmatex">\(Q(D)\)</span> 等价类构造</td>
+</tr>
+<tr>
+<td>定理 6.2</td>
+<td>代数单扩张 <span class="arithmatex">\(F(\alpha)=F[\alpha]\cong F[x]/\langle\operatorname{Irr}(\alpha,F)\rangle\)</span>，基 <span class="arithmatex">\(\{1,\dots,\alpha^{n-1}\}\)</span>；超越单扩张 <span class="arithmatex">\(F(\alpha)\cong F(x)\)</span>；塔律 <span class="arithmatex">\([E:F]=[E:K][K:F]\)</span>；有限生成扩张代数 <span class="arithmatex">\(\iff\)</span> 有限；代数扩张的中间子环必为域</td>
+<td><span class="arithmatex">\(F[x]\)</span> 为 ED/PID；乘积基 <span class="arithmatex">\(\{u_iv_j\}\)</span> 显式验证；对 <span class="arithmatex">\(d\in D\setminus\{0\}\)</span> 用 <span class="arithmatex">\(d^{-1}\in F[d]\subseteq D\)</span></td>
+</tr>
+<tr>
+<td>定理 6.3</td>
+<td>有限 <span class="arithmatex">\(\implies\)</span> 代数；代数扩张传递性（<span class="arithmatex">\(E/K\)</span>、<span class="arithmatex">\(K/F\)</span> 代数 <span class="arithmatex">\(\implies E/F\)</span> 代数）；相对代数闭包 <span class="arithmatex">\(E_0\)</span> 是唯一最大代数中间域且 <span class="arithmatex">\(E\setminus E_0\)</span> 中元素在 <span class="arithmatex">\(E_0\)</span> 上超越</td>
+<td>有限生成化 <span class="arithmatex">\(K'=F(c_0,\dots,c_{m-1})\)</span> 后套用塔律</td>
+</tr>
+<tr>
+<td>定理 6.4</td>
+<td>Steinitz：有限扩张单扩张 <span class="arithmatex">\(\iff\)</span> 中间域有限；有限域的有限扩张必单扩张；奇数次 <span class="arithmatex">\(\implies F(\alpha^2)=F(\alpha)\)</span>，互素次 <span class="arithmatex">\(\implies [F(\alpha,\beta):F]=mn\)</span>；单超越扩张中 <span class="arithmatex">\(u\in F(\alpha)\setminus F\implies\alpha\)</span> 在 <span class="arithmatex">\(F(u)\)</span> 上代数</td>
+<td>有限域用 <span class="arithmatex">\(E^\times\)</span> 循环；Steinitz 正向用 <span class="arithmatex">\(K\mapsto\operatorname{Irr}(\alpha,K)\)</span> 单射、逆向用鸽巢原理；单超越用 <span class="arithmatex">\(P(T)=f(T)-ug(T)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html"><span class="pager-label">← 上一章</span><span class="pager-title">第五章 整环的因子分解、PID/ED 与多项式环</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-61">4.1 域同态、素域、分式域与有限域的阶的证明（定理 6.1）</a></li>
+<li><a href="#42-62">4.2 单扩张结构、次数乘法公式与有限生成代数扩张的证明（定理 6.2）</a></li>
+<li><a href="#43-63">4.3 代数扩张的传递性与相对代数闭包的证明（定理 6.3）</a></li>
+<li><a href="#44-64">4.4 单扩张判别、次数性质与单超越扩张的证明（定理 6.4）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 三个易错卡点</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

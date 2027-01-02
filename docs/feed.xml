@@ -8,6 +8,103 @@
     <lastBuildDate>Sat, 02 Jan 2027 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://yufengtongpin.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>第一章 群、子群与元素的阶</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-aa-ch1-groups-subgroups-order.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-aa-ch1-groups-subgroups-order.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>从半群与群公理出发，系统建立子群判定、元素阶的运算律与互素分解、Lagrange 定理及指数不等式、Euler–Fermat–Wilson 定理与 Abel 群判定。</description>
+      <category>抽象代数I</category>
+      <category>群论</category>
+      <category>半群</category>
+      <category>子群</category>
+      <category>元素的阶</category>
+      <category>Lagrange定理</category>
+      <category>指数不等式</category>
+      <category>Euler定理</category>
+      <category>Wilson定理</category>
+    </item>
+    <item>
+      <title>第二章 正规子群、同态同构与共轭作用</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-aa-ch2-normal-homomorphisms.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-aa-ch2-normal-homomorphisms.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立同余关系与正规子群理论、群同态与三大同构定理、Cayley 嵌入与幂自同构、共轭作用与类方程，并完整证明 Cauchy 定理。</description>
+      <category>抽象代数I</category>
+      <category>正规子群</category>
+      <category>商群</category>
+      <category>同态基本定理</category>
+      <category>同构定理</category>
+      <category>Cayley定理</category>
+      <category>正规化子</category>
+      <category>共轭类方程</category>
+      <category>Cauchy定理</category>
+    </item>
+    <item>
+      <title>第三章 循环群、对称群与交错群</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-aa-ch3-cyclic-symmetric-alternating.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-aa-ch3-cyclic-symmetric-alternating.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>完整刻画循环群的结构、子群格与五类判别准则，系统建立对称群与交错群的轮换分解、共轭类计数、A_n 单性及 S_n 自同构群定理。</description>
+      <category>抽象代数I</category>
+      <category>循环群</category>
+      <category>群的指数</category>
+      <category>对称群</category>
+      <category>交错群</category>
+      <category>轮换分解</category>
+      <category>共轭类</category>
+      <category>单群</category>
+      <category>自同构群</category>
+    </item>
+    <item>
+      <title>第四章 环、除环、理想与环同态</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-aa-ch4-rings-ideals-homomorphisms.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-aa-ch4-rings-ideals-homomorphisms.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>系统建立环与除环的基本性质、特征与 Frobenius 恒等式、单侧幺元与右逆元个数定理、理想与商环同态体系，以及素理想与极大理想的商环刻画。</description>
+      <category>抽象代数I</category>
+      <category>环论</category>
+      <category>除环</category>
+      <category>特征</category>
+      <category>理想</category>
+      <category>商环</category>
+      <category>环同态</category>
+      <category>素理想</category>
+      <category>极大理想</category>
+    </item>
+    <item>
+      <title>第五章 整环的因子分解、PID/ED 与多项式环</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立整环整除的理想语言，系统证明 UFD 等价刻画与域 ⊊ ED ⊊ PID ⊊ UFD ⊊ 整环的严格层级（含 Z[(1+√−19)/2] 反例），并完成 Gauss 引理与 Eisenstein 判别法。</description>
+      <category>抽象代数I</category>
+      <category>整环</category>
+      <category>不可约元</category>
+      <category>素元</category>
+      <category>UFD</category>
+      <category>PID</category>
+      <category>ED</category>
+      <category>Dedekind-Hasse范数</category>
+      <category>Gauss引理</category>
+      <category>Eisenstein判别法</category>
+    </item>
+    <item>
+      <title>第六章 域论基础与代数扩张</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-aa-ch6-fields-extensions.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-aa-ch6-fields-extensions.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立域同态、素域、分式域与有限域的阶定理，系统证明单扩张结构、次数乘法公式、代数扩张传递性与相对代数闭包、Steinitz 单扩张判别及单超越扩张性质。</description>
+      <category>抽象代数I</category>
+      <category>域论</category>
+      <category>素域</category>
+      <category>分式域</category>
+      <category>代数扩张</category>
+      <category>极小多项式</category>
+      <category>次数公式</category>
+      <category>相对代数闭包</category>
+      <category>Steinitz定理</category>
+    </item>
+    <item>
       <title>第一章 度量空间与拓扑空间</title>
       <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch1-metric-spaces.html</link>
       <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch1-metric-spaces.html</guid>

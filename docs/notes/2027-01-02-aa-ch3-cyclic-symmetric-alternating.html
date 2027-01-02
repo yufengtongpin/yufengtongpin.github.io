@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 循环群、对称群与交错群 · 与风同频</title>
+<meta name="description" content="完整刻画循环群的结构、子群格与五类判别准则，系统建立对称群与交错群的轮换分解、共轭类计数、A_n 单性及 S_n 自同构群定理。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/chouxiangdaishu1.html">抽象代数I</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a></li><li><a href="2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a></li><li class="current"><a href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html" aria-current="page">第三章 循环群、对称群与交错群</a></li><li><a href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a></li><li><a href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a></li><li><a href="2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a></li><li class="rail-full"><a href="2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/chouxiangdaishu1.html">抽象代数I</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">抽象代数I</span>
+      <h1 class="note-title">第三章 循环群、对称群与交错群</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 13001 字</span>
+        <span class="dot">·</span>
+        <span>预计 37 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=循环群">循环群</a><a class="tag tag-click" href="../search.html?tag=群的指数">群的指数</a><a class="tag tag-click" href="../search.html?tag=对称群">对称群</a><a class="tag tag-click" href="../search.html?tag=交错群">交错群</a><a class="tag tag-click" href="../search.html?tag=轮换分解">轮换分解</a><a class="tag tag-click" href="../search.html?tag=共轭类">共轭类</a><a class="tag tag-click" href="../search.html?tag=单群">单群</a><a class="tag tag-click" href="../search.html?tag=自同构群">自同构群</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-aa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>在抽象群论的众多具体模型中，循环群（cyclic group）、对称群（symmetric group）与交错群（alternating group）占据两端的基准位置：</p>
+<ol>
+<li><strong>最简单的构建块——循环群</strong>：由单个元素生成的群完全由其阶唯一决定（同构意义下仅有 <span class="arithmatex">\(\mathbb{Z}\)</span> 与 <span class="arithmatex">\(\mathbb{Z}_n\)</span>）。其子群格与正整数的整除格一一对应，元素阶分布直接导出欧拉函数恒等式 <span class="arithmatex">\(\sum_{d\mid n}\varphi(d)=n\)</span>；而在有限域理论与编码代数中，“域乘法群的有限子群必循环”是原根存在性的基石。</li>
+<li><strong>最一般的置换载体——对称群</strong>：任意有限集合的双射构成 <span class="arithmatex">\(S_n\)</span>。不仅所有 <span class="arithmatex">\(n\)</span> 阶群都能嵌入 <span class="arithmatex">\(S_n\)</span>（Cayley 定理），而且置换的轮换分解（cycle decomposition）将元素共轭、阶的计算与组合计数统一起来。</li>
+<li><strong>非交换单群的起点——交错群</strong>：在寻找不可再拆分的“群论素数”即单群（simple group）时，交换单群只有素数阶循环群，而 <span class="arithmatex">\(A_5\)</span>（阶为 <span class="arithmatex">\(60\)</span>）是最小的非交换单群。<span class="arithmatex">\(A_n\)</span>（<span class="arithmatex">\(n\ge 5\)</span>）的单性直接决定五次及以上一般代数方程不可根式求解，并同时锁定了 <span class="arithmatex">\(S_n\)</span>（<span class="arithmatex">\(n\ge 3\)</span>）的全部正规子群与 <span class="arithmatex">\(n\neq 6\)</span> 时的全部自同构。</li>
+</ol>
+<p>本章围绕三个核心问题展开：循环群有哪些等价刻画与结构刚性？<span class="arithmatex">\(S_n\)</span> 中的置换如何分解、生成与按共轭分类？为何 <span class="arithmatex">\(n\ge 5\)</span> 时 <span class="arithmatex">\(A_n\)</span> 为单群且 <span class="arithmatex">\(n\neq 6\)</span> 时 <span class="arithmatex">\(S_n\)</span> 没有外自同构？</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>核心工具 / 定理</th>
+<th>关键条件与注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>确定循环群的子群、生成元与自同构</td>
+<td>定理 3.1(i)–(iv)</td>
+<td>无限循环群仅 <span class="arithmatex">\(a,a^{-1}\)</span> 两个生成元；有限循环群对每个 <span class="arithmatex">\(d\mid n\)</span> 恰有唯一 <span class="arithmatex">\(d\)</span> 阶子群</td>
+</tr>
+<tr>
+<td>判定某群是否为循环群</td>
+<td>定理 3.2 五类判别准则</td>
+<td><span class="arithmatex">\(\exp(G)=\lvert G\rvert\)</span> 判定循环群<strong>必须要求 <span class="arithmatex">\(G\)</span> 为 Abel 群</strong>（反例 <span class="arithmatex">\(S_3\)</span>）</td>
+</tr>
+<tr>
+<td>判定有限群的同态像</td>
+<td>定理 3.1(v)</td>
+<td><span class="arithmatex">\(H\)</span> 是 <span class="arithmatex">\(n\)</span> 阶循环群同态像 <span class="arithmatex">\(\iff H\)</span> 循环且 <span class="arithmatex">\(\lvert H\rvert\mid n\)</span></td>
+</tr>
+<tr>
+<td>计算置换的阶与共轭类</td>
+<td>定理 3.3(i)、(iii)、(iv)</td>
+<td>必须先分解为<strong>不相交</strong>轮换；共轭类大小除以 <span class="arithmatex">\(\prod \lambda_i!\, i^{\lambda_i}\)</span></td>
+</tr>
+<tr>
+<td>判断 <span class="arithmatex">\(A_n\)</span> 内是否共轭</td>
+<td>共轭分裂准则（例 3.2）</td>
+<td><span class="arithmatex">\(S_n\)</span> 中同型必共轭；<span class="arithmatex">\(A_n\)</span> 中若 <span class="arithmatex">\(C_{S_n}(\alpha)\subseteq A_n\)</span> 则该类分裂为两等大类</td>
+</tr>
+<tr>
+<td>证明群不含小指数子群</td>
+<td>左陪集作用同态（例 3.1）</td>
+<td><span class="arithmatex">\(G\to S_k\)</span> 的核含于 <span class="arithmatex">\(H\)</span> 且正规于 <span class="arithmatex">\(G\)</span>，利用单性迫使 <span class="arithmatex">\(\lvert G\rvert\mid k!\)</span></td>
+</tr>
+<tr>
+<td>证明 <span class="arithmatex">\(A_n\)</span> 单性与刻画 <span class="arithmatex">\(\operatorname{Aut}(S_n)\)</span></td>
+<td>定理 3.4</td>
+<td><span class="arithmatex">\(A_n\)</span> 单性要求 <span class="arithmatex">\(n\ge 5\)</span>（<span class="arithmatex">\(A_4\)</span> 非单）；<span class="arithmatex">\(\operatorname{Aut}(S_n)=\operatorname{Inn}(S_n)\)</span> 要求 <span class="arithmatex">\(n\neq 6\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.1（循环群、生成元与群的指数）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为群。</p>
+<ol>
+<li><strong>循环群与生成元</strong>：若存在元素 <span class="arithmatex">\(a\in G\)</span> 使得 <span class="arithmatex">\(G=\langle a\rangle=\{a^k\colon k\in\mathbb{Z}\}\)</span>（加法群记作 <span class="arithmatex">\(\{ka\colon k\in\mathbb{Z}\}\)</span>），则称 <span class="arithmatex">\(G\)</span> 为<strong>循环群</strong>（cyclic group），称 <span class="arithmatex">\(a\)</span> 为 <span class="arithmatex">\(G\)</span> 的一个<strong>生成元</strong>（generator）。</li>
+<li>
+<p><strong>群的指数</strong>：若存在正整数 <span class="arithmatex">\(k\)</span> 使得对所有 <span class="arithmatex">\(g\in G\)</span> 均有 <span class="arithmatex">\(g^k=e\)</span>，则称最小的正整数</p>
+<div class="arithmatex">\[\exp(G)=\min\{k\ge 1\colon g^k=e,\ \forall g\in G\}\]</div>
+<p>为群 <span class="arithmatex">\(G\)</span> 的<strong>指数</strong>（exponent）。特别地，对有限群 <span class="arithmatex">\(G\)</span>，<span class="arithmatex">\(\exp(G)\)</span> 恒存在且等于全体元素阶的最小公倍数 <span class="arithmatex">\(\operatorname{lcm}\{\operatorname{ord}(g)\colon g\in G\}\)</span>。</p>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.2（单群）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为群。若 <span class="arithmatex">\(G\)</span> 非平凡（即 <span class="arithmatex">\(\lvert G\rvert &gt; 1\)</span>），且 <span class="arithmatex">\(G\)</span> 的正规子群只有 <span class="arithmatex">\(\{e\}\)</span> 与 <span class="arithmatex">\(G\)</span> 本身（即 <span class="arithmatex">\(G\)</span> 不含非平凡真正规子群），则称 <span class="arithmatex">\(G\)</span> 为<strong>单群</strong>（simple group）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.3（对称群、轮换与对换）</p>
+<p>设 <span class="arithmatex">\(n\ge 1\)</span> 为正整数，<span class="arithmatex">\(X=\{1,2,\dots,n\}\)</span>。</p>
+<ol>
+<li>
+<p><strong>对称群</strong>：<span class="arithmatex">\(X\)</span> 上全体双射（称为<strong>置换</strong>，permutation）在映射复合运算下构成的群称为 <strong><span class="arithmatex">\(n\)</span> 次对称群</strong>（symmetric group），记作 <span class="arithmatex">\(S_n\)</span>，其阶为 <span class="arithmatex">\(\lvert S_n\rvert = n!\)</span>。<strong>全册统一规定置换复合从右向左进行</strong>：对任意 <span class="arithmatex">\(\sigma,\tau\in S_n\)</span> 及 <span class="arithmatex">\(i\in X\)</span>，</p>
+<div class="arithmatex">\[(\sigma\tau)(i)=\sigma(\tau(i)).\]</div>
+<p>恒等置换记作 <span class="arithmatex">\((1)\)</span>。</p>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(r\)</span>-轮换与对换</strong>：设 <span class="arithmatex">\(i_1,i_2,\dots,i_r\in X\)</span> 两两不同（<span class="arithmatex">\(r\ge 1\)</span>）。置换 <span class="arithmatex">\((i_1 i_2 \cdots i_r)\)</span> 定义为将 <span class="arithmatex">\(i_1\mapsto i_2\mapsto\cdots\mapsto i_r\mapsto i_1\)</span>，并固定 <span class="arithmatex">\(X\setminus\{i_1,\dots,i_r\}\)</span> 中的所有元素，称为<strong>长度为 <span class="arithmatex">\(r\)</span> 的轮换</strong>（<span class="arithmatex">\(r\)</span>-cycle）。所有 <span class="arithmatex">\(1\)</span>-轮换均等于恒等置换 <span class="arithmatex">\((1)\)</span>；长度为 <span class="arithmatex">\(2\)</span> 的轮换称为<strong>对换</strong>（transposition）。</p>
+</li>
+<li><strong>不相交轮换</strong>：若两个轮换移动的元素集合（支集，support）互不相交，则称它们为<strong>不相交轮换</strong>（disjoint cycles）。显然任意两个不相交轮换在乘法下交换。</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 3.4（置换的奇偶性、交错群与置换的型）</p>
+<ol>
+<li>
+<p><strong>符号函数与奇偶性</strong>：对任意置换 <span class="arithmatex">\(\sigma\in S_n\)</span>（<span class="arithmatex">\(n\ge 2\)</span>），定义其符号（sign）为</p>
+<div class="arithmatex">\[\operatorname{sgn}(\sigma)=\prod_{1\le i&lt;j\le n}\frac{\sigma(j)-\sigma(i)}{j-i}.\]</div>
+<p>（当 <span class="arithmatex">\(n=1\)</span> 时规定 <span class="arithmatex">\(\operatorname{sgn}((1))=1\)</span>。）对任意 <span class="arithmatex">\(\sigma,\tau\in S_n\)</span>，因子按无序对 <span class="arithmatex">\(\{\tau(i),\tau(j)\}\)</span> 重新配对且每项在 <span class="arithmatex">\((u,v)\)</span> 上对称，故</p>
+<div class="arithmatex">\[\operatorname{sgn}(\sigma\tau)=\prod_{i&lt;j}\frac{\sigma(\tau(j))-\sigma(\tau(i))}{\tau(j)-\tau(i)}\cdot\prod_{i&lt;j}\frac{\tau(j)-\tau(i)}{j-i}=\operatorname{sgn}(\sigma)\operatorname{sgn}(\tau),\]</div>
+<p>即 <span class="arithmatex">\(\operatorname{sgn}\colon S_n\to\{\pm 1\}\)</span> 是群同态。对任意对换 <span class="arithmatex">\((ab)\)</span>（<span class="arithmatex">\(a&lt;b\)</span>）：数对 <span class="arithmatex">\((a,b)\)</span> 贡献 <span class="arithmatex">\(\frac{a-b}{b-a}=-1\)</span>；对 <span class="arithmatex">\(a&lt;k&lt;b\)</span>，数对 <span class="arithmatex">\((a,k)\)</span> 与 <span class="arithmatex">\((k,b)\)</span> 之积为 <span class="arithmatex">\(\frac{k-b}{k-a}\cdot\frac{a-k}{b-k}=1\)</span>；其余含 <span class="arithmatex">\(a\)</span> 或 <span class="arithmatex">\(b\)</span> 的数对两两互换位置而乘积不变；不含 <span class="arithmatex">\(a,b\)</span> 的数对不变。故 <span class="arithmatex">\(\operatorname{sgn}((ab))=-1\)</span>。因此任一置换写成对换之积时，对换个数的奇偶性完全由 <span class="arithmatex">\(\operatorname{sgn}(\sigma)\)</span> 唯一决定：<span class="arithmatex">\(\operatorname{sgn}(\sigma)=1\)</span> 称为<strong>偶置换</strong>（even permutation），<span class="arithmatex">\(\operatorname{sgn}(\sigma)=-1\)</span> 称为<strong>奇置换</strong>（odd permutation）。</p>
+</li>
+<li>
+<p><strong>交错群</strong>：全体偶置换构成的正规子群 <span class="arithmatex">\(A_n=\ker\operatorname{sgn}\trianglelefteq S_n\)</span> 称为 <strong><span class="arithmatex">\(n\)</span> 次交错群</strong>（alternating group）。当 <span class="arithmatex">\(n\ge 2\)</span> 时，因 <span class="arithmatex">\(\operatorname{sgn}((12))=-1\)</span>，<span class="arithmatex">\(\operatorname{sgn}\)</span> 为满同态，由第一同构定理得 <span class="arithmatex">\(S_n/A_n\cong\{\pm 1\}\)</span>，故 <span class="arithmatex">\([S_n:A_n]=2\)</span> 且 <span class="arithmatex">\(\lvert A_n\rvert = n!/2\)</span>。</p>
+</li>
+<li><strong>置换的型</strong>：将 <span class="arithmatex">\(\sigma\in S_n\)</span> 分解为两两不相交的轮换之积（含作为 <span class="arithmatex">\(1\)</span>-轮换的不动点）。若长度为 <span class="arithmatex">\(i\)</span> 的轮换恰有 <span class="arithmatex">\(\lambda_i\)</span> 个（<span class="arithmatex">\(\lambda_i\ge 0\)</span>，<span class="arithmatex">\(1\le i\le n\)</span>），满足 <span class="arithmatex">\(\sum_{i=1}^n i\lambda_i=n\)</span>，则称 <span class="arithmatex">\(\sigma\)</span> 的<strong>型</strong>（cycle type）为 <span class="arithmatex">\(1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}\)</span>。记 <span class="arithmatex">\(S_n\)</span> 中具有该型的全体置换集合为 <span class="arithmatex">\([1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}]\)</span>（书写时可省略指数为 <span class="arithmatex">\(0\)</span> 的项）。</li>
+</ol>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义与约定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbb{Z}_n\)</span>、<span class="arithmatex">\(\mathbb{Z}_n^\times\)</span></td>
+<td>模 <span class="arithmatex">\(n\)</span> 剩余类加群及其乘法单位群，元素记为 <span class="arithmatex">\(\bar{k}=k+n\mathbb{Z}\)</span>；<span class="arithmatex">\(\lvert\mathbb{Z}_n^\times\rvert=\varphi(n)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\tau(n)\)</span>、<span class="arithmatex">\(\varphi(n)\)</span></td>
+<td>正整数 <span class="arithmatex">\(n\)</span> 的正因子个数函数与欧拉函数（<span class="arithmatex">\(1\le k\le n\)</span> 且 <span class="arithmatex">\(\gcd(k,n)=1\)</span> 的个数）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(v_p(m)\)</span></td>
+<td>素数 <span class="arithmatex">\(p\)</span> 整除正整数 <span class="arithmatex">\(m\)</span> 的最高幂次（<span class="arithmatex">\(p\)</span>-进赋值），即 <span class="arithmatex">\(p^{v_p(m)}\mid m\)</span> 且 <span class="arithmatex">\(p^{v_p(m)+1}\nmid m\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S_n\)</span>、<span class="arithmatex">\(A_n\)</span>、<span class="arithmatex">\((1)\)</span></td>
+<td><span class="arithmatex">\(n\)</span> 次对称群、<span class="arithmatex">\(n\)</span> 次交错群、恒等置换；复合从右向左：<span class="arithmatex">\((\sigma\tau)(i)=\sigma(\tau(i))\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\([1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}]\)</span></td>
+<td><span class="arithmatex">\(S_n\)</span> 中型为 <span class="arithmatex">\(1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}\)</span> 的全体置换（即对应共轭类）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(C(G)\)</span>、<span class="arithmatex">\(C_G(a)\)</span></td>
+<td>群 <span class="arithmatex">\(G\)</span> 的中心与元素 <span class="arithmatex">\(a\)</span> 在 <span class="arithmatex">\(G\)</span> 中的中心化子</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\operatorname{Aut}(G)\)</span>、<span class="arithmatex">\(\operatorname{Inn}(G)\)</span></td>
+<td>群 <span class="arithmatex">\(G\)</span> 的自同构群与内自同构群，<span class="arithmatex">\(\operatorname{ad}_g(x)=gxg^{-1}\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.1（循环群的结构、子群格与同态像）</p>
+<ol>
+<li>(i) 任意无限循环群 <span class="arithmatex">\(\langle a\rangle\)</span> 均同构于 <span class="arithmatex">\((\mathbb{Z},+)\)</span>，其生成元恰为 <span class="arithmatex">\(a\)</span> 与 <span class="arithmatex">\(a^{-1}\)</span>；任意两个无限循环群均彼此同构，且对任意指定的一对生成元，存在同构将一个生成元映为另一个生成元。</li>
+<li>(ii) 任意 <span class="arithmatex">\(n\)</span> 阶有限循环群 <span class="arithmatex">\(\langle a\rangle\)</span>（<span class="arithmatex">\(n\ge 1\)</span>）均同构于 <span class="arithmatex">\((\mathbb{Z}_n,+)\)</span>，其生成元恰为 <span class="arithmatex">\(a^k\)</span>（<span class="arithmatex">\(1\le k\le n\)</span> 且 <span class="arithmatex">\(\gcd(k,n)=1\)</span>）。</li>
+<li>(iii) 循环群的任一子群必为循环群；特别地，无限循环群 <span class="arithmatex">\(\langle a\rangle\)</span> 的所有非平凡子群均形如 <span class="arithmatex">\(\langle a^k\rangle\)</span>（其中正整数 <span class="arithmatex">\(k\ge 1\)</span> 唯一确定），且彼此两两同构（均同构于 <span class="arithmatex">\((\mathbb{Z},+)\)</span>）。</li>
+<li>(iv) 若 <span class="arithmatex">\(\langle a\rangle\)</span> 为 <span class="arithmatex">\(n\)</span> 阶循环群，且素因数分解为 <span class="arithmatex">\(n=p_1^{k_1}\cdots p_r^{k_r}\)</span>（<span class="arithmatex">\(p_1,\dots,p_r\)</span> 为两两不同素数，<span class="arithmatex">\(k_i\ge 1\)</span>；约定 <span class="arithmatex">\(n=1\)</span> 时空积为 <span class="arithmatex">\(1\)</span>），则：<ul>
+<li>对每个正因子 <span class="arithmatex">\(d\mid n\)</span>，<span class="arithmatex">\(\langle a\rangle\)</span> 中恰有唯一一个 <span class="arithmatex">\(d\)</span> 阶子群，即 <span class="arithmatex">\(\langle a^{n/d}\rangle\)</span>；</li>
+<li><span class="arithmatex">\(\langle a\rangle\)</span> 的子群总数为 <span class="arithmatex">\(\tau(n)=\prod_{i=1}^r(k_i+1)\)</span>；</li>
+<li><span class="arithmatex">\(\langle a\rangle\)</span> 的生成元个数为 <span class="arithmatex">\(\varphi(n)\)</span>；</li>
+<li>对每个正因子 <span class="arithmatex">\(d\mid n\)</span>，<span class="arithmatex">\(\langle a\rangle\)</span> 中恰有 <span class="arithmatex">\(\varphi(d)\)</span> 个 <span class="arithmatex">\(d\)</span> 阶元，从而 <span class="arithmatex">\(\sum_{d\mid n}\varphi(d)=n\)</span>；</li>
+<li><span class="arithmatex">\(\operatorname{Aut}(\mathbb{Z}_n)\cong\mathbb{Z}_n^\times\)</span>，特别地 <span class="arithmatex">\(\lvert\operatorname{Aut}(\mathbb{Z}_n)\rvert=\varphi(n)\)</span>。</li>
+</ul>
+</li>
+<li>(v) 设 <span class="arithmatex">\(H\)</span> 为 <span class="arithmatex">\(m\)</span> 阶有限群，<span class="arithmatex">\(G=\langle a\rangle\)</span> 为 <span class="arithmatex">\(n\)</span> 阶循环群，则 <span class="arithmatex">\(H\)</span> 是 <span class="arithmatex">\(G\)</span> 的同态像当且仅当 <span class="arithmatex">\(H\)</span> 为循环群且 <span class="arithmatex">\(m\mid n\)</span>。</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.2（循环群的五类判别准则）</p>
+<ol>
+<li>(i) Abel 群 <span class="arithmatex">\(G\)</span> 为单群，当且仅当 <span class="arithmatex">\(G\)</span> 为素数阶循环群。</li>
+<li>(ii) 有限 Abel 群 <span class="arithmatex">\(G\)</span> 若满足 <span class="arithmatex">\(\exp(G)=\lvert G\rvert\)</span>，则 <span class="arithmatex">\(G\)</span> 为循环群。（<strong>注意</strong>：<span class="arithmatex">\(G\)</span> 为 Abel 群这一条件不可缺失。）</li>
+<li>(iii) 有理数加群 <span class="arithmatex">\((\mathbb{Q},+)\)</span> 的任一有限生成子群均为循环群。</li>
+<li>(iv) 域 <span class="arithmatex">\(F\)</span> 的乘法群 <span class="arithmatex">\(F^\times\)</span> 的任一有限子群均为循环群。</li>
+<li>(v) 设 <span class="arithmatex">\(G\)</span> 为 <span class="arithmatex">\(n\)</span> 阶有限群。若对每个正因子 <span class="arithmatex">\(d\mid n\)</span>，方程 <span class="arithmatex">\(x^d=e\)</span> 在 <span class="arithmatex">\(G\)</span> 中至多有 <span class="arithmatex">\(d\)</span> 个解（等价地，对每个 <span class="arithmatex">\(d\mid n\)</span>，<span class="arithmatex">\(G\)</span> 至多有一个 <span class="arithmatex">\(d\)</span> 阶子群），则 <span class="arithmatex">\(G\)</span> 为循环群。</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.3（对称群与交错群的轮换分解、生成集与共轭类计数）</p>
+<ol>
+<li>
+<p>(i) 任意非恒等置换 <span class="arithmatex">\(\sigma\in S_n\)</span> 均可唯一地分解为两两不相交的、长度均 <span class="arithmatex">\(\ge 2\)</span> 的轮换之积（不计因子次序）：<span class="arithmatex">\(\sigma=c_1 c_2\cdots c_s\)</span>。若各轮换 <span class="arithmatex">\(c_j\)</span> 的长度分别为 <span class="arithmatex">\(r_j\)</span>，则</p>
+<div class="arithmatex">\[\operatorname{ord}(\sigma)=\operatorname{lcm}(r_1,r_2,\dots,r_s).\]</div>
+</li>
+<li>
+<p>(ii) <strong>生成集</strong>：当 <span class="arithmatex">\(n\ge 2\)</span> 时，</p>
+<div class="arithmatex">\[S_n=\langle(12),(13),\dots,(1n)\rangle=\langle(12),(12\cdots n)\rangle;\]</div>
+<p>当 <span class="arithmatex">\(n\ge 3\)</span> 时，</p>
+<div class="arithmatex">\[A_n=\langle(123),(124),\dots,(12n)\rangle.\]</div>
+</li>
+<li>
+<p>(iii) <strong>共轭公式与共轭判定</strong>：对任意 <span class="arithmatex">\(\sigma\in S_n\)</span> 及任意 <span class="arithmatex">\(r\)</span>-轮换 <span class="arithmatex">\((i_1 i_2\cdots i_r)\)</span>，有</p>
+<div class="arithmatex">\[\sigma(i_1 i_2\cdots i_r)\sigma^{-1}=(\sigma(i_1)\sigma(i_2)\cdots\sigma(i_r)).\]</div>
+<p>由此，<span class="arithmatex">\(S_n\)</span> 中两个置换共轭，当且仅当它们具有相同的型。</p>
+</li>
+<li>
+<p>(iv) <strong>共轭类计数</strong>：<span class="arithmatex">\(S_n\)</span> 中型为 <span class="arithmatex">\(1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}\)</span>（<span class="arithmatex">\(\sum_{i=1}^n i\lambda_i=n\)</span>）的共轭类所含元素个数为</p>
+<div class="arithmatex">\[\lvert [1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}]\rvert=\frac{n!}{\prod_{i=1}^n \lambda_i!\, i^{\lambda_i}}.\]</div>
+</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.4（交错群的单性与对称群的正规子群、中心及自同构群）</p>
+<ol>
+<li>(i) 当 <span class="arithmatex">\(n\ge 5\)</span> 时，<span class="arithmatex">\(A_n\)</span> 为单群，且 <span class="arithmatex">\(A_n\)</span> 是 <span class="arithmatex">\(S_n\)</span> 的唯一非平凡真正规子群。</li>
+<li>(ii) 当 <span class="arithmatex">\(n\ge 3\)</span> 时，<span class="arithmatex">\(C(S_n)=\{(1)\}\)</span>。</li>
+<li>
+<p>(iii) 当 <span class="arithmatex">\(n\ge 3\)</span> 且 <span class="arithmatex">\(n\neq 6\)</span> 时，任意自同构 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(S_n)\)</span> 都将每个对换映为对换，且</p>
+<div class="arithmatex">\[\operatorname{Aut}(S_n)=\operatorname{Inn}(S_n)\cong S_n.\]</div>
+</li>
+</ol>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-31">4.1 循环群的结构、子群格与同态像的证明（定理 3.1）</h3>
+<p><strong>证明 (i) 与 (ii)</strong>：设 <span class="arithmatex">\(G=\langle a\rangle\)</span>。定义映射 <span class="arithmatex">\(f\colon(\mathbb{Z},+)\to G\)</span> 为 <span class="arithmatex">\(f(k)=a^k\)</span>。对任意 <span class="arithmatex">\(k,l\in\mathbb{Z}\)</span> 有 <span class="arithmatex">\(f(k+l)=a^{k+l}=a^k a^l=f(k)f(l)\)</span>，且由 <span class="arithmatex">\(G=\langle a\rangle\)</span> 知 <span class="arithmatex">\(f\)</span> 满射，故 <span class="arithmatex">\(f\)</span> 是满同态。</p>
+<ul>
+<li>若 <span class="arithmatex">\(\ker f=\{0\}\)</span>，则 <span class="arithmatex">\(f\)</span> 为同构，故 <span class="arithmatex">\(\langle a\rangle\cong(\mathbb{Z},+)\)</span>，从而 <span class="arithmatex">\(\langle a\rangle\)</span> 为无限循环群。在 <span class="arithmatex">\((\mathbb{Z},+)\)</span> 中，若 <span class="arithmatex">\(m\in\mathbb{Z}\)</span> 生成 <span class="arithmatex">\(\mathbb{Z}\)</span>，则 <span class="arithmatex">\(1\in m\mathbb{Z}\)</span>，故 <span class="arithmatex">\(m\mid 1\)</span>，从而 <span class="arithmatex">\(m=\pm 1\)</span>；反之 <span class="arithmatex">\(1\)</span> 与 <span class="arithmatex">\(-1\)</span> 均生成 <span class="arithmatex">\(\mathbb{Z}\)</span>。由同构保生成元知 <span class="arithmatex">\(\langle a\rangle\)</span> 的生成元恰为 <span class="arithmatex">\(a=f(1)\)</span> 与 <span class="arithmatex">\(a^{-1}=f(-1)\)</span>。若 <span class="arithmatex">\(\langle b\rangle\)</span> 为另一无限循环群（<span class="arithmatex">\(b\)</span> 为其任意指定生成元），对应同构为 <span class="arithmatex">\(g\colon\mathbb{Z}\to\langle b\rangle,\ k\mapsto b^k\)</span>，则 <span class="arithmatex">\(g\circ f^{-1}\colon\langle a\rangle\to\langle b\rangle\)</span> 将 <span class="arithmatex">\(a\)</span> 映为 <span class="arithmatex">\(b\)</span>，即为所求同构。</li>
+<li>若 <span class="arithmatex">\(\ker f\neq\{0\}\)</span>，则 <span class="arithmatex">\(\ker f\)</span> 含正整数（若 <span class="arithmatex">\(k\in\ker f\setminus\{0\}\)</span>，则 <span class="arithmatex">\(-k\in\ker f\)</span>，二者之一为正）。由良序原理取最小正整数 <span class="arithmatex">\(n\in\ker f\)</span>。对任意 <span class="arithmatex">\(k\in\ker f\)</span>，带余除法写 <span class="arithmatex">\(k=qn+r\)</span>（<span class="arithmatex">\(q,r\in\mathbb{Z}\)</span>，<span class="arithmatex">\(0\le r&lt;n\)</span>），则 <span class="arithmatex">\(r=k-qn\in\ker f\)</span>，由 <span class="arithmatex">\(n\)</span> 的最小性得 <span class="arithmatex">\(r=0\)</span>，故 <span class="arithmatex">\(\ker f=n\mathbb{Z}\)</span>。由群同态基本定理（第一同构定理）得 <span class="arithmatex">\(\langle a\rangle\cong\mathbb{Z}/n\mathbb{Z}=(\mathbb{Z}_n,+)\)</span>，且 <span class="arithmatex">\(\lvert\langle a\rangle\rvert=n\)</span>。对生成元的刻画：<span class="arithmatex">\(a^k\)</span> 生成 <span class="arithmatex">\(\langle a\rangle\iff a\in\langle a^k\rangle\iff\)</span> 存在 <span class="arithmatex">\(u\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(a^{ku}=a\iff n\mid(ku-1)\iff\)</span> 存在 <span class="arithmatex">\(u,v\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(ku+nv=1\iff\gcd(k,n)=1\)</span>（最后一步由 Bézout 恒等式）。</li>
+</ul>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(H\le\langle a\rangle\)</span>。若 <span class="arithmatex">\(H=\{e\}\)</span>，则 <span class="arithmatex">\(H=\langle e\rangle\)</span> 为循环群。若 <span class="arithmatex">\(H\neq\{e\}\)</span>，集合 <span class="arithmatex">\(S=\{k\in\mathbb{Z}\colon k&gt;0,\ a^k\in H\}\)</span> 非空（取 <span class="arithmatex">\(a^m\in H\setminus\{e\}\)</span>，则 <span class="arithmatex">\(a^{-m}\in H\)</span>，故 <span class="arithmatex">\(\lvert m\rvert\in S\)</span>）。由良序原理取 <span class="arithmatex">\(d=\min S\ge 1\)</span>。显然 <span class="arithmatex">\(\langle a^d\rangle\le H\)</span>；反之，任取 <span class="arithmatex">\(a^m\in H\)</span>，带余除法写 <span class="arithmatex">\(m=qd+r\)</span>（<span class="arithmatex">\(0\le r&lt;d\)</span>），则 <span class="arithmatex">\(a^r=a^m(a^d)^{-q}\in H\)</span>。若 <span class="arithmatex">\(r&gt;0\)</span> 则 <span class="arithmatex">\(r\in S\)</span> 与 <span class="arithmatex">\(d\)</span> 最小性矛盾，故 <span class="arithmatex">\(r=0\)</span>，从而 <span class="arithmatex">\(a^m=(a^d)^q\in\langle a^d\rangle\)</span>。于是 <span class="arithmatex">\(H=\langle a^d\rangle\)</span> 为循环群。</p>
+<p>若 <span class="arithmatex">\(\langle a\rangle\)</span> 为无限循环群且 <span class="arithmatex">\(H\neq\{e\}\)</span>，则上述 <span class="arithmatex">\(d\ge 1\)</span> 存在。唯一性：若 <span class="arithmatex">\(\langle a^k\rangle=\langle a^l\rangle\)</span>（<span class="arithmatex">\(k,l\ge 1\)</span>），则 <span class="arithmatex">\(a^k=a^{lq}\)</span> 对某 <span class="arithmatex">\(q\in\mathbb{Z}\)</span> 成立，由 <span class="arithmatex">\(\operatorname{ord}(a)=\infty\)</span> 得 <span class="arithmatex">\(k=lq\)</span>，即 <span class="arithmatex">\(l\mid k\)</span>；同理 <span class="arithmatex">\(k\mid l\)</span>，故 <span class="arithmatex">\(k=l\)</span>。且对任意正整数 <span class="arithmatex">\(t\)</span> 有 <span class="arithmatex">\((a^k)^t=a^{kt}\neq e\)</span>（因 <span class="arithmatex">\(kt&gt;0\)</span>），故 <span class="arithmatex">\(\langle a^k\rangle\)</span> 仍为无限循环群，由 (i) 知彼此两两同构。</p>
+<p><strong>证明 (iv)</strong>：设 <span class="arithmatex">\(\lvert\langle a\rangle\rvert=n=p_1^{k_1}\cdots p_r^{k_r}\)</span>。</p>
+<ol>
+<li><strong>唯一 <span class="arithmatex">\(d\)</span> 阶子群</strong>：对任意正因子 <span class="arithmatex">\(d\mid n\)</span>，令 <span class="arithmatex">\(H_d=\langle a^{n/d}\rangle\)</span>。对任意正整数 <span class="arithmatex">\(t\)</span>，<span class="arithmatex">\((a^{n/d})^t=e\iff n\mid(tn/d)\iff d\mid t\)</span>，故 <span class="arithmatex">\(\operatorname{ord}(a^{n/d})=d\)</span>，即 <span class="arithmatex">\(\lvert H_d\rvert=d\)</span>。唯一性：设 <span class="arithmatex">\(K\le\langle a\rangle\)</span> 满足 <span class="arithmatex">\(\lvert K\rvert=d\)</span>。由 (iii) 的证明知 <span class="arithmatex">\(K=\langle a^m\rangle\)</span>，其中 <span class="arithmatex">\(m\)</span> 为最小正整数使 <span class="arithmatex">\(a^m\in K\)</span>。因 <span class="arithmatex">\(a^n=e\in K\)</span>，带余除法给出 <span class="arithmatex">\(m\mid n\)</span>。于是 <span class="arithmatex">\(d=\lvert K\rvert=\operatorname{ord}(a^m)=n/m\)</span>，故 <span class="arithmatex">\(m=n/d\)</span>，从而 <span class="arithmatex">\(K=\langle a^{n/d}\rangle=H_d\)</span>。</li>
+<li><strong>子群总数</strong>：由拉格朗日定理，任意子群的阶必为 <span class="arithmatex">\(n\)</span> 的正因子。结合存在性与唯一性，子群与 <span class="arithmatex">\(n\)</span> 的正因子之间建立了一一对应。由算术基本定理，<span class="arithmatex">\(n\)</span> 的正因子恰为 <span class="arithmatex">\(p_1^{e_1}\cdots p_r^{e_r}\)</span>（<span class="arithmatex">\(0\le e_i\le k_i\)</span>），总数为 <span class="arithmatex">\(\tau(n)=\prod_{i=1}^r(k_i+1)\)</span>。</li>
+<li>
+<p><strong>生成元个数与 <span class="arithmatex">\(d\)</span> 阶元个数</strong>：由 (ii)，<span class="arithmatex">\(a^k\)</span>（<span class="arithmatex">\(1\le k\le n\)</span>）是 <span class="arithmatex">\(\langle a\rangle\)</span> 的生成元当且仅当 <span class="arithmatex">\(\gcd(k,n)=1\)</span>，此类整数 <span class="arithmatex">\(k\)</span> 恰有 <span class="arithmatex">\(\varphi(n)\)</span> 个。对任意正因子 <span class="arithmatex">\(d\mid n\)</span>，若 <span class="arithmatex">\(b\in\langle a\rangle\)</span> 为 <span class="arithmatex">\(d\)</span> 阶元，则 <span class="arithmatex">\(\langle b\rangle\)</span> 为 <span class="arithmatex">\(d\)</span> 阶子群，由唯一性必有 <span class="arithmatex">\(\langle b\rangle=H_d\)</span>，即 <span class="arithmatex">\(b\)</span> 是 <span class="arithmatex">\(d\)</span> 阶循环群 <span class="arithmatex">\(H_d\)</span> 的生成元；反之 <span class="arithmatex">\(H_d\)</span> 的每个生成元阶均为 <span class="arithmatex">\(d\)</span>。因此 <span class="arithmatex">\(\langle a\rangle\)</span> 中 <span class="arithmatex">\(d\)</span> 阶元恰有 <span class="arithmatex">\(\varphi(d)\)</span> 个。由拉格朗日定理，每个元素的阶均整除 <span class="arithmatex">\(n\)</span>，按元素阶将 <span class="arithmatex">\(\langle a\rangle\)</span> 划分为两两不相交的子集即得</p>
+<div class="arithmatex">\[n=\lvert\langle a\rangle\rvert=\sum_{d\mid n}\varphi(d).\]</div>
+</li>
+<li>
+<p><strong>自同构群</strong>：对任意 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(\mathbb{Z}_n)\)</span>，因 <span class="arithmatex">\(\bar{1}\)</span> 生成 <span class="arithmatex">\(\mathbb{Z}_n\)</span>，有 <span class="arithmatex">\(\sigma(\bar{k})=k\sigma(\bar{1})\)</span>，故 <span class="arithmatex">\(\sigma\)</span> 由 <span class="arithmatex">\(\bar{u}=\sigma(\bar{1})\)</span> 唯一决定。因为 <span class="arithmatex">\(\sigma\)</span> 是同构，必将生成元映为生成元，故 <span class="arithmatex">\(\bar{u}\)</span> 为 <span class="arithmatex">\(\mathbb{Z}_n\)</span> 的生成元，由 (ii) 知 <span class="arithmatex">\(\gcd(u,n)=1\)</span>，即 <span class="arithmatex">\(\bar{u}\in\mathbb{Z}_n^\times\)</span>。反之，对任意 <span class="arithmatex">\(\bar{u}\in\mathbb{Z}_n^\times\)</span>，定义 <span class="arithmatex">\(\sigma_u(\bar{k})=\overline{uk}\)</span>：若 <span class="arithmatex">\(k_1\equiv k_2\pmod n\)</span>，则 <span class="arithmatex">\(uk_1\equiv uk_2\pmod n\)</span>，故 <span class="arithmatex">\(\sigma_u\)</span> 良定义；显然 <span class="arithmatex">\(\sigma_u(\bar{k}_1+\bar{k}_2)=\overline{u(k_1+k_2)}=\sigma_u(\bar{k}_1)+\sigma_u(\bar{k}_2)\)</span> 为群同态；因 <span class="arithmatex">\(\gcd(u,n)=1\)</span>，<span class="arithmatex">\(\bar{u}=\sigma_u(\bar{1})\)</span> 生成 <span class="arithmatex">\(\mathbb{Z}_n\)</span>，故 <span class="arithmatex">\(\sigma_u\)</span> 满射；由于 <span class="arithmatex">\(\mathbb{Z}_n\)</span> 为有限集，满射即双射，故 <span class="arithmatex">\(\sigma_u\in\operatorname{Aut}(\mathbb{Z}_n)\)</span>。</p>
+<p>定义映射 <span class="arithmatex">\(\Phi\colon\operatorname{Aut}(\mathbb{Z}_n)\to\mathbb{Z}_n^\times\)</span> 为 <span class="arithmatex">\(\Phi(\sigma)=\sigma(\bar{1})\)</span>。上述分析表明 <span class="arithmatex">\(\Phi\)</span> 为双射。验证同态性：对任意 <span class="arithmatex">\(\sigma,\tau\in\operatorname{Aut}(\mathbb{Z}_n)\)</span>，设 <span class="arithmatex">\(\Phi(\sigma)=\bar{u}\)</span>，<span class="arithmatex">\(\Phi(\tau)=\bar{v}\)</span>，则</p>
+<div class="arithmatex">\[\Phi(\sigma\circ\tau)=\sigma(\tau(\bar{1}))=\sigma(\bar{v})=v\sigma(\bar{1})=\overline{vu}=\overline{uv}=\Phi(\sigma)\Phi(\tau)\]</div>
+<p>（因 <span class="arithmatex">\(\mathbb{Z}_n^\times\)</span> 乘法交换）。故 <span class="arithmatex">\(\operatorname{Aut}(\mathbb{Z}_n)\cong\mathbb{Z}_n^\times\)</span>，特别地 <span class="arithmatex">\(\lvert\operatorname{Aut}(\mathbb{Z}_n)\rvert=\lvert\mathbb{Z}_n^\times\rvert=\varphi(n)\)</span>。</p>
+</li>
+</ol>
+<p><strong>证明 (v)</strong>：</p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）设 <span class="arithmatex">\(f\colon\langle a\rangle\to H\)</span> 为满同态。任取 <span class="arithmatex">\(h\in H\)</span>，存在 <span class="arithmatex">\(k\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(h=f(a^k)=f(a)^k\)</span>，故 <span class="arithmatex">\(H=\langle f(a)\rangle\)</span> 为循环群。由第一同构定理，<span class="arithmatex">\(H\cong\langle a\rangle/\ker f\)</span>，从而 <span class="arithmatex">\(m=\lvert H\rvert=\lvert\langle a\rangle\rvert/\lvert\ker f\rvert\)</span>，故 <span class="arithmatex">\(m\mid n\)</span>。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）设 <span class="arithmatex">\(H=\langle b\rangle\)</span> 且 <span class="arithmatex">\(\lvert H\rvert=m\mid n\)</span>。定义 <span class="arithmatex">\(f\colon\langle a\rangle\to H\)</span> 为 <span class="arithmatex">\(f(a^k)=b^k\)</span>。检验良定义：若 <span class="arithmatex">\(a^{k_1}=a^{k_2}\)</span>，则 <span class="arithmatex">\(n\mid(k_1-k_2)\)</span>，因 <span class="arithmatex">\(m\mid n\)</span> 故 <span class="arithmatex">\(m\mid(k_1-k_2)\)</span>，从而 <span class="arithmatex">\(b^{k_1}=b^{k_2}\)</span>。显然 <span class="arithmatex">\(f(a^{k_1}a^{k_2})=f(a^{k_1+k_2})=b^{k_1+k_2}=f(a^{k_1})f(a^{k_2})\)</span> 为群同态，且 <span class="arithmatex">\(b=f(a)\in\operatorname{Im} f\)</span>，故 <span class="arithmatex">\(f\)</span> 满射。 <span class="arithmatex">\(\square\)</span></li>
+</ul>
+<h3 id="42-32">4.2 循环群的五类判别准则的证明（定理 3.2）</h3>
+<p><strong>证明 (i)</strong>：因 <span class="arithmatex">\(G\)</span> 为 Abel 群，其每个子群都是正规子群。</p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）设 <span class="arithmatex">\(G\)</span> 为单群。因 <span class="arithmatex">\(G\)</span> 非平凡，取 <span class="arithmatex">\(a\in G\setminus\{e\}\)</span>，则 <span class="arithmatex">\(\{e\}\neq\langle a\rangle\trianglelefteq G\)</span>，由单性必有 <span class="arithmatex">\(G=\langle a\rangle\)</span>。若 <span class="arithmatex">\(\lvert G\rvert=\infty\)</span>，则 <span class="arithmatex">\(\langle a^2\rangle\)</span> 为非平凡真正规子群（因 <span class="arithmatex">\(a\notin\langle a^2\rangle\)</span>），矛盾；故 <span class="arithmatex">\(\lvert G\rvert=n\)</span> 有限且 <span class="arithmatex">\(n\ge 2\)</span>。若 <span class="arithmatex">\(n\)</span> 为合数，取真因子 <span class="arithmatex">\(1&lt;d&lt;n\)</span>，由定理 3.1(iv) 知 <span class="arithmatex">\(\langle a^{n/d}\rangle\)</span> 为 <span class="arithmatex">\(d\)</span> 阶正规子群，既非 <span class="arithmatex">\(\{e\}\)</span> 又非 <span class="arithmatex">\(G\)</span>，矛盾。故 <span class="arithmatex">\(n\)</span> 为素数。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）设 <span class="arithmatex">\(G\)</span> 为素数 <span class="arithmatex">\(p\)</span> 阶循环群，则 <span class="arithmatex">\(\lvert G\rvert=p&gt;1\)</span>。由拉格朗日定理，任意子群阶均整除 <span class="arithmatex">\(p\)</span>，只能为 <span class="arithmatex">\(1\)</span> 或 <span class="arithmatex">\(p\)</span>，故 <span class="arithmatex">\(G\)</span> 仅有正规子群 <span class="arithmatex">\(\{e\}\)</span> 与 <span class="arithmatex">\(G\)</span>，必为单群。</li>
+</ul>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(G\)</span> 为有限 Abel 群。记 <span class="arithmatex">\(M=\max\{\operatorname{ord}(g)\colon g\in G\}\)</span>，并取元素 <span class="arithmatex">\(a\in G\)</span> 使得 <span class="arithmatex">\(\operatorname{ord}(a)=M\)</span>。由于对任意 <span class="arithmatex">\(g\in G\)</span> 都有 <span class="arithmatex">\(g^{\exp(G)}=e\)</span>，故 <span class="arithmatex">\(\operatorname{ord}(g)\mid\exp(G)\)</span>，从而 <span class="arithmatex">\(M\le\exp(G)\)</span>。</p>
+<p>下面证明对一切 <span class="arithmatex">\(g\in G\)</span> 都有 <span class="arithmatex">\(\operatorname{ord}(g)\mid M\)</span>。用反证法：假设存在 <span class="arithmatex">\(g\in G\)</span> 使 <span class="arithmatex">\(m=\operatorname{ord}(g)\nmid M\)</span>。由算术基本定理，存在某素数 <span class="arithmatex">\(p\)</span> 使得 <span class="arithmatex">\(v_p(m)&gt;v_p(M)\)</span>。记 <span class="arithmatex">\(L=\operatorname{lcm}(M,m)\)</span>，则 <span class="arithmatex">\(M\mid L\)</span> 且 <span class="arithmatex">\(p^{v_p(m)}\mid L\)</span>，而 <span class="arithmatex">\(p^{v_p(m)}\nmid M\)</span>，故 <span class="arithmatex">\(L&gt;M\)</span>。由于 <span class="arithmatex">\(G\)</span> 为 Abel 群，有 <span class="arithmatex">\(ag=ga\)</span>。由第一章定理 1.2(iii)，在子群 <span class="arithmatex">\(\langle a,g\rangle\le G\)</span> 中<strong>存在</strong>阶为 <span class="arithmatex">\(\operatorname{lcm}(\operatorname{ord}(a),\operatorname{ord}(g))=L\)</span> 的元素，这与 <span class="arithmatex">\(M\)</span> 是 <span class="arithmatex">\(G\)</span> 中元素阶的最大值矛盾！</p>
+<p>因此对所有 <span class="arithmatex">\(g\in G\)</span> 均有 <span class="arithmatex">\(\operatorname{ord}(g)\mid M\)</span>，即 <span class="arithmatex">\(g^M=e\)</span>。由指数的最小性定义得 <span class="arithmatex">\(\exp(G)\le M\)</span>。结合 <span class="arithmatex">\(M\le\exp(G)\)</span> 得 <span class="arithmatex">\(M=\exp(G)\)</span>。再由条件 <span class="arithmatex">\(\exp(G)=\lvert G\rvert\)</span>，得到 <span class="arithmatex">\(\operatorname{ord}(a)=M=\lvert G\rvert\)</span>，即 <span class="arithmatex">\(\lvert\langle a\rangle\rvert=\lvert G\rvert\)</span>。由于 <span class="arithmatex">\(G\)</span> 有限，故 <span class="arithmatex">\(G=\langle a\rangle\)</span>，为循环群。</p>
+<p>（条件作用说明：此处 <span class="arithmatex">\(G\)</span> 为 Abel 群用于确保 <span class="arithmatex">\(ag=ga\)</span>，从而调用第一章定理 1.2(iii) 在 <span class="arithmatex">\(\langle a,g\rangle\)</span> 中产生阶为 <span class="arithmatex">\(\operatorname{lcm}(M,m)\)</span> 的元。非交换群中该步失效。）</p>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(H=\langle r_1,\dots,r_k\rangle\le(\mathbb{Q},+)\)</span> 为有限生成子群。若 <span class="arithmatex">\(H=\{0\}\)</span>，则 <span class="arithmatex">\(H=\langle 0\rangle\)</span> 显然循环；否则设 <span class="arithmatex">\(k\ge 1\)</span>，将各生成元写为 <span class="arithmatex">\(r_i=a_i/b_i\)</span>（<span class="arithmatex">\(a_i\in\mathbb{Z}\)</span>，<span class="arithmatex">\(b_i\in\mathbb{Z}_{&gt;0}\)</span>）。取正整数 <span class="arithmatex">\(B=\operatorname{lcm}(b_1,\dots,b_k)\)</span>，并令 <span class="arithmatex">\(c_i=a_i\cdot(B/b_i)\in\mathbb{Z}\)</span>，则每个生成元 <span class="arithmatex">\(r_i=c_i/B\)</span> 都属于循环子群 <span class="arithmatex">\(\langle 1/B\rangle\le(\mathbb{Q},+)\)</span>。因此 <span class="arithmatex">\(H\le\langle 1/B\rangle\)</span>。由定理 3.1(iii) 知循环群的任一子群必为循环群，故 <span class="arithmatex">\(H\)</span> 为循环群。（显式地，若 <span class="arithmatex">\(d=\gcd(c_1,\dots,c_k)\)</span>，则 <span class="arithmatex">\(H=\langle d/B\rangle\)</span>。）</p>
+<p><strong>证明 (v)</strong>（先证 (v)，再由 (v) 推出 (iv)）：首先确认括号中两条件的等价性。假设对每个正因子 <span class="arithmatex">\(d\mid n\)</span>，方程 <span class="arithmatex">\(x^d=e\)</span> 在 <span class="arithmatex">\(G\)</span> 中至多有 <span class="arithmatex">\(d\)</span> 个解。若 <span class="arithmatex">\(G\)</span> 存在两个不同的 <span class="arithmatex">\(d\)</span> 阶子群 <span class="arithmatex">\(H_1\neq H_2\)</span>，则 <span class="arithmatex">\(\lvert H_1\cup H_2\rvert\ge d+1\)</span>；但由拉格朗日定理，<span class="arithmatex">\(H_1\cup H_2\)</span> 中每个元素都满足 <span class="arithmatex">\(x^d=e\)</span>，故该方程在 <span class="arithmatex">\(G\)</span> 中至少有 <span class="arithmatex">\(d+1\)</span> 个解，矛盾！因此 <span class="arithmatex">\(G\)</span> 对每个 <span class="arithmatex">\(d\mid n\)</span> 至多有一个 <span class="arithmatex">\(d\)</span> 阶子群。（反过来，一旦由唯一 <span class="arithmatex">\(d\)</span> 阶子群推出 <span class="arithmatex">\(G\)</span> 为循环群，<span class="arithmatex">\(n\)</span> 阶循环群中 <span class="arithmatex">\(x^d=e\)</span> 的解恰为唯一 <span class="arithmatex">\(d\)</span> 阶子群的全部 <span class="arithmatex">\(d\)</span> 个元素，故两条件完全等价。）</p>
+<p>现假设对每个正因子 <span class="arithmatex">\(d\mid n\)</span>，<span class="arithmatex">\(G\)</span> 至多有一个 <span class="arithmatex">\(d\)</span> 阶子群。记 <span class="arithmatex">\(n_d=\lvert\{g\in G\colon\operatorname{ord}(g)=d\}\rvert\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(n_d=0\)</span>，显然 <span class="arithmatex">\(n_d=0&lt;\varphi(d)\)</span>；</li>
+<li>若 <span class="arithmatex">\(n_d&gt;0\)</span>，任取一个 <span class="arithmatex">\(d\)</span> 阶元 <span class="arithmatex">\(a\in G\)</span>，则 <span class="arithmatex">\(\langle a\rangle\)</span> 为 <span class="arithmatex">\(d\)</span> 阶子群。对 <span class="arithmatex">\(G\)</span> 中任意 <span class="arithmatex">\(d\)</span> 阶元 <span class="arithmatex">\(b\)</span>，<span class="arithmatex">\(\langle b\rangle\)</span> 也是 <span class="arithmatex">\(d\)</span> 阶子群；由唯一性假设必有 <span class="arithmatex">\(\langle b\rangle=\langle a\rangle\)</span>，即 <span class="arithmatex">\(b\)</span> 是 <span class="arithmatex">\(d\)</span> 阶循环群 <span class="arithmatex">\(\langle a\rangle\)</span> 的生成元。反之，<span class="arithmatex">\(\langle a\rangle\)</span> 的每个生成元阶均为 <span class="arithmatex">\(d\)</span>。由定理 3.1(iv) 得 <span class="arithmatex">\(n_d=\varphi(d)\)</span>。</li>
+</ul>
+<p>因此对每个正因子 <span class="arithmatex">\(d\mid n\)</span> 均有 <span class="arithmatex">\(n_d\le\varphi(d)\)</span>。由拉格朗日定理，每个元素的阶均整除 <span class="arithmatex">\(n\)</span>，按元素阶划分 <span class="arithmatex">\(G\)</span> 并利用定理 3.1(iv) 的恒等式 <span class="arithmatex">\(\sum_{d\mid n}\varphi(d)=n\)</span>，得</p>
+<div class="arithmatex">\[n=\lvert G\rvert=\sum_{d\mid n}n_d\le\sum_{d\mid n}\varphi(d)=n.\]</div>
+<p>这迫使对一切 <span class="arithmatex">\(d\mid n\)</span> 均有 <span class="arithmatex">\(n_d=\varphi(d)\)</span>。特别地，取 <span class="arithmatex">\(d=n\)</span> 得 <span class="arithmatex">\(n_n=\varphi(n)\ge 1\)</span>，故 <span class="arithmatex">\(G\)</span> 中存在 <span class="arithmatex">\(n\)</span> 阶元 <span class="arithmatex">\(g\)</span>，从而 <span class="arithmatex">\(G=\langle g\rangle\)</span> 为循环群。</p>
+<p><strong>证明 (iv)</strong>：设 <span class="arithmatex">\(G\le F^\times\)</span> 为 <span class="arithmatex">\(n\)</span> 阶有限子群。先对多项式次数 <span class="arithmatex">\(k\)</span> 归纳证明：域 <span class="arithmatex">\(F\)</span> 上任意非零多项式 <span class="arithmatex">\(g(x)\in F[x]\)</span>（<span class="arithmatex">\(\deg g=k\ge 0\)</span>）在 <span class="arithmatex">\(F\)</span> 中至多有 <span class="arithmatex">\(k\)</span> 个根。</p>
+<ul>
+<li>基准 <span class="arithmatex">\(k=0\)</span>：<span class="arithmatex">\(g(x)\)</span> 为非零常数，在 <span class="arithmatex">\(F\)</span> 中无根（<span class="arithmatex">\(0\)</span> 个根）。</li>
+<li>归纳步：设 <span class="arithmatex">\(k\ge 1\)</span> 且结论对次数 <span class="arithmatex">\(&lt;k\)</span> 的非零多项式成立。若 <span class="arithmatex">\(g(x)\)</span> 在 <span class="arithmatex">\(F\)</span> 中无根则结论显然；若存在根 <span class="arithmatex">\(\alpha\in F\)</span>，由多项式余数定理可写 <span class="arithmatex">\(g(x)=(x-\alpha)q(x)\)</span>，其中 <span class="arithmatex">\(q(x)\in F[x]\)</span> 且 <span class="arithmatex">\(\deg q=k-1\)</span>。因域 <span class="arithmatex">\(F\)</span> 无零因子，对任意 <span class="arithmatex">\(\beta\in F\)</span> 有 <span class="arithmatex">\(g(\beta)=0\iff\beta=\alpha\)</span> 或 <span class="arithmatex">\(q(\beta)=0\)</span>。由归纳假设，<span class="arithmatex">\(q(x)\)</span> 至多有 <span class="arithmatex">\(k-1\)</span> 个根，故 <span class="arithmatex">\(g(x)\)</span> 至多有 <span class="arithmatex">\(k\)</span> 个根。</li>
+</ul>
+<p>由此，对每个正因子 <span class="arithmatex">\(d\mid n\)</span>，非零多项式 <span class="arithmatex">\(x^d-1\in F[x]\)</span> 在 <span class="arithmatex">\(F\)</span> 中至多有 <span class="arithmatex">\(d\)</span> 个根，从而方程 <span class="arithmatex">\(x^d=1\)</span> 在子群 <span class="arithmatex">\(G\subseteq F\)</span> 中至多有 <span class="arithmatex">\(d\)</span> 个解。直接应用 (v)，即得 <span class="arithmatex">\(G\)</span> 为循环群。 <span class="arithmatex">\(\square\)</span></p>
+<h3 id="43-33">4.3 对称群与交错群的轮换分解、生成集与共轭类计数的证明（定理 3.3）</h3>
+<p>为避免内部前向引用，下面按 (i) <span class="arithmatex">\(\to\)</span> (iii) <span class="arithmatex">\(\to\)</span> (ii) <span class="arithmatex">\(\to\)</span> (iv) 的顺序证明。</p>
+<p><strong>证明 (i)</strong>：在 <span class="arithmatex">\(X=\{1,2,\dots,n\}\)</span> 上定义关系：<span class="arithmatex">\(i\sim j\iff\)</span> 存在 <span class="arithmatex">\(k\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(\sigma^k(i)=j\)</span>。显然 <span class="arithmatex">\(\sim\)</span> 自反（<span class="arithmatex">\(k=0\)</span>）、对称（取 <span class="arithmatex">\(-k\)</span>）、传递（指数相加），是等价关系，将 <span class="arithmatex">\(X\)</span> 划分为两两不相交的等价类。对任一 <span class="arithmatex">\(i\in X\)</span>，因 <span class="arithmatex">\(X\)</span> 有限，序列 <span class="arithmatex">\(i,\sigma(i),\sigma^2(i),\dots\)</span> 必有重复；若 <span class="arithmatex">\(\sigma^a(i)=\sigma^b(i)\)</span>（<span class="arithmatex">\(0\le a&lt;b\)</span>），由 <span class="arithmatex">\(\sigma\)</span> 双射得 <span class="arithmatex">\(\sigma^{b-a}(i)=i\)</span>。取最小正整数 <span class="arithmatex">\(r\ge 1\)</span> 使 <span class="arithmatex">\(\sigma^r(i)=i\)</span>，则 <span class="arithmatex">\(i,\sigma(i),\dots,\sigma^{r-1}(i)\)</span> 两两不同，且对任意 <span class="arithmatex">\(k\in\mathbb{Z}\)</span>，带余除法 <span class="arithmatex">\(k=qr+s\)</span>（<span class="arithmatex">\(0\le s&lt;r\)</span>）给出 <span class="arithmatex">\(\sigma^k(i)=\sigma^s(i)\)</span>，故 <span class="arithmatex">\(i\)</span> 的等价类恰为 <span class="arithmatex">\(\{i,\sigma(i),\dots,\sigma^{r-1}(i)\}\)</span>。若 <span class="arithmatex">\(r\ge 2\)</span>，对应一个 <span class="arithmatex">\(r\)</span>-轮换 <span class="arithmatex">\(c=(i\,\sigma(i)\cdots\sigma^{r-1}(i))\)</span>；若 <span class="arithmatex">\(r=1\)</span>，则 <span class="arithmatex">\(i\)</span> 为不动点。</p>
+<p>由于 <span class="arithmatex">\(\sigma\neq(1)\)</span>，至少存在一个大小 <span class="arithmatex">\(\ge 2\)</span> 的等价类。设全部大小 <span class="arithmatex">\(\ge 2\)</span> 的等价类对应的轮换为 <span class="arithmatex">\(c_1,\dots,c_s\)</span>，则它们两两不相交且长度均 <span class="arithmatex">\(\ge 2\)</span>。任取 <span class="arithmatex">\(x\in X\)</span>：若 <span class="arithmatex">\(x\)</span> 位于某 <span class="arithmatex">\(c_j\)</span> 的支集内，其余 <span class="arithmatex">\(c_l\)</span>（<span class="arithmatex">\(l\neq j\)</span>）均固定 <span class="arithmatex">\(x\)</span> 与 <span class="arithmatex">\(\sigma(x)\)</span>，故 <span class="arithmatex">\((c_1\cdots c_s)(x)=c_j(x)=\sigma(x)\)</span>；若 <span class="arithmatex">\(x\)</span> 为不动点，所有 <span class="arithmatex">\(c_l\)</span> 均固定 <span class="arithmatex">\(x\)</span>，故 <span class="arithmatex">\((c_1\cdots c_s)(x)=x=\sigma(x)\)</span>。因此 <span class="arithmatex">\(\sigma=c_1\cdots c_s\)</span>。</p>
+<p><strong>唯一性</strong>：设 <span class="arithmatex">\(\sigma=c_1\cdots c_s=d_1\cdots d_u\)</span> 为两种两两不相交、长度 <span class="arithmatex">\(\ge 2\)</span> 的轮换分解。在 <span class="arithmatex">\(c_1\)</span> 的支集中任取一元 <span class="arithmatex">\(i\)</span>。因各 <span class="arithmatex">\(c_j\)</span> 不相交，对一切 <span class="arithmatex">\(k\ge 0\)</span> 有 <span class="arithmatex">\(\sigma^k(i)=c_1^k(i)\)</span>，故 <span class="arithmatex">\(c_1\)</span> 完全由 <span class="arithmatex">\(i\)</span> 的轨道决定：<span class="arithmatex">\(c_1=(i\,\sigma(i)\cdots\sigma^{r-1}(i))\)</span>（<span class="arithmatex">\(r\)</span> 为最小正整数使 <span class="arithmatex">\(\sigma^r(i)=i\)</span>）。另一方面，因 <span class="arithmatex">\(\sigma(i)=c_1(i)\neq i\)</span>，<span class="arithmatex">\(i\)</span> 必在某个唯一的 <span class="arithmatex">\(d_l\)</span> 的支集中，同理 <span class="arithmatex">\(d_l=(i\,\sigma(i)\cdots\sigma^{r-1}(i))=c_1\)</span>。由于不相交轮换可交换，将 <span class="arithmatex">\(c_1\)</span> 与 <span class="arithmatex">\(d_l\)</span> 从等式两端同时消去，对因子个数归纳即得 <span class="arithmatex">\(s=u\)</span> 且两分解仅差次序。</p>
+<p><strong>元素的阶</strong>：因 <span class="arithmatex">\(c_1,\dots,c_s\)</span> 两两交换，对任意正整数 <span class="arithmatex">\(k\)</span> 有 <span class="arithmatex">\(\sigma^k=c_1^k\cdots c_s^k\)</span>。又各 <span class="arithmatex">\(c_j^k\)</span> 的支集两两不相交（<span class="arithmatex">\(c_j^k\)</span> 只可能移动 <span class="arithmatex">\(c_j\)</span> 支集中的元素），故 <span class="arithmatex">\(\sigma^k=(1)\iff\)</span> 对每个 <span class="arithmatex">\(j=1,\dots,s\)</span> 均有 <span class="arithmatex">\(c_j^k=(1)\)</span>。而对长度为 <span class="arithmatex">\(r_j\)</span> 的轮换 <span class="arithmatex">\(c_j\)</span>，<span class="arithmatex">\(c_j^k=(1)\iff r_j\mid k\)</span>。因此 <span class="arithmatex">\(\sigma^k=(1)\iff r_j\mid k\ (\forall j)\iff\operatorname{lcm}(r_1,\dots,r_s)\mid k\)</span>。取最小正整数 <span class="arithmatex">\(k\)</span>，即得 <span class="arithmatex">\(\operatorname{ord}(\sigma)=\operatorname{lcm}(r_1,\dots,r_s)\)</span>。</p>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(\sigma\in S_n\)</span>，<span class="arithmatex">\((i_1 i_2\cdots i_r)\)</span> 为 <span class="arithmatex">\(r\)</span>-轮换（约定 <span class="arithmatex">\(i_{r+1}=i_1\)</span>）。因 <span class="arithmatex">\(\sigma\)</span> 单射，<span class="arithmatex">\(\sigma(i_1),\dots,\sigma(i_r)\)</span> 两两不同。任取 <span class="arithmatex">\(x\in X\)</span>：</p>
+<ul>
+<li>若 <span class="arithmatex">\(x=\sigma(i_t)\)</span>（<span class="arithmatex">\(1\le t\le r\)</span>），则 <span class="arithmatex">\((\sigma(i_1\cdots i_r)\sigma^{-1})(x)=\sigma((i_1\cdots i_r)(i_t))=\sigma(i_{t+1})\)</span>；</li>
+<li>若 <span class="arithmatex">\(x\notin\{\sigma(i_1),\dots,\sigma(i_r)\}\)</span>，则 <span class="arithmatex">\(\sigma^{-1}(x)\notin\{i_1,\dots,i_r\}\)</span>，从而被 <span class="arithmatex">\((i_1\cdots i_r)\)</span> 固定，故 <span class="arithmatex">\((\sigma(i_1\cdots i_r)\sigma^{-1})(x)=\sigma(\sigma^{-1}(x))=x\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\sigma(i_1 i_2\cdots i_r)\sigma^{-1}=(\sigma(i_1)\sigma(i_2)\cdots\sigma(i_r))\)</span>。</p>
+<p>由此证明“共轭 <span class="arithmatex">\(\iff\)</span> 同型”：</p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）将 <span class="arithmatex">\(\alpha\in S_n\)</span> 写成不相交轮换之积 <span class="arithmatex">\(\alpha=c_1\cdots c_s\)</span>（长度 <span class="arithmatex">\(\ge 2\)</span>），则 <span class="arithmatex">\(\sigma\alpha\sigma^{-1}=(\sigma c_1\sigma^{-1})\cdots(\sigma c_s\sigma^{-1})\)</span>。因 <span class="arithmatex">\(\sigma\)</span> 双射，各 <span class="arithmatex">\(\sigma c_j\sigma^{-1}\)</span> 仍两两不相交且与 <span class="arithmatex">\(c_j\)</span> 长度相同，故不动点个数也相同，即 <span class="arithmatex">\(\alpha\)</span> 与 <span class="arithmatex">\(\sigma\alpha\sigma^{-1}\)</span> 同型。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）若 <span class="arithmatex">\(\alpha,\beta\in S_n\)</span> 同型，将二者均写成包含 <span class="arithmatex">\(1\)</span>-轮换的完整不相交轮换分解，并按轮换长度不减排列，上下对齐。两行各自恰好出现 <span class="arithmatex">\(1,2,\dots,n\)</span> 各一次，定义 <span class="arithmatex">\(\sigma\in S_n\)</span> 将第一行每个位置上的元素映到第二行同一位置上的元素。由共轭公式逐个轮换作用即得 <span class="arithmatex">\(\sigma\alpha\sigma^{-1}=\beta\)</span>。</li>
+</ul>
+<p><strong>证明 (ii)</strong>：</p>
+<ol>
+<li>
+<p><strong>证明 <span class="arithmatex">\(S_n=\langle(12),(13),\dots,(1n)\rangle\)</span>（<span class="arithmatex">\(n\ge 2\)</span>）</strong>：首先验证每个 <span class="arithmatex">\(r\)</span>-轮换均可表为对换之积：</p>
+<div class="arithmatex">\[(i_1 i_2\cdots i_r)=(i_1 i_r)(i_1 i_{r-1})\cdots(i_1 i_3)(i_1 i_2).\]</div>
+<p>按从右向左逐点检验：<span class="arithmatex">\(i_1\mapsto i_2\)</span>（其余对换固定 <span class="arithmatex">\(i_2\)</span>）；对 <span class="arithmatex">\(2\le t\le r-1\)</span>，<span class="arithmatex">\(i_t\)</span> 被右侧 <span class="arithmatex">\((i_1 i_2),\dots,(i_1 i_{t-1})\)</span> 固定，被 <span class="arithmatex">\((i_1 i_t)\)</span> 映为 <span class="arithmatex">\(i_1\)</span>，再被 <span class="arithmatex">\((i_1 i_{t+1})\)</span> 映为 <span class="arithmatex">\(i_{t+1}\)</span>，随后被左侧各对换固定；<span class="arithmatex">\(i_r\)</span> 仅被 <span class="arithmatex">\((i_1 i_r)\)</span> 映为 <span class="arithmatex">\(i_1\)</span>；支集外元素全固定。结合 (i) 知 <span class="arithmatex">\(S_n\)</span> 由全体对换生成。其次，记 <span class="arithmatex">\(H=\langle(12),(13),\dots,(1n)\rangle\)</span>，对任意 <span class="arithmatex">\(1&lt;i&lt;j\le n\)</span>，从右向左验算得</p>
+<div class="arithmatex">\[(ij)=(1i)(1j)(1i)\in H\]</div>
+<p>（<span class="arithmatex">\(1\mapsto i\mapsto i\mapsto 1\)</span>，<span class="arithmatex">\(i\mapsto 1\mapsto j\mapsto j\)</span>，<span class="arithmatex">\(j\mapsto j\mapsto 1\mapsto i\)</span>，其余固定）。故全体对换属于 <span class="arithmatex">\(H\)</span>，即 <span class="arithmatex">\(H=S_n\)</span>。</p>
+</li>
+<li>
+<p><strong>证明 <span class="arithmatex">\(S_n=\langle(12),(12\cdots n)\rangle\)</span>（<span class="arithmatex">\(n\ge 2\)</span>）</strong>：记 <span class="arithmatex">\(\tau=(12)\)</span>，<span class="arithmatex">\(\rho=(12\cdots n)\)</span>，令 <span class="arithmatex">\(L=\langle\tau,\rho\rangle\)</span>。由 (iii) 的共轭公式，对每个 <span class="arithmatex">\(k=0,1,\dots,n-2\)</span> 有</p>
+<div class="arithmatex">\[\rho^k(12)\rho^{-k}=(\rho^k(1)\,\rho^k(2))=(k+1\;\;k+2)\in L.\]</div>
+<p>下面对 <span class="arithmatex">\(k\)</span> 归纳证明 <span class="arithmatex">\((1k)\in L\)</span>（<span class="arithmatex">\(2\le k\le n\)</span>）：基准 <span class="arithmatex">\((12)\in L\)</span>；若 <span class="arithmatex">\((1k)\in L\)</span>（<span class="arithmatex">\(2\le k\le n-1\)</span>），则</p>
+<div class="arithmatex">\[(1\;\;k+1)=(k\;\;k+1)(1k)(k\;\;k+1)\in L\]</div>
+<p>（由 (iii) 的共轭公式，<span class="arithmatex">\((k\;\;k+1)\)</span> 将 <span class="arithmatex">\(1\)</span> 固定并将 <span class="arithmatex">\(k\)</span> 映为 <span class="arithmatex">\(k+1\)</span>）。于是 <span class="arithmatex">\((12),(13),\dots,(1n)\in L\)</span>，由上一段得 <span class="arithmatex">\(L=S_n\)</span>。</p>
+</li>
+<li>
+<p><strong>证明 <span class="arithmatex">\(A_n=\langle(123),(124),\dots,(12n)\rangle\)</span>（<span class="arithmatex">\(n\ge 3\)</span>）</strong>：记 <span class="arithmatex">\(K=\langle(123),(124),\dots,(12n)\rangle\)</span>。因每个 <span class="arithmatex">\(3\)</span>-轮换 <span class="arithmatex">\((12k)=(1k)(12)\)</span> 为偶置换，故 <span class="arithmatex">\(K\le A_n\)</span>。</p>
+<p>先证 <span class="arithmatex">\(A_n\)</span> 由全体 <span class="arithmatex">\(3\)</span>-轮换生成。任意 <span class="arithmatex">\(\sigma\in A_n\)</span> 可写为偶数个对换之积，两两分组即成若干个“两个对换之积” <span class="arithmatex">\((ab)(cd)\)</span>。若 <span class="arithmatex">\((ab)=(cd)\)</span> 则积为 <span class="arithmatex">\((1)\)</span>；若恰有一公共元，可写为 <span class="arithmatex">\((ab)(bc)=(abc)\)</span>（<span class="arithmatex">\(a\mapsto a\mapsto b\)</span>，<span class="arithmatex">\(b\mapsto c\mapsto c\)</span>，<span class="arithmatex">\(c\mapsto b\mapsto a\)</span>），已是 <span class="arithmatex">\(3\)</span>-轮换；若不相交（<span class="arithmatex">\(a,b,c,d\)</span> 互异），插入 <span class="arithmatex">\((bc)(bc)=(1)\)</span> 得 <span class="arithmatex">\((ab)(cd)=(ab)(bc)(bc)(cd)=(abc)(bcd)\)</span>，为两个 <span class="arithmatex">\(3\)</span>-轮换之积。</p>
+<p>再证任意 <span class="arithmatex">\(3\)</span>-轮换 <span class="arithmatex">\((abc)\)</span> 均属于 <span class="arithmatex">\(K\)</span>。注意对任意 <span class="arithmatex">\(k\ge 3\)</span>，<span class="arithmatex">\((1k2)=(12k)^2\in K\)</span>。按 <span class="arithmatex">\(\{a,b,c\}\cap\{1,2\}\)</span> 的情形分类：</p>
+<ul>
+<li>若 <span class="arithmatex">\(\{1,2\}\subseteq\{a,b,c\}\)</span>，则 <span class="arithmatex">\((abc)\)</span> 为 <span class="arithmatex">\((12k)\)</span> 或 <span class="arithmatex">\((1k2)=(12k)^2\)</span>，均在 <span class="arithmatex">\(K\)</span> 中。</li>
+<li>
+<p>若 <span class="arithmatex">\(\{a,b,c\}\cap\{1,2\}=\{1\}\)</span>，写为 <span class="arithmatex">\((1jk)\)</span>（<span class="arithmatex">\(j,k\ge 3\)</span> 互异）。从右向左验算得</p>
+<div class="arithmatex">\[
+(1jk)=(12k)(1j2)=(12k)(12j)^2\in K
+\]</div>
+<p>（<span class="arithmatex">\(1\mapsto j\mapsto j\)</span>，<span class="arithmatex">\(j\mapsto 2\mapsto k\)</span>，<span class="arithmatex">\(k\mapsto k\mapsto 1\)</span>，<span class="arithmatex">\(2\mapsto 1\mapsto 2\)</span>）。
+    - 若 <span class="arithmatex">\(\{a,b,c\}\cap\{1,2\}=\{2\}\)</span>，写为 <span class="arithmatex">\((2jk)\)</span>（<span class="arithmatex">\(j,k\ge 3\)</span> 互异）。从右向左验算得</p>
+<div class="arithmatex">\[
+(2jk)=(1k2)(12j)=(12k)^2(12j)\in K
+\]</div>
+<p>（<span class="arithmatex">\(1\mapsto 2\mapsto 1\)</span>，<span class="arithmatex">\(2\mapsto j\mapsto j\)</span>，<span class="arithmatex">\(j\mapsto 1\mapsto k\)</span>，<span class="arithmatex">\(k\mapsto k\mapsto 2\)</span>）。
+    - 若 <span class="arithmatex">\(\{a,b,c\}\cap\{1,2\}=\varnothing\)</span>，写为 <span class="arithmatex">\((ijk)\)</span>（<span class="arithmatex">\(i,j,k\ge 3\)</span> 互异）。由 (iii) 的共轭公式（取 <span class="arithmatex">\(\tau=(12i)^{-1}=(1i2)\in K\)</span>，其将 <span class="arithmatex">\(1\mapsto i\)</span> 且固定 <span class="arithmatex">\(j,k\)</span>）得</p>
+<div class="arithmatex">\[
+(ijk)=(12i)^{-1}(1jk)(12i)\in K
+\]</div>
+<p>（其中 <span class="arithmatex">\((1jk)\in K\)</span> 已由第二种情形证明）。</p>
+</li>
+</ul>
+<p>因此全体 <span class="arithmatex">\(3\)</span>-轮换均属于 <span class="arithmatex">\(K\)</span>，从而 <span class="arithmatex">\(A_n=K\)</span>。</p>
+</li>
+</ol>
+<p><strong>证明 (iv)</strong>：固定型 <span class="arithmatex">\(1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}\)</span>（<span class="arithmatex">\(\sum_{i=1}^n i\lambda_i=n\)</span>）。将 <span class="arithmatex">\(\lambda_1\)</span> 个长度为 <span class="arithmatex">\(1\)</span> 的空括号、<span class="arithmatex">\(\lambda_2\)</span> 个长度为 <span class="arithmatex">\(2\)</span> 的空括号、<span class="arithmatex">\(\dots\)</span>、<span class="arithmatex">\(\lambda_n\)</span> 个长度为 <span class="arithmatex">\(n\)</span> 的空括号依次排成一模板。把 <span class="arithmatex">\(1,2,\dots,n\)</span> 按任意排列填入这 <span class="arithmatex">\(n\)</span> 个空位中，共有 <span class="arithmatex">\(n!\)</span> 种填法；每种填法给出一个该型置换，且每个该型置换至少被生成一次。</p>
+<p>固定一个该型置换 <span class="arithmatex">\(\alpha\)</span>，计算产生 <span class="arithmatex">\(\alpha\)</span> 的填法总数：</p>
+<ol>
+<li>对每个 <span class="arithmatex">\(i\)</span>（<span class="arithmatex">\(1\le i\le n\)</span>），每个 <span class="arithmatex">\(i\)</span>-轮换可以任意循环移位选取起点，有 <span class="arithmatex">\(i\)</span> 种写法，故全部 <span class="arithmatex">\(\lambda_i\)</span> 个 <span class="arithmatex">\(i\)</span>-轮换的起点选择共有 <span class="arithmatex">\(i^{\lambda_i}\)</span> 种方式；</li>
+<li>对每个 <span class="arithmatex">\(i\)</span>，长度同为 <span class="arithmatex">\(i\)</span> 的 <span class="arithmatex">\(\lambda_i\)</span> 个不相交轮换可以任意交换先后顺序，有 <span class="arithmatex">\(\lambda_i!\)</span> 种排法。</li>
+</ol>
+<p>由 (i) 中轮换分解的唯一性，上述两种自由度彼此独立且不产生不同置换的混淆，不同长度之间的轮换亦不可互相交换。因此，每个该型置换恰好对应 <span class="arithmatex">\(\prod_{i=1}^n(\lambda_i!\, i^{\lambda_i})\)</span> 种填法。从而</p>
+<div class="arithmatex">\[\lvert [1^{\lambda_1}2^{\lambda_2}\cdots n^{\lambda_n}]\rvert=\frac{n!}{\prod_{i=1}^n \lambda_i!\, i^{\lambda_i}}. \qquad \square\]</div>
+<h3 id="44-34">4.4 交错群的单性与对称群的正规子群、中心及自同构群的证明（定理 3.4）</h3>
+<p>为保持证明依赖顺序严格无环，下面先证 (ii)，再证 (i) 与 (iii)。</p>
+<p><strong>证明 (ii)</strong>：设 <span class="arithmatex">\(n\ge 3\)</span>，<span class="arithmatex">\(\sigma\in C(S_n)\)</span>。用反证法：若 <span class="arithmatex">\(\sigma\neq(1)\)</span>，则存在 <span class="arithmatex">\(a\in\{1,\dots,n\}\)</span> 使得 <span class="arithmatex">\(b=\sigma(a)\neq a\)</span>。因 <span class="arithmatex">\(n\ge 3\)</span>，可另取 <span class="arithmatex">\(c\in\{1,\dots,n\}\setminus\{a,b\}\)</span>。令对换 <span class="arithmatex">\(\tau=(bc)\in S_n\)</span>。由 <span class="arithmatex">\(\sigma\in C(S_n)\)</span> 知 <span class="arithmatex">\(\tau\sigma\tau^{-1}=\sigma\)</span>；因 <span class="arithmatex">\(\tau\)</span> 固定 <span class="arithmatex">\(a\)</span>，故 <span class="arithmatex">\(\tau^{-1}(a)=a\)</span>，于是</p>
+<div class="arithmatex">\[b=\sigma(a)=(\tau\sigma\tau^{-1})(a)=\tau(\sigma(\tau^{-1}(a)))=\tau(\sigma(a))=\tau(b)=c,\]</div>
+<p>与 <span class="arithmatex">\(b\neq c\)</span> 矛盾！故 <span class="arithmatex">\(C(S_n)=\{(1)\}\)</span>。</p>
+<p><strong>证明 (i)</strong>：设 <span class="arithmatex">\(n\ge 5\)</span>。</p>
+<p><strong>第 1 步（所有 <span class="arithmatex">\(3\)</span>-轮换在 <span class="arithmatex">\(A_n\)</span> 中两两共轭）</strong>：任取 <span class="arithmatex">\(3\)</span>-轮换 <span class="arithmatex">\((abc)\in A_n\)</span>。在 <span class="arithmatex">\(S_n\)</span> 中选取置换 <span class="arithmatex">\(\tau\)</span> 使得 <span class="arithmatex">\(\tau(1)=a\)</span>、<span class="arithmatex">\(\tau(2)=b\)</span>、<span class="arithmatex">\(\tau(3)=c\)</span>（其余 <span class="arithmatex">\(n-3\)</span> 个元任意双射到 <span class="arithmatex">\(\{1,\dots,n\}\setminus\{a,b,c\}\)</span>）。由定理 3.3(iii) 得 <span class="arithmatex">\(\tau(123)\tau^{-1}=(abc)\)</span>。若 <span class="arithmatex">\(\tau\in A_n\)</span>，则 <span class="arithmatex">\((abc)\)</span> 已在 <span class="arithmatex">\(A_n\)</span> 中与 <span class="arithmatex">\((123)\)</span> 共轭；若 <span class="arithmatex">\(\tau\)</span> 为奇置换，因 <span class="arithmatex">\(n\ge 5\)</span>，集合 <span class="arithmatex">\(\{1,\dots,n\}\setminus\{a,b,c\}\)</span> 至少有 <span class="arithmatex">\(2\)</span> 个元素，任取其中两个不同元素 <span class="arithmatex">\(u,v\)</span>，令 <span class="arithmatex">\(\tau'=(uv)\tau\)</span>。则 <span class="arithmatex">\(\tau'\)</span> 是两个奇置换之积，故 <span class="arithmatex">\(\tau'\in A_n\)</span>，且 <span class="arithmatex">\((uv)\)</span> 固定 <span class="arithmatex">\(a,b,c\)</span>，从而</p>
+<div class="arithmatex">\[\tau'(123)\tau'^{-1}=(uv)\bigl(\tau(123)\tau^{-1}\bigr)(uv)^{-1}=(uv)(abc)(uv)=(abc).\]</div>
+<p>故任意 <span class="arithmatex">\(3\)</span>-轮换在 <span class="arithmatex">\(A_n\)</span> 中均与 <span class="arithmatex">\((123)\)</span> 共轭，从而所有 <span class="arithmatex">\(3\)</span>-轮换在 <span class="arithmatex">\(A_n\)</span> 中互相共轭。</p>
+<p><strong>第 2 步（<span class="arithmatex">\(A_n\)</span> 的任意非平凡正规子群 <span class="arithmatex">\(N\trianglelefteq A_n\)</span> 必含一个 <span class="arithmatex">\(3\)</span>-轮换）</strong>：设 <span class="arithmatex">\(N\trianglelefteq A_n\)</span> 且 <span class="arithmatex">\(N\neq\{(1)\}\)</span>。在 <span class="arithmatex">\(N\setminus\{(1)\}\)</span> 中选取一个<strong>不动点个数最多</strong>的置换 <span class="arithmatex">\(\sigma\)</span>，将其分解为两两不相交的、长度均 <span class="arithmatex">\(\ge 2\)</span> 的轮换之积。设分解中最大轮换长度为 <span class="arithmatex">\(L\ge 2\)</span>。若 <span class="arithmatex">\(\sigma\)</span> 本身已是 <span class="arithmatex">\(3\)</span>-轮换，第 2 步即完成。否则按以下四种情形讨论（注意对任意 <span class="arithmatex">\(\tau\in A_n\)</span>，交换子 <span class="arithmatex">\(\mu=\tau\sigma\tau^{-1}\sigma^{-1}\)</span> 因 <span class="arithmatex">\(N\trianglelefteq A_n\)</span> 而恒属于 <span class="arithmatex">\(N\)</span>）：</p>
+<ul>
+<li>
+<p><strong>情形 1（<span class="arithmatex">\(L\ge 4\)</span>）</strong>：<span class="arithmatex">\(\sigma\)</span> 含一个长度 <span class="arithmatex">\(r\ge 4\)</span> 的轮换，写 <span class="arithmatex">\(\sigma=(a_1 a_2 a_3 a_4\cdots a_r)\beta\)</span>，其中 <span class="arithmatex">\(\beta\)</span> 与该轮换不相交。取 <span class="arithmatex">\(\tau=(a_1 a_2 a_3)\in A_n\)</span>。由定理 3.3(iii)，<span class="arithmatex">\(\tau\sigma\tau^{-1}=(a_2 a_3 a_1 a_4\cdots a_r)\beta\)</span>；又 <span class="arithmatex">\(\sigma^{-1}=(a_r\cdots a_4 a_3 a_2 a_1)\beta^{-1}\)</span>。因 <span class="arithmatex">\(\beta\)</span> 与两个轮换均不相交而抵消，得</p>
+<div class="arithmatex">\[\mu=\tau\sigma\tau^{-1}\sigma^{-1}=(a_2 a_3 a_1 a_4\cdots a_r)(a_r\cdots a_4 a_3 a_2 a_1).\]</div>
+<p>逐点从右向左计算：
+- <span class="arithmatex">\(a_1\mapsto a_r\mapsto a_2\)</span>；
+- <span class="arithmatex">\(a_2\mapsto a_1\mapsto a_4\)</span>；
+- <span class="arithmatex">\(a_3\mapsto a_2\mapsto a_3\)</span>；
+- <span class="arithmatex">\(a_4\mapsto a_3\mapsto a_1\)</span>；
+- 若 <span class="arithmatex">\(r\ge 5\)</span>，对每个 <span class="arithmatex">\(5\le j\le r\)</span> 有 <span class="arithmatex">\(a_j\mapsto a_{j-1}\mapsto a_j\)</span>；
+- 其余元素均被两因子固定（<span class="arithmatex">\(\beta\)</span> 与 <span class="arithmatex">\(\beta^{-1}\)</span> 消去）。</p>
+<p>故 <span class="arithmatex">\(\mu=(a_1 a_2 a_4)\in N\)</span>，直接得到一个 <span class="arithmatex">\(3\)</span>-轮换！</p>
+</li>
+<li>
+<p><strong>情形 2（<span class="arithmatex">\(L=3\)</span> 且至少含两个 <span class="arithmatex">\(3\)</span>-轮换）</strong>：写 <span class="arithmatex">\(\sigma=(a_1 a_2 a_3)(b_1 b_2 b_3)\beta\)</span>，其中 <span class="arithmatex">\(\beta\)</span> 与这两个 <span class="arithmatex">\(3\)</span>-轮换不相交。取 <span class="arithmatex">\(\tau=(a_1 a_2 b_1)\in A_n\)</span>。由定理 3.3(iii)，<span class="arithmatex">\(\tau\sigma\tau^{-1}=(a_2 b_1 a_3)(a_1 b_2 b_3)\beta\)</span>；又 <span class="arithmatex">\(\sigma^{-1}=(a_3 a_2 a_1)(b_3 b_2 b_1)\beta^{-1}\)</span>。消去 <span class="arithmatex">\(\beta\)</span> 后计算</p>
+<div class="arithmatex">\[\mu=\tau\sigma\tau^{-1}\sigma^{-1}=(a_2 b_1 a_3)(a_1 b_2 b_3)(a_3 a_2 a_1)(b_3 b_2 b_1).\]</div>
+<p>逐点从右向左计算：
+- <span class="arithmatex">\(a_1\mapsto a_3\mapsto a_2\)</span>；
+- <span class="arithmatex">\(a_2\mapsto a_1\mapsto b_2\)</span>；
+- <span class="arithmatex">\(b_2\mapsto b_1\mapsto a_3\)</span>；
+- <span class="arithmatex">\(a_3\mapsto a_2\mapsto b_1\)</span>；
+- <span class="arithmatex">\(b_1\mapsto b_3\mapsto a_1\)</span>；
+- <span class="arithmatex">\(b_3\mapsto b_2\mapsto b_3\)</span>（成为新的不动点！）；
+- 其余元素（包括原被 <span class="arithmatex">\(\beta\)</span> 移动的所有元素）全部固定。</p>
+<p>故 <span class="arithmatex">\(\mu=(a_1 a_2 b_2 a_3 b_1)\in N\setminus\{(1)\}\)</span>。<span class="arithmatex">\(\sigma\)</span> 原先至少移动 <span class="arithmatex">\(6\)</span> 个元（<span class="arithmatex">\(a_1,a_2,a_3,b_1,b_2,b_3\)</span> 及 <span class="arithmatex">\(\beta\)</span> 移动的元），而 <span class="arithmatex">\(\mu\)</span> 仅移动 <span class="arithmatex">\(5\)</span> 个元，不动点个数严格多于 <span class="arithmatex">\(\sigma\)</span>，与 <span class="arithmatex">\(\sigma\)</span> 的选取矛盾！</p>
+</li>
+<li>
+<p><strong>情形 3（<span class="arithmatex">\(L=3\)</span>、仅含一个 <span class="arithmatex">\(3\)</span>-轮换，且其余全为 <span class="arithmatex">\(2\)</span>-轮换，个数 <span class="arithmatex">\(\ge 1\)</span>）</strong>：写 <span class="arithmatex">\(\sigma=(a_1 a_2 a_3)\beta\)</span>，其中 <span class="arithmatex">\(\beta\)</span> 为两两不相交的对换之积，与 <span class="arithmatex">\((a_1 a_2 a_3)\)</span> 不相交。因不相交轮换交换且 <span class="arithmatex">\(\beta^2=(1)\)</span>，直接平方得</p>
+<div class="arithmatex">\[\sigma^2=(a_1 a_2 a_3)^2\beta^2=(a_1 a_3 a_2)\in N,\]</div>
+<p>直接得到一个 <span class="arithmatex">\(3\)</span>-轮换！</p>
+</li>
+<li>
+<p><strong>情形 4（<span class="arithmatex">\(L=2\)</span>，即全为 <span class="arithmatex">\(2\)</span>-轮换）</strong>：因 <span class="arithmatex">\(\sigma\in A_n\setminus\{(1)\}\)</span>，对换个数为偶数且 <span class="arithmatex">\(\ge 2\)</span>。写 <span class="arithmatex">\(\sigma=(a_1 a_2)(b_1 b_2)\beta\)</span>，其中 <span class="arithmatex">\(\beta\)</span> 为若干（<span class="arithmatex">\(0\)</span> 个或偶数个 <span class="arithmatex">\(\ge 2\)</span>）与前四元不相交的对换之积。</p>
+<ul>
+<li>
+<p><strong>子情形 4a（<span class="arithmatex">\(\beta=(1)\)</span>，恰有两个对换）</strong>：因为 <span class="arithmatex">\(n\ge 5\)</span>，存在元素 <span class="arithmatex">\(c\in\{1,\dots,n\}\setminus\{a_1,a_2,b_1,b_2\}\)</span>。取 <span class="arithmatex">\(\tau=(a_1 a_2 c)\in A_n\)</span>，则 <span class="arithmatex">\(\tau\sigma\tau^{-1}=(a_2 c)(b_1 b_2)\)</span>，而 <span class="arithmatex">\(\sigma^{-1}=\sigma=(a_1 a_2)(b_1 b_2)\)</span>，从而</p>
+<div class="arithmatex">\[\mu=\tau\sigma\tau^{-1}\sigma^{-1}=(a_2 c)(b_1 b_2)(a_1 a_2)(b_1 b_2)=(a_2 c)(a_1 a_2)=(a_1 c a_2)\in N\]</div>
+<p>（检验：<span class="arithmatex">\(a_1\mapsto a_2\mapsto c\)</span>，<span class="arithmatex">\(c\mapsto c\mapsto a_2\)</span>，<span class="arithmatex">\(a_2\mapsto a_1\mapsto a_1\)</span>，其余固定），直接得到一个 <span class="arithmatex">\(3\)</span>-轮换！
+    - <strong>子情形 4b（<span class="arithmatex">\(\beta\neq(1)\)</span>，至少有四个对换）</strong>：取 <span class="arithmatex">\(\tau=(a_1 a_2 b_1)\in A_n\)</span>，则 <span class="arithmatex">\(\tau\sigma\tau^{-1}=(a_2 b_1)(a_1 b_2)\beta\)</span>，而 <span class="arithmatex">\(\sigma^{-1}=\sigma=(a_1 a_2)(b_1 b_2)\beta\)</span>。因 <span class="arithmatex">\(\beta\)</span> 与前四元不相交且 <span class="arithmatex">\(\beta^2=(1)\)</span>，消去 <span class="arithmatex">\(\beta\)</span> 得</p>
+<div class="arithmatex">\[\mu=\tau\sigma\tau^{-1}\sigma^{-1}=(a_2 b_1)(a_1 b_2)(a_1 a_2)(b_1 b_2).\]</div>
+<p>逐点从右向左计算：<span class="arithmatex">\(a_1\mapsto a_2\mapsto b_1\)</span>，<span class="arithmatex">\(b_1\mapsto b_2\mapsto a_1\)</span>，<span class="arithmatex">\(a_2\mapsto a_1\mapsto b_2\)</span>，<span class="arithmatex">\(b_2\mapsto b_1\mapsto a_2\)</span>，其余元素（包括原被 <span class="arithmatex">\(\beta\)</span> 移动的至少 <span class="arithmatex">\(4\)</span> 个元素）全部固定。故 <span class="arithmatex">\(\mu=(a_1 b_1)(a_2 b_2)\in N\setminus\{(1)\}\)</span>，且不动点个数严格多于 <span class="arithmatex">\(\sigma\)</span>（至少多出 <span class="arithmatex">\(4\)</span> 个），与 <span class="arithmatex">\(\sigma\)</span> 的选取矛盾！</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>综上四种情形（已覆盖一切非 <span class="arithmatex">\(3\)</span>-轮换的 <span class="arithmatex">\(\sigma\in A_n\setminus\{(1)\}\)</span>），<span class="arithmatex">\(N\)</span> 必含一个 <span class="arithmatex">\(3\)</span>-轮换。</p>
+<p><strong>第 3 步（<span class="arithmatex">\(A_n\)</span> 为单群）</strong>：结合第 1 步与第 2 步，<span class="arithmatex">\(N\)</span> 含全体 <span class="arithmatex">\(3\)</span>-轮换。由定理 3.3(ii)，<span class="arithmatex">\(A_n=\langle(123),(124),\dots,(12n)\rangle\)</span>，各生成元均为 <span class="arithmatex">\(3\)</span>-轮换，故 <span class="arithmatex">\(A_n\le N\le A_n\)</span>，即 <span class="arithmatex">\(N=A_n\)</span>。因此 <span class="arithmatex">\(A_n\)</span> 为单群（<span class="arithmatex">\(n\ge 5\)</span>）。</p>
+<p><strong>第 4 步（<span class="arithmatex">\(A_n\)</span> 是 <span class="arithmatex">\(S_n\)</span> 的唯一非平凡真正规子群）</strong>：设 <span class="arithmatex">\(M\trianglelefteq S_n\)</span> 且 <span class="arithmatex">\(M\neq\{(1)\},S_n\)</span>。则 <span class="arithmatex">\(M\cap A_n\trianglelefteq A_n\)</span>。因 <span class="arithmatex">\(A_n\)</span> 为单群，<span class="arithmatex">\(M\cap A_n\)</span> 只能等于 <span class="arithmatex">\(A_n\)</span> 或 <span class="arithmatex">\(\{(1)\}\)</span>：</p>
+<ul>
+<li>若 <span class="arithmatex">\(M\cap A_n=A_n\)</span>，则 <span class="arithmatex">\(A_n\le M&lt;S_n\)</span>。由 <span class="arithmatex">\([S_n:A_n]=2\)</span> 及指数乘法公式 <span class="arithmatex">\([S_n:M]\cdot[M:A_n]=2\)</span> 得 <span class="arithmatex">\(M=A_n\)</span>。</li>
+<li>若 <span class="arithmatex">\(M\cap A_n=\{(1)\}\)</span>，由第二同构定理得 <span class="arithmatex">\(M\cong M/(M\cap A_n)\cong MA_n/A_n\le S_n/A_n\)</span>。因 <span class="arithmatex">\(\lvert S_n/A_n\rvert=2\)</span> 且 <span class="arithmatex">\(M\neq\{(1)\}\)</span>，必有 <span class="arithmatex">\(\lvert M\rvert=2\)</span>，写 <span class="arithmatex">\(M=\{(1),\tau\}\)</span>（<span class="arithmatex">\(\tau\neq(1)\)</span>）。对任意 <span class="arithmatex">\(g\in S_n\)</span>，因 <span class="arithmatex">\(M\trianglelefteq S_n\)</span> 且共轭不改变是否为单位元，必有 <span class="arithmatex">\(g\tau g^{-1}=\tau\)</span>，即 <span class="arithmatex">\(\tau\in C(S_n)\)</span>。这与 (ii) 的结论 <span class="arithmatex">\(C(S_n)=\{(1)\}\)</span> 矛盾！</li>
+</ul>
+<p>故 <span class="arithmatex">\(M=A_n\)</span>。</p>
+<p><strong>证明 (iii)</strong>：设 <span class="arithmatex">\(n\ge 3\)</span> 且 <span class="arithmatex">\(n\neq 6\)</span>。</p>
+<p><strong>第 1 步（确定 <span class="arithmatex">\(\lvert\operatorname{Inn}(S_n)\rvert\)</span>）</strong>：共轭作用诱导的同态 <span class="arithmatex">\(\operatorname{Ad}\colon S_n\to\operatorname{Aut}(S_n)\)</span>（<span class="arithmatex">\(g\mapsto\operatorname{ad}_g\)</span>）满足 <span class="arithmatex">\(\operatorname{Im}\operatorname{Ad}=\operatorname{Inn}(S_n)\)</span> 与 <span class="arithmatex">\(\ker\operatorname{Ad}=C(S_n)\)</span>。由 (ii) 知 <span class="arithmatex">\(C(S_n)=\{(1)\}\)</span>，故 <span class="arithmatex">\(\operatorname{Inn}(S_n)\cong S_n\)</span>，从而 <span class="arithmatex">\(\lvert\operatorname{Inn}(S_n)\rvert=n!\)</span>。</p>
+<p><strong>第 2 步（证明任意 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(S_n)\)</span> 将对换映为对换）</strong>：任取 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(S_n)\)</span>。自同构保持元素阶，且将共轭类双射地映为共轭类。全体对换构成 <span class="arithmatex">\(S_n\)</span> 的共轭类 <span class="arithmatex">\(H=[1^{n-2}2^1]\)</span>，其元素阶均为 <span class="arithmatex">\(2\)</span>，大小为</p>
+<div class="arithmatex">\[\lvert H\rvert=\frac{n!}{(n-2)!\,1!\,2^1}=\frac{n(n-1)}{2}.\]</div>
+<p>故 <span class="arithmatex">\(\sigma(H)\)</span> 必是某个元素阶为 <span class="arithmatex">\(2\)</span> 的共轭类。由定理 3.3(i)，置换的阶等于各不相交轮换长度的最小公倍数，故阶为 <span class="arithmatex">\(2\)</span> 的置换只能是若干个不相交对换之积，即 <span class="arithmatex">\(\sigma(H)=[1^{n-2m}2^m]\)</span>，其中 <span class="arithmatex">\(1\le m\le\lfloor n/2\rfloor\)</span>。</p>
+<p>由定理 3.3(iv) 与 <span class="arithmatex">\(\lvert\sigma(H)\rvert=\lvert H\rvert\)</span>，得到等势方程</p>
+<div class="arithmatex">\[\frac{n(n-1)}{2}=\frac{n!}{(n-2m)!\,m!\,2^m}.\]</div>
+<p>若 <span class="arithmatex">\(m=1\)</span>，则 <span class="arithmatex">\(\sigma(H)=[1^{n-2}2^1]=H\)</span>，目标成立。下设 <span class="arithmatex">\(m\ge 2\)</span>（此时必有 <span class="arithmatex">\(n\ge 2m\ge 4\)</span>）。因 <span class="arithmatex">\(n!=n(n-1)(n-2)!\)</span>，两端约去非零因子 <span class="arithmatex">\(n(n-1)\)</span> 并整理得</p>
+<div class="arithmatex">\[2^{m-1}m!=\frac{(n-2)!}{(n-2m)!}=(n-2m+1)(n-2m+2)\cdots(n-2).\]</div>
+<p>右端恰为 <span class="arithmatex">\(2m-2\)</span> 个连续正整数之积，且当 <span class="arithmatex">\(m\)</span> 固定、<span class="arithmatex">\(n\ge 2m\)</span> 增大时严格递增（<span class="arithmatex">\(n\)</span> 增加 <span class="arithmatex">\(1\)</span> 相当于乘上 <span class="arithmatex">\(\frac{n-1}{n-2m+1}&gt;1\)</span>）。按 <span class="arithmatex">\(m\)</span> 分类检验：</p>
+<ul>
+<li><strong><span class="arithmatex">\(m=2\)</span></strong>：左端为 <span class="arithmatex">\(2^1\cdot 2!=4\)</span>；右端为 <span class="arithmatex">\((n-3)(n-2)\)</span>（<span class="arithmatex">\(n\ge 4\)</span>）。当 <span class="arithmatex">\(n=4\)</span> 时右端为 <span class="arithmatex">\(1\cdot 2=2&lt;4\)</span>；当 <span class="arithmatex">\(n=5\)</span> 时右端为 <span class="arithmatex">\(2\cdot 3=6&gt;4\)</span>；当 <span class="arithmatex">\(n\ge 6\)</span> 时右端 <span class="arithmatex">\(&gt;6\)</span>。无解。</li>
+<li><strong><span class="arithmatex">\(m=3\)</span></strong>：左端为 <span class="arithmatex">\(2^2\cdot 3!=24\)</span>；右端为 <span class="arithmatex">\((n-5)(n-4)(n-3)(n-2)\)</span>（<span class="arithmatex">\(n\ge 6\)</span>）。当 <span class="arithmatex">\(n=6\)</span> 时右端为 <span class="arithmatex">\(1\cdot 2\cdot 3\cdot 4=24\)</span>（唯一解 <span class="arithmatex">\(n=6\)</span>）；当 <span class="arithmatex">\(n\ge 7\)</span> 时右端至少为 <span class="arithmatex">\(2\cdot 3\cdot 4\cdot 5=120&gt;24\)</span>。因已假设 <span class="arithmatex">\(n\neq 6\)</span>，无解。</li>
+<li><strong><span class="arithmatex">\(m\ge 4\)</span></strong>：因 <span class="arithmatex">\(n\ge 2m\)</span>，右端满足 <span class="arithmatex">\((n-2m+1)\cdots(n-2)\ge(2m-2)!\)</span>。下面对 <span class="arithmatex">\(m\ge 4\)</span> 归纳证明 <span class="arithmatex">\((2m-2)!&gt;2^{m-1}m!\)</span>：<ul>
+<li>基准 <span class="arithmatex">\(m=4\)</span>：<span class="arithmatex">\(6!=720&gt;192=2^3\cdot 4!\)</span>。</li>
+<li>
+<p>归纳步：设 <span class="arithmatex">\((2m-2)!&gt;2^{m-1}m!\)</span>（<span class="arithmatex">\(m\ge 4\)</span>），则</p>
+<div class="arithmatex">\[(2m)!=(2m)(2m-1)(2m-2)!&gt;(2m)(2m-1)\cdot 2^{m-1}m!.\]</div>
+<p>由 <span class="arithmatex">\(m\ge 4\)</span> 得 <span class="arithmatex">\(2m-1\ge 7&gt;2\)</span> 且 <span class="arithmatex">\(2m&gt;m+1\)</span>，故 <span class="arithmatex">\((2m)(2m-1)&gt;2(m+1)\)</span>，从而</p>
+<div class="arithmatex">\[(2m)!&gt;2(m+1)\cdot 2^{m-1}m!=2^m(m+1)!.\]</div>
+<p>归纳完成，故 <span class="arithmatex">\(m\ge 4\)</span> 时右端恒严格大于左端，无解。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>（注：当 <span class="arithmatex">\(n=3\)</span> 时 <span class="arithmatex">\(\lfloor 3/2\rfloor=1\)</span>，只能取 <span class="arithmatex">\(m=1\)</span>。）因此，对一切 <span class="arithmatex">\(n\ge 3\)</span> 且 <span class="arithmatex">\(n\neq 6\)</span>，必有 <span class="arithmatex">\(m=1\)</span>，即 <span class="arithmatex">\(\sigma\)</span> 将每个对换映为对换。</p>
+<p><strong>第 3 步（证明 <span class="arithmatex">\(\lvert\operatorname{Aut}(S_n)\rvert\le n!\)</span> 并收尾）</strong>：对任意 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(S_n)\)</span>，记 <span class="arithmatex">\(\sigma((1k))=(a_k b_k)\)</span>（<span class="arithmatex">\(k=2,\dots,n\)</span>）。对任意互异的 <span class="arithmatex">\(j,k\in\{2,\dots,n\}\)</span>，有 <span class="arithmatex">\((1j)(1k)=(1kj)\)</span>，阶为 <span class="arithmatex">\(3\)</span>。因 <span class="arithmatex">\(\sigma\)</span> 保阶，乘积 <span class="arithmatex">\((a_j b_j)(a_k b_k)\)</span> 的阶亦为 <span class="arithmatex">\(3\)</span>。两对换之积：若两者重合则阶为 <span class="arithmatex">\(1\)</span>；若不相交则阶为 <span class="arithmatex">\(2\)</span>；故 <span class="arithmatex">\((a_j b_j)\)</span> 与 <span class="arithmatex">\((a_k b_k)\)</span> 必<strong>恰有 <span class="arithmatex">\(1\)</span> 个公共元素</strong>。</p>
+<p>取 <span class="arithmatex">\(k=2,3\)</span>，将 <span class="arithmatex">\((a_2 b_2)\)</span> 与 <span class="arithmatex">\((a_3 b_3)\)</span> 唯一的公共元素记为 <span class="arithmatex">\(a\)</span>，可写为</p>
+<div class="arithmatex">\[\sigma((12))=(a b_2),\qquad \sigma((13))=(a b_3),\]</div>
+<p>其中 <span class="arithmatex">\(a,b_2,b_3\in\{1,\dots,n\}\)</span> 两两不同。</p>
+<ul>
+<li>当 <span class="arithmatex">\(n=3\)</span> 时，<span class="arithmatex">\(a,b_2,b_3\)</span> 已组成 <span class="arithmatex">\((1,2,3)\)</span> 的一个排列。</li>
+<li>
+<p>当 <span class="arithmatex">\(n\ge 4\)</span> 且 <span class="arithmatex">\(n\neq 6\)</span> 时，任取 <span class="arithmatex">\(k\in\{4,\dots,n\}\)</span>。对换 <span class="arithmatex">\((a_k b_k)\)</span> 须同时与 <span class="arithmatex">\((a b_2)\)</span> 及 <span class="arithmatex">\((a b_3)\)</span> 各恰有 <span class="arithmatex">\(1\)</span> 个公共元素。假设 <span class="arithmatex">\(a\notin\{a_k,b_k\}\)</span>，则 <span class="arithmatex">\((a_k b_k)\)</span> 为与 <span class="arithmatex">\((ab_2)\)</span> 相交必含 <span class="arithmatex">\(b_2\)</span>，为与 <span class="arithmatex">\((ab_3)\)</span> 相交必含 <span class="arithmatex">\(b_3\)</span>，故只能 <span class="arithmatex">\(\sigma((1k))=(b_2 b_3)\)</span>。此时考虑子群 <span class="arithmatex">\(T=\langle(12),(13),(1k)\rangle\)</span>：它同构于 <span class="arithmatex">\(S_4\)</span>（由定理 3.3(ii)），故 <span class="arithmatex">\(\lvert T\rvert=24\)</span>。然而</p>
+<div class="arithmatex">\[\sigma(T)=\langle(ab_2),(ab_3),(b_2 b_3)\rangle\le S_{\{a,b_2,b_3\}}\cong S_3,\]</div>
+<p>从而 <span class="arithmatex">\(\lvert\sigma(T)\rvert\le 6&lt;24=\lvert T\rvert\)</span>，与 <span class="arithmatex">\(\sigma\)</span> 单射矛盾！故必有 <span class="arithmatex">\(a\in\{a_k,b_k\}\)</span>。</p>
+</li>
+</ul>
+<p>因此对每个 <span class="arithmatex">\(k=2,\dots,n\)</span> 均可写 <span class="arithmatex">\(\sigma((1k))=(a b_k)\)</span>。由 <span class="arithmatex">\(\sigma\)</span> 单射及 <span class="arithmatex">\((a b_k)\)</span> 为对换，<span class="arithmatex">\(b_2,\dots,b_n\)</span> 两两不同且均不等于 <span class="arithmatex">\(a\)</span>，故有序数组 <span class="arithmatex">\((a,b_2,\dots,b_n)\)</span> 是 <span class="arithmatex">\((1,2,\dots,n)\)</span> 的一个排列（共 <span class="arithmatex">\(n!\)</span> 种可能）。由定理 3.3(ii)，<span class="arithmatex">\(S_n=\langle(12),(13),\dots,(1n)\rangle\)</span>，故自同构 <span class="arithmatex">\(\sigma\)</span> 完全由它在 <span class="arithmatex">\((12),\dots,(1n)\)</span> 上的像唯一决定，即完全由排列 <span class="arithmatex">\((a,b_2,\dots,b_n)\)</span> 唯一决定。因此</p>
+<div class="arithmatex">\[\lvert\operatorname{Aut}(S_n)\rvert\le n!=\lvert\operatorname{Inn}(S_n)\rvert.\]</div>
+<p>结合 <span class="arithmatex">\(\operatorname{Inn}(S_n)\le\operatorname{Aut}(S_n)\)</span> 与有限性，即得 <span class="arithmatex">\(\operatorname{Aut}(S_n)=\operatorname{Inn}(S_n)\cong S_n\)</span>。 <span class="arithmatex">\(\square\)</span></p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.1 · 用 <span class="arithmatex">\(A_5\)</span> 单性排除小指数子群</p>
+<p><strong>题目</strong>：证明交错群 <span class="arithmatex">\(A_5\)</span> 不含指数为 <span class="arithmatex">\(2,3,4\)</span> 的子群（即不存在阶为 <span class="arithmatex">\(30,20,15\)</span> 的子群）。</p>
+<p><strong>思路</strong>：若存在指数为 <span class="arithmatex">\(k\in\{2,3,4\}\)</span> 的子群 <span class="arithmatex">\(H\le A_5\)</span>，利用 <span class="arithmatex">\(A_5\)</span> 在左陪集集合 <span class="arithmatex">\(X=A_5/H\)</span>（<span class="arithmatex">\(\lvert X\rvert=k\)</span>）上的左乘作用诱导群同态 <span class="arithmatex">\(\varphi\colon A_5\to S_k\)</span>。核 <span class="arithmatex">\(K=\ker\varphi\)</span> 既正规于 <span class="arithmatex">\(A_5\)</span> 又含于 <span class="arithmatex">\(H\)</span>，借由 <span class="arithmatex">\(A_5\)</span> 的单性与阶的整除性推出矛盾。</p>
+<p><strong>证明</strong>：
+- <strong>第 1 步（构造左乘作用同态）</strong>：假设存在子群 <span class="arithmatex">\(H\le A_5\)</span> 满足 <span class="arithmatex">\([A_5:H]=k\in\{2,3,4\}\)</span>。记 <span class="arithmatex">\(X=A_5/H\)</span> 为 <span class="arithmatex">\(H\)</span> 的全部 <span class="arithmatex">\(k\)</span> 个左陪集组成的集合。定义 <span class="arithmatex">\(A_5\)</span> 在 <span class="arithmatex">\(X\)</span> 上的左乘作用为 <span class="arithmatex">\(g\cdot(xH)=(gx)H\)</span>。验证群作用公理：<span class="arithmatex">\((1)\cdot(xH)=xH\)</span>；<span class="arithmatex">\((g_1 g_2)\cdot(xH)=(g_1 g_2 x)H=g_1\cdot((g_2 x)H)\)</span>。该作用诱导群同态 <span class="arithmatex">\(\varphi\colon A_5\to S_X\cong S_k\)</span>（固定 <span class="arithmatex">\(X\)</span> 的一个编号），其中 <span class="arithmatex">\(\varphi(g)\)</span> 是将 <span class="arithmatex">\(xH\)</span> 映为 <span class="arithmatex">\((gx)H\)</span> 的置换。
+- <strong>第 2 步（定位同态核）</strong>：记 <span class="arithmatex">\(K=\ker\varphi\)</span>。则 <span class="arithmatex">\(K\trianglelefteq A_5\)</span>；且对任意 <span class="arithmatex">\(g\in K\)</span>，所有左陪集都被 <span class="arithmatex">\(g\)</span> 固定，特别地取 <span class="arithmatex">\(x=(1)\)</span> 得 <span class="arithmatex">\(gH=H\)</span>，即 <span class="arithmatex">\(g\in H\)</span>。因此 <span class="arithmatex">\(K\le H\le A_5\)</span>。
+- <strong>第 3 步（由单性与阶得矛盾）</strong>：由定理 3.4(i)，<span class="arithmatex">\(A_5\)</span> 是单群，故正规子群 <span class="arithmatex">\(K\)</span> 只能等于 <span class="arithmatex">\(A_5\)</span> 或 <span class="arithmatex">\(\{(1)\}\)</span>：
+    - 若 <span class="arithmatex">\(K=A_5\)</span>，由 <span class="arithmatex">\(K\le H\le A_5\)</span> 得 <span class="arithmatex">\(H=A_5\)</span>，从而 <span class="arithmatex">\([A_5:H]=1\)</span>，与 <span class="arithmatex">\(k\in\{2,3,4\}\)</span> 矛盾；
+    - 若 <span class="arithmatex">\(K=\{(1)\}\)</span>，则 <span class="arithmatex">\(\varphi\)</span> 为单同态，由第一同构定理得 <span class="arithmatex">\(A_5\cong\operatorname{Im}\varphi\le S_k\)</span>。由拉格朗日定理知 <span class="arithmatex">\(\lvert A_5\rvert\mid\lvert S_k\rvert\)</span>，即 <span class="arithmatex">\(60\mid k!\)</span>。然而当 <span class="arithmatex">\(k=2,3,4\)</span> 时，<span class="arithmatex">\(k!\)</span> 分别为 <span class="arithmatex">\(2,6,24\)</span>，均小于 <span class="arithmatex">\(60\)</span>，不可能被 <span class="arithmatex">\(60\)</span> 整除，矛盾！</p>
+<p><strong>结论</strong>：<span class="arithmatex">\(A_5\)</span> 不含指数为 <span class="arithmatex">\(2,3,4\)</span> 的子群（等价地，不存在阶为 <span class="arithmatex">\(30,20,15\)</span> 的子群）。</p>
+<p><strong>检验</strong>：对比临界情形 <span class="arithmatex">\(k=5\)</span>：此时 <span class="arithmatex">\(k!=120\)</span> 确实被 <span class="arithmatex">\(60\)</span> 整除，而且 <span class="arithmatex">\(A_5\)</span> 确实有指数为 <span class="arithmatex">\(5\)</span>（阶为 <span class="arithmatex">\(12\)</span>）的子群——即固定某个元素（如 <span class="arithmatex">\(5\)</span>）的稳定子群 <span class="arithmatex">\(H=\{g\in A_5\colon g(5)=5\}\cong A_4\)</span>，其左乘作用同态即为自然嵌入 <span class="arithmatex">\(A_5\hookrightarrow S_5\)</span>。更一般地，同样论证对一切 <span class="arithmatex">\(n\ge 5\)</span> 说明 <span class="arithmatex">\(A_n\)</span> 不含满足 <span class="arithmatex">\(1&lt;k&lt;n\)</span> 的指数 <span class="arithmatex">\(k\)</span> 子群（因 <span class="arithmatex">\(k\le n-1\)</span> 且 <span class="arithmatex">\(n\ge 5\)</span> 时 <span class="arithmatex">\(\frac{n!/2}{k!}\ge\frac{n}{2}&gt;1\)</span>，故 <span class="arithmatex">\(\lvert A_n\rvert&gt;k!\)</span>）。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.2 · <span class="arithmatex">\(S_5\)</span> 共轭类分解与 <span class="arithmatex">\(S_6\)</span> 计数的例外现象</p>
+<p><strong>题目</strong>：</p>
+<ol>
+<li>列出 <span class="arithmatex">\(S_5\)</span> 的全部共轭类（按置换的型）、代表元、元素的阶、共轭类大小与奇偶性，验证 <span class="arithmatex">\(\lvert S_5\rvert=120\)</span>；并写出 <span class="arithmatex">\(A_5\)</span> 的共轭类方程，指明哪些类在 <span class="arithmatex">\(A_5\)</span> 中发生分裂。</li>
+<li>计算 <span class="arithmatex">\(S_6\)</span> 中型 <span class="arithmatex">\([1^4 2^1]\)</span> 与型 <span class="arithmatex">\([2^3]\)</span> 的共轭类元素个数，并说明这如何解释定理 3.4(iii) 中必须排除 <span class="arithmatex">\(n=6\)</span>。</li>
+</ol>
+<p><strong>思路</strong>：按整数 <span class="arithmatex">\(5\)</span> 的全部分拆枚举 <span class="arithmatex">\(S_5\)</span> 的共轭类，套用定理 3.3(iv) 计算大小；对每个偶置换共轭类，利用轨道—稳定子定理检查代表元 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(S_5\)</span> 中的中心化子 <span class="arithmatex">\(C_{S_5}(\alpha)\)</span> 是否含奇置换，以判定其在 <span class="arithmatex">\(A_5\)</span> 内是否分裂。</p>
+<p><strong>关键步骤</strong>：</p>
+<ol>
+<li>
+<p><strong><span class="arithmatex">\(S_5\)</span> 的全部共轭类（共 <span class="arithmatex">\(7\)</span> 种型，对应整数 <span class="arithmatex">\(5\)</span> 的 <span class="arithmatex">\(7\)</span> 个分拆）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>型</th>
+<th>代表元</th>
+<th>阶</th>
+<th>计算公式</th>
+<th>共轭类大小</th>
+<th>奇偶性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(1^5\)</span></td>
+<td><span class="arithmatex">\((1)\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{5!\,1^5}\)</span></td>
+<td><span class="arithmatex">\(1\)</span></td>
+<td>偶</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1^3 2^1\)</span></td>
+<td><span class="arithmatex">\((12)\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{3!\,1^3\cdot 1!\,2^1}\)</span></td>
+<td><span class="arithmatex">\(10\)</span></td>
+<td>奇</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1^1 2^2\)</span></td>
+<td><span class="arithmatex">\((12)(34)\)</span></td>
+<td><span class="arithmatex">\(2\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{1!\,1^1\cdot 2!\,2^2}\)</span></td>
+<td><span class="arithmatex">\(15\)</span></td>
+<td>偶</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1^2 3^1\)</span></td>
+<td><span class="arithmatex">\((123)\)</span></td>
+<td><span class="arithmatex">\(3\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{2!\,1^2\cdot 1!\,3^1}\)</span></td>
+<td><span class="arithmatex">\(20\)</span></td>
+<td>偶</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(2^1 3^1\)</span></td>
+<td><span class="arithmatex">\((12)(345)\)</span></td>
+<td><span class="arithmatex">\(6\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{1!\,2^1\cdot 1!\,3^1}\)</span></td>
+<td><span class="arithmatex">\(20\)</span></td>
+<td>奇</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1^1 4^1\)</span></td>
+<td><span class="arithmatex">\((1234)\)</span></td>
+<td><span class="arithmatex">\(4\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{1!\,1^1\cdot 1!\,4^1}\)</span></td>
+<td><span class="arithmatex">\(30\)</span></td>
+<td>奇</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(5^1\)</span></td>
+<td><span class="arithmatex">\((12345)\)</span></td>
+<td><span class="arithmatex">\(5\)</span></td>
+<td><span class="arithmatex">\(\frac{5!}{1!\,5^1}\)</span></td>
+<td><span class="arithmatex">\(24\)</span></td>
+<td>偶</td>
+</tr>
+</tbody>
+</table>
+<p>逐类核对奇偶性：<span class="arithmatex">\(r\)</span>-轮换含 <span class="arithmatex">\(r-1\)</span> 个对换，故 <span class="arithmatex">\(1^5\)</span>（<span class="arithmatex">\(0\)</span> 个）、<span class="arithmatex">\(1^1 2^2\)</span>（<span class="arithmatex">\(2\)</span> 个）、<span class="arithmatex">\(1^2 3^1\)</span>（<span class="arithmatex">\(2\)</span> 个）、<span class="arithmatex">\(5^1\)</span>（<span class="arithmatex">\(4\)</span> 个）为偶置换，其余三类（<span class="arithmatex">\(1\)</span>、<span class="arithmatex">\(3\)</span>、<span class="arithmatex">\(3\)</span> 个对换）为奇置换。</p>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(A_5\)</span> 的共轭类方程与分裂判断</strong>：偶置换集合共 <span class="arithmatex">\(1+15+20+24=60\)</span> 个元素。逐一检验四个偶置换代表元 <span class="arithmatex">\(\alpha\)</span> 的中心化子 <span class="arithmatex">\(C_{S_5}(\alpha)\)</span> 是否含奇置换：</p>
+<ul>
+<li><span class="arithmatex">\(\alpha=(1)\)</span>：<span class="arithmatex">\(C_{S_5}((1))=S_5\)</span> 含奇置换，不分裂，类大小为 <span class="arithmatex">\(1\)</span>。</li>
+<li><span class="arithmatex">\(\alpha=(12)(34)\)</span>：奇置换 <span class="arithmatex">\((12)\)</span> 与 <span class="arithmatex">\(\alpha\)</span> 交换，故 <span class="arithmatex">\(C_{S_5}(\alpha)\not\subseteq A_5\)</span>。从而 <span class="arithmatex">\(C_{A_5}(\alpha)=C_{S_5}(\alpha)\cap A_5\)</span> 在 <span class="arithmatex">\(C_{S_5}(\alpha)\)</span> 中指数为 <span class="arithmatex">\(2\)</span>，即 <span class="arithmatex">\(\lvert C_{A_5}(\alpha)\rvert=\frac{1}{2}\lvert C_{S_5}(\alpha)\rvert=4\)</span>，类大小为 <span class="arithmatex">\(\frac{60}{4}=15\)</span>（不分裂）。</li>
+<li><span class="arithmatex">\(\alpha=(123)\)</span>：奇置换 <span class="arithmatex">\((45)\)</span> 与 <span class="arithmatex">\(\alpha\)</span> 不相交故交换，同理 <span class="arithmatex">\(C_{S_5}(\alpha)\not\subseteq A_5\)</span>，<span class="arithmatex">\(\lvert C_{A_5}(\alpha)\rvert=\frac{1}{2}\cdot 6=3\)</span>，类大小为 <span class="arithmatex">\(\frac{60}{3}=20\)</span>（不分裂）。</li>
+<li><span class="arithmatex">\(\alpha=(12345)\)</span>：由轨道—稳定子定理，<span class="arithmatex">\(\lvert C_{S_5}(\alpha)\rvert=\frac{120}{24}=5\)</span>。由于循环群 <span class="arithmatex">\(\langle(12345)\rangle\le C_{S_5}(\alpha)\)</span> 的阶已为 <span class="arithmatex">\(5\)</span>，故 <span class="arithmatex">\(C_{S_5}(\alpha)=\langle(12345)\rangle\subseteq A_5\)</span>，不含任何奇置换！因此 <span class="arithmatex">\(C_{A_5}(\alpha)=C_{S_5}(\alpha)\)</span>，阶仍为 <span class="arithmatex">\(5\)</span>，从而 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(A_5\)</span> 中的共轭类大小为 <span class="arithmatex">\(\frac{60}{5}=12\)</span>。同理，另一代表元可取 <span class="arithmatex">\(\beta=(12354)=(45)\alpha(45)\)</span>：若 <span class="arithmatex">\(\sigma\alpha\sigma^{-1}=\beta\)</span>，则 <span class="arithmatex">\((45)\sigma\in C_{S_5}(\alpha)=\langle\alpha\rangle\subseteq A_5\)</span>，故 <span class="arithmatex">\(\sigma\)</span> 必为奇置换，不在 <span class="arithmatex">\(A_5\)</span> 中！因此 <span class="arithmatex">\([5^1]\)</span> 在 <span class="arithmatex">\(A_5\)</span> 中分裂为两个大小各为 <span class="arithmatex">\(12\)</span> 的共轭类。</li>
+</ul>
+<p>于是 <span class="arithmatex">\(A_5\)</span> 的共轭类方程为</p>
+<div class="arithmatex">\[60=1+15+20+12+12.\]</div>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(S_6\)</span> 中两类 <span class="arithmatex">\(2\)</span> 阶置换的计数</strong>：由定理 3.3(iv)，</p>
+<div class="arithmatex">\[\lvert [1^4 2^1]\rvert=\frac{6!}{4!\,1^4\cdot 1!\,2^1}=\frac{720}{24\cdot 2}=15, \qquad \lvert [2^3]\rvert=\frac{6!}{3!\,2^3}=\frac{720}{6\cdot 8}=15.\]</div>
+<p>两类元素阶均为 <span class="arithmatex">\(2\)</span> 且大小完全相等（均为 <span class="arithmatex">\(15\)</span>）。这恰对应定理 3.4(iii) 证明中等势方程在 <span class="arithmatex">\(m=3, n=6\)</span> 时的唯一例外解：</p>
+<div class="arithmatex">\[2^{3-1}\cdot 3!=24=1\cdot 2\cdot 3\cdot 4=(6-5)(6-4)(6-3)(6-2).\]</div>
+<p>因此仅靠“阶为 <span class="arithmatex">\(2\)</span> 且共轭类大小为 <span class="arithmatex">\(15\)</span>”无法迫使 <span class="arithmatex">\(\operatorname{Aut}(S_6)\)</span> 中的自同构把对换映为对换。</p>
+</li>
+</ol>
+<p><strong>结果</strong>：<span class="arithmatex">\(S_5\)</span> 的共轭类之和为 <span class="arithmatex">\(1+10+15+20+20+30+24=120\)</span>；<span class="arithmatex">\(A_5\)</span> 的共轭类方程为 <span class="arithmatex">\(60=1+15+20+12+12\)</span>（仅 <span class="arithmatex">\([5^1]\)</span> 分裂为两类各 <span class="arithmatex">\(12\)</span> 元）；<span class="arithmatex">\(S_6\)</span> 中 <span class="arithmatex">\(\lvert [1^4 2^1]\rvert=\lvert [2^3]\rvert=15\)</span>。</p>
+<p><strong>验证</strong>：
+- 在 <span class="arithmatex">\(A_5\)</span> 中，任何正规子群均由含 <span class="arithmatex">\(1\)</span> 的若干共轭类并成，且阶须整除 <span class="arithmatex">\(60\)</span>。检查 <span class="arithmatex">\(1\)</span> 与 <span class="arithmatex">\(\{15,20,12,12\}\)</span> 非空子集之和：<span class="arithmatex">\(13,16,21,25,28,33,36,40,45,48,60\)</span>，其中除 <span class="arithmatex">\(60\)</span> 外无一能整除 <span class="arithmatex">\(60\)</span>，这与定理 3.4(i) 的 <span class="arithmatex">\(A_5\)</span> 单性完全吻合。
+- 对 <span class="arithmatex">\(S_6\)</span> 中 <span class="arithmatex">\([1^4 2^1]\)</span>，直接数 <span class="arithmatex">\(6\)</span> 个元素中任选 <span class="arithmatex">\(2\)</span> 个的无序对数为 <span class="arithmatex">\(\binom{6}{2}=15\)</span>；对 <span class="arithmatex">\([2^3]\)</span>，先排 <span class="arithmatex">\(6\)</span> 个元配成 <span class="arithmatex">\(3\)</span> 对有 <span class="arithmatex">\(\frac{6!}{2^3}=90\)</span> 种，再除以 <span class="arithmatex">\(3\)</span> 对之间的顺序 <span class="arithmatex">\(3!=6\)</span> 得 <span class="arithmatex">\(90/6=15\)</span>，与公式完全一致。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<details class="note">
+<summary>卡点一：用 <span class="arithmatex">\(\exp(G)=\lvert G\rvert\)</span> 判定循环群时，为何不能漏掉 Abel 群条件？</summary>
+<p>定理 3.2(ii) 断言：有限 <strong>Abel</strong> 群若满足 <span class="arithmatex">\(\exp(G)=\lvert G\rvert\)</span>，则 <span class="arithmatex">\(G\)</span> 为循环群。若删去“Abel”条件，结论立即出错。</p>
+<p><strong>标准反例 <span class="arithmatex">\(S_3\)</span></strong>：<span class="arithmatex">\(\lvert S_3\rvert=6\)</span>。其全部元素阶为：<span class="arithmatex">\((1)\)</span> 的阶为 <span class="arithmatex">\(1\)</span>，<span class="arithmatex">\((12),(13),(23)\)</span> 的阶为 <span class="arithmatex">\(2\)</span>，<span class="arithmatex">\((123),(132)\)</span> 的阶为 <span class="arithmatex">\(3\)</span>。因此</p>
+<div class="arithmatex">\[\exp(S_3)=\operatorname{lcm}(1,2,3)=6=\lvert S_3\rvert.\]</div>
+<p>但 <span class="arithmatex">\(S_3\)</span> 中最高元素阶仅为 <span class="arithmatex">\(3&lt;6\)</span>，故 <span class="arithmatex">\(S_3\)</span> 不是循环群（甚至非交换）。</p>
+<p><strong>证明断层定位</strong>：在定理 3.2(ii) 的证明中，我们取了阶最大的元素 <span class="arithmatex">\(a\)</span>（<span class="arithmatex">\(\operatorname{ord}(a)=M\)</span>），然后用反证法说明任何 <span class="arithmatex">\(g\in G\)</span> 的阶都整除 <span class="arithmatex">\(M\)</span>——关键一步是调用第一章定理 1.2(iii)，在 <span class="arithmatex">\(\langle a,g\rangle\)</span> 中构造出阶为 <span class="arithmatex">\(\operatorname{lcm}(\operatorname{ord}(a),\operatorname{ord}(g))\)</span> 的元素。这一步<strong>本质依赖 <span class="arithmatex">\(ag=ga\)</span></strong>；在非交换群 <span class="arithmatex">\(S_3\)</span> 中，虽然有 <span class="arithmatex">\(2\)</span> 阶元 <span class="arithmatex">\((12)\)</span> 和 <span class="arithmatex">\(3\)</span> 阶元 <span class="arithmatex">\((123)\)</span>，却不存在阶为 <span class="arithmatex">\(\operatorname{lcm}(2,3)=6\)</span> 的元素。</p>
+</details>
+<details class="note">
+<summary>卡点二：<span class="arithmatex">\(S_n\)</span> 中同型必共轭，为何 <span class="arithmatex">\(A_n\)</span> 中同型偶置换未必在 <span class="arithmatex">\(A_n\)</span> 内共轭？</summary>
+<p>对于偶置换 <span class="arithmatex">\(\alpha\in A_n\)</span>，若 <span class="arithmatex">\(\sigma\alpha\sigma^{-1}=\beta\)</span> 在 <span class="arithmatex">\(S_n\)</span> 中有解 <span class="arithmatex">\(\sigma_0\)</span>，则全体解恰好构成左陪集 <span class="arithmatex">\(\sigma_0 C_{S_n}(\alpha)\)</span>。因此：</p>
+<ul>
+<li>若 <span class="arithmatex">\(C_{S_n}(\alpha)\)</span> 含奇置换，则 <span class="arithmatex">\(\sigma_0 C_{S_n}(\alpha)\)</span> 中一半为偶、一半为奇，此时 <span class="arithmatex">\(\alpha\)</span> 与 <span class="arithmatex">\(\beta\)</span> 在 <span class="arithmatex">\(A_n\)</span> 中仍然共轭，<span class="arithmatex">\(S_n\)</span> 共轭类不分裂；</li>
+<li>若 <span class="arithmatex">\(C_{S_n}(\alpha)\subseteq A_n\)</span>（不含奇置换），则 <span class="arithmatex">\(\sigma_0 C_{S_n}(\alpha)\)</span> 的奇偶性与 <span class="arithmatex">\(\sigma_0\)</span> 完全一致；一旦 <span class="arithmatex">\(\sigma_0\)</span> 为奇置换，<span class="arithmatex">\(\alpha\)</span> 与 <span class="arithmatex">\(\beta\)</span> 在 <span class="arithmatex">\(A_n\)</span> 中就<strong>不共轭</strong>，该 <span class="arithmatex">\(S_n\)</span> 共轭类分裂为两个等大的 <span class="arithmatex">\(A_n\)</span> 共轭类。</li>
+</ul>
+<p><strong>两个常见实例与易错澄清</strong>：</p>
+<ol>
+<li><strong><span class="arithmatex">\(A_5\)</span> 中 <span class="arithmatex">\((12345)\)</span> 与 <span class="arithmatex">\((12354)\)</span> 不共轭</strong>（见例 3.2）：因 <span class="arithmatex">\(C_{S_5}((12345))=\langle(12345)\rangle\subseteq A_5\)</span>，且 <span class="arithmatex">\((45)(12345)(45)=(12354)\)</span> 为奇共轭，故二者不在同一 <span class="arithmatex">\(A_5\)</span> 共轭类中。<strong>常见误区</strong>：误以为 <span class="arithmatex">\((12345)\)</span> 与其逆元 <span class="arithmatex">\((12345)^{-1}=(15432)\)</span> 在 <span class="arithmatex">\(A_5\)</span> 中不共轭。事实上，<span class="arithmatex">\((25)(34)\in A_5\)</span> 满足 <span class="arithmatex">\((25)(34)(12345)(25)(34)=(15432)\)</span>，因此 <span class="arithmatex">\((12345)\)</span> 与其逆元在 <span class="arithmatex">\(A_5\)</span> 中是共轭的！</li>
+<li><strong><span class="arithmatex">\(A_4\)</span> 中 <span class="arithmatex">\((123)\)</span> 与 <span class="arithmatex">\((132)\)</span> 不共轭</strong>：<span class="arithmatex">\(\lvert C_{S_4}((123))\rvert=\frac{24}{8}=3\)</span>，故 <span class="arithmatex">\(C_{S_4}((123))=\langle(123)\rangle\subseteq A_4\)</span>，而 <span class="arithmatex">\((23)(123)(23)=(132)\)</span> 为奇共轭。因此 <span class="arithmatex">\(S_4\)</span> 中 <span class="arithmatex">\(8\)</span> 个 <span class="arithmatex">\(3\)</span>-轮换在 <span class="arithmatex">\(A_4\)</span> 中分裂为两类各 <span class="arithmatex">\(4\)</span> 元，<span class="arithmatex">\(A_4\)</span> 的共轭类方程为 <span class="arithmatex">\(12=1+3+4+4\)</span>。</li>
+</ol>
+</details>
+<details class="note">
+<summary>卡点三：<span class="arithmatex">\(A_4\)</span> 为何不是单群？<span class="arithmatex">\(S_6\)</span> 的外自同构如何严格存在？</summary>
+<p><strong>1. <span class="arithmatex">\(A_4\)</span> 非单群（以及拉格朗日定理逆命题的反例）</strong>：在 <span class="arithmatex">\(A_4\)</span> 中，集合</p>
+<div class="arithmatex">\[V_4=\{(1),(12)(34),(13)(24),(14)(23)\}\]</div>
+<p>恰为恒等置换与 <span class="arithmatex">\(S_4\)</span> 中共轭类 <span class="arithmatex">\([2^2]\)</span> 的并集，故 <span class="arithmatex">\(V_4\trianglelefteq S_4\)</span>，进而 <span class="arithmatex">\(V_4\trianglelefteq A_4\)</span>；且任意两个不同双对换之积等于第三个、每个元平方均为 <span class="arithmatex">\((1)\)</span>，故 <span class="arithmatex">\(V_4\)</span> 为 <span class="arithmatex">\(4\)</span> 阶正规子群（Klein 四元群）。因此 <span class="arithmatex">\(A_4\)</span> 不是单群。（在定理 3.4(i) 的证明中，<span class="arithmatex">\(n\ge 5\)</span> 正是用于子情形 4a 中找第 <span class="arithmatex">\(5\)</span> 个元素 <span class="arithmatex">\(c\)</span>，对 <span class="arithmatex">\(A_4\)</span> 里的 <span class="arithmatex">\((a_1 a_2)(b_1 b_2)\)</span> 无处可找！）</p>
+<p>顺带验证 <span class="arithmatex">\(A_4\)</span> <strong>不含 <span class="arithmatex">\(6\)</span> 阶子群</strong>：假设存在 <span class="arithmatex">\(H\le A_4\)</span> 且 <span class="arithmatex">\(\lvert H\rvert=6\)</span>，则 <span class="arithmatex">\([A_4:H]=2\)</span>，必有 <span class="arithmatex">\(H\trianglelefteq A_4\)</span> 且 <span class="arithmatex">\(\lvert A_4/H\rvert=2\)</span>。于是对一切 <span class="arithmatex">\(g\in A_4\)</span> 有 <span class="arithmatex">\((gH)^2=H\)</span>，即 <span class="arithmatex">\(g^2\in H\)</span>。但 <span class="arithmatex">\(A_4\)</span> 中有 <span class="arithmatex">\(8\)</span> 个 <span class="arithmatex">\(3\)</span>-轮换，每个 <span class="arithmatex">\(3\)</span>-轮换 <span class="arithmatex">\(c\)</span> 都满足 <span class="arithmatex">\(c=c^4=(c^2)^2\in H\)</span>，故 <span class="arithmatex">\(\lvert H\rvert\ge 8+1=9&gt;6\)</span>，矛盾！</p>
+<p><strong>2. <span class="arithmatex">\(S_6\)</span> 存在外自同构的初等构造</strong>：<span class="arithmatex">\(S_5\)</span> 中共有 <span class="arithmatex">\(\frac{5!}{5}=24\)</span> 个 <span class="arithmatex">\(5\)</span>-轮换，每 <span class="arithmatex">\(4\)</span> 个生成同一个 <span class="arithmatex">\(5\)</span> 阶子群，故 <span class="arithmatex">\(S_5\)</span> 恰有 <span class="arithmatex">\(6\)</span> 个 <span class="arithmatex">\(5\)</span> 阶子群，且在共轭作用下彼此传递。<span class="arithmatex">\(S_5\)</span> 对这 <span class="arithmatex">\(6\)</span> 个子群的共轭作用给出群同态 <span class="arithmatex">\(\psi\colon S_5\to S_6\)</span>。其核含于某个 <span class="arithmatex">\(5\)</span> 阶子群的正规化子 <span class="arithmatex">\(N_{S_5}(P_5)\)</span>（阶为 <span class="arithmatex">\(120/6=20\)</span>），而 <span class="arithmatex">\(S_5\)</span> 唯一的非平凡真正规子群 <span class="arithmatex">\(A_5\)</span> 阶为 <span class="arithmatex">\(60\nmid 20\)</span>，故 <span class="arithmatex">\(\ker\psi=\{(1)\}\)</span>。令 <span class="arithmatex">\(T=\psi(S_5)\le S_6\)</span>，则 <span class="arithmatex">\(T\)</span> 是阶为 <span class="arithmatex">\(120\)</span>、指数 <span class="arithmatex">\([S_6:T]=6\)</span> 且在 <span class="arithmatex">\(\{1,\dots,6\}\)</span> 上<strong>传递</strong>的子群。再让 <span class="arithmatex">\(S_6\)</span> 左乘作用在 <span class="arithmatex">\(S_6/T\)</span> 上，诱导同态 <span class="arithmatex">\(\sigma\colon S_6\to S_6\)</span>；其核含于 <span class="arithmatex">\(T\)</span>（阶 <span class="arithmatex">\(120\)</span>）且正规于 <span class="arithmatex">\(S_6\)</span>，由定理 3.4(i) 知 <span class="arithmatex">\(S_6\)</span> 唯一的非平凡真正规子群 <span class="arithmatex">\(A_6\)</span> 阶为 <span class="arithmatex">\(360\nmid 120\)</span>，故 <span class="arithmatex">\(\ker\sigma=\{(1)\}\)</span>，即 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(S_6)\)</span>。此时 <span class="arithmatex">\(\sigma(T)\)</span> 是某一个左陪集（单点）的稳定子群（非传递），而 <span class="arithmatex">\(T\)</span> 传递，二者不可能在 <span class="arithmatex">\(S_6\)</span> 内共轭！故 <span class="arithmatex">\(\sigma\notin\operatorname{Inn}(S_6)\)</span>。进一步，由定理 3.4(iii) 证明的第 3 步知，若 <span class="arithmatex">\(\sigma\)</span> 把对换映为对换则必为内自同构，矛盾；因此该外自同构必然把 <span class="arithmatex">\([1^4 2^1]\)</span> 与 <span class="arithmatex">\([2^3]\)</span> 互换。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">第三章核心脉络</p>
+<ol>
+<li><strong>循环群的完全分类与子群格（定理 3.1）</strong>：任意循环群同构于 <span class="arithmatex">\((\mathbb{Z},+)\)</span> 或 <span class="arithmatex">\((\mathbb{Z}_n,+)\)</span>。有限 <span class="arithmatex">\(n\)</span> 阶循环群对每个 <span class="arithmatex">\(d\mid n\)</span> 恰有唯一 <span class="arithmatex">\(d\)</span> 阶子群 <span class="arithmatex">\(\langle a^{n/d}\rangle\)</span> 与 <span class="arithmatex">\(\varphi(d)\)</span> 个 <span class="arithmatex">\(d\)</span> 阶元（导出 <span class="arithmatex">\(\sum_{d\mid n}\varphi(d)=n\)</span>），子群数为 <span class="arithmatex">\(\tau(n)\)</span>，自同构群为 <span class="arithmatex">\(\operatorname{Aut}(\mathbb{Z}_n)\cong\mathbb{Z}_n^\times\)</span>；有限同态像恰为阶整除 <span class="arithmatex">\(n\)</span> 的循环群。</li>
+<li><strong>五类循环判别准则（定理 3.2）</strong>：Abel 单群 <span class="arithmatex">\(\iff\)</span> 素数阶循环群；有限 <strong>Abel</strong> 群中 <span class="arithmatex">\(\exp(G)=\lvert G\rvert\)</span> 蕴含循环；<span class="arithmatex">\((\mathbb{Q},+)\)</span> 的有限生成子群循环；对每个 <span class="arithmatex">\(d\mid n\)</span> 方程 <span class="arithmatex">\(x^d=e\)</span> 至多 <span class="arithmatex">\(d\)</span> 个解（等价于至多一个 <span class="arithmatex">\(d\)</span> 阶子群）蕴含 <span class="arithmatex">\(n\)</span> 阶群循环，由此立得域乘法群 <span class="arithmatex">\(F^\times\)</span> 的任意有限子群循环。</li>
+<li><strong>轮换分解、生成集与共轭类（定理 3.3）</strong>：非恒等置换唯一分解为两两不相交的轮换之积，阶为各轮换长度的最小公倍数；<span class="arithmatex">\(S_n=\langle(12),\dots,(1n)\rangle=\langle(12),(12\cdots n)\rangle\)</span>（<span class="arithmatex">\(n\ge 2\)</span>），<span class="arithmatex">\(A_n=\langle(123),\dots,(12n)\rangle\)</span>（<span class="arithmatex">\(n\ge 3\)</span>）；<span class="arithmatex">\(S_n\)</span> 中共轭 <span class="arithmatex">\(\iff\)</span> 同型，类大小为 <span class="arithmatex">\(\frac{n!}{\prod_{i=1}^n \lambda_i!\, i^{\lambda_i}}\)</span>。</li>
+<li><strong>单性、中心与自同构刚性（定理 3.4）</strong>：<span class="arithmatex">\(n\ge 5\)</span> 时 <span class="arithmatex">\(A_n\)</span> 单且为 <span class="arithmatex">\(S_n\)</span> 唯一非平凡真正规子群；<span class="arithmatex">\(n\ge 3\)</span> 时 <span class="arithmatex">\(C(S_n)=\{(1)\}\)</span>；<span class="arithmatex">\(n\ge 3\)</span> 且 <span class="arithmatex">\(n\neq 6\)</span> 时每个自同构均把对换映为对换，且 <span class="arithmatex">\(\operatorname{Aut}(S_n)=\operatorname{Inn}(S_n)\cong S_n\)</span>。例外情形 <span class="arithmatex">\(n=6\)</span> 源于 <span class="arithmatex">\(\lvert [1^4 2^1]\rvert=\lvert [2^3]\rvert=15\)</span>。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-aa-ch2-normal-homomorphisms.html"><span class="pager-label">← 上一章</span><span class="pager-title">第二章 正规子群、同态同构与共轭作用</span></a><a class="pager-item next" href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 环、除环、理想与环同态</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-31">4.1 循环群的结构、子群格与同态像的证明（定理 3.1）</a></li>
+<li><a href="#42-32">4.2 循环群的五类判别准则的证明（定理 3.2）</a></li>
+<li><a href="#43-33">4.3 对称群与交错群的轮换分解、生成集与共轭类计数的证明（定理 3.3）</a></li>
+<li><a href="#44-34">4.4 交错群的单性与对称群的正规子群、中心及自同构群的证明（定理 3.4）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 整环的因子分解、PID/ED 与多项式环 · 与风同频</title>
+<meta name="description" content="建立整环整除的理想语言，系统证明 UFD 等价刻画与域 ⊊ ED ⊊ PID ⊊ UFD ⊊ 整环的严格层级（含 Z[(1+√−19)/2] 反例），并完成 Gauss 引理与 Eisenstein 判别法。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/chouxiangdaishu1.html">抽象代数I</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a></li><li><a href="2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a></li><li><a href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a></li><li><a href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a></li><li class="current"><a href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html" aria-current="page">第五章 整环的因子分解、PID/ED 与多项式环</a></li><li><a href="2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a></li><li class="rail-full"><a href="2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/chouxiangdaishu1.html">抽象代数I</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">抽象代数I</span>
+      <h1 class="note-title">第五章 整环的因子分解、PID/ED 与多项式环</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 13746 字</span>
+        <span class="dot">·</span>
+        <span>预计 39 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=整环">整环</a><a class="tag tag-click" href="../search.html?tag=不可约元">不可约元</a><a class="tag tag-click" href="../search.html?tag=素元">素元</a><a class="tag tag-click" href="../search.html?tag=UFD">UFD</a><a class="tag tag-click" href="../search.html?tag=PID">PID</a><a class="tag tag-click" href="../search.html?tag=ED">ED</a><a class="tag tag-click" href="../search.html?tag=Dedekind-Hasse范数">Dedekind-Hasse范数</a><a class="tag tag-click" href="../search.html?tag=Gauss引理">Gauss引理</a><a class="tag tag-click" href="../search.html?tag=Eisenstein判别法">Eisenstein判别法</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-aa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>在整数环 <span class="arithmatex">\(\mathbb{Z}\)</span> 中，算术基本定理保证了每个大于 <span class="arithmatex">\(1\)</span> 的整数都能唯一地分解为素数之积，而且 Euclid 除法给出了计算最大公因子的有效算法。然而，一旦把数系推广到一般的整环（例如二次整数环 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 或多项式环 <span class="arithmatex">\(\mathbb{Z}[x]\)</span>、<span class="arithmatex">\(F[x]\)</span>），“能分解”“分解唯一”“每个理想由单个元素生成”“存在带余除法”这四件事就不再自动等价：在 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 中有</p>
+<div class="arithmatex">\[
+6 = 2\cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5}),
+\]</div>
+<p>唯一分解彻底失效；在 <span class="arithmatex">\(\mathbb{Z}[x]\)</span> 中唯一分解仍然成立，但理想 <span class="arithmatex">\(\langle 2,x\rangle\)</span> 不能由单个元素生成；而在 <span class="arithmatex">\(\mathbb{Z}\bigl[\frac{1+\sqrt{-19}}{2}\bigr]\)</span> 中每个理想都是主理想，却连带余除法都不存在。</p>
+<p>本章把这些现象统一放进<strong>理想语言</strong>的框架里回答三个核心问题：</p>
+<ol>
+<li><strong>刻画问题</strong>：怎样用主理想包含关系、素理想和极大理想重新表述整除、相伴、不可约元与素元？</li>
+<li><strong>层级问题</strong>：为什么有包含链 <span class="arithmatex">\(\text{域}\subsetneq \text{ED}\subsetneq \text{PID}\subsetneq \text{UFD}\subsetneq \text{整环}\)</span>，以及每一处严格包含分别由什么反例见证？</li>
+<li><strong>传承与判别问题</strong>：当 <span class="arithmatex">\(R\)</span> 是 UFD 时，多项式环 <span class="arithmatex">\(R[x]\)</span> 是否仍是 UFD？如何判定一个多项式在 <span class="arithmatex">\(Q(R)[x]\)</span> 或 <span class="arithmatex">\(R[x]\)</span> 中不可约？</li>
+</ol>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>遇到的问题特征</th>
+<th>对应的核心概念 / 定理</th>
+<th>常用方法与切入点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判断 <span class="arithmatex">\(a\mid b\)</span>、<span class="arithmatex">\(a\sim b\)</span>、<span class="arithmatex">\(a\in U(R)\)</span> 或素元/不可约元</td>
+<td>主理想包含与素/极大理想（定理 5.1）</td>
+<td>转化为 <span class="arithmatex">\(\langle a\rangle\supseteq\langle b\rangle\)</span>、<span class="arithmatex">\(\langle a\rangle=\langle b\rangle\)</span>、<span class="arithmatex">\(\langle a\rangle=R\)</span> 及商环 <span class="arithmatex">\(R/\langle p\rangle\)</span></td>
+</tr>
+<tr>
+<td>证明一个整环是 UFD</td>
+<td>UFD 等价刻画（定理 5.2）</td>
+<td>验证有限不可约分解（或 ACCP）加“不可约元均为素元”</td>
+</tr>
+<tr>
+<td>判断 UFD 是否同时为 PID</td>
+<td>素理想维数判据（定理 5.3(ii)）</td>
+<td>检查每个<strong>非零</strong>素理想是否均为极大理想</td>
+</tr>
+<tr>
+<td>证明某整环是 PID 但不是 ED</td>
+<td>Dedekind–Hasse 范数与 universal side divisor（定理 5.3(iii)）</td>
+<td>证不存在泛侧因子以排除 ED；对非零理想取最小范数元或验证分数条件以证 PID</td>
+</tr>
+<tr>
+<td>证明 <span class="arithmatex">\(R[x]\)</span> 是 UFD 或把 <span class="arithmatex">\(R[x]\)</span> 与 <span class="arithmatex">\(Q(R)[x]\)</span> 不可约性互推</td>
+<td>Gauss 引理（定理 5.4(ii)）</td>
+<td>抽取容度 <span class="arithmatex">\(c(f)\)</span>，对素元 <span class="arithmatex">\(p\)</span> 投射到整环商环 <span class="arithmatex">\((R/\langle p\rangle)[x]\)</span></td>
+</tr>
+<tr>
+<td>判定多项式在 <span class="arithmatex">\(Q(R)[x]\)</span> 或 <span class="arithmatex">\(R[x]\)</span> 中不可约</td>
+<td>Eisenstein 判别法（定理 5.4(iii)）</td>
+<td>找素元 <span class="arithmatex">\(p\)</span> 检查 <span class="arithmatex">\(p\nmid a_n\)</span>、<span class="arithmatex">\(p\mid a_i\)</span>（<span class="arithmatex">\(i&lt;n\)</span>）、<span class="arithmatex">\(p^2\nmid a_0\)</span>；若要到 <span class="arithmatex">\(R[x]\)</span> 再核验本原</td>
+</tr>
+<tr>
+<td>在非 UFD 二次整数环中分解或证素元</td>
+<td>二次整数环范数 <span class="arithmatex">\(N\)</span>（例 5.2、例 5.3）</td>
+<td>用 <span class="arithmatex">\(N(\alpha\beta)=N(\alpha)N(\beta)\)</span> 枚举因子范数，或用 Bézout 等式消除根号直接验证 <span class="arithmatex">\(p\mid ab\implies p\mid a\)</span> 或 <span class="arithmatex">\(p\mid b\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<p>设 <span class="arithmatex">\(R\)</span> 为整环（即含幺元 <span class="arithmatex">\(1\neq 0\)</span>、交换且无零因子的环）。</p>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.1（整除、单位群、相伴、不可约元与素元）</p>
+<p>设 <span class="arithmatex">\(a,b\in R\)</span>。</p>
+<ol>
+<li><strong>整除（divisibility）</strong>：若存在 <span class="arithmatex">\(c\in R\)</span> 使得 <span class="arithmatex">\(b=ac\)</span>，称 <span class="arithmatex">\(a\)</span> 整除 <span class="arithmatex">\(b\)</span>，记作 <span class="arithmatex">\(a\mid b\)</span>；否则记作 <span class="arithmatex">\(a\nmid b\)</span>。约定对一切 <span class="arithmatex">\(a\in R\)</span> 有 <span class="arithmatex">\(a\mid 0\)</span>，且 <span class="arithmatex">\(0\mid b\iff b=0\)</span>。</li>
+<li><strong>单位群（unit group）</strong>：称 <span class="arithmatex">\(u\in R\)</span> 为单位（可逆元），若存在 <span class="arithmatex">\(v\in R\)</span> 使 <span class="arithmatex">\(uv=1\)</span>。全体单位在乘法下构成群，记作 <span class="arithmatex">\(U(R)\)</span>（也记作 <span class="arithmatex">\(R^\times\)</span>）。</li>
+<li><strong>相伴（associate）</strong>：若存在 <span class="arithmatex">\(u\in U(R)\)</span> 使得 <span class="arithmatex">\(b=ua\)</span>，称 <span class="arithmatex">\(a\)</span> 与 <span class="arithmatex">\(b\)</span> 相伴，记作 <span class="arithmatex">\(a\sim b\)</span>。相伴是 <span class="arithmatex">\(R\)</span> 上的等价关系。</li>
+<li><strong>不可约元（irreducible element）</strong>：设 <span class="arithmatex">\(p\in R\)</span> 非零且非单位。若每当 <span class="arithmatex">\(p=ab\)</span>（<span class="arithmatex">\(a,b\in R\)</span>）时必有 <span class="arithmatex">\(a\in U(R)\)</span> 或 <span class="arithmatex">\(b\in U(R)\)</span>，称 <span class="arithmatex">\(p\)</span> 为不可约元。</li>
+<li><strong>素元（prime element）</strong>：设 <span class="arithmatex">\(p\in R\)</span> 非零且非单位。若每当 <span class="arithmatex">\(p\mid ab\)</span>（<span class="arithmatex">\(a,b\in R\)</span>）时必有 <span class="arithmatex">\(p\mid a\)</span> 或 <span class="arithmatex">\(p\mid b\)</span>，称 <span class="arithmatex">\(p\)</span> 为素元。</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.2（最大公因子）</p>
+<p>设 <span class="arithmatex">\(a,b\in R\)</span>。元素 <span class="arithmatex">\(d\in R\)</span> 称为 <span class="arithmatex">\(a\)</span> 与 <span class="arithmatex">\(b\)</span> 的<strong>最大公因子（greatest common divisor）</strong>，记作 <span class="arithmatex">\(d=\gcd(a,b)\)</span>（或 <span class="arithmatex">\((a,b)\)</span>），若满足：</p>
+<ol>
+<li><span class="arithmatex">\(d\mid a\)</span> 且 <span class="arithmatex">\(d\mid b\)</span>；</li>
+<li>对任意 <span class="arithmatex">\(c\in R\)</span>，若 <span class="arithmatex">\(c\mid a\)</span> 且 <span class="arithmatex">\(c\mid b\)</span>，则 <span class="arithmatex">\(c\mid d\)</span>。</li>
+</ol>
+<p>若 <span class="arithmatex">\(d,d'\)</span> 都是 <span class="arithmatex">\(a,b\)</span> 的最大公因子，则 <span class="arithmatex">\(d\mid d'\)</span> 且 <span class="arithmatex">\(d'\mid d\)</span>，从而 <span class="arithmatex">\(d\sim d'\)</span>（由定理 5.1(i)）。因此最大公因子一般<strong>只在相伴意义下唯一</strong>。类似地可定义有限个元素 <span class="arithmatex">\(a_0,\dots,a_n\)</span> 的最大公因子 <span class="arithmatex">\(\gcd(a_0,\dots,a_n)\)</span>。若 <span class="arithmatex">\(\gcd(a,b)\sim 1\)</span>，称 <span class="arithmatex">\(a\)</span> 与 <span class="arithmatex">\(b\)</span> 互素。约定 <span class="arithmatex">\(\gcd(0,0)=0\)</span>；对 <span class="arithmatex">\(a\neq 0\)</span> 有 <span class="arithmatex">\(\gcd(a,0)\sim a\)</span>。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.3（ACCP 与 UFD）</p>
+<ol>
+<li>
+<p><strong>主理想升链条件（ascending chain condition on principal ideals, ACCP）</strong>：称整环 <span class="arithmatex">\(R\)</span> 满足 ACCP，若 <span class="arithmatex">\(R\)</span> 中任意主理想升链</p>
+<div class="arithmatex">\[
+\langle a_1\rangle \subseteq \langle a_2\rangle \subseteq \cdots \subseteq \langle a_n\rangle \subseteq \cdots
+\]</div>
+<p>必稳定，即存在正整数 <span class="arithmatex">\(N\)</span>，使得对一切 <span class="arithmatex">\(n\ge N\)</span> 均有 <span class="arithmatex">\(\langle a_n\rangle=\langle a_N\rangle\)</span>。</p>
+</li>
+<li>
+<p><strong>唯一分解整环（unique factorization domain, UFD）</strong>：称整环 <span class="arithmatex">\(R\)</span> 为 UFD，若同时满足以下两条：</p>
+<ul>
+<li><strong>存在性（有限不可约分解条件）</strong>：每个非零非单位元 <span class="arithmatex">\(a\in R\)</span> 都能写成有限个不可约元之积 <span class="arithmatex">\(a=p_1p_2\cdots p_r\)</span>（<span class="arithmatex">\(r\ge 1\)</span>，各 <span class="arithmatex">\(p_i\)</span> 为不可约元）；</li>
+<li><strong>唯一性</strong>：若 <span class="arithmatex">\(a=p_1p_2\cdots p_r=q_1q_2\cdots q_s\)</span> 是两个不可约分解，则 <span class="arithmatex">\(r=s\)</span>，且存在置换 <span class="arithmatex">\(\sigma\in S_r\)</span> 使得 <span class="arithmatex">\(p_i\sim q_{\sigma(i)}\)</span>（<span class="arithmatex">\(i=1,\dots,r\)</span>）。</li>
+</ul>
+</li>
+</ol>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.4（PID、ED、泛侧因子与 Dedekind–Hasse 范数）</p>
+<ol>
+<li><strong>主理想整环（principal ideal domain, PID）</strong>：每个理想都是主理想 <span class="arithmatex">\(\langle a\rangle\)</span> 的整环。</li>
+<li>
+<p><strong>欧几里得整环（Euclidean domain, ED）</strong>：若整环 <span class="arithmatex">\(R\)</span> 上存在函数（称为欧几里得函数，Euclidean function）<span class="arithmatex">\(\delta\colon R\setminus\{0\}\to\mathbb{Z}_{\ge 0}\)</span>，使得对任意 <span class="arithmatex">\(a\in R\)</span> 与 <span class="arithmatex">\(b\in R\setminus\{0\}\)</span>，存在 <span class="arithmatex">\(q,r\in R\)</span> 满足</p>
+<div class="arithmatex">\[
+a = qb + r,\qquad r=0 \text{ 或 } \delta(r)&lt;\delta(b),
+\]</div>
+<p>则称 <span class="arithmatex">\(R\)</span> 为 ED。</p>
+</li>
+<li>
+<p><strong>泛侧因子（universal side divisor）</strong>：设 <span class="arithmatex">\(R\)</span> 为整环。非零非单位元 <span class="arithmatex">\(u\in R\)</span> 称为 <span class="arithmatex">\(R\)</span> 的泛侧因子，若对任意 <span class="arithmatex">\(x\in R\)</span>，存在 <span class="arithmatex">\(z\in\{0\}\cup U(R)\)</span> 使得 <span class="arithmatex">\(u\mid(x-z)\)</span>。</p>
+</li>
+<li><strong>Dedekind–Hasse 范数</strong>：整环 <span class="arithmatex">\(R\)</span> 上的函数 <span class="arithmatex">\(N\colon R\to\mathbb{Z}_{\ge 0}\)</span> 称为 Dedekind–Hasse 范数，若满足：<ul>
+<li><span class="arithmatex">\(N(a)=0\iff a=0\)</span>；</li>
+<li>对任意非零 <span class="arithmatex">\(a,b\in R\)</span>，要么 <span class="arithmatex">\(b\mid a\)</span>，要么存在 <span class="arithmatex">\(s,t\in R\)</span> 使得 <span class="arithmatex">\(0&lt;N(as-bt)&lt;N(b)\)</span>。</li>
+</ul>
+</li>
+</ol>
+</div>
+<div class="admonition note">
+<p class="admonition-title">关于 ED 定义中单调性条件的说明</p>
+<p>部分文献在定义 ED 时还要求对所有非零 <span class="arithmatex">\(a,b\in R\)</span> 满足 <span class="arithmatex">\(\delta(a)\le\delta(ab)\)</span>。这与定义 5.4(2) 等价：若仅满足带余除法条件，可另设 <span class="arithmatex">\(\tilde{\delta}(a)=\min\{\delta(ac)\colon c\in R\setminus\{0\}\}\)</span>，则 <span class="arithmatex">\(\tilde{\delta}\)</span> 同时满足带余除法与 <span class="arithmatex">\(\tilde{\delta}(a)\le\tilde{\delta}(ab)\)</span>。本章推导只使用定义 5.4(2) 中的带余除法条件。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 5.5（容度、本原多项式与二次整数环范数）</p>
+<ol>
+<li>
+<p><strong>容度（content）与本原多项式（primitive polynomial）</strong>：设 <span class="arithmatex">\(R\)</span> 为 UFD，非零多项式 <span class="arithmatex">\(f(x)=\sum_{i=0}^n a_i x^i\in R[x]\)</span> 的容度定义为系数最大公因子</p>
+<div class="arithmatex">\[
+c(f) = \gcd(a_0,a_1,\dots,a_n),
+\]</div>
+<p>它在相伴意义下唯一。若 <span class="arithmatex">\(c(f)\sim 1\)</span>（即不存在 <span class="arithmatex">\(R\)</span> 中的不可约元同时整除 <span class="arithmatex">\(f\)</span> 的全部系数），称 <span class="arithmatex">\(f(x)\)</span> 为<strong>本原多项式</strong>。任何非零 <span class="arithmatex">\(f\in R[x]\)</span> 都能写成 <span class="arithmatex">\(f(x)=c(f)f_0(x)\)</span>，其中 <span class="arithmatex">\(f_0\in R[x]\)</span> 本原且在相伴意义下唯一；特别地，非零常数 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span> 本原当且仅当 <span class="arithmatex">\(a\in U(R)\)</span>。</p>
+</li>
+<li>
+<p><strong>二次整数环范数（norm on quadratic integer rings）</strong>：</p>
+<ul>
+<li>
+<p>对 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-d}]=\{a+b\sqrt{-d}\colon a,b\in\mathbb{Z}\}\)</span>（<span class="arithmatex">\(d\in\mathbb{Z}_{&gt;0}\)</span> 无平方因子），定义</p>
+<div class="arithmatex">\[
+N(a+b\sqrt{-d}) = (a+b\sqrt{-d})(a-b\sqrt{-d}) = a^2 + db^2.
+\]</div>
+</li>
+<li>
+<p>设 <span class="arithmatex">\(\theta=\frac{1+\sqrt{-19}}{2}\)</span>，对 <span class="arithmatex">\(\mathbb{Z}[\theta]=\{a+b\theta\colon a,b\in\mathbb{Z}\}\)</span>，定义</p>
+<div class="arithmatex">\[
+N(a+b\theta) = (a+b\theta)(a+b\bar{\theta}) = a^2 + ab + 5b^2 = \left(a+\frac{b}{2}\right)^2 + \frac{19}{4}b^2.
+\]</div>
+</li>
+</ul>
+<p>由于这两类范数都是复共轭乘积 <span class="arithmatex">\(\alpha\mapsto\alpha\bar{\alpha}\)</span> 在相应子环上的限制，它们均可积性地延拓至对应二次域，满足 <span class="arithmatex">\(N(\alpha\beta)=N(\alpha)N(\beta)\)</span>、<span class="arithmatex">\(N(\alpha)\in\mathbb{Z}_{\ge 0}\)</span>（对环元素）、<span class="arithmatex">\(N(\alpha)=0\iff\alpha=0\)</span>，以及 <span class="arithmatex">\(\alpha\in U(R)\iff N(\alpha)=1\)</span>（因为 <span class="arithmatex">\(N(\alpha)=1\)</span> 时 <span class="arithmatex">\(\alpha\bar{\alpha}=1\)</span> 且 <span class="arithmatex">\(\bar{\alpha}\in R\)</span>）。</p>
+</li>
+</ol>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(U(R)\)</span> 或 <span class="arithmatex">\(R^\times\)</span></td>
+<td>整环 <span class="arithmatex">\(R\)</span> 的单位群</td>
+<td>域 <span class="arithmatex">\(F\)</span> 的非零元群记 <span class="arithmatex">\(F^\times\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\langle a\rangle\)</span>、<span class="arithmatex">\(\langle a_1,\dots,a_k\rangle\)</span></td>
+<td><span class="arithmatex">\(R\)</span> 中由 <span class="arithmatex">\(a\)</span> 或 <span class="arithmatex">\(a_1,\dots,a_k\)</span> 生成的理想</td>
+<td>统一用尖括号，避免与最大公因子 <span class="arithmatex">\((a,b)\)</span> 混淆</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a\mid b\)</span>、<span class="arithmatex">\(a\sim b\)</span></td>
+<td>整除、相伴</td>
+<td>表格行内公式写 <code>\mid</code>，绝不写裸竖线</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q(R)\)</span></td>
+<td>整环 <span class="arithmatex">\(R\)</span> 的分式域（field of fractions）</td>
+<td>与有理数域 <span class="arithmatex">\(\mathbb{Q}\)</span> 区分</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(c(f)\)</span></td>
+<td><span class="arithmatex">\(R[x]\)</span> 中非零多项式 <span class="arithmatex">\(f\)</span> 的容度</td>
+<td>在相伴意义下唯一</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(v_p(x)\)</span></td>
+<td>素元 <span class="arithmatex">\(p\)</span> 在非零元 <span class="arithmatex">\(x\)</span> 分解中的重数</td>
+<td>在 UFD 中或局部化环中良定义</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\theta\)</span></td>
+<td><span class="arithmatex">\(\frac{1+\sqrt{-19}}{2}\)</span></td>
+<td>满足 <span class="arithmatex">\(\theta^2-\theta+5=0\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.1（整除的理想语言与主理想的素/极大刻画）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为整环。</p>
+<ul>
+<li><strong>(i)</strong> 对任意 <span class="arithmatex">\(a,b\in R\)</span>：<ol>
+<li><span class="arithmatex">\(a\mid b \iff \langle a\rangle\supseteq\langle b\rangle\)</span>；</li>
+<li><span class="arithmatex">\(a\sim b \iff \langle a\rangle=\langle b\rangle\)</span>；</li>
+<li><span class="arithmatex">\(a\in U(R) \iff \langle a\rangle=R\)</span>。</li>
+</ol>
+</li>
+<li><strong>(ii)</strong> 非零元 <span class="arithmatex">\(p\in R\)</span> 为素元 <span class="arithmatex">\(\iff \langle p\rangle\)</span> 为非零素理想。</li>
+<li><strong>(iii)</strong> 素元必为不可约元；若 <span class="arithmatex">\(R\)</span> 为 UFD，则不可约元必为素元（从而在 UFD 中，不可约元 <span class="arithmatex">\(\iff\)</span> 素元）。</li>
+<li><strong>(iv)</strong> 若 <span class="arithmatex">\(R\)</span> 为 PID，则非零主理想 <span class="arithmatex">\(\langle a\rangle\)</span> 为极大理想 <span class="arithmatex">\(\iff a\)</span> 为不可约元（等价于 <span class="arithmatex">\(a\)</span> 为素元）。</li>
+</ul>
+<p><em>证明见 4.1 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.2（UFD 的等价刻画与最大公因子性质）</p>
+<p>设 <span class="arithmatex">\(R\)</span> 为整环。</p>
+<ul>
+<li><strong>(i)</strong> <span class="arithmatex">\(R\)</span> 为 UFD <span class="arithmatex">\(\iff R\)</span> 满足有限不可约分解条件，且每个不可约元均为素元（简称<strong>素条件</strong>）。</li>
+<li>
+<p><strong>(ii)</strong> ACCP 蕴含有限不可约分解条件，从而“ACCP + 素条件” <span class="arithmatex">\(\implies\)</span> UFD；反之，UFD 必同时满足 ACCP 与素条件。因此</p>
+<div class="arithmatex">\[
+R\text{ 为 UFD} \iff R\text{ 满足有限不可约分解条件与素条件} \iff R\text{ 满足 ACCP 与素条件}.
+\]</div>
+</li>
+<li>
+<p><strong>(iii)</strong> 若整环 <span class="arithmatex">\(R\)</span> 中任意两个非零元都存在最大公因子，则 <span class="arithmatex">\(R\)</span> 满足素条件。</p>
+</li>
+<li><strong>(iv)</strong> 在 UFD 中，任意非零元 <span class="arithmatex">\(a,b,c\in R\)</span> 均存在最大公因子，且满足：<ol>
+<li><span class="arithmatex">\(c\cdot\gcd(a,b)\sim\gcd(ca,cb)\)</span>；</li>
+<li>若 <span class="arithmatex">\(\gcd(a,b)\sim 1\)</span> 且 <span class="arithmatex">\(\gcd(a,c)\sim 1\)</span>，则 <span class="arithmatex">\(\gcd(a,bc)\sim 1\)</span>。</li>
+</ol>
+</li>
+</ul>
+<p><em>证明见 4.2 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.3（整环层级链与严格包含反例）</p>
+<ul>
+<li>
+<p><strong>(i)</strong> 整环之间有如下严格包含层级：</p>
+<div class="arithmatex">\[
+\text{域} \subsetneq \text{ED} \subsetneq \text{PID} \subsetneq \text{UFD} \subsetneq \text{整环}.
+\]</div>
+</li>
+<li>
+<p><strong>(ii)</strong> 设 <span class="arithmatex">\(R\)</span> 为 UFD。则 <span class="arithmatex">\(R\)</span> 为 PID <span class="arithmatex">\(\iff R\)</span> 中每个<strong>非零</strong>素理想均为极大理想。</p>
+</li>
+<li><strong>(iii)</strong> 典型例证与严格包含反例：<ol>
+<li>整数环 <span class="arithmatex">\(\mathbb{Z}\)</span> 与域 <span class="arithmatex">\(F\)</span> 上的多项式环 <span class="arithmatex">\(F[x]\)</span> 均为 ED（非域）；</li>
+<li><span class="arithmatex">\(\mathbb{Z}[x]\)</span> 为 UFD 但非 PID（其中 <span class="arithmatex">\(\langle 2,x\rangle\)</span> 不是主理想）；</li>
+<li>设 <span class="arithmatex">\(\theta=\frac{1+\sqrt{-19}}{2}\)</span>，则 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 为 PID 但非 ED；</li>
+<li><span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 为整环但非 UFD（<span class="arithmatex">\(6=2\cdot 3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> 是两种互不相伴的不可约分解）。</li>
+</ol>
+</li>
+</ul>
+<p><em>证明见 4.3 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 5.4（Gauss 引理、<span class="arithmatex">\(R[x]\)</span> 的 UFD 传承与 Eisenstein 判别法）</p>
+<ul>
+<li><strong>(i)</strong> 域 <span class="arithmatex">\(F\)</span> 上的多项式环 <span class="arithmatex">\(F[x]\)</span> 是 ED（从而是 PID、UFD）。</li>
+<li><strong>(ii)</strong> 设 <span class="arithmatex">\(R\)</span> 为 UFD，则：<ol>
+<li><strong>Gauss 引理</strong>：<span class="arithmatex">\(R[x]\)</span> 中两个本原多项式之积仍为本原多项式；从而对任意非零 <span class="arithmatex">\(f,g\in R[x]\)</span> 有 <span class="arithmatex">\(c(fg)\sim c(f)c(g)\)</span>；</li>
+<li>设 <span class="arithmatex">\(f(x)\in R[x]\)</span> 为正次数（<span class="arithmatex">\(\deg f\ge 1\)</span>）的本原多项式，则 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约 <span class="arithmatex">\(\iff f(x)\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约；</li>
+<li><span class="arithmatex">\(R[x]\)</span> 也是 UFD。</li>
+</ol>
+</li>
+<li>
+<p><strong>(iii)</strong> <strong>Eisenstein 判别法</strong>：设 <span class="arithmatex">\(R\)</span> 为 UFD，<span class="arithmatex">\(f(x)=\sum_{i=0}^n a_i x^i\in R[x]\)</span>（<span class="arithmatex">\(n\ge 1\)</span>）。若存在素元 <span class="arithmatex">\(p\in R\)</span> 使得</p>
+<div class="arithmatex">\[
+p\nmid a_n,\qquad p\mid a_i\ (0\le i\le n-1),\qquad p^2\nmid a_0,
+\]</div>
+<p>则 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约；若进一步 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中<strong>本原</strong>，则 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约。</p>
+</li>
+</ul>
+<p><em>证明见 4.4 节。</em></p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-51">4.1 整除的理想语言与主理想的素/极大刻画（定理 5.1）</h3>
+<p><strong>证明 (i)</strong></p>
+<ol>
+<li>若 <span class="arithmatex">\(a\mid b\)</span>，则 <span class="arithmatex">\(b=ac\in\langle a\rangle\)</span>。因为 <span class="arithmatex">\(\langle b\rangle\)</span> 是包含 <span class="arithmatex">\(b\)</span> 的最小理想，故 <span class="arithmatex">\(\langle b\rangle\subseteq\langle a\rangle\)</span>。反之，若 <span class="arithmatex">\(\langle b\rangle\subseteq\langle a\rangle\)</span>，则 <span class="arithmatex">\(b\in\langle b\rangle\subseteq\langle a\rangle\)</span>，从而存在 <span class="arithmatex">\(c\in R\)</span> 使 <span class="arithmatex">\(b=ac\)</span>，即 <span class="arithmatex">\(a\mid b\)</span>。</li>
+<li>若 <span class="arithmatex">\(a\sim b\)</span>，则 <span class="arithmatex">\(b=ua\)</span>（<span class="arithmatex">\(u\in U(R)\)</span>），从而 <span class="arithmatex">\(a=u^{-1}b\)</span>，故 <span class="arithmatex">\(a\mid b\)</span> 且 <span class="arithmatex">\(b\mid a\)</span>；由 (1) 得 <span class="arithmatex">\(\langle a\rangle=\langle b\rangle\)</span>。反之，若 <span class="arithmatex">\(\langle a\rangle=\langle b\rangle\)</span>，由 (1) 知 <span class="arithmatex">\(a\mid b\)</span> 且 <span class="arithmatex">\(b\mid a\)</span>。若 <span class="arithmatex">\(a=0\)</span>，则 <span class="arithmatex">\(b=0=1\cdot a\)</span>，<span class="arithmatex">\(a\sim b\)</span>。若 <span class="arithmatex">\(a\neq 0\)</span>，写 <span class="arithmatex">\(b=ua\)</span> 与 <span class="arithmatex">\(a=vb\)</span>（<span class="arithmatex">\(u,v\in R\)</span>），代入得 <span class="arithmatex">\(a=vua\)</span>，即 <span class="arithmatex">\(a(1-vu)=0\)</span>。因 <span class="arithmatex">\(R\)</span> 为整环且 <span class="arithmatex">\(a\neq 0\)</span>，故 <span class="arithmatex">\(vu=1\)</span>，即 <span class="arithmatex">\(u\in U(R)\)</span>，因此 <span class="arithmatex">\(a\sim b\)</span>。</li>
+<li>因为 <span class="arithmatex">\(R=\langle 1\rangle\)</span>，由 (2) 得 <span class="arithmatex">\(\langle a\rangle=R\iff\langle a\rangle=\langle 1\rangle\iff a\sim 1\iff a\in U(R)\)</span>。</li>
+</ol>
+<p><strong>证明 (ii)</strong></p>
+<p>设 <span class="arithmatex">\(p\in R\setminus\{0\}\)</span>。显然 <span class="arithmatex">\(\langle p\rangle\neq\{0\}\)</span>。由 (i)(3) 知 <span class="arithmatex">\(\langle p\rangle\neq R\iff p\notin U(R)\)</span>。又对任意 <span class="arithmatex">\(a,b\in R\)</span>，</p>
+<div class="arithmatex">\[
+ab\in\langle p\rangle \iff p\mid ab,\qquad a\in\langle p\rangle\text{ 或 }b\in\langle p\rangle \iff p\mid a\text{ 或 }p\mid b.
+\]</div>
+<p>将两条件合并即得：<span class="arithmatex">\(p\)</span> 为素元 <span class="arithmatex">\(\iff \langle p\rangle\)</span> 是非零真理想且满足 <span class="arithmatex">\(ab\in\langle p\rangle\implies a\in\langle p\rangle\)</span> 或 <span class="arithmatex">\(b\in\langle p\rangle\)</span>，即 <span class="arithmatex">\(\langle p\rangle\)</span> 为非零素理想。</p>
+<p><strong>证明 (iii)</strong></p>
+<p>先证任意整环中素元必为不可约元。设 <span class="arithmatex">\(p\)</span> 为素元，则 <span class="arithmatex">\(p\)</span> 非零非单位。若 <span class="arithmatex">\(p=ab\)</span>（<span class="arithmatex">\(a,b\in R\)</span>），则 <span class="arithmatex">\(p\mid ab\)</span>，故 <span class="arithmatex">\(p\mid a\)</span> 或 <span class="arithmatex">\(p\mid b\)</span>。不妨设 <span class="arithmatex">\(p\mid a\)</span>，写 <span class="arithmatex">\(a=pc\)</span>（<span class="arithmatex">\(c\in R\)</span>），代入得 <span class="arithmatex">\(p=pcb\)</span>，即 <span class="arithmatex">\(p(1-cb)=0\)</span>。因 <span class="arithmatex">\(R\)</span> 为整环且 <span class="arithmatex">\(p\neq 0\)</span>，故 <span class="arithmatex">\(cb=1\)</span>，即 <span class="arithmatex">\(b\in U(R)\)</span>。因此 <span class="arithmatex">\(p\)</span> 为不可约元。</p>
+<p>再设 <span class="arithmatex">\(R\)</span> 为 UFD，<span class="arithmatex">\(p\in R\)</span> 为不可约元，且 <span class="arithmatex">\(p\mid ab\)</span>，写 <span class="arithmatex">\(ab=pc\)</span>（<span class="arithmatex">\(a,b,c\in R\)</span>）。若 <span class="arithmatex">\(a=0\)</span> 或 <span class="arithmatex">\(b=0\)</span>，结论直接成立。以下设 <span class="arithmatex">\(a,b\neq 0\)</span>（从而 <span class="arithmatex">\(c\neq 0\)</span>）。若 <span class="arithmatex">\(a\in U(R)\)</span>，则 <span class="arithmatex">\(b=a^{-1}pc\)</span>，即 <span class="arithmatex">\(p\mid b\)</span>；同理若 <span class="arithmatex">\(b\in U(R)\)</span>，则 <span class="arithmatex">\(p\mid a\)</span>。余下情形 <span class="arithmatex">\(a,b\)</span> 均为非零非单位元，设其不可约分解为 <span class="arithmatex">\(a=p_1\cdots p_r\)</span>、<span class="arithmatex">\(b=q_1\cdots q_s\)</span>（<span class="arithmatex">\(r,s\ge 1\)</span>）。</p>
+<ul>
+<li>若 <span class="arithmatex">\(c\in U(R)\)</span>，则 <span class="arithmatex">\(cp\)</span> 为不可约元，于是 <span class="arithmatex">\(cp=p_1\cdots p_r q_1\cdots q_s\)</span> 给出 <span class="arithmatex">\(1\)</span> 个不可约元等于 <span class="arithmatex">\(r+s\ge 2\)</span> 个不可约元之积，与 UFD 的唯一性矛盾；</li>
+<li>故 <span class="arithmatex">\(c\)</span> 为非零非单位元，设其不可约分解为 <span class="arithmatex">\(c=t_1\cdots t_m\)</span>（<span class="arithmatex">\(m\ge 1\)</span>）。则 <span class="arithmatex">\(pt_1\cdots t_m=p_1\cdots p_r q_1\cdots q_s\)</span>。由 UFD 的唯一性，<span class="arithmatex">\(p\)</span> 必与某个 <span class="arithmatex">\(p_i\)</span> 或某个 <span class="arithmatex">\(q_j\)</span> 相伴，从而 <span class="arithmatex">\(p\mid a\)</span> 或 <span class="arithmatex">\(p\mid b\)</span>。</li>
+</ul>
+<p>故 <span class="arithmatex">\(p\)</span> 为素元。</p>
+<p><strong>证明 (iv)</strong></p>
+<p>设 <span class="arithmatex">\(R\)</span> 为 PID，<span class="arithmatex">\(a\in R\setminus\{0\}\)</span>。</p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）若 <span class="arithmatex">\(\langle a\rangle\)</span> 为非零极大理想，则 <span class="arithmatex">\(R/\langle a\rangle\)</span> 为域，从而为整环，故 <span class="arithmatex">\(\langle a\rangle\)</span> 为非零素理想。由 (ii) 与 (iii) 知 <span class="arithmatex">\(a\)</span> 为素元，从而为不可约元。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）若 <span class="arithmatex">\(a\)</span> 为不可约元，则 <span class="arithmatex">\(a\notin U(R)\)</span>，由 (i)(3) 知 <span class="arithmatex">\(\langle a\rangle\)</span> 为真理想。设 <span class="arithmatex">\(I\)</span> 为满足 <span class="arithmatex">\(\langle a\rangle\subseteq I\subseteq R\)</span> 的理想。因 <span class="arithmatex">\(R\)</span> 为 PID，存在 <span class="arithmatex">\(b\in R\)</span> 使 <span class="arithmatex">\(I=\langle b\rangle\)</span>。由 (i)(1) 得 <span class="arithmatex">\(b\mid a\)</span>，写 <span class="arithmatex">\(a=bc\)</span>（<span class="arithmatex">\(c\in R\)</span>）。由于 <span class="arithmatex">\(a\)</span> 不可约，要么 <span class="arithmatex">\(b\in U(R)\)</span>（此时 <span class="arithmatex">\(I=\langle b\rangle=R\)</span>），要么 <span class="arithmatex">\(c\in U(R)\)</span>（此时 <span class="arithmatex">\(a\sim b\)</span>，故 <span class="arithmatex">\(I=\langle b\rangle=\langle a\rangle\)</span>）。因此 <span class="arithmatex">\(\langle a\rangle\)</span> 为极大理想。</li>
+</ul>
+<p>并且，由刚证的“<span class="arithmatex">\(a\)</span> 不可约 <span class="arithmatex">\(\implies\langle a\rangle\)</span> 极大 <span class="arithmatex">\(\implies\langle a\rangle\)</span> 素 <span class="arithmatex">\(\implies a\)</span> 素”与 (iii) 的“素元 <span class="arithmatex">\(\implies\)</span> 不可约元”，知在 PID 中 <span class="arithmatex">\(a\)</span> 为不可约元等价于 <span class="arithmatex">\(a\)</span> 为素元（此推理不依赖定理 5.3）。<span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="42-ufd-52">4.2 UFD 的等价刻画与最大公因子性质（定理 5.2）</h3>
+<p><strong>证明 (i)</strong></p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）存在性是 UFD 定义的一部分，素条件由定理 5.1(iii) 给出。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）只需证明分解的唯一性。设 <span class="arithmatex">\(a=p_1\cdots p_r=q_1\cdots q_s\)</span> 是非零非单位元 <span class="arithmatex">\(a\in R\)</span> 的两个不可约分解。对 <span class="arithmatex">\(r\ge 1\)</span> 作数学归纳。<ul>
+<li><strong>归纳基 <span class="arithmatex">\(r=1\)</span></strong>：<span class="arithmatex">\(p_1=q_1\cdots q_s\)</span>。若 <span class="arithmatex">\(s\ge 2\)</span>，写 <span class="arithmatex">\(p_1=q_1(q_2\cdots q_s)\)</span>；因 <span class="arithmatex">\(p_1\)</span> 不可约且 <span class="arithmatex">\(q_1\notin U(R)\)</span>，必有 <span class="arithmatex">\(q_2\cdots q_s\in U(R)\)</span>，从而 <span class="arithmatex">\(q_2\in U(R)\)</span>，矛盾。故 <span class="arithmatex">\(s=1\)</span> 且 <span class="arithmatex">\(p_1=q_1\sim q_1\)</span>。</li>
+<li>
+<p><strong>归纳步</strong>：设结论对 <span class="arithmatex">\(r-1\)</span>（<span class="arithmatex">\(r\ge 2\)</span>）成立。由素条件知 <span class="arithmatex">\(p_r\)</span> 是素元，而 <span class="arithmatex">\(p_r\mid q_1\cdots q_s\)</span>，对 <span class="arithmatex">\(s\)</span> 反复应用素元定义即知存在某个 <span class="arithmatex">\(j\in\{1,\dots,s\}\)</span> 使 <span class="arithmatex">\(p_r\mid q_j\)</span>。调整 <span class="arithmatex">\(q_1,\dots,q_s\)</span> 的次序，不妨设 <span class="arithmatex">\(p_r\mid q_s\)</span>，写 <span class="arithmatex">\(q_s=up_r\)</span>。因 <span class="arithmatex">\(q_s\)</span> 不可约且 <span class="arithmatex">\(p_r\notin U(R)\)</span>，必有 <span class="arithmatex">\(u\in U(R)\)</span>，即 <span class="arithmatex">\(p_r\sim q_s\)</span>。若 <span class="arithmatex">\(s=1\)</span>，则 <span class="arithmatex">\(p_1\cdots p_{r-1}p_r=up_r\)</span>，消去非零元 <span class="arithmatex">\(p_r\)</span> 得 <span class="arithmatex">\(p_1\cdots p_{r-1}=u\in U(R)\)</span>，从而 <span class="arithmatex">\(p_1\in U(R)\)</span>，矛盾；故 <span class="arithmatex">\(s\ge 2\)</span>。在等式 <span class="arithmatex">\(p_1\cdots p_{r-1}p_r=q_1\cdots q_{s-1}up_r\)</span> 两端消去 <span class="arithmatex">\(p_r\neq 0\)</span>，得</p>
+<div class="arithmatex">\[
+p_1\cdots p_{r-1} = q_1\cdots q_{s-2}(uq_{s-1}).
+\]</div>
+<p>因 <span class="arithmatex">\(u\in U(R)\)</span>，元素 <span class="arithmatex">\(uq_{s-1}\)</span> 仍为不可约元（与 <span class="arithmatex">\(q_{s-1}\)</span> 相伴）。由归纳假设知 <span class="arithmatex">\(r-1=s-1\)</span>（即 <span class="arithmatex">\(r=s\)</span>），且调整次序后 <span class="arithmatex">\(p_1,\dots,p_{r-1}\)</span> 与 <span class="arithmatex">\(q_1,\dots,q_{s-2},uq_{s-1}\)</span>（从而与 <span class="arithmatex">\(q_1,\dots,q_{s-1}\)</span>）逐一相伴。结合 <span class="arithmatex">\(p_r\sim q_s\)</span>，唯一性得证。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>证明 (ii)</strong></p>
+<p>先证 <strong>ACCP <span class="arithmatex">\(\implies\)</span> 有限不可约分解条件</strong>。用反证法：设全体<strong>不能</strong>写成有限个不可约元之积的非零非单位元构成集合 <span class="arithmatex">\(S\neq\emptyset\)</span>。任取 <span class="arithmatex">\(a_1\in S\)</span>。因 <span class="arithmatex">\(a_1\)</span> 不是不可约元，存在非零非单位元 <span class="arithmatex">\(b_1,c_1\in R\)</span> 使 <span class="arithmatex">\(a_1=b_1c_1\)</span>。若 <span class="arithmatex">\(b_1,c_1\)</span> 都能写成有限个不可约元之积，则 <span class="arithmatex">\(a_1=b_1c_1\)</span> 也能，与 <span class="arithmatex">\(a_1\in S\)</span> 矛盾；故至少有一个属于 <span class="arithmatex">\(S\)</span>，不妨记为 <span class="arithmatex">\(a_2\in S\)</span>。由于 <span class="arithmatex">\(a_1=a_2d_1\)</span>（<span class="arithmatex">\(d_1\notin U(R)\)</span>），有 <span class="arithmatex">\(\langle a_1\rangle\subseteq\langle a_2\rangle\)</span>，且必为真包含（若相等，则由定理 5.1(i)(2) 知 <span class="arithmatex">\(a_1\sim a_2\)</span>，消去 <span class="arithmatex">\(a_2\neq 0\)</span> 得 <span class="arithmatex">\(d_1\in U(R)\)</span>，矛盾）。递归重复此步骤得到严格升链</p>
+<div class="arithmatex">\[
+\langle a_1\rangle \subsetneq \langle a_2\rangle \subsetneq \langle a_3\rangle \subsetneq \cdots,
+\]</div>
+<p>与 ACCP 矛盾。因此 ACCP 蕴含有限不可约分解条件，配合 (i) 得“ACCP + 素条件” <span class="arithmatex">\(\implies\)</span> UFD。</p>
+<p>再证 <strong>UFD <span class="arithmatex">\(\implies\)</span> ACCP</strong>。设 <span class="arithmatex">\(\langle a_1\rangle\subseteq\langle a_2\rangle\subseteq\cdots\)</span> 是 UFD <span class="arithmatex">\(R\)</span> 中的主理想升链。若所有 <span class="arithmatex">\(a_n=0\)</span>，链已稳定；否则取最小的 <span class="arithmatex">\(k\)</span> 使 <span class="arithmatex">\(a_k\neq 0\)</span>，则对一切 <span class="arithmatex">\(n\ge k\)</span> 有 <span class="arithmatex">\(a_n\neq 0\)</span>。对任意非零元 <span class="arithmatex">\(a\in R\)</span>，定义 <span class="arithmatex">\(\ell(a)\)</span> 为 <span class="arithmatex">\(a\)</span> 的不可约分解中因子的个数（若 <span class="arithmatex">\(a\in U(R)\)</span>，约定 <span class="arithmatex">\(\ell(a)=0\)</span>）。由 UFD 的唯一性，<span class="arithmatex">\(\ell(a)\in\mathbb{Z}_{\ge 0}\)</span> 是良定义的，且满足 <span class="arithmatex">\(\ell(ab)=\ell(a)+\ell(b)\)</span>。对 <span class="arithmatex">\(n\ge k\)</span>，因 <span class="arithmatex">\(\langle a_n\rangle\subseteq\langle a_{n+1}\rangle\)</span>，有 <span class="arithmatex">\(a_{n+1}\mid a_n\)</span>，写 <span class="arithmatex">\(a_n=a_{n+1}c_n\)</span>（<span class="arithmatex">\(c_n\neq 0\)</span>），故 <span class="arithmatex">\(\ell(a_n)=\ell(a_{n+1})+\ell(c_n)\ge\ell(a_{n+1})\)</span>。因此 <span class="arithmatex">\(\{\ell(a_n)\}_{n\ge k}\)</span> 是非负整数的非增序列，必在某项 <span class="arithmatex">\(N\ge k\)</span> 处稳定：对一切 <span class="arithmatex">\(n\ge N\)</span> 有 <span class="arithmatex">\(\ell(a_n)=\ell(a_{n+1})\)</span>，从而 <span class="arithmatex">\(\ell(c_n)=0\)</span>，即 <span class="arithmatex">\(c_n\in U(R)\)</span>，故 <span class="arithmatex">\(\langle a_n\rangle=\langle a_{n+1}\rangle=\langle a_N\rangle\)</span>。所以 <span class="arithmatex">\(R\)</span> 满足 ACCP。</p>
+<p>结合 (i) 即得定理 5.2(ii) 中的两个等价关系。（注：有限不可约分解条件单靠自身一般推不出 ACCP，但一旦加上素条件就成为 UFD，从而反过来强制 ACCP 成立。）</p>
+<p><strong>证明 (iii)</strong></p>
+<p>先证明一个在任何“任意两非零元存在最大公因子”的整环中都成立的数乘性质：对任意非零元 <span class="arithmatex">\(x,y,c\in R\)</span>，设 <span class="arithmatex">\(d_1=\gcd(x,y)\)</span>、<span class="arithmatex">\(d_2=\gcd(cx,cy)\)</span>，则 <span class="arithmatex">\(cd_1\sim d_2\)</span>。事实上：</p>
+<ul>
+<li>因 <span class="arithmatex">\(d_1\mid x\)</span> 且 <span class="arithmatex">\(d_1\mid y\)</span>，故 <span class="arithmatex">\(cd_1\mid cx\)</span> 且 <span class="arithmatex">\(cd_1\mid cy\)</span>，由 <span class="arithmatex">\(d_2\)</span> 的定义得 <span class="arithmatex">\(cd_1\mid d_2\)</span>；</li>
+<li>反过来，因 <span class="arithmatex">\(c\mid cx\)</span> 且 <span class="arithmatex">\(c\mid cy\)</span>，故 <span class="arithmatex">\(c\mid d_2\)</span>，写 <span class="arithmatex">\(d_2=ce\)</span>（<span class="arithmatex">\(e\in R\)</span>）。由 <span class="arithmatex">\(ce\mid cx\)</span> 并在整环中消去 <span class="arithmatex">\(c\neq 0\)</span> 得 <span class="arithmatex">\(e\mid x\)</span>；同理 <span class="arithmatex">\(e\mid y\)</span>。于是 <span class="arithmatex">\(e\mid d_1\)</span>，从而 <span class="arithmatex">\(d_2=ce\mid cd_1\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(cd_1\mid d_2\)</span> 且 <span class="arithmatex">\(d_2\mid cd_1\)</span>，即 <span class="arithmatex">\(c\cdot\gcd(x,y)\sim\gcd(cx,cy)\)</span>。</p>
+<p>现在设 <span class="arithmatex">\(p\in R\)</span> 为不可约元，且 <span class="arithmatex">\(p\mid ab\)</span>。若 <span class="arithmatex">\(a=0\)</span> 或 <span class="arithmatex">\(b=0\)</span>，结论直接成立；以下设 <span class="arithmatex">\(a,b\neq 0\)</span>。令 <span class="arithmatex">\(d=\gcd(p,a)\)</span>。因为 <span class="arithmatex">\(d\mid p\)</span> 且 <span class="arithmatex">\(p\)</span> 不可约，写 <span class="arithmatex">\(p=de\)</span>，必有 <span class="arithmatex">\(e\in U(R)\)</span>（即 <span class="arithmatex">\(d\sim p\)</span>）或 <span class="arithmatex">\(d\in U(R)\)</span>（即 <span class="arithmatex">\(d\sim 1\)</span>）：</p>
+<ul>
+<li>若 <span class="arithmatex">\(d\sim p\)</span>，则 <span class="arithmatex">\(p\mid d\mid a\)</span>，故 <span class="arithmatex">\(p\mid a\)</span>；</li>
+<li>若 <span class="arithmatex">\(d\sim 1\)</span>，由上面的数乘性质得 <span class="arithmatex">\(\gcd(bp,ab)\sim b\cdot\gcd(p,a)\sim b\cdot 1=b\)</span>。因为 <span class="arithmatex">\(p\mid bp\)</span> 且 <span class="arithmatex">\(p\mid ab\)</span>，故 <span class="arithmatex">\(p\mid\gcd(bp,ab)\)</span>，从而 <span class="arithmatex">\(p\mid b\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(p\)</span> 为素元，即 <span class="arithmatex">\(R\)</span> 满足素条件。</p>
+<p><strong>证明 (iv)</strong></p>
+<p>设 <span class="arithmatex">\(R\)</span> 为 UFD，<span class="arithmatex">\(a,b,c\in R\)</span> 均为非零元。取有限个两两不相伴的不可约元 <span class="arithmatex">\(p_1,\dots,p_k\)</span>（若 <span class="arithmatex">\(a,b\)</span> 均为单位则取空集），使得 <span class="arithmatex">\(a,b\)</span> 的每个不可约因子都与某个 <span class="arithmatex">\(p_i\)</span> 相伴。于是可写成</p>
+<div class="arithmatex">\[
+a = u\prod_{i=1}^k p_i^{\alpha_i},\qquad b = v\prod_{i=1}^k p_i^{\beta_i},
+\]</div>
+<p>其中 <span class="arithmatex">\(u,v\in U(R)\)</span>，<span class="arithmatex">\(\alpha_i,\beta_i\in\mathbb{Z}_{\ge 0}\)</span>（空积约定为 <span class="arithmatex">\(1\)</span>）。令 <span class="arithmatex">\(d=\prod_{i=1}^k p_i^{\min(\alpha_i,\beta_i)}\)</span>。显然 <span class="arithmatex">\(d\mid a\)</span> 且 <span class="arithmatex">\(d\mid b\)</span>。若 <span class="arithmatex">\(t\in R\)</span> 满足 <span class="arithmatex">\(t\mid a\)</span> 且 <span class="arithmatex">\(t\mid b\)</span>，则 <span class="arithmatex">\(t\neq 0\)</span>，且由 UFD 的唯一性，将 <span class="arithmatex">\(t\)</span> 与 <span class="arithmatex">\(a/t\)</span> 分别做不可约分解相乘即得 <span class="arithmatex">\(a\)</span> 的分解，故 <span class="arithmatex">\(t\)</span> 可写成 <span class="arithmatex">\(t=w\prod_{i=1}^k p_i^{\gamma_i}\)</span>（<span class="arithmatex">\(w\in U(R)\)</span>，<span class="arithmatex">\(0\le\gamma_i\le\alpha_i\)</span>）。同理由 <span class="arithmatex">\(t\mid b\)</span> 得 <span class="arithmatex">\(\gamma_i\le\beta_i\)</span>。于是 <span class="arithmatex">\(\gamma_i\le\min(\alpha_i,\beta_i)\)</span> 对所有 <span class="arithmatex">\(i\)</span> 成立，从而 <span class="arithmatex">\(t\mid d\)</span>。因此 <span class="arithmatex">\(d=\gcd(a,b)\)</span>，存在性得证。</p>
+<p>性质 (1) <span class="arithmatex">\(c\cdot\gcd(a,b)\sim\gcd(ca,cb)\)</span> 已在 (iii) 中对一切存在最大公因子的整环证得，故在 UFD 中自然成立。</p>
+<p>对于性质 (2)，设 <span class="arithmatex">\(\gcd(a,b)\sim 1\)</span> 且 <span class="arithmatex">\(\gcd(a,c)\sim 1\)</span>，记 <span class="arithmatex">\(g=\gcd(a,bc)\)</span>。由 <span class="arithmatex">\(g\mid a\)</span> 知 <span class="arithmatex">\(g\mid ac\)</span>，结合 <span class="arithmatex">\(g\mid bc\)</span> 得</p>
+<div class="arithmatex">\[
+g \mid \gcd(ac,bc) \sim c\cdot\gcd(a,b) \sim c\cdot 1 = c.
+\]</div>
+<p>又因为 <span class="arithmatex">\(g\mid a\)</span>，故 <span class="arithmatex">\(g\mid\gcd(a,c)\sim 1\)</span>，即 <span class="arithmatex">\(g\in U(R)\)</span>，从而 <span class="arithmatex">\(\gcd(a,bc)\sim 1\)</span>。<span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h3 id="43-53">4.3 整环层级链与严格包含反例（定理 5.3）</h3>
+<p><strong>先证明各层包含关系（定理 5.3(i) 的“<span class="arithmatex">\(\subseteq\)</span>”部分）</strong></p>
+<ol>
+<li><strong>域 <span class="arithmatex">\(\subseteq\)</span> ED</strong>：域 <span class="arithmatex">\(F\)</span> 上取 <span class="arithmatex">\(\delta(a)=0\)</span>（<span class="arithmatex">\(a\in F^\times\)</span>）。对任意 <span class="arithmatex">\(a\in F\)</span> 与 <span class="arithmatex">\(b\in F^\times\)</span>，有 <span class="arithmatex">\(a=(ab^{-1})b+0\)</span>，余项 <span class="arithmatex">\(r=0\)</span>。</li>
+<li><strong>ED <span class="arithmatex">\(\subseteq\)</span> PID</strong>：设 <span class="arithmatex">\(R\)</span> 为 ED，欧几里得函数为 <span class="arithmatex">\(\delta\colon R\setminus\{0\}\to\mathbb{Z}_{\ge 0}\)</span>，<span class="arithmatex">\(I\trianglelefteq R\)</span> 为理想。若 <span class="arithmatex">\(I=\{0\}\)</span>，则 <span class="arithmatex">\(I=\langle 0\rangle\)</span>。若 <span class="arithmatex">\(I\neq\{0\}\)</span>，由良序原理，非空子集 <span class="arithmatex">\(\{\delta(x)\colon x\in I\setminus\{0\}\}\subseteq\mathbb{Z}_{\ge 0}\)</span> 有最小值，取 <span class="arithmatex">\(b\in I\setminus\{0\}\)</span> 达到此最小值。显然 <span class="arithmatex">\(\langle b\rangle\subseteq I\)</span>。对任意 <span class="arithmatex">\(a\in I\)</span>，作带余除法 <span class="arithmatex">\(a=qb+r\)</span>，其中 <span class="arithmatex">\(r=0\)</span> 或 <span class="arithmatex">\(\delta(r)&lt;\delta(b)\)</span>。由于 <span class="arithmatex">\(r=a-qb\in I\)</span>，若 <span class="arithmatex">\(r\neq 0\)</span> 则与 <span class="arithmatex">\(\delta(b)\)</span> 的极小性矛盾；故 <span class="arithmatex">\(r=0\)</span>，即 <span class="arithmatex">\(a=qb\in\langle b\rangle\)</span>。因此 <span class="arithmatex">\(I=\langle b\rangle\)</span>。</li>
+<li><strong>PID <span class="arithmatex">\(\subseteq\)</span> UFD</strong>：设 <span class="arithmatex">\(R\)</span> 为 PID。由定理 5.2(ii)，只需验证 ACCP 与素条件。<ul>
+<li><em>ACCP</em>：任取主理想升链 <span class="arithmatex">\(\langle a_1\rangle\subseteq\langle a_2\rangle\subseteq\cdots\)</span>，令 <span class="arithmatex">\(I=\bigcup_{n=1}^\infty\langle a_n\rangle\)</span>。显然 <span class="arithmatex">\(0\in\langle a_1\rangle\subseteq I\)</span>；对 <span class="arithmatex">\(x,y\in I\)</span>，存在 <span class="arithmatex">\(m,n\)</span> 使 <span class="arithmatex">\(x\in\langle a_m\rangle\)</span>、<span class="arithmatex">\(y\in\langle a_n\rangle\)</span>，故两者都在 <span class="arithmatex">\(\langle a_{\max(m,n)}\rangle\)</span> 中，从而 <span class="arithmatex">\(x-y\in I\)</span>；对 <span class="arithmatex">\(r\in R\)</span> 与 <span class="arithmatex">\(x\in\langle a_m\rangle\)</span>，有 <span class="arithmatex">\(rx\in\langle a_m\rangle\subseteq I\)</span>。因此 <span class="arithmatex">\(I\)</span> 为 <span class="arithmatex">\(R\)</span> 的理想。因 <span class="arithmatex">\(R\)</span> 为 PID，<span class="arithmatex">\(I=\langle a\rangle\)</span>。由于 <span class="arithmatex">\(a\in I\)</span>，存在 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(a\in\langle a_N\rangle\)</span>。于是对一切 <span class="arithmatex">\(n\ge N\)</span> 均有 <span class="arithmatex">\(I=\langle a\rangle\subseteq\langle a_N\rangle\subseteq\langle a_n\rangle\subseteq I\)</span>，即 <span class="arithmatex">\(\langle a_n\rangle=\langle a_N\rangle\)</span>。</li>
+<li><em>素条件</em>：由定理 5.1(iv) 证明末尾已证，PID 中每个不可约元均生成极大理想，从而生成素理想，即本身为素元。</li>
+</ul>
+</li>
+<li><strong>UFD <span class="arithmatex">\(\subseteq\)</span> 整环</strong>：由定义 5.3 直接成立。</li>
+</ol>
+<p><strong>再证明定理 5.3(ii)（UFD 为 PID 的判定）</strong></p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）若 PID <span class="arithmatex">\(R\)</span> 中 <span class="arithmatex">\(P\)</span> 为非零素理想，写 <span class="arithmatex">\(P=\langle a\rangle\)</span>（<span class="arithmatex">\(a\neq 0\)</span>）。由定理 5.1(ii) 知 <span class="arithmatex">\(a\)</span> 为素元，由定理 5.1(iii) 知 <span class="arithmatex">\(a\)</span> 不可约，再由定理 5.1(iv) 知 <span class="arithmatex">\(P=\langle a\rangle\)</span> 为极大理想。</li>
+<li>
+<p>（<span class="arithmatex">\(\Leftarrow\)</span>）设 <span class="arithmatex">\(R\)</span> 为 UFD 且其中每个非零素理想均为极大理想。任取理想 <span class="arithmatex">\(I\trianglelefteq R\)</span>。若 <span class="arithmatex">\(I=\{0\}\)</span> 则 <span class="arithmatex">\(I=\langle 0\rangle\)</span>；若 <span class="arithmatex">\(I=R\)</span> 则 <span class="arithmatex">\(I=\langle 1\rangle\)</span>。以下设 <span class="arithmatex">\(\{0\}\neq I\subsetneq R\)</span>。取非零元 <span class="arithmatex">\(a\in I\)</span>，因 <span class="arithmatex">\(I\neq R\)</span> 故 <span class="arithmatex">\(a\notin U(R)\)</span>。由 UFD 分解，写</p>
+<div class="arithmatex">\[
+a = u p_1^{e_1}p_2^{e_2}\cdots p_r^{e_r},
+\]</div>
+<p>其中 <span class="arithmatex">\(u\in U(R)\)</span>，<span class="arithmatex">\(r\ge 1\)</span>，<span class="arithmatex">\(e_i\ge 1\)</span>，<span class="arithmatex">\(p_1,\dots,p_r\)</span> 为两两不相伴的不可约元（从而为素元）。由假设，每个 <span class="arithmatex">\(\langle p_i\rangle\)</span> 都是极大理想，且由定理 5.1(i)(2) 它们两两不同。</p>
+<p><strong>引理（互极大幂）</strong>：若 <span class="arithmatex">\(p\in R\)</span> 生成极大理想且 <span class="arithmatex">\(y\notin\langle p\rangle\)</span>，<span class="arithmatex">\(e\ge 1\)</span>，则 <span class="arithmatex">\(\langle p^e\rangle+\langle y\rangle=R\)</span>。
+<em>证</em>：因 <span class="arithmatex">\(\langle p\rangle\)</span> 极大且 <span class="arithmatex">\(y\notin\langle p\rangle\)</span>，有 <span class="arithmatex">\(\langle p\rangle+\langle y\rangle=R\)</span>，即存在 <span class="arithmatex">\(\alpha,\beta\in R\)</span> 使 <span class="arithmatex">\(\alpha p+\beta y=1\)</span>。二项展开</p>
+<div class="arithmatex">\[
+1 = (\alpha p+\beta y)^e = \alpha^e p^e + y\sum_{t=0}^{e-1}\binom{e}{t}\alpha^t\beta^{e-t}p^t y^{e-1-t} \in \langle p^e\rangle+\langle y\rangle,
+\]</div>
+<p>故 <span class="arithmatex">\(\langle p^e\rangle+\langle y\rangle=R\)</span>。</p>
+<p>由此立得两件事：</p>
+<ol>
+<li>
+<p>对 <span class="arithmatex">\(i\neq j\)</span>，因 <span class="arithmatex">\(p_j\notin\langle p_i\rangle\)</span>，写 <span class="arithmatex">\(\alpha p_i+\beta p_j=1\)</span> 并取 <span class="arithmatex">\((e_i+e_j-1)\)</span> 次方，每一项 <span class="arithmatex">\(p_i^t p_j^{e_i+e_j-1-t}\)</span> 必满足 <span class="arithmatex">\(t\ge e_i\)</span> 或 <span class="arithmatex">\(e_i+e_j-1-t\ge e_j\)</span>，从而 <span class="arithmatex">\(\langle p_i^{e_i}\rangle\)</span> 与 <span class="arithmatex">\(\langle p_j^{e_j}\rangle\)</span> 两两互极大（<span class="arithmatex">\(\langle p_i^{e_i}\rangle+\langle p_j^{e_j}\rangle=R\)</span>）。又由 UFD 唯一性知 <span class="arithmatex">\(\bigcap_{i=1}^r\langle p_i^{e_i}\rangle=\langle a\rangle\)</span>。由中国剩余定理，典范映射</p>
+<div class="arithmatex">\[
+\Phi\colon R/\langle a\rangle \xrightarrow{\;\sim\;} \prod_{i=1}^r R/\langle p_i^{e_i}\rangle,\qquad x+\langle a\rangle \longmapsto \bigl(x+\langle p_i^{e_i}\rangle\bigr)_{i=1}^r
+\]</div>
+<p>是环同构。
+    2. 对每个 <span class="arithmatex">\(i\in\{1,\dots,r\}\)</span>，考察理想 <span class="arithmatex">\(J_i:=I+\langle p_i^{e_i}\rangle\)</span>。对任意非零 <span class="arithmatex">\(x\in R\)</span>，记 <span class="arithmatex">\(v_{p_i}(x)\in\mathbb{Z}_{\ge 0}\)</span> 为 <span class="arithmatex">\(p_i\)</span>（相伴意义下）在 <span class="arithmatex">\(x\)</span> 的不可约分解中的重数。因 <span class="arithmatex">\(p_i^{e_i}\in J_i\setminus\{0\}\)</span>，可取 <span class="arithmatex">\(k_i:=\min\{v_{p_i}(x)\colon x\in J_i\setminus\{0\}\}\)</span>，满足 <span class="arithmatex">\(0\le k_i\le e_i\)</span>，并取 <span class="arithmatex">\(x_i\in J_i\)</span> 使 <span class="arithmatex">\(x_i=p_i^{k_i}y_i\)</span>（<span class="arithmatex">\(p_i\nmid y_i\)</span>）。我们声称 <span class="arithmatex">\(J_i=\langle p_i^{k_i}\rangle\)</span>：</p>
+<ul>
+<li>对任意 <span class="arithmatex">\(z\in J_i\setminus\{0\}\)</span>，由 <span class="arithmatex">\(v_{p_i}(z)\ge k_i\)</span> 得 <span class="arithmatex">\(p_i^{k_i}\mid z\)</span>，故 <span class="arithmatex">\(J_i\subseteq\langle p_i^{k_i}\rangle\)</span>；</li>
+<li>
+<p>因 <span class="arithmatex">\(y_i\notin\langle p_i\rangle\)</span>，由引理知存在 <span class="arithmatex">\(u_i,v_i\in R\)</span> 使 <span class="arithmatex">\(u_i p_i^{e_i}+v_i y_i=1\)</span>。两边同乘 <span class="arithmatex">\(p_i^{k_i}\)</span> 得</p>
+<div class="arithmatex">\[
+p_i^{k_i} = (u_i p_i^{k_i})\,p_i^{e_i} + v_i x_i \in J_i,
+\]</div>
+<p>故 <span class="arithmatex">\(\langle p_i^{k_i}\rangle\subseteq J_i\)</span>。</p>
+</li>
+</ul>
+</li>
+</ol>
+<p>现令 <span class="arithmatex">\(d:=\prod_{i=1}^r p_i^{k_i}\)</span>。由于 <span class="arithmatex">\(0\le k_i\le e_i\)</span>，有 <span class="arithmatex">\(d\mid a\)</span>，即 <span class="arithmatex">\(\langle a\rangle\subseteq\langle d\rangle\)</span>。因为直积环 <span class="arithmatex">\(\prod_{i=1}^r R/\langle p_i^{e_i}\rangle\)</span> 含有正交幂等元（第 <span class="arithmatex">\(i\)</span> 分量为 <span class="arithmatex">\(1\)</span>、其余为 <span class="arithmatex">\(0\)</span>），其任意理想都等于各分量投影之积。于是</p>
+<div class="arithmatex">\[
+\Phi(I/\langle a\rangle) = \prod_{i=1}^r \frac{I+\langle p_i^{e_i}\rangle}{\langle p_i^{e_i}\rangle} = \prod_{i=1}^r \frac{\langle p_i^{k_i}\rangle}{\langle p_i^{e_i}\rangle}.
+\]</div>
+<p>另一方面，对每个 <span class="arithmatex">\(i\)</span>，写 <span class="arithmatex">\(d=p_i^{k_i}m_i\)</span>（<span class="arithmatex">\(m_i=\prod_{j\neq i}p_j^{k_j}\)</span> 满足 <span class="arithmatex">\(p_i\nmid m_i\)</span>）。由引理知 <span class="arithmatex">\(\langle p_i^{e_i}\rangle+\langle m_i\rangle=R\)</span>，同乘 <span class="arithmatex">\(p_i^{k_i}\)</span> 得 <span class="arithmatex">\(p_i^{k_i}\in\langle d\rangle+\langle p_i^{e_i}\rangle\subseteq\langle p_i^{k_i}\rangle\)</span>，即 <span class="arithmatex">\(\langle d\rangle+\langle p_i^{e_i}\rangle=\langle p_i^{k_i}\rangle\)</span>。从而</p>
+<div class="arithmatex">\[
+\Phi(\langle d\rangle/\langle a\rangle) = \prod_{i=1}^r \frac{\langle d\rangle+\langle p_i^{e_i}\rangle}{\langle p_i^{e_i}\rangle} = \prod_{i=1}^r \frac{\langle p_i^{k_i}\rangle}{\langle p_i^{e_i}\rangle} = \Phi(I/\langle a\rangle).
+\]</div>
+<p>因为 <span class="arithmatex">\(\Phi\)</span> 为同构且 <span class="arithmatex">\(I,\langle d\rangle\)</span> 均包含 <span class="arithmatex">\(\langle a\rangle\)</span>，由理想对应关系即得 <span class="arithmatex">\(I=\langle d\rangle\)</span>。故 <span class="arithmatex">\(R\)</span> 为 PID。</p>
+</li>
+</ul>
+<p><strong>最后证明定理 5.3(iii) 的四组例证与严格包含反例</strong></p>
+<ol>
+<li>
+<p><strong>域 <span class="arithmatex">\(\subsetneq\)</span> ED</strong>：<span class="arithmatex">\(\mathbb{Z}\)</span> 以 <span class="arithmatex">\(\delta(n)=\lvert n\rvert\)</span> 为欧几里得函数，是 ED，但 <span class="arithmatex">\(2\notin U(\mathbb{Z})\)</span> 故非域。域 <span class="arithmatex">\(F\)</span> 上的 <span class="arithmatex">\(F[x]\)</span> 以 <span class="arithmatex">\(\delta(f)=\deg f\)</span> 为欧几里得函数（详细证明见 4.4 节），是 ED，但 <span class="arithmatex">\(x\notin U(F[x])\)</span> 故非域。</p>
+</li>
+<li>
+<p><strong>PID <span class="arithmatex">\(\subsetneq\)</span> UFD</strong>：因为 <span class="arithmatex">\(\mathbb{Z}\)</span> 是 UFD，由定理 5.4(ii)（其证明仅依赖 <span class="arithmatex">\(\mathbb{Z}\)</span> 为 UFD 与 <span class="arithmatex">\(\mathbb{Q}[x]\)</span> 为 ED，不依赖本条严格包含关系）知 <span class="arithmatex">\(\mathbb{Z}[x]\)</span> 是 UFD。然而理想 <span class="arithmatex">\(I=\langle 2,x\rangle\)</span> 不是主理想：若假设 <span class="arithmatex">\(\langle 2,x\rangle=\langle f(x)\rangle\)</span>（<span class="arithmatex">\(f\in\mathbb{Z}[x]\)</span>），则 <span class="arithmatex">\(f\mid 2\)</span>，故 <span class="arithmatex">\(\deg f=0\)</span>，即 <span class="arithmatex">\(f=c\in\mathbb{Z}\)</span> 且 <span class="arithmatex">\(c\mid 2\)</span>，从而 <span class="arithmatex">\(c\in\{\pm 1,\pm 2\}\)</span>。</p>
+<ul>
+<li>若 <span class="arithmatex">\(c=\pm 2\)</span>，则 <span class="arithmatex">\(2\mid x\)</span> 在 <span class="arithmatex">\(\mathbb{Z}[x]\)</span> 中成立，比较 <span class="arithmatex">\(x\)</span> 的系数得 <span class="arithmatex">\(2\mid 1\)</span>，矛盾；</li>
+<li>若 <span class="arithmatex">\(c=\pm 1\)</span>，则 <span class="arithmatex">\(1\in\langle 2,x\rangle\)</span>，即存在 <span class="arithmatex">\(g,h\in\mathbb{Z}[x]\)</span> 使 <span class="arithmatex">\(1=2g(x)+xh(x)\)</span>，代入 <span class="arithmatex">\(x=0\)</span> 得 <span class="arithmatex">\(1=2g(0)\)</span>，在 <span class="arithmatex">\(\mathbb{Z}\)</span> 中矛盾。</li>
+</ul>
+</li>
+<li>
+<p><strong>ED <span class="arithmatex">\(\subsetneq\)</span> PID（完整证明 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 为 PID 但非 ED，<span class="arithmatex">\(\theta=\frac{1+\sqrt{-19}}{2}\)</span>）</strong>：</p>
+<p><em>第 1 步：子环结构、范数与单位群。</em>
+计算</p>
+<div class="arithmatex">\[
+\theta^2 = \frac{(1+\sqrt{-19})^2}{4} = \frac{-18+2\sqrt{-19}}{4} = \frac{1+\sqrt{-19}}{2}-5 = \theta - 5.
+\]</div>
+<p>因此对任意 <span class="arithmatex">\(a,b,c,d\in\mathbb{Z}\)</span>，有 <span class="arithmatex">\((a+b\theta)(c+d\theta)=(ac-5bd)+(ad+bc+bd)\theta\in\mathbb{Z}[\theta]\)</span>，且对减法封闭并含 <span class="arithmatex">\(1\)</span>，故 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 是 <span class="arithmatex">\(\mathbb{C}\)</span> 的子环，从而为整环。又 <span class="arithmatex">\(\sqrt{-19}=2\theta-1\in\mathbb{Z}[\theta]\)</span>，故 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-19}]\subseteq\mathbb{Z}[\theta]\)</span>；并且对 <span class="arithmatex">\(a,b\in\mathbb{Z}\)</span>，由恒等式 <span class="arithmatex">\(\frac{a+b\sqrt{-19}}{2}=\frac{a-b}{2}+b\theta\)</span> 与 <span class="arithmatex">\(\{1,\theta\}\)</span> 的 <span class="arithmatex">\(\mathbb{Z}\)</span>-线性无关性（因 <span class="arithmatex">\(\operatorname{Im}\theta=\frac{\sqrt{19}}{2}\neq 0\)</span>），知</p>
+<div class="arithmatex">\[
+\frac{a+b\sqrt{-19}}{2}\in\mathbb{Z}[\theta] \iff a\equiv b\pmod 2.
+\]</div>
+<p>范数 <span class="arithmatex">\(N(a+b\theta)=(a+b\theta)(a+b\bar{\theta})=a^2+ab+5b^2=\bigl(a+\frac{b}{2}\bigr)^2+\frac{19}{4}b^2\)</span> 满足积性 <span class="arithmatex">\(N(\alpha\beta)=N(\alpha)N(\beta)\)</span>，且对 <span class="arithmatex">\(\alpha\in\mathbb{Z}[\theta]\)</span> 有 <span class="arithmatex">\(N(\alpha)\in\mathbb{Z}_{\ge 0}\)</span>、<span class="arithmatex">\(N(\alpha)=0\iff\alpha=0\)</span>、<span class="arithmatex">\(\alpha\in U(\mathbb{Z}[\theta])\iff N(\alpha)=1\)</span>（因 <span class="arithmatex">\(\bar{\alpha}=(a+b)-b\theta\in\mathbb{Z}[\theta]\)</span>）。若 <span class="arithmatex">\(b\neq 0\)</span>，则 <span class="arithmatex">\(N(a+b\theta)\ge\frac{19}{4}&gt;4&gt;1\)</span>，故 <span class="arithmatex">\(N(\alpha)=1\)</span> 迫使 <span class="arithmatex">\(b=0\)</span> 且 <span class="arithmatex">\(a^2=1\)</span>，从而</p>
+<div class="arithmatex">\[
+U(\mathbb{Z}[\theta]) = \{\pm 1\}.
+\]</div>
+<p><em>第 2 步：证明 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 不是 ED。</em>
+先证一个小引理：若非域整环 <span class="arithmatex">\(R\)</span> 是 ED（欧几里得函数为 <span class="arithmatex">\(\delta\)</span>），则 <span class="arithmatex">\(R\)</span> 必含泛侧因子。确实，因 <span class="arithmatex">\(R\)</span> 不是域，集合 <span class="arithmatex">\(S:=R\setminus(U(R)\cup\{0\})\)</span> 非空；取 <span class="arithmatex">\(u\in S\)</span> 使 <span class="arithmatex">\(\delta(u)\)</span> 最小。对任意 <span class="arithmatex">\(x\in R\)</span>，作带余除法 <span class="arithmatex">\(x=qu+r\)</span>（<span class="arithmatex">\(r=0\)</span> 或 <span class="arithmatex">\(\delta(r)&lt;\delta(u)\)</span>）。若 <span class="arithmatex">\(r=0\)</span>，取 <span class="arithmatex">\(z=0\)</span> 得 <span class="arithmatex">\(u\mid(x-z)\)</span>；若 <span class="arithmatex">\(r\neq 0\)</span>，则 <span class="arithmatex">\(\delta(r)&lt;\delta(u)\)</span> 迫使 <span class="arithmatex">\(r\notin S\)</span>，故 <span class="arithmatex">\(r\in U(R)\)</span>，取 <span class="arithmatex">\(z=r\)</span> 仍得 <span class="arithmatex">\(u\mid(x-z)\)</span>。因此 <span class="arithmatex">\(u\)</span> 为泛侧因子。</p>
+<p>下证 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 不含泛侧因子。反设 <span class="arithmatex">\(u=a+b\theta\in\mathbb{Z}[\theta]\)</span> 为泛侧因子，则 <span class="arithmatex">\(u\neq 0\)</span> 且 <span class="arithmatex">\(u\notin\{\pm 1\}\)</span>，从而 <span class="arithmatex">\(N(u)\ge 2\)</span>。对 <span class="arithmatex">\(x=2\)</span>，存在 <span class="arithmatex">\(z\in\{0,1,-1\}\)</span> 使 <span class="arithmatex">\(u\mid(2-z)\in\{1,2,3\}\)</span>。因 <span class="arithmatex">\(u\notin U(\mathbb{Z}[\theta])\)</span>，<span class="arithmatex">\(u\nmid 1\)</span>，故 <span class="arithmatex">\(u\mid 2\)</span> 或 <span class="arithmatex">\(u\mid 3\)</span>。取范数得 <span class="arithmatex">\(N(u)\mid N(2)=4\)</span> 或 <span class="arithmatex">\(N(u)\mid N(3)=9\)</span>，从而 <span class="arithmatex">\(N(u)\in\{2,3,4,9\}\)</span>。检验方程 <span class="arithmatex">\(a^2+ab+5b^2=k\)</span>（<span class="arithmatex">\(k\in\{2,3,4,9\}\)</span>）的整数解：</p>
+<ul>
+<li>若 <span class="arithmatex">\(\lvert b\rvert\ge 2\)</span>，则 <span class="arithmatex">\(N(a+b\theta)\ge\frac{19}{4}\cdot 4=19&gt;9\)</span>，无解；</li>
+<li>若 <span class="arithmatex">\(b=\pm 1\)</span>，则 <span class="arithmatex">\(N(a\pm\theta)=a^2\pm a+5\)</span>。对于 <span class="arithmatex">\(k\in\{2,3,4\}\)</span>，有 <span class="arithmatex">\(a^2\pm a+5-k=(a\pm\frac{1}{2})^2+\frac{19}{4}-k\ge\frac{3}{4}&gt;0\)</span>，无解；对于 <span class="arithmatex">\(k=9\)</span>，方程为 <span class="arithmatex">\(a^2\pm a-4=0\)</span>，其判别式 <span class="arithmatex">\(\Delta=1+16=17\)</span> 不是完全平方数，无整数解；</li>
+<li>故必有 <span class="arithmatex">\(b=0\)</span>，此时 <span class="arithmatex">\(N(u)=a^2\in\{2,3,4,9\}\)</span>，得 <span class="arithmatex">\(a\in\{\pm 2,\pm 3\}\)</span>，即 <span class="arithmatex">\(u\in\{\pm 2,\pm 3\}\)</span>。</li>
+</ul>
+<p>再对 <span class="arithmatex">\(x=\theta\)</span> 应用泛侧因子定义：存在 <span class="arithmatex">\(z\in\{0,1,-1\}\)</span> 与 <span class="arithmatex">\(c+d\theta\in\mathbb{Z}[\theta]\)</span> 使 <span class="arithmatex">\(\theta-z=u(c+d\theta)=(uc)+(ud)\theta\)</span>。由 <span class="arithmatex">\(\{1,\theta\}\)</span> 的 <span class="arithmatex">\(\mathbb{Z}\)</span>-线性无关性比较 <span class="arithmatex">\(\theta\)</span> 的系数得 <span class="arithmatex">\(1=ud\)</span>，即 <span class="arithmatex">\(u\mid 1\)</span>（在 <span class="arithmatex">\(\mathbb{Z}\)</span> 中），与 <span class="arithmatex">\(u\in\{\pm 2,\pm 3\}\)</span> 矛盾！故 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 不含泛侧因子，从而<strong>不是 ED</strong>。</p>
+<p><em>第 3 步：Dedekind–Hasse 判据。</em>
+整环 <span class="arithmatex">\(R\)</span> 是 PID <span class="arithmatex">\(\iff R\)</span> 存在 Dedekind–Hasse 范数 <span class="arithmatex">\(N\)</span>：</p>
+<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）若 <span class="arithmatex">\(R\)</span> 为 PID，则 <span class="arithmatex">\(R\)</span> 为 UFD（上已证）。规定 <span class="arithmatex">\(N(0)=0\)</span>，<span class="arithmatex">\(N(u)=1\)</span>（<span class="arithmatex">\(u\in U(R)\)</span>），对非零非单位元 <span class="arithmatex">\(a=p_1\cdots p_r\)</span>（<span class="arithmatex">\(p_i\)</span> 不可约）规定 <span class="arithmatex">\(N(a)=2^r\)</span>。由 UFD 唯一性，<span class="arithmatex">\(N\)</span> 良定义且积性（<span class="arithmatex">\(N(ab)=N(a)N(b)\)</span>），并满足 <span class="arithmatex">\(N(a)=0\iff a=0\)</span>。对任意非零 <span class="arithmatex">\(a,b\in R\)</span>，若 <span class="arithmatex">\(b\nmid a\)</span>，因 <span class="arithmatex">\(R\)</span> 为 PID，写 <span class="arithmatex">\(\langle a,b\rangle=\langle d\rangle\)</span>，则存在 <span class="arithmatex">\(s,t\in R\)</span> 使 <span class="arithmatex">\(d=as-bt\)</span>。显然 <span class="arithmatex">\(d\mid a\)</span> 且 <span class="arithmatex">\(d\mid b\)</span>（写 <span class="arithmatex">\(b=dk\)</span>），但 <span class="arithmatex">\(d\not\sim b\)</span>（否则 <span class="arithmatex">\(b\mid d\mid a\)</span>，矛盾），故 <span class="arithmatex">\(k\notin U(R)\)</span>，从而 <span class="arithmatex">\(N(k)\ge 2\)</span>，于是 <span class="arithmatex">\(0&lt;N(d)&lt;N(d)N(k)=N(b)\)</span>，即 <span class="arithmatex">\(0&lt;N(as-bt)&lt;N(b)\)</span>。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）若 <span class="arithmatex">\(R\)</span> 有 Dedekind–Hasse 范数 <span class="arithmatex">\(N\)</span>，对任意非零理想 <span class="arithmatex">\(I\trianglelefteq R\)</span>，取 <span class="arithmatex">\(b\in I\setminus\{0\}\)</span> 使 <span class="arithmatex">\(N(b)\in\mathbb{Z}_{&gt;0}\)</span> 最小。显然 <span class="arithmatex">\(\langle b\rangle\subseteq I\)</span>。若存在 <span class="arithmatex">\(a\in I\)</span> 使 <span class="arithmatex">\(b\nmid a\)</span>（必有 <span class="arithmatex">\(a\neq 0\)</span>），则存在 <span class="arithmatex">\(s,t\in R\)</span> 使 <span class="arithmatex">\(0&lt;N(as-bt)&lt;N(b)\)</span>；但 <span class="arithmatex">\(as-bt\in I\setminus\{0\}\)</span>，与 <span class="arithmatex">\(N(b)\)</span> 极小性矛盾。故 <span class="arithmatex">\(b\mid a\)</span> 对所有 <span class="arithmatex">\(a\in I\)</span> 成立，即 <span class="arithmatex">\(I=\langle b\rangle\)</span>。</li>
+</ul>
+<p><em>第 4 步：验证 <span class="arithmatex">\(N(a+b\theta)=a^2+ab+5b^2\)</span> 是 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 上的 Dedekind–Hasse 范数。</em>
+由于 <span class="arithmatex">\(N(\alpha)=\alpha\bar{\alpha}\)</span> 可积性地延拓到分式域 <span class="arithmatex">\(\mathbb{Q}(\sqrt{-19})\)</span> 上且对非零元恒正，条件“对非零 <span class="arithmatex">\(\alpha,\beta\in\mathbb{Z}[\theta]\)</span>，若 <span class="arithmatex">\(\beta\nmid\alpha\)</span>，则存在 <span class="arithmatex">\(s,t\in\mathbb{Z}[\theta]\)</span> 使 <span class="arithmatex">\(0&lt;N(\alpha s-\beta t)&lt;N(\beta)\)</span>”两边同除以 <span class="arithmatex">\(N(\beta)&gt;0\)</span>，等价于：</p>
+<blockquote>
+<p>对任意 <span class="arithmatex">\(\gamma\in\mathbb{Q}(\sqrt{-19})\setminus\mathbb{Z}[\theta]\)</span>，存在 <span class="arithmatex">\(s,t\in\mathbb{Z}[\theta]\)</span> 使得 <span class="arithmatex">\(0&lt;N(\gamma s-t)&lt;1\)</span>。</p>
+</blockquote>
+<p>任取 <span class="arithmatex">\(\gamma\in\mathbb{Q}(\sqrt{-19})\setminus\mathbb{Z}[\theta]\)</span>，通分并约去分子分母公因子，可将其写成</p>
+<div class="arithmatex">\[
+\gamma = \frac{a+b\sqrt{-19}}{c},\qquad a,b,c\in\mathbb{Z},\ c&gt;0,\ \gcd(a,b,c)=1.
+\]</div>
+<p>因 <span class="arithmatex">\(\gamma\notin\mathbb{Z}[\theta]\)</span>，必有 <span class="arithmatex">\(c\ge 2\)</span>。按 <span class="arithmatex">\(c\)</span> 分四种情形逐一构造 <span class="arithmatex">\(s,t\in\mathbb{Z}[\theta]\)</span>：</p>
+<ul>
+<li>
+<p><strong>情形 <span class="arithmatex">\(c\ge 5\)</span></strong>：由 <span class="arithmatex">\(\gcd(a,b,c)=1\)</span> 及 Bézout 等式，存在 <span class="arithmatex">\(u,v,w'\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(au+bv+cw'=1\)</span>；令 <span class="arithmatex">\(x=v,y=u,w=-w'\)</span>，即得 <span class="arithmatex">\(bx+ay-cw=1\)</span>。取 <span class="arithmatex">\(s=x+y\sqrt{-19}\in\mathbb{Z}[\sqrt{-19}]\subseteq\mathbb{Z}[\theta]\)</span>，展开得</p>
+<div class="arithmatex">\[
+\gamma s = \frac{(ax-19by)+(bx+ay)\sqrt{-19}}{c}.
+\]</div>
+<p>选取整数 <span class="arithmatex">\(z\)</span> 为最接近 <span class="arithmatex">\(\frac{ax-19by}{c}\)</span> 的整数，使余数 <span class="arithmatex">\(r:=ax-19by-cz\in\mathbb{Z}\)</span> 满足 <span class="arithmatex">\(\lvert r\rvert\le\lfloor c/2\rfloor\)</span>。再取 <span class="arithmatex">\(t=z+w\sqrt{-19}\in\mathbb{Z}[\sqrt{-19}]\subseteq\mathbb{Z}[\theta]\)</span>，则</p>
+<div class="arithmatex">\[
+\gamma s - t = \frac{r+(bx+ay-cw)\sqrt{-19}}{c} = \frac{r+\sqrt{-19}}{c},
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+0 &lt; \frac{19}{c^2} \le N(\gamma s-t) = \frac{r^2+19}{c^2}.
+\]</div>
+<p>当 <span class="arithmatex">\(c=5\)</span> 时，<span class="arithmatex">\(\lvert r\rvert\le\lfloor 5/2\rfloor=2\)</span>，有 <span class="arithmatex">\(\frac{r^2+19}{25}\le\frac{4+19}{25}=\frac{23}{25}&lt;1\)</span>；当 <span class="arithmatex">\(c\ge 6\)</span> 时，<span class="arithmatex">\(\lvert r\rvert\le\frac{c}{2}\)</span>，有 <span class="arithmatex">\(\frac{r^2+19}{c^2}\le\frac{1}{4}+\frac{19}{c^2}\le\frac{1}{4}+\frac{19}{36}=\frac{28}{36}=\frac{7}{9}&lt;1\)</span>。</p>
+</li>
+<li>
+<p><strong>情形 <span class="arithmatex">\(c=2\)</span></strong>：因 <span class="arithmatex">\(\gcd(a,b,2)=1\)</span>，<span class="arithmatex">\(a,b\)</span> 不全为偶；又因 <span class="arithmatex">\(\gamma=\frac{a+b\sqrt{-19}}{2}\notin\mathbb{Z}[\theta]\)</span>，<span class="arithmatex">\(a,b\)</span> 不全为奇。故 <span class="arithmatex">\(a,b\)</span> 一奇一偶，即 <span class="arithmatex">\(a-1\equiv b\pmod 2\)</span>。取 <span class="arithmatex">\(s=1\in\mathbb{Z}[\theta]\)</span> 与 <span class="arithmatex">\(t=\frac{(a-1)+b\sqrt{-19}}{2}\in\mathbb{Z}[\theta]\)</span>，则 <span class="arithmatex">\(\gamma s-t=\frac{1}{2}\)</span>，故</p>
+<div class="arithmatex">\[
+N(\gamma s-t) = \frac{1}{4} \in (0,1).
+\]</div>
+</li>
+<li>
+<p><strong>情形 <span class="arithmatex">\(c=3\)</span></strong>：先确认 <span class="arithmatex">\(3\nmid(a^2+19b^2)\)</span>。因 <span class="arithmatex">\(19\equiv 1\pmod 3\)</span>，有 <span class="arithmatex">\(a^2+19b^2\equiv a^2+b^2\pmod 3\)</span>；而模 <span class="arithmatex">\(3\)</span> 的平方只取 <span class="arithmatex">\(0,1\)</span>，故 <span class="arithmatex">\(a^2+b^2\equiv 0\pmod 3\)</span> 迫使 <span class="arithmatex">\(3\mid a\)</span> 且 <span class="arithmatex">\(3\mid b\)</span>，与 <span class="arithmatex">\(\gcd(a,b,3)=1\)</span> 矛盾。于是可写 <span class="arithmatex">\(a^2+19b^2=3q+r\)</span>（<span class="arithmatex">\(q\in\mathbb{Z}\)</span>，<span class="arithmatex">\(r\in\{1,2\}\)</span>）。取 <span class="arithmatex">\(s=a-b\sqrt{-19}\in\mathbb{Z}[\sqrt{-19}]\subseteq\mathbb{Z}[\theta]\)</span> 与 <span class="arithmatex">\(t=q\in\mathbb{Z}\subseteq\mathbb{Z}[\theta]\)</span>，则</p>
+<div class="arithmatex">\[
+\gamma s - t = \frac{(a+b\sqrt{-19})(a-b\sqrt{-19})}{3} - q = \frac{a^2+19b^2}{3} - q = \frac{r}{3},
+\]</div>
+<p>故</p>
+<div class="arithmatex">\[
+N(\gamma s-t) = N\!\left(\frac{r}{3}\right) = \frac{r^2}{9} \in \left\{\frac{1}{9},\frac{4}{9}\right\} \subset (0,1).
+\]</div>
+</li>
+<li>
+<p><strong>情形 <span class="arithmatex">\(c=4\)</span></strong>：因 <span class="arithmatex">\(\gcd(a,b,4)=1\)</span>，<span class="arithmatex">\(a,b\)</span> 不全为偶。再分两个子情形：</p>
+<ul>
+<li>
+<p><em>子情形 4a（<span class="arithmatex">\(a,b\)</span> 一奇一偶）</em>：因 <span class="arithmatex">\(19\equiv 3\pmod 4\)</span>，<span class="arithmatex">\(a^2+19b^2\)</span> 为奇数，可写 <span class="arithmatex">\(a^2+19b^2=4q+r\)</span>（<span class="arithmatex">\(q\in\mathbb{Z}\)</span>，<span class="arithmatex">\(r\in\{1,3\}\)</span>）。取 <span class="arithmatex">\(s=a-b\sqrt{-19}\in\mathbb{Z}[\theta]\)</span> 与 <span class="arithmatex">\(t=q\in\mathbb{Z}\subseteq\mathbb{Z}[\theta]\)</span>，则 <span class="arithmatex">\(\gamma s-t=\frac{a^2+19b^2}{4}-q=\frac{r}{4}\)</span>，故</p>
+<div class="arithmatex">\[
+N(\gamma s-t) = \frac{r^2}{16} \in \left\{\frac{1}{16},\frac{9}{16}\right\} \subset (0,1).
+\]</div>
+</li>
+<li>
+<p><em>子情形 4b（<span class="arithmatex">\(a,b\)</span> 同为奇数）</em>：任一奇数的平方模 <span class="arithmatex">\(8\)</span> 余 <span class="arithmatex">\(1\)</span>，故 <span class="arithmatex">\(a^2+19b^2\equiv 1+19=20\equiv 4\pmod 8\)</span>，可写 <span class="arithmatex">\(a^2+19b^2=8q+4\)</span>（<span class="arithmatex">\(q\in\mathbb{Z}\)</span>）。因 <span class="arithmatex">\(a\equiv -b\pmod 2\)</span>，元素 <span class="arithmatex">\(s:=\frac{a-b\sqrt{-19}}{2}\in\mathbb{Z}[\theta]\)</span>。再取 <span class="arithmatex">\(t=q\in\mathbb{Z}\subseteq\mathbb{Z}[\theta]\)</span>，则</p>
+<div class="arithmatex">\[
+\gamma s - t = \frac{(a+b\sqrt{-19})(a-b\sqrt{-19})}{8} - q = \frac{a^2+19b^2}{8} - q = \frac{4}{8} = \frac{1}{2},
+\]</div>
+<p>故 <span class="arithmatex">\(N(\gamma s-t)=\frac{1}{4}\in(0,1)\)</span>。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>综上，<span class="arithmatex">\(N\)</span> 确为 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> 上的 Dedekind–Hasse 范数，因此 <span class="arithmatex">\(\mathbb{Z}[\theta]\)</span> <strong>是 PID</strong>（且非 ED）。</p>
+</li>
+<li>
+<p><strong>UFD <span class="arithmatex">\(\subsetneq\)</span> 整环</strong>：<span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 是 <span class="arithmatex">\(\mathbb{C}\)</span> 的子环，从而为整环。其范数 <span class="arithmatex">\(N(a+b\sqrt{-5})=a^2+5b^2\)</span> 给出 <span class="arithmatex">\(U(\mathbb{Z}[\sqrt{-5}])=\{\pm 1\}\)</span>（因 <span class="arithmatex">\(a^2+5b^2=1\iff a=\pm 1,b=0\)</span>）。考察等式</p>
+<div class="arithmatex">\[
+6 = 2\cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5}).
+\]</div>
+<p>四个因子的范数分别为 <span class="arithmatex">\(4,9,6,6\)</span>。若其中任一因子 <span class="arithmatex">\(\alpha\)</span> 可分解为两个非单位元之积 <span class="arithmatex">\(\alpha=\beta\gamma\)</span>，则 <span class="arithmatex">\(N(\beta)N(\gamma)=N(\alpha)\in\{4,6,9\}\)</span> 且 <span class="arithmatex">\(N(\beta),N(\gamma)\ge 2\)</span>，必有一个因子范数为 <span class="arithmatex">\(2\)</span> 或 <span class="arithmatex">\(3\)</span>。但 <span class="arithmatex">\(a^2+5b^2=2\)</span> 与 <span class="arithmatex">\(a^2+5b^2=3\)</span> 均无整数解（<span class="arithmatex">\(b=0\)</span> 时 <span class="arithmatex">\(2,3\)</span> 非平方数；<span class="arithmatex">\(\lvert b\rvert\ge 1\)</span> 时 <span class="arithmatex">\(a^2+5b^2\ge 5&gt;3\)</span>）。故 <span class="arithmatex">\(2,3,1+\sqrt{-5},1-\sqrt{-5}\)</span> 均为不可约元。又因 <span class="arithmatex">\(N(2)=4\neq 6=N(1\pm\sqrt{-5})\)</span>，<span class="arithmatex">\(2\)</span> 与 <span class="arithmatex">\(1\pm\sqrt{-5}\)</span> 均不相伴（相伴元在积性范数下同范数）。因此 <span class="arithmatex">\(6\)</span> 存在两种不同的不可约分解，<span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 不是 UFD。<span class="arithmatex">\(\square\)</span></p>
+</li>
+</ol>
+<hr />
+<h3 id="44-gauss-rx-ufd-eisenstein-54">4.4 Gauss 引理、<span class="arithmatex">\(R[x]\)</span> 的 UFD 传承与 Eisenstein 判别法（定理 5.4）</h3>
+<p><strong>证明 (i)</strong></p>
+<p>设 <span class="arithmatex">\(F\)</span> 为域。对 <span class="arithmatex">\(F[x]\setminus\{0\}\)</span> 定义 <span class="arithmatex">\(\delta(f)=\deg f\in\mathbb{Z}_{\ge 0}\)</span>。任取 <span class="arithmatex">\(f\in F[x]\)</span> 与 <span class="arithmatex">\(g\in F[x]\setminus\{0\}\)</span>（设 <span class="arithmatex">\(\deg g=m\)</span>，首项系数 <span class="arithmatex">\(b_m\in F^\times\)</span>），对 <span class="arithmatex">\(f\)</span> 的次数作强归纳（约定 <span class="arithmatex">\(f=0\)</span> 时直接取 <span class="arithmatex">\(q=0,r=0\)</span>）：</p>
+<ul>
+<li>若 <span class="arithmatex">\(f=0\)</span> 或 <span class="arithmatex">\(\deg f&lt;m\)</span>，取 <span class="arithmatex">\(q=0,r=f\)</span>，满足 <span class="arithmatex">\(f=qg+r\)</span> 且 <span class="arithmatex">\(r=0\)</span> 或 <span class="arithmatex">\(\delta(r)&lt;\delta(g)\)</span>。</li>
+<li>若 <span class="arithmatex">\(\deg f=n\ge m\)</span>（设首项系数为 <span class="arithmatex">\(a_n\in F^\times\)</span>），令 <span class="arithmatex">\(f_1:=f-a_n b_m^{-1}x^{n-m}g\in F[x]\)</span>（此处用到 <strong><span class="arithmatex">\(F\)</span> 是域</strong>，故 <span class="arithmatex">\(b_m^{-1}\in F\)</span>）。最高次项 <span class="arithmatex">\(a_n x^n\)</span> 被消去，故 <span class="arithmatex">\(f_1=0\)</span> 或 <span class="arithmatex">\(\deg f_1&lt;n\)</span>。由强归纳假设，存在 <span class="arithmatex">\(q_1,r\in F[x]\)</span> 使 <span class="arithmatex">\(f_1=q_1g+r\)</span> 且 <span class="arithmatex">\(r=0\)</span> 或 <span class="arithmatex">\(\deg r&lt;m\)</span>。于是 <span class="arithmatex">\(f=(a_n b_m^{-1}x^{n-m}+q_1)g+r\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(F[x]\)</span> 为 ED；由定理 5.3(i) 知其也是 PID 与 UFD。</p>
+<p><strong>证明 (ii)</strong></p>
+<p>首先注意：因 <span class="arithmatex">\(R\)</span> 为整环，对非零 <span class="arithmatex">\(g,h\in R[x]\)</span> 有 <span class="arithmatex">\(\deg(gh)=\deg g+\deg h\)</span>，从而 <span class="arithmatex">\(R[x]\)</span> 仍是整环，且其单位群满足 <span class="arithmatex">\(U(R[x])=U(R)\)</span>（仅非零常数单位可逆）。另外，对任意 <span class="arithmatex">\(a\in R\setminus\{0\}\)</span> 与非零 <span class="arithmatex">\(h\in R[x]\)</span>，由定理 5.2(iv) 的数乘性质得 <span class="arithmatex">\(c(ah)\sim a\cdot c(h)\)</span>；特别地若 <span class="arithmatex">\(h\)</span> 本原，则 <span class="arithmatex">\(c(ah)\sim a\)</span>。</p>
+<ol>
+<li>
+<p><strong>Gauss 引理</strong>：设 <span class="arithmatex">\(f,g\in R[x]\)</span> 为本原多项式。因 <span class="arithmatex">\(R[x]\)</span> 为整环，<span class="arithmatex">\(fg\neq 0\)</span>。反设 <span class="arithmatex">\(fg\)</span> 不本原，则 <span class="arithmatex">\(c(fg)\notin U(R)\)</span>；因 <span class="arithmatex">\(R\)</span> 为 UFD，存在不可约元 <span class="arithmatex">\(p\in R\)</span> 使 <span class="arithmatex">\(p\mid c(fg)\)</span>，即 <span class="arithmatex">\(p\)</span> 整除 <span class="arithmatex">\(fg\)</span> 的全部系数。由定理 5.1(iii) 知 <span class="arithmatex">\(p\)</span> 为素元，由定理 5.1(ii) 知 <span class="arithmatex">\(\langle p\rangle\)</span> 为素理想，从而商环 <span class="arithmatex">\(\bar{R}:=R/\langle p\rangle\)</span> 为整环，进而多项式环 <span class="arithmatex">\(\bar{R}[x]\)</span> 也为整环。考虑逐系数模 <span class="arithmatex">\(\langle p\rangle\)</span> 约化的环同态</p>
+<div class="arithmatex">\[
+\pi\colon R[x] \longrightarrow \bar{R}[x],\qquad \sum_{i} a_i x^i \longmapsto \sum_{i} (a_i+\langle p\rangle) x^i.
+\]</div>
+<p>因 <span class="arithmatex">\(p\)</span> 整除 <span class="arithmatex">\(fg\)</span> 的全部系数，有 <span class="arithmatex">\(\pi(f)\pi(g)=\pi(fg)=0\)</span>。在整环 <span class="arithmatex">\(\bar{R}[x]\)</span> 中无零因子，故 <span class="arithmatex">\(\pi(f)=0\)</span> 或 <span class="arithmatex">\(\pi(g)=0\)</span>，即 <span class="arithmatex">\(p\)</span> 整除 <span class="arithmatex">\(f\)</span> 的全部系数或 <span class="arithmatex">\(g\)</span> 的全部系数，与 <span class="arithmatex">\(f,g\)</span> 本原矛盾！因此 <span class="arithmatex">\(fg\)</span> 必本原。</p>
+<p>进而对任意非零 <span class="arithmatex">\(f,g\in R[x]\)</span>，写 <span class="arithmatex">\(f=c(f)f_0\)</span>、<span class="arithmatex">\(g=c(g)g_0\)</span>（<span class="arithmatex">\(f_0,g_0\)</span> 本原）。则 <span class="arithmatex">\(fg=c(f)c(g)(f_0g_0)\)</span>，而 <span class="arithmatex">\(f_0g_0\)</span> 本原，故 <span class="arithmatex">\(c(fg)\sim c(f)c(g)\)</span>。</p>
+</li>
+<li>
+<p><strong>本原多项式在 <span class="arithmatex">\(R[x]\)</span> 与 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约性的等价</strong>：设 <span class="arithmatex">\(f\in R[x]\)</span> 本原且 <span class="arithmatex">\(\deg f\ge 1\)</span>（从而 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 与 <span class="arithmatex">\(Q(R)[x]\)</span> 中均非零非单位）。</p>
+<ul>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）设 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约，若 <span class="arithmatex">\(f=gh\)</span>（<span class="arithmatex">\(g,h\in R[x]\)</span>），则在 <span class="arithmatex">\(Q(R)[x]\)</span> 中必有一因子（不妨设 <span class="arithmatex">\(g\)</span>）为单位，即 <span class="arithmatex">\(g=a\in R\setminus\{0\}\)</span> 为非零常数。于是 <span class="arithmatex">\(a\mid c(f)\sim 1\)</span>，故 <span class="arithmatex">\(a\in U(R)=U(R[x])\)</span>。从而 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约。</li>
+<li>
+<p>（<span class="arithmatex">\(\Rightarrow\)</span>）证明逆否命题：设 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中可约，写 <span class="arithmatex">\(f=GH\)</span>，其中 <span class="arithmatex">\(G,H\in Q(R)[x]\)</span> 且 <span class="arithmatex">\(\deg G\ge 1\)</span>、<span class="arithmatex">\(\deg H\ge 1\)</span>。分别乘以非零 <span class="arithmatex">\(d_1,d_2\in R\)</span> 清分母，使 <span class="arithmatex">\(d_1G,d_2H\in R[x]\)</span>；再抽取容度写 <span class="arithmatex">\(d_1G=c_1g_0\)</span>、<span class="arithmatex">\(d_2H=c_2h_0\)</span>，其中 <span class="arithmatex">\(c_1,c_2\in R\setminus\{0\}\)</span>，<span class="arithmatex">\(g_0,h_0\in R[x]\)</span> 本原且 <span class="arithmatex">\(\deg g_0=\deg G\ge 1\)</span>、<span class="arithmatex">\(\deg h_0=\deg H\ge 1\)</span>。于是</p>
+<div class="arithmatex">\[
+d_1d_2 f = c_1c_2(g_0h_0) \quad \text{在 } R[x] \text{ 中}.
+\]</div>
+<p>因 <span class="arithmatex">\(f\)</span> 与 <span class="arithmatex">\(g_0h_0\)</span>（由 Gauss 引理）均本原，两边取容度得 <span class="arithmatex">\(d_1d_2\sim c_1c_2\)</span>，即存在 <span class="arithmatex">\(u\in U(R)\)</span> 使 <span class="arithmatex">\(c_1c_2=ud_1d_2\)</span>。代回并在整环 <span class="arithmatex">\(R[x]\)</span> 中消去非零常数 <span class="arithmatex">\(d_1d_2\)</span>，得 <span class="arithmatex">\(f=(ug_0)h_0\)</span>。因 <span class="arithmatex">\(\deg(ug_0)\ge 1\)</span> 且 <span class="arithmatex">\(\deg h_0\ge 1\)</span>，两因子均非 <span class="arithmatex">\(U(R[x])=U(R)\)</span> 中元素，故 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中可约。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong><span class="arithmatex">\(R[x]\)</span> 是 UFD</strong>：先刻画 <span class="arithmatex">\(R[x]\)</span> 的全部不可约元：</p>
+<ul>
+<li>零次：因 <span class="arithmatex">\(U(R[x])=U(R)\)</span> 且零次多项式分解中各因子必为零次，<span class="arithmatex">\(a\in R\setminus\{0\}\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约 <span class="arithmatex">\(\iff a\)</span> 在 <span class="arithmatex">\(R\)</span> 中不可约；</li>
+<li>正次数：若 <span class="arithmatex">\(f\in R[x]\)</span>（<span class="arithmatex">\(\deg f\ge 1\)</span>）在 <span class="arithmatex">\(R[x]\)</span> 中不可约，写 <span class="arithmatex">\(f=c(f)f_0\)</span>（<span class="arithmatex">\(f_0\)</span> 本原且 <span class="arithmatex">\(\deg f_0=\deg f\ge 1\)</span>），因 <span class="arithmatex">\(f_0\notin U(R[x])\)</span> 必有 <span class="arithmatex">\(c(f)\in U(R)\)</span>，即 <span class="arithmatex">\(f\)</span> 必本原；结合 (2)，正次数 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约 <span class="arithmatex">\(\iff f\)</span> 本原且在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约。</li>
+</ul>
+<p>现按定理 5.2(i) 验证有限不可约分解存在性与素条件：</p>
+<ul>
+<li><em>存在性</em>：设 <span class="arithmatex">\(f\in R[x]\)</span> 为非零非单位元。若 <span class="arithmatex">\(\deg f=0\)</span>，则 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(R\)</span> 中分解为不可约元之积，在 <span class="arithmatex">\(R[x]\)</span> 中仍为不可约分解。若 <span class="arithmatex">\(\deg f\ge 1\)</span>，写 <span class="arithmatex">\(f=c(f)f_0\)</span>（<span class="arithmatex">\(f_0\)</span> 本原且 <span class="arithmatex">\(\deg f_0\ge 1\)</span>）。常量 <span class="arithmatex">\(c(f)\)</span> 要么是单位（并入 <span class="arithmatex">\(f_0\)</span>），要么在 <span class="arithmatex">\(R\)</span> 中分解为有限个不可约元之积。对 <span class="arithmatex">\(f_0\)</span>：由 (i) 知 <span class="arithmatex">\(Q(R)[x]\)</span> 为 UFD，故 <span class="arithmatex">\(f_0=G_1\cdots G_m\)</span>（<span class="arithmatex">\(G_i\in Q(R)[x]\)</span> 不可约，<span class="arithmatex">\(\deg G_i\ge 1\)</span>）。对每个 <span class="arithmatex">\(i\)</span> 清分母并抽容度，写 <span class="arithmatex">\(d_iG_i=c_ig_i\)</span>（<span class="arithmatex">\(d_i,c_i\in R\setminus\{0\}\)</span>，<span class="arithmatex">\(g_i\in R[x]\)</span> 本原）。因 <span class="arithmatex">\(g_i\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中与 <span class="arithmatex">\(G_i\)</span> 相伴，故 <span class="arithmatex">\(g_i\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约，由 (2) 知 <span class="arithmatex">\(g_i\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约。令 <span class="arithmatex">\(d=\prod_{i=1}^m d_i\)</span>、<span class="arithmatex">\(c=\prod_{i=1}^m c_i\)</span>，则 <span class="arithmatex">\(df_0=c(g_1\cdots g_m)\)</span>。由 Gauss 引理，<span class="arithmatex">\(g_1\cdots g_m\)</span> 本原，两边取容度得 <span class="arithmatex">\(d\sim c\)</span>，即 <span class="arithmatex">\(c=ud\)</span>（<span class="arithmatex">\(u\in U(R)\)</span>）。消去 <span class="arithmatex">\(d\neq 0\)</span> 得 <span class="arithmatex">\(f_0=(ug_1)g_2\cdots g_m\)</span>，于是 <span class="arithmatex">\(f\)</span> 写成 <span class="arithmatex">\(R[x]\)</span> 中有限个不可约元之积。</li>
+<li><em>素条件</em>：设 <span class="arithmatex">\(q\in R[x]\)</span> 为不可约元，且 <span class="arithmatex">\(q\mid fg\)</span>（<span class="arithmatex">\(f,g\in R[x]\)</span>）。不妨设 <span class="arithmatex">\(f,g\neq 0\)</span>。<ul>
+<li>若 <span class="arithmatex">\(\deg q=0\)</span>，则 <span class="arithmatex">\(q=p\in R\)</span> 为不可约元，从而为 <span class="arithmatex">\(R\)</span> 中的素元。由 <span class="arithmatex">\(p\mid fg\)</span> 知 <span class="arithmatex">\(p\mid c(fg)\sim c(f)c(g)\)</span>（Gauss 引理），故 <span class="arithmatex">\(p\mid c(f)\)</span> 或 <span class="arithmatex">\(p\mid c(g)\)</span>，从而 <span class="arithmatex">\(p\mid f\)</span> 或 <span class="arithmatex">\(p\mid g\)</span>（在 <span class="arithmatex">\(R[x]\)</span> 中）。</li>
+<li>若 <span class="arithmatex">\(\deg q\ge 1\)</span>，则 <span class="arithmatex">\(q\)</span> 本原且在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约，由 (i) 及定理 5.1(iii) 知 <span class="arithmatex">\(q\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中为素元。由 <span class="arithmatex">\(q\mid fg\)</span>（在 <span class="arithmatex">\(Q(R)[x]\)</span> 中），不妨设 <span class="arithmatex">\(q\mid f\)</span>（在 <span class="arithmatex">\(Q(R)[x]\)</span> 中），写 <span class="arithmatex">\(f=qH\)</span>（<span class="arithmatex">\(H\in Q(R)[x]\)</span>）。取非零 <span class="arithmatex">\(d\in R\)</span> 使 <span class="arithmatex">\(dH\in R[x]\)</span>，并写 <span class="arithmatex">\(dH=ch_0\)</span>、<span class="arithmatex">\(f=c(f)f_0\)</span>（<span class="arithmatex">\(h_0,f_0\in R[x]\)</span> 本原，<span class="arithmatex">\(c\in R\setminus\{0\}\)</span>）。则 <span class="arithmatex">\(dc(f)f_0=c(qh_0)\)</span>。由 Gauss 引理，<span class="arithmatex">\(qh_0\)</span> 本原，取容度得 <span class="arithmatex">\(dc(f)\sim c\)</span>，即 <span class="arithmatex">\(c=udc(f)\)</span>（<span class="arithmatex">\(u\in U(R)\)</span>）。代回消去 <span class="arithmatex">\(d\neq 0\)</span> 得 <span class="arithmatex">\(f=q\cdot(uc(f)h_0)\)</span>，故 <span class="arithmatex">\(q\mid f\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中成立。</li>
+</ul>
+</li>
+</ul>
+<p>因此 <span class="arithmatex">\(R[x]\)</span> 是 UFD。</p>
+</li>
+</ol>
+<p><strong>证明 (iii)（Eisenstein 判别法）</strong></p>
+<p><em>情形 1：先假设 <span class="arithmatex">\(f(x)=\sum_{i=0}^n a_i x^i\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中本原。</em>
+反设 <span class="arithmatex">\(f\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中可约，写 <span class="arithmatex">\(f(x)=g(x)h(x)\)</span>，其中 <span class="arithmatex">\(g,h\in R[x]\)</span> 均非单位。因 <span class="arithmatex">\(f\)</span> 本原，任一非单位常数都不可能整除 <span class="arithmatex">\(f\)</span>，故 <span class="arithmatex">\(r:=\deg g\ge 1\)</span> 且 <span class="arithmatex">\(s:=\deg h\ge 1\)</span>，满足 <span class="arithmatex">\(r+s=n\)</span>。写</p>
+<div class="arithmatex">\[
+g(x) = \sum_{i=0}^r b_i x^i,\qquad h(x) = \sum_{j=0}^s c_j x^j.
+\]</div>
+<p>比较常数项得 <span class="arithmatex">\(a_0=b_0c_0\)</span>。因 <span class="arithmatex">\(p\)</span> 是素元且 <span class="arithmatex">\(p\mid a_0\)</span>，必有 <span class="arithmatex">\(p\mid b_0\)</span> 或 <span class="arithmatex">\(p\mid c_0\)</span>；又因 <span class="arithmatex">\(p^2\nmid a_0\)</span>，<span class="arithmatex">\(p\)</span> 不能同时整除 <span class="arithmatex">\(b_0\)</span> 与 <span class="arithmatex">\(c_0\)</span>。不妨设 <span class="arithmatex">\(p\mid b_0\)</span> 且 <span class="arithmatex">\(p\nmid c_0\)</span>。</p>
+<p>另一方面，比较首项系数得 <span class="arithmatex">\(a_n=b_rc_s\)</span>。因 <span class="arithmatex">\(p\nmid a_n\)</span>，故 <span class="arithmatex">\(p\nmid b_r\)</span>（也 <span class="arithmatex">\(p\nmid c_s\)</span>）。因此集合 <span class="arithmatex">\(\{i\in\{0,\dots,r\}\colon p\nmid b_i\}\)</span> 非空，取其最小元 <span class="arithmatex">\(k\)</span>。由 <span class="arithmatex">\(p\mid b_0\)</span> 知 <span class="arithmatex">\(k\ge 1\)</span>，又因 <span class="arithmatex">\(s\ge 1\)</span> 知 <span class="arithmatex">\(k\le r=n-s\le n-1\)</span>。比较 <span class="arithmatex">\(f=gh\)</span> 中 <span class="arithmatex">\(x^k\)</span> 的系数：</p>
+<div class="arithmatex">\[
+a_k = \sum_{\substack{i+j=k\\ 0\le i\le r,\ 0\le j\le s}} b_i c_j = b_k c_0 + \sum_{\substack{i+j=k\\ 0\le i&lt;k,\ 0\le j\le s}} b_i c_j.
+\]</div>
+<p>由 <span class="arithmatex">\(k\)</span> 的极小性，第二个和式中的每一项都满足 <span class="arithmatex">\(p\mid b_i\)</span>；又因 <span class="arithmatex">\(k\le n-1\)</span>，假设给出 <span class="arithmatex">\(p\mid a_k\)</span>。于是 <span class="arithmatex">\(p\mid b_kc_0\)</span>。因 <span class="arithmatex">\(p\)</span> 为素元且 <span class="arithmatex">\(p\nmid c_0\)</span>，必有 <span class="arithmatex">\(p\mid b_k\)</span>，与 <span class="arithmatex">\(k\)</span> 的选取矛盾！</p>
+<p>因此本原的 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约，再由 (ii)(2) 知其在 <span class="arithmatex">\(Q(R)[x]\)</span> 中也不可约。</p>
+<p><em>情形 2：一般 <span class="arithmatex">\(f(x)\in R[x]\)</span>（不预先假定本原）。</em>
+抽取容度写 <span class="arithmatex">\(f(x)=c(f)f_0(x)\)</span>，其中 <span class="arithmatex">\(f_0(x)=\sum_{i=0}^n a_i' x^i\in R[x]\)</span> 本原，且 <span class="arithmatex">\(a_i=c(f)a_i'\)</span>（<span class="arithmatex">\(0\le i\le n\)</span>）。由 <span class="arithmatex">\(p\nmid a_n=c(f)a_n'\)</span> 得 <span class="arithmatex">\(p\nmid c(f)\)</span> 且 <span class="arithmatex">\(p\nmid a_n'\)</span>。对每个 <span class="arithmatex">\(0\le i\le n-1\)</span>，由 <span class="arithmatex">\(p\mid c(f)a_i'\)</span>、<span class="arithmatex">\(p\)</span> 为素元及 <span class="arithmatex">\(p\nmid c(f)\)</span> 得 <span class="arithmatex">\(p\mid a_i'\)</span>。由 <span class="arithmatex">\(p^2\nmid a_0=c(f)a_0'\)</span> 得 <span class="arithmatex">\(p^2\nmid a_0'\)</span>。故本原多项式 <span class="arithmatex">\(f_0(x)\)</span> 对同一素元 <span class="arithmatex">\(p\)</span> 满足 Eisenstein 条件。由情形 1 知 <span class="arithmatex">\(f_0(x)\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约。由于 <span class="arithmatex">\(c(f)\in R\setminus\{0\}\subseteq Q(R)^\times\)</span> 是 <span class="arithmatex">\(Q(R)[x]\)</span> 中的单位，<span class="arithmatex">\(f(x)=c(f)f_0(x)\)</span> 与 <span class="arithmatex">\(f_0(x)\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中相伴，从而 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约。<span class="arithmatex">\(\square\)</span></p>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 5.1 · 有理数局部化环的 PID 证明</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(p\)</span> 为素数，令</p>
+<div class="arithmatex">\[
+R = \left\{\frac{a}{b}\in\mathbb{Q}\colon a,b\in\mathbb{Z},\ b&gt;0,\ \gcd(a,b)=1,\ p\nmid b\right\}.
+\]</div>
+<p>证明 <span class="arithmatex">\(R\)</span> 是 PID。</p>
+<p><strong>思路</strong>：先确认 <span class="arithmatex">\(R\)</span> 是 <span class="arithmatex">\(\mathbb{Q}\)</span> 的子环（从而为整环），并把每个非零元写成 <span class="arithmatex">\(p^v u\)</span>（<span class="arithmatex">\(v\in\mathbb{Z}_{\ge 0}\)</span>，<span class="arithmatex">\(u\in U(R)\)</span>）的标准形式。然后对任意非零理想 <span class="arithmatex">\(I\trianglelefteq R\)</span>，取 <span class="arithmatex">\(I\setminus\{0\}\)</span> 中 <span class="arithmatex">\(p\)</span> 的最小指数 <span class="arithmatex">\(k\)</span>，证明 <span class="arithmatex">\(I=\langle p^k\rangle\)</span>。</p>
+<p><strong>证明</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（子环与单位群）</strong>：显然 <span class="arithmatex">\(0=\frac{0}{1},1=\frac{1}{1}\in R\)</span>。若 <span class="arithmatex">\(\frac{a}{b},\frac{c}{d}\in R\)</span>，则 <span class="arithmatex">\(p\nmid bd\)</span>；把 <span class="arithmatex">\(\frac{ad-bc}{bd}\)</span> 与 <span class="arithmatex">\(\frac{ac}{bd}\)</span> 约成最简分数且分母为正时，新分母均整除 <span class="arithmatex">\(bd\)</span>，故不被 <span class="arithmatex">\(p\)</span> 整除，因此 <span class="arithmatex">\(R\)</span> 是 <span class="arithmatex">\(\mathbb{Q}\)</span> 的子环，从而为整环。</p>
+<p>对任意非零 <span class="arithmatex">\(x=\frac{a}{b}\in R\)</span>（<span class="arithmatex">\(a\neq 0\)</span>，约分后 <span class="arithmatex">\(p\nmid b\)</span>），把 <span class="arithmatex">\(p\)</span> 的最高幂从分子中提出，写成 <span class="arithmatex">\(a=p^v a'\)</span>（<span class="arithmatex">\(v\in\mathbb{Z}_{\ge 0}\)</span>，<span class="arithmatex">\(p\nmid a'\)</span>），则 <span class="arithmatex">\(x=p^v u\)</span>，其中 <span class="arithmatex">\(u=\frac{a'}{b}\in R\)</span>。因为 <span class="arithmatex">\(p\nmid a'\)</span> 且 <span class="arithmatex">\(p\nmid b\)</span>，其倒数 <span class="arithmatex">\(u^{-1}=\frac{b}{a'}\)</span> 也在 <span class="arithmatex">\(R\)</span> 中（若 <span class="arithmatex">\(a'&lt;0\)</span> 同乘 <span class="arithmatex">\(-1\)</span> 使分母为正），故 <span class="arithmatex">\(u\in U(R)\)</span>。记 <span class="arithmatex">\(v_p(x):=v\)</span>。</p>
+</li>
+<li>
+<p><strong>第 2 步（证明每个理想为主理想）</strong>：设 <span class="arithmatex">\(I\trianglelefteq R\)</span> 为理想。若 <span class="arithmatex">\(I=\{0\}\)</span>，则 <span class="arithmatex">\(I=\langle 0\rangle\)</span>。若 <span class="arithmatex">\(I\neq\{0\}\)</span>，由良序原理，非空集合 <span class="arithmatex">\(\{v_p(x)\colon x\in I\setminus\{0\}\}\subseteq\mathbb{Z}_{\ge 0}\)</span> 存在最小值，记作 <span class="arithmatex">\(k\)</span>，并取 <span class="arithmatex">\(x_0\in I\setminus\{0\}\)</span> 使 <span class="arithmatex">\(v_p(x_0)=k\)</span>。</p>
+<ol>
+<li><em>证 <span class="arithmatex">\(\langle p^k\rangle\subseteq I\)</span></em>：写 <span class="arithmatex">\(x_0=p^k u_0\)</span>（<span class="arithmatex">\(u_0\in U(R)\)</span>），则 <span class="arithmatex">\(p^k=u_0^{-1}x_0\in I\)</span>，从而 <span class="arithmatex">\(\langle p^k\rangle\subseteq I\)</span>。</li>
+<li><em>证 <span class="arithmatex">\(I\subseteq\langle p^k\rangle\)</span></em>：显然 <span class="arithmatex">\(0\in\langle p^k\rangle\)</span>。对任意 <span class="arithmatex">\(x\in I\setminus\{0\}\)</span>，写 <span class="arithmatex">\(x=p^v u\)</span>（<span class="arithmatex">\(u\in U(R)\)</span>，<span class="arithmatex">\(v=v_p(x)\ge k\)</span>），则 <span class="arithmatex">\(x=p^k\cdot(p^{v-k}u)\)</span>。因 <span class="arithmatex">\(v-k\ge 0\)</span>，<span class="arithmatex">\(p^{v-k}u\in R\)</span>，故 <span class="arithmatex">\(x\in\langle p^k\rangle\)</span>。</li>
+</ol>
+<p>因此 <span class="arithmatex">\(I=\langle p^k\rangle\)</span>。</p>
+</li>
+</ul>
+<p><strong>结论</strong>：<span class="arithmatex">\(R\)</span> 中每个理想都形如 <span class="arithmatex">\(\langle 0\rangle\)</span> 或 <span class="arithmatex">\(\langle p^k\rangle\)</span>（<span class="arithmatex">\(k\in\mathbb{Z}_{\ge 0}\)</span>），故 <span class="arithmatex">\(R\)</span> 是 PID。（实际上 <span class="arithmatex">\(R\)</span> 还以 <span class="arithmatex">\(\delta(x)=v_p(x)\)</span> 为欧几里得函数，从而还是 ED。）</p>
+<p><strong>验证</strong>：取 <span class="arithmatex">\(p=2\)</span> 与理想 <span class="arithmatex">\(I=\langle \frac{12}{5},\frac{18}{7}\rangle\)</span>。这里 <span class="arithmatex">\(\frac{12}{5}=2^2\cdot\frac{3}{5}\)</span>（<span class="arithmatex">\(v_2=2\)</span>），<span class="arithmatex">\(\frac{18}{7}=2^1\cdot\frac{9}{7}\)</span>（<span class="arithmatex">\(v_2=1\)</span>），最小指数 <span class="arithmatex">\(k=1\)</span>，结论预测 <span class="arithmatex">\(I=\langle 2\rangle\)</span>。直接核验：因 <span class="arithmatex">\(\frac{7}{9}\in R\)</span>，有 <span class="arithmatex">\(2=\frac{7}{9}\cdot\frac{18}{7}\in I\)</span>，故 <span class="arithmatex">\(\langle 2\rangle\subseteq I\)</span>；反之 <span class="arithmatex">\(\frac{12}{5}=2\cdot\frac{6}{5}\in\langle 2\rangle\)</span> 且 <span class="arithmatex">\(\frac{18}{7}=2\cdot\frac{9}{7}\in\langle 2\rangle\)</span>（<span class="arithmatex">\(\frac{6}{5},\frac{9}{7}\in R\)</span>），故 <span class="arithmatex">\(I\subseteq\langle 2\rangle\)</span>。确有 <span class="arithmatex">\(I=\langle 2\rangle\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.2 · 非 UFD 环中单个元素的唯一不可约分解</p>
+<p><strong>题目</strong>：在整环 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-3}]=\{a+b\sqrt{-3}\colon a,b\in\mathbb{Z}\}\)</span> 中，证明</p>
+<div class="arithmatex">\[
+14 = 2(2+\sqrt{-3})(2-\sqrt{-3})
+\]</div>
+<p>是 <span class="arithmatex">\(14\)</span> 的（相伴与次序意义下）唯一不可约分解。</p>
+<p><strong>思路</strong>：使用积性范数 <span class="arithmatex">\(N(a+b\sqrt{-3})=a^2+3b^2\)</span> 先求单位群，再穷举小范数元素以证 <span class="arithmatex">\(2,2\pm\sqrt{-3}\)</span> 不可约，最后由 <span class="arithmatex">\(N(14)=196=2^2\cdot 7^2\)</span> 枚举一切可能的不可约因子范数组合，排除全部非目标分解。</p>
+<p><strong>证明</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（单位群与小范数元素）</strong>：范数 <span class="arithmatex">\(N(a+b\sqrt{-3})=a^2+3b^2\)</span> 积性、取非负整数值，且 <span class="arithmatex">\(\alpha\in U(\mathbb{Z}[\sqrt{-3}])\iff N(\alpha)=1\)</span>。由 <span class="arithmatex">\(a^2+3b^2=1\)</span> 得 <span class="arithmatex">\(b=0,a=\pm 1\)</span>，故 <span class="arithmatex">\(U(\mathbb{Z}[\sqrt{-3}])=\{\pm 1\}\)</span>。逐一求解小范数方程 <span class="arithmatex">\(a^2+3b^2=m\)</span>：</p>
+<ul>
+<li><span class="arithmatex">\(m=2\)</span>：<span class="arithmatex">\(b=0\)</span> 时 <span class="arithmatex">\(a^2=2\)</span> 无整数解，<span class="arithmatex">\(\lvert b\rvert\ge 1\)</span> 时 <span class="arithmatex">\(a^2+3b^2\ge 3&gt;2\)</span>，故<strong>无范数为 <span class="arithmatex">\(2\)</span> 的元素</strong>；</li>
+<li><span class="arithmatex">\(m=4\)</span>：仅 <span class="arithmatex">\((a,b)=(\pm 2,0)\)</span> 或 <span class="arithmatex">\((\pm 1,\pm 1)\)</span>，即 <span class="arithmatex">\(\pm 2\)</span> 与 <span class="arithmatex">\(\pm 1\pm\sqrt{-3}\)</span>（共 <span class="arithmatex">\(6\)</span> 个）；</li>
+<li><span class="arithmatex">\(m=7\)</span>：须 <span class="arithmatex">\(\lvert b\rvert=1\)</span> 且 <span class="arithmatex">\(a^2=4\)</span>，即 <span class="arithmatex">\(\pm(2\pm\sqrt{-3})\)</span>（共 <span class="arithmatex">\(4\)</span> 个）；</li>
+<li><span class="arithmatex">\(m=14\)</span>：分别代入 <span class="arithmatex">\(\lvert b\rvert=0,1,2\)</span> 得 <span class="arithmatex">\(a^2=14,11,2\)</span>（均无整数解），<span class="arithmatex">\(\lvert b\rvert\ge 3\)</span> 时 <span class="arithmatex">\(3b^2\ge 27&gt;14\)</span>，故<strong>无范数为 <span class="arithmatex">\(14\)</span> 的元素</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>第 2 步（确认 <span class="arithmatex">\(2,2\pm\sqrt{-3}\)</span> 均不可约）</strong>：直接验证 <span class="arithmatex">\((2+\sqrt{-3})(2-\sqrt{-3})=4+3=7\)</span>，故 <span class="arithmatex">\(14=2(2+\sqrt{-3})(2-\sqrt{-3})\)</span>。</p>
+<ul>
+<li><span class="arithmatex">\(N(2)=4\)</span>，若 <span class="arithmatex">\(2=\beta\gamma\)</span> 且均非单位，必有 <span class="arithmatex">\(N(\beta)=N(\gamma)=2\)</span>，与无范数为 <span class="arithmatex">\(2\)</span> 的元素矛盾，故 <span class="arithmatex">\(2\)</span> 不可约；</li>
+<li><span class="arithmatex">\(N(2\pm\sqrt{-3})=7\)</span> 为素数，任何分解 <span class="arithmatex">\(\beta\gamma=2\pm\sqrt{-3}\)</span> 必有 <span class="arithmatex">\(N(\beta)=1\)</span> 或 <span class="arithmatex">\(N(\gamma)=1\)</span>，即有一因子为单位，故 <span class="arithmatex">\(2\pm\sqrt{-3}\)</span> 不可约。</li>
+</ul>
+</li>
+<li>
+<p><strong>第 3 步（排除其他一切不可约分解）</strong>：设 <span class="arithmatex">\(14=\alpha_1\alpha_2\cdots\alpha_r\)</span> 是任意不可约分解，则各 <span class="arithmatex">\(N(\alpha_i)\ge 3\)</span>（排除 <span class="arithmatex">\(1\)</span> 和 <span class="arithmatex">\(2\)</span>），且 <span class="arithmatex">\(\prod_{i=1}^r N(\alpha_i)=N(14)=196=2^2\cdot 7^2\)</span>。在 <span class="arithmatex">\(196\)</span> 的全体正因子 <span class="arithmatex">\(\{1,2,4,7,14,28,49,98,196\}\)</span> 中，排除 <span class="arithmatex">\(1,2,14\)</span>（以及需配对 <span class="arithmatex">\(2\)</span> 的 <span class="arithmatex">\(98\)</span>），各 <span class="arithmatex">\(N(\alpha_i)\)</span> 只能取自 <span class="arithmatex">\(\{4,7,28,49,196\}\)</span>。先检查范数为 <span class="arithmatex">\(4\)</span> 的元素能否整除 <span class="arithmatex">\(14\)</span>：</p>
+<ul>
+<li>
+<p>若 <span class="arithmatex">\(\alpha=\pm 1\pm\sqrt{-3}\)</span>，则</p>
+<div class="arithmatex">\[
+\frac{14}{\alpha} = \frac{14(\pm 1\mp\sqrt{-3})}{4} = \frac{\pm 7\mp 7\sqrt{-3}}{2} \notin \mathbb{Z}[\sqrt{-3}],
+\]</div>
+<p>故 <span class="arithmatex">\(\pm 1\pm\sqrt{-3}\nmid 14\)</span>。因此<strong>整除 <span class="arithmatex">\(14\)</span> 的范数 <span class="arithmatex">\(4\)</span> 元素只有 <span class="arithmatex">\(\pm 2\)</span></strong>。</p>
+</li>
+</ul>
+<p>按因子个数 <span class="arithmatex">\(r\)</span> 分类：
+- <strong><span class="arithmatex">\(r=1\)</span></strong>：<span class="arithmatex">\(14=2\cdot 7\)</span> 可约，排除。
+- <strong><span class="arithmatex">\(r=2\)</span></strong>：范数乘积只可能为 <span class="arithmatex">\((4,49)\)</span> 或 <span class="arithmatex">\((7,28)\)</span>：
+    - <span class="arithmatex">\((4,49)\)</span>：范数为 <span class="arithmatex">\(4\)</span> 的因子 <span class="arithmatex">\(\alpha_1\mid 14\)</span>，必为 <span class="arithmatex">\(\alpha_1=\pm 2\)</span>，于是另一因子 <span class="arithmatex">\(\alpha_2=\pm 7=\pm(2+\sqrt{-3})(2-\sqrt{-3})\)</span>，可约，矛盾；
+    - <span class="arithmatex">\((7,28)\)</span>：范数为 <span class="arithmatex">\(7\)</span> 的因子 <span class="arithmatex">\(\alpha_1\)</span> 必为 <span class="arithmatex">\(\pm(2\pm\sqrt{-3})\)</span>，于是另一因子 <span class="arithmatex">\(\alpha_2=\frac{14}{\alpha_1}=\frac{14\overline{\alpha_1}}{7}=2\overline{\alpha_1}\)</span>，为两非单位之积，可约，矛盾。
+- <strong><span class="arithmatex">\(r\ge 4\)</span></strong>：各因子范数至少为 <span class="arithmatex">\(4\)</span>，乘积 <span class="arithmatex">\(\prod_{i=1}^r N(\alpha_i)\ge 4^4=256&gt;196\)</span>，排除。
+- <strong><span class="arithmatex">\(r=3\)</span></strong>：唯一可能的范数无序组合为 <span class="arithmatex">\((4,7,7)\)</span>（任何含 <span class="arithmatex">\(4\cdot 4=16\)</span> 或 <span class="arithmatex">\(7^3=343\)</span> 的组合均不整除 <span class="arithmatex">\(196\)</span>）。重排使 <span class="arithmatex">\(N(\alpha_1)=4\)</span>、<span class="arithmatex">\(N(\alpha_2)=N(\alpha_3)=7\)</span>。因 <span class="arithmatex">\(\alpha_1\mid 14\)</span>，必有 <span class="arithmatex">\(\alpha_1=\pm 2\sim 2\)</span>；于是 <span class="arithmatex">\(\alpha_2\alpha_3=\pm 7\)</span>。由第 1 步，<span class="arithmatex">\(\alpha_2\in\{\pm(2+\sqrt{-3}),\pm(2-\sqrt{-3})\}\)</span>，从而 <span class="arithmatex">\(\alpha_3=\frac{\pm 7}{\alpha_2}=\pm\overline{\alpha_2}\)</span>，故 <span class="arithmatex">\(\{\alpha_2,\alpha_3\}\)</span> 在相伴意义下恰为 <span class="arithmatex">\(\{2+\sqrt{-3},2-\sqrt{-3}\}\)</span>。</p>
+</li>
+</ul>
+<p><strong>结论</strong>：<span class="arithmatex">\(14=2(2+\sqrt{-3})(2-\sqrt{-3})\)</span> 是 <span class="arithmatex">\(14\)</span> 在 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-3}]\)</span> 中相伴与次序意义下的唯一不可约分解。</p>
+<p><strong>检验</strong>：该结论只针对单个元素 <span class="arithmatex">\(14\)</span>，<strong>并不</strong>说明 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-3}]\)</span> 是 UFD。事实上，<span class="arithmatex">\(4=2\cdot 2=(1+\sqrt{-3})(1-\sqrt{-3})\)</span> 是元素 <span class="arithmatex">\(4\)</span> 在 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-3}]\)</span> 中的两种互不相伴的不可约分解（三者范数均为 <span class="arithmatex">\(4\)</span> 且 <span class="arithmatex">\(U(\mathbb{Z}[\sqrt{-3}])=\{\pm 1\}\)</span>），故 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-3}]\)</span> 不是 UFD。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 5.3 · 非 UFD 环中素元的直接判定</p>
+<p><strong>题目</strong>：在整环 <span class="arithmatex">\(R=\mathbb{Z}[\sqrt{-5}]\)</span> 中，证明 <span class="arithmatex">\(\pi=9+2\sqrt{-5}\)</span> 为素元。</p>
+<p><strong>思路</strong>：范数 <span class="arithmatex">\(N(\pi)=101\)</span> 为素数只能直接保证 <span class="arithmatex">\(\pi\)</span> 不可约，不能直接保证 <span class="arithmatex">\(\pi\)</span> 为素元。利用 <span class="arithmatex">\(\gcd(101,2)=1\)</span> 写出显式 Bézout 等式 <span class="arithmatex">\(101\cdot 1+2\cdot(-50)=1\)</span>，从而在模 <span class="arithmatex">\(\langle\pi\rangle\)</span> 意义下把任意 <span class="arithmatex">\(c+d\sqrt{-5}\)</span> 约化为一个整数 <span class="arithmatex">\(c+46d\)</span>，再对整除关系取范数即可完成素元判定。</p>
+<p><strong>证明</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（非零非单位与范数）</strong>：<span class="arithmatex">\(N(\pi)=9^2+5\cdot 2^2=101\neq 0,1\)</span>，故 <span class="arithmatex">\(\pi\)</span> 非零且非单位（<span class="arithmatex">\(U(R)=\{\pm 1\}\)</span>）。检验 <span class="arithmatex">\(101\)</span> 为素数：因 <span class="arithmatex">\(\sqrt{101}&lt;11\)</span>，逐一试除 <span class="arithmatex">\(2,3,5,7\)</span>（余数分别为 <span class="arithmatex">\(1,2,1,3\)</span>）均不整除，故 <span class="arithmatex">\(101\)</span> 为素数。且有</p>
+<div class="arithmatex">\[
+101 = (9+2\sqrt{-5})(9-2\sqrt{-5}) = \pi\bar{\pi},
+\]</div>
+<p>故 <span class="arithmatex">\(\pi\mid 101\)</span>（在 <span class="arithmatex">\(R\)</span> 中）。</p>
+</li>
+<li>
+<p><strong>第 2 步（模 <span class="arithmatex">\(\langle\pi\rangle\)</span> 的整数约化恒等式）</strong>：由 <span class="arithmatex">\(1=101\cdot 1+2\cdot(-50)\)</span> 与 <span class="arithmatex">\(2\sqrt{-5}=\pi-9\)</span> 得</p>
+<div class="arithmatex">\[
+\sqrt{-5} = 101\sqrt{-5} - 50(\pi-9) = 450 + \pi\cdot\bigl((9-2\sqrt{-5})\sqrt{-5}-50\bigr) = 450 + (-40+9\sqrt{-5})\pi.
+\]</div>
+<p>再用 <span class="arithmatex">\(450=4\cdot 101+46=4\bar{\pi}\pi+46=(36-8\sqrt{-5})\pi+46\)</span> 进一步化简，得</p>
+<div class="arithmatex">\[
+\sqrt{-5} = 46 + (-4+\sqrt{-5})\pi.
+\]</div>
+<p>（直接核验：<span class="arithmatex">\((9+2\sqrt{-5})(-4+\sqrt{-5})=(-36-10)+(9-8)\sqrt{-5}=-46+\sqrt{-5}\)</span>，完全正确。）</p>
+</li>
+<li>
+<p><strong>第 3 步（验证素元定义）</strong>：设 <span class="arithmatex">\(\alpha=c+d\sqrt{-5},\ \beta=u+v\sqrt{-5}\in R\)</span>（<span class="arithmatex">\(c,d,u,v\in\mathbb{Z}\)</span>），且 <span class="arithmatex">\(\pi\mid\alpha\beta\)</span>。代入第 2 步恒等式：</p>
+<div class="arithmatex">\[
+\alpha = (c+46d) + d(-4+\sqrt{-5})\pi,\qquad \beta = (u+46v) + v(-4+\sqrt{-5})\pi.
+\]</div>
+<p>相乘可知 <span class="arithmatex">\(\alpha\beta - (c+46d)(u+46v)\in\langle\pi\rangle\)</span>。结合 <span class="arithmatex">\(\pi\mid\alpha\beta\)</span> 得 <span class="arithmatex">\(\pi\mid(c+46d)(u+46v)\)</span>。在 <span class="arithmatex">\(\mathbb{Z}\)</span> 中取范数得</p>
+<div class="arithmatex">\[
+101 = N(\pi) \mid N\bigl((c+46d)(u+46v)\bigr) = (c+46d)^2(u+46v)^2.
+\]</div>
+<p>因 <span class="arithmatex">\(101\)</span> 为素数，故 <span class="arithmatex">\(101\mid(c+46d)\)</span> 或 <span class="arithmatex">\(101\mid(u+46v)\)</span>。不妨设 <span class="arithmatex">\(101\mid(c+46d)\)</span>；由于 <span class="arithmatex">\(\pi\mid 101\)</span>，遂有 <span class="arithmatex">\(\pi\mid(c+46d)\)</span>。代回 <span class="arithmatex">\(\alpha=(c+46d)+d(-4+\sqrt{-5})\pi\)</span> 即得 <span class="arithmatex">\(\pi\mid\alpha\)</span>。同理若 <span class="arithmatex">\(101\mid(u+46v)\)</span>，则 <span class="arithmatex">\(\pi\mid\beta\)</span>。</p>
+</li>
+</ul>
+<p><strong>结论</strong>：<span class="arithmatex">\(\pi=9+2\sqrt{-5}\)</span> 是 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 中的素元。</p>
+<p><strong>验证</strong>：抽查 <span class="arithmatex">\(46^2+5=2116+5=2121=21\cdot 101\)</span>，说明 <span class="arithmatex">\(46\)</span> 确为 <span class="arithmatex">\(-5\)</span> 模 <span class="arithmatex">\(101\)</span> 的平方根。再取 <span class="arithmatex">\(\alpha=\pi(1+\sqrt{-5})=-1+11\sqrt{-5}\)</span>，其约化值为 <span class="arithmatex">\(c+46d=-1+46\cdot 11=505=5\cdot 101\)</span>，确被 <span class="arithmatex">\(101\)</span> 整除；而取 <span class="arithmatex">\(\beta=2+\sqrt{-5}\)</span>（不被 <span class="arithmatex">\(\pi\)</span> 整除），其约化值为 <span class="arithmatex">\(2+46=48\)</span>，不被 <span class="arithmatex">\(101\)</span> 整除。</p>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<details class="note">
+<summary>卡点一：混淆不可约元与素元，或把“范数为素数”直接当成素元</summary>
+<p>在一般整环中只有“素元 <span class="arithmatex">\(\implies\)</span> 不可约元”，逆命题需要 UFD（定理 5.1(iii)）。经典反例是在 <span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span> 中：<span class="arithmatex">\(2\)</span> 的范数为 <span class="arithmatex">\(4\)</span> 且 <span class="arithmatex">\(a^2+5b^2=2\)</span> 无整数解，故 <span class="arithmatex">\(2\)</span> <strong>不可约</strong>；但 <span class="arithmatex">\(2\mid 6=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> 而 <span class="arithmatex">\(2\nmid(1\pm\sqrt{-5})\)</span>，故 <span class="arithmatex">\(2\)</span> <strong>不是素元</strong>。</p>
+<p>另一个常见误区是：看到 <span class="arithmatex">\(N(\pi)=101\)</span> 是素数就直接宣布 <span class="arithmatex">\(\pi\)</span> 是素元。事实上，“<span class="arithmatex">\(N(\pi)\)</span> 为素数”在积性非负整数范数下<strong>只直接推出 <span class="arithmatex">\(\pi\)</span> 不可约</strong>（若 <span class="arithmatex">\(\pi=\beta\gamma\)</span>，则 <span class="arithmatex">\(N(\beta)N(\gamma)=101\)</span>，必有一个为 <span class="arithmatex">\(1\)</span> 从而是单位）。要断定 <span class="arithmatex">\(\pi\)</span> 为素元，必须额外证明整除传递性 <span class="arithmatex">\(\pi\mid\alpha\beta\implies\pi\mid\alpha\)</span> 或 <span class="arithmatex">\(\pi\mid\beta\)</span>（如例 5.3 通过模 <span class="arithmatex">\(\langle\pi\rangle\)</span> 约化与取范数完成），或证明商环 <span class="arithmatex">\(R/\langle\pi\rangle\)</span> 是整环。</p>
+</details>
+<details class="note">
+<summary>卡点二：UFD 为 PID 的判定条件漏掉“非零”二字</summary>
+<p>定理 5.3(ii) 写的是：UFD <span class="arithmatex">\(R\)</span> 是 PID <span class="arithmatex">\(\iff R\)</span> 中每个<strong>非零</strong>素理想均为极大理想。</p>
+<p>如果漏掉“非零”二字，由于每个整环中的零理想 <span class="arithmatex">\(\langle 0\rangle\)</span> 都是素理想（因 <span class="arithmatex">\(R/\langle 0\rangle\cong R\)</span> 为整环），条件就会变成“<span class="arithmatex">\(\langle 0\rangle\)</span> 是极大理想”，从而迫使 <span class="arithmatex">\(R\)</span> 必须是域！最直接的反例是 <span class="arithmatex">\(\mathbb{Z}\)</span>：它是 PID（也是 UFD），但 <span class="arithmatex">\(\langle 0\rangle\)</span> 是素理想而非极大理想（<span class="arithmatex">\(\langle 0\rangle\subsetneq\langle 2\rangle\subsetneq\mathbb{Z}\)</span>）。</p>
+</details>
+<details class="note">
+<summary>卡点三：在 <span class="arithmatex">\(R[x]\)</span> 中使用 Eisenstein 判别法时漏掉“本原”条件</summary>
+<p>Eisenstein 条件（<span class="arithmatex">\(p\nmid a_n\)</span>、<span class="arithmatex">\(p\mid a_i\)</span> 对 <span class="arithmatex">\(0\le i\le n-1\)</span>、<span class="arithmatex">\(p^2\nmid a_0\)</span>）直接保证的是 <span class="arithmatex">\(f(x)\)</span> 在<strong>分式域多项式环</strong> <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约，而不是自动保证在 <span class="arithmatex">\(R[x]\)</span> 中不可约。原因很直观：这些条件只排除了 <span class="arithmatex">\(p\mid c(f)\)</span>（因 <span class="arithmatex">\(p\nmid a_n\)</span>），但并没有排除另一个素元 <span class="arithmatex">\(q\neq p\)</span> 整除 <span class="arithmatex">\(f(x)\)</span> 的所有系数！</p>
+<p>具体反例：取 <span class="arithmatex">\(R=\mathbb{Z}\)</span>、<span class="arithmatex">\(f(x)=2x^2+6x+6\in\mathbb{Z}[x]\)</span> 与素数 <span class="arithmatex">\(p=3\)</span>。核验全部三条 Eisenstein 条件：</p>
+<div class="arithmatex">\[
+3\nmid 2,\qquad 3\mid 6,\qquad 3^2=9\nmid 6.
+\]</div>
+<p>因此 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(\mathbb{Q}[x]\)</span> 中不可约。但在 <span class="arithmatex">\(\mathbb{Z}[x]\)</span> 中，</p>
+<div class="arithmatex">\[
+f(x) = 2(x^2+3x+3),
+\]</div>
+<p>其中 <span class="arithmatex">\(2\notin U(\mathbb{Z}[x])=\{\pm 1\}\)</span> 且 <span class="arithmatex">\(x^2+3x+3\notin U(\mathbb{Z}[x])\)</span>，所以 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(\mathbb{Z}[x]\)</span> 中<strong>可约</strong>。想要断定 <span class="arithmatex">\(f(x)\)</span> 在 <span class="arithmatex">\(R[x]\)</span> 中不可约，必须先确认 <span class="arithmatex">\(f(x)\)</span> 本原（即 <span class="arithmatex">\(c(f)\sim 1\)</span>）。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心知识脉络</p>
+<ul>
+<li><strong>理想语言（定理 5.1）</strong>：<span class="arithmatex">\(a\mid b\iff\langle a\rangle\supseteq\langle b\rangle\)</span>，<span class="arithmatex">\(a\sim b\iff\langle a\rangle=\langle b\rangle\)</span>，<span class="arithmatex">\(a\in U(R)\iff\langle a\rangle=R\)</span>；非零 <span class="arithmatex">\(p\)</span> 为素元 <span class="arithmatex">\(\iff\langle p\rangle\)</span> 为非零素理想；素元必不可约，UFD 中二者等价；PID 中非零主理想极大 <span class="arithmatex">\(\iff\)</span> 生成元不可约（亦等价于素元）。</li>
+<li><strong>UFD 刻画（定理 5.2）</strong>：UFD <span class="arithmatex">\(\iff\)</span> 有限不可约分解 + 素条件 <span class="arithmatex">\(\iff\)</span> ACCP + 素条件；存在两两 gcd 可推出素条件；UFD 中有数乘律 <span class="arithmatex">\(c\cdot\gcd(a,b)\sim\gcd(ca,cb)\)</span> 与互素乘积律。</li>
+<li><strong>严格层级（定理 5.3）</strong>：<span class="arithmatex">\(\text{域}\subsetneq\text{ED}\subsetneq\text{PID}\subsetneq\text{UFD}\subsetneq\text{整环}\)</span>；UFD 是 PID 当且仅当每个<strong>非零</strong>素理想极大。代表性见证：<span class="arithmatex">\(\mathbb{Z}\)</span> 与 <span class="arithmatex">\(F[x]\)</span>（ED 非域）、<span class="arithmatex">\(\mathbb{Z}\bigl[\frac{1+\sqrt{-19}}{2}\bigr]\)</span>（PID 非 ED，无泛侧因子但具 Dedekind–Hasse 范数）、<span class="arithmatex">\(\mathbb{Z}[x]\)</span>（UFD 非 PID，<span class="arithmatex">\(\langle 2,x\rangle\)</span> 非主）、<span class="arithmatex">\(\mathbb{Z}[\sqrt{-5}]\)</span>（整环非 UFD）。</li>
+<li><strong>多项式环与不可约判别（定理 5.4）</strong>：<span class="arithmatex">\(F[x]\)</span> 为 ED；若 <span class="arithmatex">\(R\)</span> 为 UFD，则 Gauss 引理给出本原多项式之积本原、<span class="arithmatex">\(c(fg)\sim c(f)c(g)\)</span>、正次数本原多项式在 <span class="arithmatex">\(R[x]\)</span> 与 <span class="arithmatex">\(Q(R)[x]\)</span> 中不可约等价，且 <span class="arithmatex">\(R[x]\)</span> 仍为 UFD；Eisenstein 判别法直接给出 <span class="arithmatex">\(Q(R)[x]\)</span> 不可约性，附加<strong>本原</strong>条件后给出 <span class="arithmatex">\(R[x]\)</span> 不可约性。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html"><span class="pager-label">← 上一章</span><span class="pager-title">第四章 环、除环、理想与环同态</span></a><a class="pager-item next" href="2027-01-02-aa-ch6-fields-extensions.html"><span class="pager-label">下一章 →</span><span class="pager-title">第六章 域论基础与代数扩张</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-51">4.1 整除的理想语言与主理想的素/极大刻画（定理 5.1）</a></li>
+<li><a href="#42-ufd-52">4.2 UFD 的等价刻画与最大公因子性质（定理 5.2）</a></li>
+<li><a href="#43-53">4.3 整环层级链与严格包含反例（定理 5.3）</a></li>
+<li><a href="#44-gauss-rx-ufd-eisenstein-54">4.4 Gauss 引理、\(R[x]\) 的 UFD 传承与 Eisenstein 判别法（定理 5.4）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 正规子群、同态同构与共轭作用 · 与风同频</title>
+<meta name="description" content="建立同余关系与正规子群理论、群同态与三大同构定理、Cayley 嵌入与幂自同构、共轭作用与类方程，并完整证明 Cauchy 定理。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/chouxiangdaishu1.html">抽象代数I</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-aa-ch1-groups-subgroups-order.html">第一章 群、子群与元素的阶</a></li><li class="current"><a href="2027-01-02-aa-ch2-normal-homomorphisms.html" aria-current="page">第二章 正规子群、同态同构与共轭作用</a></li><li><a href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a></li><li><a href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a></li><li><a href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a></li><li><a href="2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a></li><li class="rail-full"><a href="2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/chouxiangdaishu1.html">抽象代数I</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">抽象代数I</span>
+      <h1 class="note-title">第二章 正规子群、同态同构与共轭作用</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 12325 字</span>
+        <span class="dot">·</span>
+        <span>预计 35 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=正规子群">正规子群</a><a class="tag tag-click" href="../search.html?tag=商群">商群</a><a class="tag tag-click" href="../search.html?tag=同态基本定理">同态基本定理</a><a class="tag tag-click" href="../search.html?tag=同构定理">同构定理</a><a class="tag tag-click" href="../search.html?tag=Cayley定理">Cayley定理</a><a class="tag tag-click" href="../search.html?tag=正规化子">正规化子</a><a class="tag tag-click" href="../search.html?tag=共轭类方程">共轭类方程</a><a class="tag tag-click" href="../search.html?tag=Cauchy定理">Cauchy定理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-aa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>第一章建立了群、子群、陪集划分与元素阶的基本语言，给出了 Lagrange 定理：若 <span class="arithmatex">\(H\le G\)</span> 为有限群的子群，则 <span class="arithmatex">\(\lvert H\rvert\mid\lvert G\rvert\)</span>。但陪集划分本身只是一个<strong>集合层面的分解</strong>——任意子群 <span class="arithmatex">\(H\)</span> 都能把 <span class="arithmatex">\(G\)</span> 划成等大的左陪集，却未必能把左陪集集合 <span class="arithmatex">\(G/H\)</span> 再装配成一个群，使“代表元相乘”独立于代表元的选取。</p>
+<p>这一章要解决四个彼此咬合的核心问题：</p>
+<ol>
+<li><strong>什么时候商集能继承群运算？</strong> 答案是等价关系必须兼容群乘法（同余关系），而这恰好对应子群满足“左陪集等于右陪集”的正规性 <span class="arithmatex">\(N\trianglelefteq G\)</span>。</li>
+<li><strong>如何比较不同群之间的结构？</strong> 群同态与三大同构定理把“子群—商群—映射”统一成一套可操作的结构理论：任何同态都可分解为“自然满同态—同构—包含映射”；而商群 <span class="arithmatex">\(G/N\)</span> 的子群结构精确地由 <span class="arithmatex">\(G\)</span> 中包含 <span class="arithmatex">\(N\)</span> 的子群所镜像决定。</li>
+<li><strong>抽象群能否具体化为熟悉的变换群？</strong> Cayley 定理表明每个群都可以忠实嵌入到自身上的双射变换群 <span class="arithmatex">\(S_G\)</span> 中（有限群嵌入 <span class="arithmatex">\(S_n\)</span>）；内自同构则把群自身通过共轭映射到 <span class="arithmatex">\(\operatorname{Aut}(G)\)</span> 中。</li>
+<li><strong>如何从整除条件反推子群或元素？</strong> Lagrange 定理说元素阶整除群阶，它的逆命题一般不成立，但对<strong>素数</strong>阶却永远成立（Cauchy 定理）。连接这两端的关键桥梁是群的<strong>共轭作用</strong>与<strong>共轭类方程</strong>，它们把非交换群内部的对称性转化成可计数的整数等式。</li>
+</ol>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题场景 / 触发信号</th>
+<th>核心概念或定理</th>
+<th>标准处理方法与关键结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判断商集 <span class="arithmatex">\(G/H\)</span> 能否成为群</td>
+<td>同余关系、正规子群 <span class="arithmatex">\(H\trianglelefteq G\)</span>（定理 2.1(i)）</td>
+<td>验证 <span class="arithmatex">\(gHg^{-1}\subseteq H\)</span> 或 <span class="arithmatex">\(gH=Hg\)</span>；等价于 <span class="arithmatex">\(a\sim b\iff a^{-1}b\in H\)</span> 兼容乘法</td>
+</tr>
+<tr>
+<td>构造子群乘积 <span class="arithmatex">\(HN\)</span> 或判正规性</td>
+<td>乘积子群与指数 <span class="arithmatex">\(2\)</span> / 唯一阶判定（定理 2.1(ii)–(iv)）</td>
+<td>只要一方正规就有 <span class="arithmatex">\(HN\le G\)</span>；指数为 <span class="arithmatex">\(2\)</span> 或该阶唯一子群必正规；互素指数正规子群必是同阶唯一子群</td>
+</tr>
+<tr>
+<td>证明两个商群同构 <span class="arithmatex">\(A/B\cong C/D\)</span></td>
+<td>群同态基本定理（定理 2.2(i)）</td>
+<td>构造满同态 <span class="arithmatex">\(f\colon A\to C/D\)</span> 并精确算出 <span class="arithmatex">\(\ker f=B\)</span>，避免直接手写双射与良定义验证</td>
+</tr>
+<tr>
+<td>在 <span class="arithmatex">\(G\)</span> 与 <span class="arithmatex">\(G/N\)</span> 之间转移子群</td>
+<td>子群对应定理与第三同构定理（定理 2.2(iv)）</td>
+<td>用自然满同态 <span class="arithmatex">\(\pi\colon G\to G/N\)</span> 做双向对应 <span class="arithmatex">\(K\leftrightarrow K/N\)</span>，保持包含、正规性与指数</td>
+</tr>
+<tr>
+<td>判断 <span class="arithmatex">\(G\)</span> 中两子群/元素是否满足互素阶包含</td>
+<td>限制自然满同态 <span class="arithmatex">\(\pi\vert_K\colon K\to G/N\)</span></td>
+<td><span class="arithmatex">\(\lvert\pi(K)\rvert\)</span> 同时整除 <span class="arithmatex">\(\lvert K\rvert\)</span> 与 <span class="arithmatex">\(\lvert G/N\rvert\)</span>；互素即迫使 <span class="arithmatex">\(\pi(K)=\{N\}\)</span>，从而 <span class="arithmatex">\(K\subseteq N\)</span></td>
+</tr>
+<tr>
+<td>研究有限 Abel 群的自同构 <span class="arithmatex">\(\varphi_k(g)=g^k\)</span></td>
+<td>幂自同构判别（定理 2.3(ii)）</td>
+<td><span class="arithmatex">\(\varphi_k\in\operatorname{Aut}(G)\iff\gcd(k,\lvert G\rvert)=1\)</span>；正向用 Cauchy 定理，反向用 Bézout 等式</td>
+</tr>
+<tr>
+<td>统计与某子集/元素共轭的个数</td>
+<td>正规化子 <span class="arithmatex">\(N_G(S)\)</span> 与中心化子 <span class="arithmatex">\(C_G(S)\)</span>（定理 2.4）</td>
+<td>共轭子集数为 <span class="arithmatex">\([G:N_G(S)]\)</span>；元素共轭类大小为 <span class="arithmatex">\([G:C_G(a)]\)</span>；一般仅 <span class="arithmatex">\(C_G(S)\trianglelefteq N_G(S)\)</span></td>
+</tr>
+<tr>
+<td>证明素数 <span class="arithmatex">\(p\mid\lvert G\rvert\)</span> 时存在 <span class="arithmatex">\(p\)</span> 阶元或中心非平凡</td>
+<td>共轭类方程与 Cauchy 定理（定理 2.4(iv)、2.5）</td>
+<td>对 <span class="arithmatex">\(\lvert G\rvert\)</span> 强归纳：Abel 群取商群 <span class="arithmatex">\(G/\langle a\rangle\)</span>，一般群用类方程转入 <span class="arithmatex">\(C_G(a_i)\)</span> 或 <span class="arithmatex">\(C(G)\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.1（同余关系 / congruence relation）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为群，<span class="arithmatex">\(\sim\)</span> 是 <span class="arithmatex">\(G\)</span> 上的一个等价关系。若对任意 <span class="arithmatex">\(a_1,b_1,a_2,b_2\in G\)</span>，只要 <span class="arithmatex">\(a_1\sim b_1\)</span> 且 <span class="arithmatex">\(a_2\sim b_2\)</span>，就有 <span class="arithmatex">\(a_1a_2\sim b_1b_2\)</span>，则称 <span class="arithmatex">\(\sim\)</span> 是 <span class="arithmatex">\(G\)</span> 上的一个<strong>同余关系</strong>（congruence relation）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.2（正规子群 / normal subgroup 与商群 / quotient group）</p>
+<p>设 <span class="arithmatex">\(H\le G\)</span> 为群 <span class="arithmatex">\(G\)</span> 的子群。若满足下列等价条件之一，则称 <span class="arithmatex">\(H\)</span> 为 <span class="arithmatex">\(G\)</span> 的<strong>正规子群</strong>（normal subgroup），记作 <span class="arithmatex">\(H\trianglelefteq G\)</span>：</p>
+<ol>
+<li>对任意 <span class="arithmatex">\(g\in G\)</span>，左陪集等于右陪集：<span class="arithmatex">\(gH=Hg\)</span>；</li>
+<li>对任意 <span class="arithmatex">\(g\in G\)</span>，<span class="arithmatex">\(gHg^{-1}=H\)</span>；</li>
+<li>对任意 <span class="arithmatex">\(g\in G\)</span>，<span class="arithmatex">\(gHg^{-1}\subseteq H\)</span>。</li>
+</ol>
+<p>（等价性核验：(1)<span class="arithmatex">\(\iff\)</span>(2) 只需在等式两边右乘 <span class="arithmatex">\(g^{-1}\)</span> 或 <span class="arithmatex">\(g\)</span>；(2)<span class="arithmatex">\(\implies\)</span>(3) 直接成立；若 (3) 成立，对任意 <span class="arithmatex">\(g\in G\)</span> 以 <span class="arithmatex">\(g^{-1}\)</span> 代入得 <span class="arithmatex">\(g^{-1}Hg\subseteq H\)</span>，两边左乘 <span class="arithmatex">\(g\)</span>、右乘 <span class="arithmatex">\(g^{-1}\)</span> 得 <span class="arithmatex">\(H\subseteq gHg^{-1}\)</span>，与 (3) 合并即得 (2)。）</p>
+<p>当 <span class="arithmatex">\(N\trianglelefteq G\)</span> 时，左陪集集合 <span class="arithmatex">\(G/N=\{aN\colon a\in G\}\)</span> 在运算</p>
+<div class="arithmatex">\[(aN)(bN)=(ab)N\]</div>
+<p>下构成一个群，称为 <span class="arithmatex">\(G\)</span> 对 <span class="arithmatex">\(N\)</span> 的<strong>商群</strong>（quotient group）。其幺元为 <span class="arithmatex">\(eN=N\)</span>，元素 <span class="arithmatex">\(aN\)</span> 的逆元为 <span class="arithmatex">\(a^{-1}N\)</span>。（乘法良定义性在定理 2.1(i) 的证明中由同余关系直接确保。）</p>
+<p>映射 <span class="arithmatex">\(\pi\colon G\to G/N,\ \pi(g)=gN\)</span> 称为 <span class="arithmatex">\(G\)</span> 到 <span class="arithmatex">\(G/N\)</span> 的<strong>自然满同态</strong>（canonical projection）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.3（群同态 / group homomorphism、核、像与同构）</p>
+<p>设 <span class="arithmatex">\((G,\cdot)\)</span> 与 <span class="arithmatex">\((G',\circ)\)</span> 为群（通常略去运算符号均写作乘法）。映射 <span class="arithmatex">\(f\colon G\to G'\)</span> 若满足对任意 <span class="arithmatex">\(a,b\in G\)</span> 都有</p>
+<div class="arithmatex">\[f(ab)=f(a)f(b),\]</div>
+<p>则称 <span class="arithmatex">\(f\)</span> 为从 <span class="arithmatex">\(G\)</span> 到 <span class="arithmatex">\(G'\)</span> 的<strong>群同态</strong>（group homomorphism）。</p>
+<ul>
+<li><span class="arithmatex">\(f\)</span> 的<strong>核</strong>（kernel）定义为 <span class="arithmatex">\(\ker f=\{g\in G\colon f(g)=e'\}\)</span>，其中 <span class="arithmatex">\(e'\)</span> 为 <span class="arithmatex">\(G'\)</span> 的幺元；</li>
+<li><span class="arithmatex">\(f\)</span> 的<strong>像</strong>（image）定义为 <span class="arithmatex">\(f(G)=\{f(g)\colon g\in G\}\)</span>；</li>
+<li>若 <span class="arithmatex">\(f\)</span> 为单射，称 <span class="arithmatex">\(f\)</span> 为<strong>单同态</strong>（monomorphism）；若 <span class="arithmatex">\(f\)</span> 为满射，称 <span class="arithmatex">\(f\)</span> 为<strong>满同态</strong>（epimorphism）；</li>
+<li>若 <span class="arithmatex">\(f\)</span> 为双射，称 <span class="arithmatex">\(f\)</span> 为<strong>群同构</strong>（group isomorphism），称 <span class="arithmatex">\(G\)</span> 与 <span class="arithmatex">\(G'\)</span> 同构，记作 <span class="arithmatex">\(G\cong G'\)</span>。</li>
+</ul>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.4（自同构群 <span class="arithmatex">\(\operatorname{Aut}(G)\)</span>、内自同构群 <span class="arithmatex">\(\operatorname{Inn}(G)\)</span> 与中心 <span class="arithmatex">\(C(G)\)</span>）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为群。</p>
+<ul>
+<li>从 <span class="arithmatex">\(G\)</span> 到自身的群同构称为 <span class="arithmatex">\(G\)</span> 的<strong>自同构</strong>（automorphism）。<span class="arithmatex">\(G\)</span> 的全体自同构在映射复合下构成的群称为 <span class="arithmatex">\(G\)</span> 的<strong>自同构群</strong>（automorphism group），记作 <span class="arithmatex">\(\operatorname{Aut}(G)\)</span>。</li>
+<li>对每个 <span class="arithmatex">\(g\in G\)</span>，定义映射 <span class="arithmatex">\(\sigma_g\colon G\to G\)</span> 为 <span class="arithmatex">\(\sigma_g(x)=gxg^{-1}\)</span>，称为由 <span class="arithmatex">\(g\)</span> 诱导的<strong>内自同构</strong>（inner automorphism）。全体内自同构构成的集合记作 <span class="arithmatex">\(\operatorname{Inn}(G)=\{\sigma_g\colon g\in G\}\)</span>，它是 <span class="arithmatex">\(\operatorname{Aut}(G)\)</span> 的子群（事实上正规，见定理 2.2(v)），称为 <span class="arithmatex">\(G\)</span> 的<strong>内自同构群</strong>（inner automorphism group）。</li>
+<li><span class="arithmatex">\(G\)</span> 中与所有元素都交换的元素构成的集合</li>
+</ul>
+<div class="arithmatex">\[C(G)=\{g\in G\colon gx=xg,\ \forall x\in G\}\]</div>
+<p>称为 <span class="arithmatex">\(G\)</span> 的<strong>中心</strong>（center）。</p>
+</div>
+<div class="admonition definition">
+<p class="admonition-title">定义 2.5（正规化子、中心化子、共轭子集与共轭类）</p>
+<p>设 <span class="arithmatex">\(S\)</span> 为群 <span class="arithmatex">\(G\)</span> 的非空子集。</p>
+<ul>
+<li><span class="arithmatex">\(S\)</span> 在 <span class="arithmatex">\(G\)</span> 中的<strong>正规化子</strong>（normalizer）定义为</li>
+</ul>
+<div class="arithmatex">\[N_G(S)=\{g\in G\colon gSg^{-1}=S\};\]</div>
+<ul>
+<li><span class="arithmatex">\(S\)</span> 在 <span class="arithmatex">\(G\)</span> 中的<strong>中心化子</strong>（centralizer）定义为</li>
+</ul>
+<div class="arithmatex">\[C_G(S)=\{g\in G\colon gs=sg,\ \forall s\in S\}.\]</div>
+<p>当 <span class="arithmatex">\(S=\{a\}\)</span> 为单元素集时，简记 <span class="arithmatex">\(C_G(a)=C_G(\{a\})\)</span>。</p>
+<ul>
+<li>对任意 <span class="arithmatex">\(g\in G\)</span>，称子集 <span class="arithmatex">\(gSg^{-1}=\{gsg^{-1}\colon s\in S\}\)</span> 为 <span class="arithmatex">\(S\)</span> 的一个<strong>共轭子集</strong>（conjugate subset）。</li>
+<li>若对元素 <span class="arithmatex">\(a,b\in G\)</span>，存在 <span class="arithmatex">\(g\in G\)</span> 使得 <span class="arithmatex">\(b=gag^{-1}\)</span>，则称 <span class="arithmatex">\(b\)</span> 与 <span class="arithmatex">\(a\)</span> <strong>共轭</strong>（conjugate），记作 <span class="arithmatex">\(a\sim_{\mathrm{conj}} b\)</span>。该关系是 <span class="arithmatex">\(G\)</span> 上的等价关系：<ul>
+<li>自反性：<span class="arithmatex">\(a=eae^{-1}\)</span>；</li>
+<li>对称性：若 <span class="arithmatex">\(b=gag^{-1}\)</span>，则 <span class="arithmatex">\(a=g^{-1}b(g^{-1})^{-1}\)</span>；</li>
+<li>传递性：若 <span class="arithmatex">\(b=gag^{-1}\)</span> 且 <span class="arithmatex">\(c=hbh^{-1}\)</span>，则 <span class="arithmatex">\(c=(hg)a(hg)^{-1}\)</span>。</li>
+</ul>
+</li>
+</ul>
+<p>元素 <span class="arithmatex">\(a\)</span> 所在的等价类 <span class="arithmatex">\(\operatorname{Cl}_G(a)=\{gag^{-1}\colon g\in G\}\)</span> 称为 <span class="arithmatex">\(a\)</span> 在 <span class="arithmatex">\(G\)</span> 中的<strong>共轭类</strong>（conjugacy class）。</p>
+</div>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>群的阶、元素阶</td>
+<td><span class="arithmatex">\(\lvert G\rvert\)</span>、<span class="arithmatex">\(\operatorname{ord}(a)\)</span></td>
+<td>有限群满足 <span class="arithmatex">\(\operatorname{ord}(a)\mid\lvert G\rvert\)</span>（第一章定理 1.3）</td>
+</tr>
+<tr>
+<td>子群、正规子群、指数</td>
+<td><span class="arithmatex">\(H\le G\)</span>、<span class="arithmatex">\(N\trianglelefteq G\)</span>、<span class="arithmatex">\([G:H]\)</span></td>
+<td>左陪集记作 <span class="arithmatex">\(aH\)</span>，商群元素记作 <span class="arithmatex">\(aN\)</span>；真子群记作 <span class="arithmatex">\(H&lt;G\)</span></td>
+</tr>
+<tr>
+<td>群上的变换群</td>
+<td><span class="arithmatex">\(S_G\)</span></td>
+<td><span class="arithmatex">\(G\)</span> 上全体双射在映射复合 <span class="arithmatex">\((\sigma\tau)(x)=\sigma(\tau(x))\)</span> 下构成的群；<span class="arithmatex">\(\lvert G\rvert=n\)</span> 时 <span class="arithmatex">\(S_G\cong S_n\)</span></td>
+</tr>
+<tr>
+<td>群同态的核与像</td>
+<td><span class="arithmatex">\(\ker f\)</span>、<span class="arithmatex">\(f(G)\)</span></td>
+<td>均在单位元记号 <span class="arithmatex">\(e\)</span>（或 <span class="arithmatex">\(e'\)</span>）下定义；同构记作 <span class="arithmatex">\(G\cong G'\)</span></td>
+</tr>
+<tr>
+<td>自同构与伴随映射</td>
+<td><span class="arithmatex">\(\operatorname{Aut}(G)\)</span>、<span class="arithmatex">\(\operatorname{Inn}(G)\)</span>、<span class="arithmatex">\(\operatorname{Ad}\)</span></td>
+<td><span class="arithmatex">\(\operatorname{Ad}(g)=\sigma_g\)</span>，其中 <span class="arithmatex">\(\sigma_g(x)=gxg^{-1}\)</span></td>
+</tr>
+<tr>
+<td>中心与两类化子</td>
+<td><span class="arithmatex">\(C(G)\)</span>、<span class="arithmatex">\(N_G(S)\)</span>、<span class="arithmatex">\(C_G(S)\)</span></td>
+<td>单元素集 <span class="arithmatex">\(S=\{a\}\)</span> 时 <span class="arithmatex">\(N_G(\{a\})=C_G(a)\)</span>；<span class="arithmatex">\(C(G)=C_G(G)\)</span></td>
+</tr>
+<tr>
+<td>模 <span class="arithmatex">\(n\)</span> 剩余类加群</td>
+<td><span class="arithmatex">\(\mathbb{Z}_n\)</span></td>
+<td>群运算为模 <span class="arithmatex">\(n\)</span> 加法，元素记作 <span class="arithmatex">\(\bar{x}\)</span></td>
+</tr>
+<tr>
+<td>最大公因子与整除</td>
+<td><span class="arithmatex">\(\gcd(m,n)\)</span>、<span class="arithmatex">\(a\mid b\)</span>、<span class="arithmatex">\(a\nmid b\)</span></td>
+<td>集合描述符号统一写 <span class="arithmatex">\(\colon\)</span>（如 <span class="arithmatex">\(\{x\in G\colon \cdots\}\)</span>）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.1（正规子群的判定、乘积性质与商群元素的阶）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为群。</p>
+<ul>
+<li><strong>(i)</strong> 设 <span class="arithmatex">\(H\le G\)</span>，在 <span class="arithmatex">\(G\)</span> 上定义关系 <span class="arithmatex">\(a\sim b\iff a^{-1}b\in H\)</span>。则 <span class="arithmatex">\(\sim\)</span> 是 <span class="arithmatex">\(G\)</span> 上的同余关系当且仅当 <span class="arithmatex">\(H\trianglelefteq G\)</span>。</li>
+<li><strong>(ii)</strong> 若 <span class="arithmatex">\(H\le G\)</span> 且 <span class="arithmatex">\(N\trianglelefteq G\)</span>，则 <span class="arithmatex">\(H\cap N\trianglelefteq H\)</span>，且 <span class="arithmatex">\(HN=NH\le G\)</span>。进一步，若同时有 <span class="arithmatex">\(H\trianglelefteq G\)</span> 与 <span class="arithmatex">\(N\trianglelefteq G\)</span>，则 <span class="arithmatex">\(HN\trianglelefteq G\)</span>。</li>
+<li><strong>(iii)</strong> 设 <span class="arithmatex">\(H\le G\)</span>。若 <span class="arithmatex">\(H\)</span> 是 <span class="arithmatex">\(G\)</span> 中唯一的 <span class="arithmatex">\(m\)</span> 阶子群，或 <span class="arithmatex">\([G:H]=2\)</span>，则 <span class="arithmatex">\(H\trianglelefteq G\)</span>。</li>
+<li><strong>(iv)</strong> 设 <span class="arithmatex">\(H\trianglelefteq G\)</span> 为有限正规子群，满足 <span class="arithmatex">\(\lvert H\rvert=n\)</span>、<span class="arithmatex">\([G:H]=m\)</span>（这里 <span class="arithmatex">\(m,n\)</span> 为正整数），且 <span class="arithmatex">\(\gcd(m,n)=1\)</span>，则 <span class="arithmatex">\(H\)</span> 是 <span class="arithmatex">\(G\)</span> 中唯一的 <span class="arithmatex">\(n\)</span> 阶子群。</li>
+<li><strong>(v)</strong> 设 <span class="arithmatex">\(N\trianglelefteq G\)</span>，<span class="arithmatex">\(b\in G\)</span>。若 <span class="arithmatex">\(\operatorname{ord}(b)&lt;\infty\)</span>，则商群元素 <span class="arithmatex">\(bN\in G/N\)</span> 的阶有限，且 <span class="arithmatex">\(\operatorname{ord}(bN)\mid\operatorname{ord}(b)\)</span>。</li>
+</ul>
+<p><em>证明见 4.1 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.2（群同态基本定理与三大同构定理）</p>
+<ul>
+<li><strong>(i)（群同态基本定理）</strong> 设 <span class="arithmatex">\(f\colon G\to G'\)</span> 为群同态。则 <span class="arithmatex">\(\ker f\trianglelefteq G\)</span>，<span class="arithmatex">\(f(G)\le G'\)</span>，且</li>
+</ul>
+<div class="arithmatex">\[G/\ker f\cong f(G).\]</div>
+<p>并且 <span class="arithmatex">\(f\)</span> 为单同态当且仅当 <span class="arithmatex">\(\ker f=\{e\}\)</span>。</p>
+<ul>
+<li><strong>(ii)（商同态推论）</strong> 设 <span class="arithmatex">\(f\colon G\to G'\)</span> 为群同态，<span class="arithmatex">\(H\trianglelefteq G\)</span>，且满足 <span class="arithmatex">\(\ker f\subseteq H\)</span>。则 <span class="arithmatex">\(f(H)\trianglelefteq f(G)\)</span>，且</li>
+</ul>
+<div class="arithmatex">\[G/H\cong f(G)/f(H).\]</div>
+<ul>
+<li><strong>(iii)（第二同构定理）</strong> 设 <span class="arithmatex">\(H\le G\)</span> 且 <span class="arithmatex">\(N\trianglelefteq G\)</span>。则 <span class="arithmatex">\(H\cap N\trianglelefteq H\)</span>，<span class="arithmatex">\(N\trianglelefteq HN\)</span>，且</li>
+</ul>
+<div class="arithmatex">\[H/(H\cap N)\cong HN/N.\]</div>
+<ul>
+<li><strong>(iv)（第三同构定理与子群对应定理）</strong> 设 <span class="arithmatex">\(N\trianglelefteq G\)</span>。映射 <span class="arithmatex">\(K\mapsto K/N\)</span> 建立了 <span class="arithmatex">\(G\)</span> 中包含 <span class="arithmatex">\(N\)</span> 的全体子群与商群 <span class="arithmatex">\(G/N\)</span> 的全体子群之间的一一对应，该对应保持包含关系、正规性（<span class="arithmatex">\(K\trianglelefteq G\iff K/N\trianglelefteq G/N\)</span>）及指数（<span class="arithmatex">\([G:K]=[G/N:K/N]\)</span>）。特别地，若 <span class="arithmatex">\(H\trianglelefteq G\)</span> 且 <span class="arithmatex">\(N\subseteq H\)</span>，则 <span class="arithmatex">\(H/N\trianglelefteq G/N\)</span>，且</li>
+</ul>
+<div class="arithmatex">\[(G/N)/(H/N)\cong G/H.\]</div>
+<ul>
+<li><strong>(v)（内自同构群的结构）</strong> 伴随映射 <span class="arithmatex">\(\operatorname{Ad}\colon G\to\operatorname{Aut}(G),\ g\mapsto\sigma_g\)</span>（其中 <span class="arithmatex">\(\sigma_g(x)=gxg^{-1}\)</span>）是群同态，其像为 <span class="arithmatex">\(\operatorname{Inn}(G)\)</span>，其核为 <span class="arithmatex">\(C(G)\)</span>。从而 <span class="arithmatex">\(C(G)\trianglelefteq G\)</span>，<span class="arithmatex">\(\operatorname{Inn}(G)\trianglelefteq\operatorname{Aut}(G)\)</span>，且</li>
+</ul>
+<div class="arithmatex">\[G/C(G)\cong\operatorname{Inn}(G).\]</div>
+<p><em>证明见 4.2 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.3（Cayley 定理与有限 Abel 群的幂自同构）</p>
+<ul>
+<li><strong>(i)（Cayley 定理）</strong> 任意群 <span class="arithmatex">\(G\)</span> 同构于 <span class="arithmatex">\(G\)</span> 上变换群 <span class="arithmatex">\(S_G\)</span> 的一个子群。特别地，任意 <span class="arithmatex">\(n\)</span> 阶有限群同构于 <span class="arithmatex">\(n\)</span> 次对称群 <span class="arithmatex">\(S_n\)</span> 的一个子群。</li>
+<li><strong>(ii)（有限 Abel 群的幂自同构）</strong> 设 <span class="arithmatex">\(G\)</span> 为有限 Abel 群，<span class="arithmatex">\(k\in\mathbb{Z}\)</span>。则映射 <span class="arithmatex">\(\varphi_k\colon G\to G,\ \varphi_k(g)=g^k\)</span> 是 <span class="arithmatex">\(G\)</span> 的自同构当且仅当 <span class="arithmatex">\(\gcd(k,\lvert G\rvert)=1\)</span>。</li>
+</ul>
+<p><em>证明见 4.3 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.4（正规化子、中心化子与共轭类方程）</p>
+<p>设 <span class="arithmatex">\(S\)</span> 为群 <span class="arithmatex">\(G\)</span> 的非空子集。</p>
+<ul>
+<li><strong>(i)</strong> <span class="arithmatex">\(N_G(S)\le G\)</span>，<span class="arithmatex">\(C_G(S)\le G\)</span>，且 <span class="arithmatex">\(C_G(S)\trianglelefteq N_G(S)\)</span>。特别地，若 <span class="arithmatex">\(S=\{a\}\)</span>，则 <span class="arithmatex">\(N_G(\{a\})=C_G(a)\)</span>；若 <span class="arithmatex">\(S=G\)</span>，则 <span class="arithmatex">\(C_G(G)=C(G)\trianglelefteq G\)</span>。</li>
+<li><strong>(ii)</strong> 若 <span class="arithmatex">\(S\le G\)</span>，则 <span class="arithmatex">\(S\trianglelefteq N_G(S)\)</span>，且 <span class="arithmatex">\(N_G(S)\)</span> 是 <span class="arithmatex">\(G\)</span> 中使 <span class="arithmatex">\(S\)</span> 成为正规子群的最大子群（即若 <span class="arithmatex">\(H\le G\)</span> 满足 <span class="arithmatex">\(S\trianglelefteq H\)</span>，则 <span class="arithmatex">\(H\subseteq N_G(S)\)</span>）。</li>
+<li><strong>(iii)</strong> <span class="arithmatex">\(G\)</span> 中与 <span class="arithmatex">\(S\)</span> 共轭的不同子集的个数等于指数 <span class="arithmatex">\([G:N_G(S)]\)</span>。特别地，元素 <span class="arithmatex">\(a\in G\)</span> 的共轭类大小为 <span class="arithmatex">\(\lvert\operatorname{Cl}_G(a)\rvert=[G:C_G(a)]\)</span>。</li>
+<li><strong>(iv)（共轭类方程）</strong> 设 <span class="arithmatex">\(G\)</span> 为有限群，则</li>
+</ul>
+<div class="arithmatex">\[\lvert G\rvert=\lvert C(G)\rvert+\sum_{i=1}^r [G:C_G(a_i)],\]</div>
+<p>其中 <span class="arithmatex">\(a_1,\dots,a_r\)</span> 取遍 <span class="arithmatex">\(G\setminus C(G)\)</span> 中全部非中心共轭类的代表元（当 <span class="arithmatex">\(G\)</span> 为 Abel 群时 <span class="arithmatex">\(r=0\)</span>，空和取 <span class="arithmatex">\(0\)</span>），且每个指标 <span class="arithmatex">\([G:C_G(a_i)]\)</span> 都满足 <span class="arithmatex">\([G:C_G(a_i)]&gt;1\)</span> 与 <span class="arithmatex">\([G:C_G(a_i)]\mid\lvert G\rvert\)</span>。</p>
+<p><em>证明见 4.4 节。</em></p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.5（Cauchy 定理）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为有限群，<span class="arithmatex">\(p\)</span> 为素数。若 <span class="arithmatex">\(p\mid\lvert G\rvert\)</span>，则 <span class="arithmatex">\(G\)</span> 中必存在阶为 <span class="arithmatex">\(p\)</span> 的元素。</p>
+<p><em>证明见 4.5 节。</em></p>
+</div>
+<hr />
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-21">4.1 正规子群判定、乘积性质与商群元素阶的证明（定理 2.1）</h3>
+<p><strong>(i) 的证明。</strong></p>
+<p><em>充分性（<span class="arithmatex">\(H\trianglelefteq G\implies\sim\)</span> 为同余关系）：</em> 先验证 <span class="arithmatex">\(\sim\)</span> 是等价关系。</p>
+<ul>
+<li>自反性：对任意 <span class="arithmatex">\(a\in G\)</span>，<span class="arithmatex">\(a^{-1}a=e\in H\)</span>，故 <span class="arithmatex">\(a\sim a\)</span>。</li>
+<li>对称性：若 <span class="arithmatex">\(a\sim b\)</span>，则 <span class="arithmatex">\(a^{-1}b\in H\)</span>；因 <span class="arithmatex">\(H\le G\)</span>，<span class="arithmatex">\(b^{-1}a=(a^{-1}b)^{-1}\in H\)</span>，故 <span class="arithmatex">\(b\sim a\)</span>。</li>
+<li>传递性：若 <span class="arithmatex">\(a\sim b\)</span> 且 <span class="arithmatex">\(b\sim c\)</span>，则 <span class="arithmatex">\(a^{-1}b,b^{-1}c\in H\)</span>，由子群乘法封闭性得 <span class="arithmatex">\(a^{-1}c=(a^{-1}b)(b^{-1}c)\in H\)</span>，故 <span class="arithmatex">\(a\sim c\)</span>。</li>
+</ul>
+<p>再验证兼容性。设 <span class="arithmatex">\(a_1\sim b_1\)</span> 且 <span class="arithmatex">\(a_2\sim b_2\)</span>，即 <span class="arithmatex">\(a_1^{-1}b_1\in H\)</span> 且 <span class="arithmatex">\(a_2^{-1}b_2\in H\)</span>。改写乘积：</p>
+<div class="arithmatex">\[(a_1a_2)^{-1}(b_1b_2)=a_2^{-1}(a_1^{-1}b_1)a_2\cdot(a_2^{-1}b_2).\]</div>
+<p>因为 <span class="arithmatex">\(H\trianglelefteq G\)</span> 且 <span class="arithmatex">\(a_1^{-1}b_1\in H\)</span>，有 <span class="arithmatex">\(a_2^{-1}(a_1^{-1}b_1)a_2\in H\)</span>；又 <span class="arithmatex">\(a_2^{-1}b_2\in H\)</span>，故两者乘积仍属于 <span class="arithmatex">\(H\)</span>，即 <span class="arithmatex">\(a_1a_2\sim b_1b_2\)</span>。由此可知 <span class="arithmatex">\(\sim\)</span> 是同余关系。</p>
+<p>（同时注意：<span class="arithmatex">\(a\sim b\iff a^{-1}b\in H\iff aH=bH\)</span>。上述兼容性恰好说明若 <span class="arithmatex">\(a_1H=b_1H\)</span> 且 <span class="arithmatex">\(a_2H=b_2H\)</span>，则 <span class="arithmatex">\((a_1a_2)H=(b_1b_2)H\)</span>，从而商群 <span class="arithmatex">\(G/H\)</span> 的乘法 <span class="arithmatex">\((aH)(bH)=(ab)H\)</span> 良定义；结合律继承自 <span class="arithmatex">\(G\)</span>，幺元为 <span class="arithmatex">\(eH=H\)</span>，<span class="arithmatex">\(aH\)</span> 的逆为 <span class="arithmatex">\(a^{-1}H\)</span>，故定义 2.2 中的 <span class="arithmatex">\(G/H\)</span> 确为群。）</p>
+<p><em>必要性（<span class="arithmatex">\(\sim\)</span> 为同余关系 <span class="arithmatex">\(\implies H\trianglelefteq G\)</span>）：</em> 任取 <span class="arithmatex">\(g\in G\)</span> 与 <span class="arithmatex">\(h\in H\)</span>。由 <span class="arithmatex">\(e^{-1}h=h\in H\)</span> 知 <span class="arithmatex">\(e\sim h\)</span>；由等价关系的自反性知 <span class="arithmatex">\(g\sim g\)</span> 且 <span class="arithmatex">\(g^{-1}\sim g^{-1}\)</span>。连续两次应用同余关系的兼容性，得</p>
+<div class="arithmatex">\[e=geg^{-1}\sim ghg^{-1}.\]</div>
+<p>按 <span class="arithmatex">\(\sim\)</span> 的定义，这表示 <span class="arithmatex">\(e^{-1}(ghg^{-1})=ghg^{-1}\in H\)</span>。这对任意 <span class="arithmatex">\(g\in G\)</span> 与 <span class="arithmatex">\(h\in H\)</span> 成立，故 <span class="arithmatex">\(gHg^{-1}\subseteq H\)</span>，即 <span class="arithmatex">\(H\trianglelefteq G\)</span>。</p>
+<p><strong>(ii) 的证明。</strong></p>
+<ol>
+<li>证 <span class="arithmatex">\(H\cap N\trianglelefteq H\)</span>：两个子群的交仍是子群，故 <span class="arithmatex">\(H\cap N\le H\)</span>。任取 <span class="arithmatex">\(h\in H\)</span> 与 <span class="arithmatex">\(x\in H\cap N\)</span>：因 <span class="arithmatex">\(h,x\in H\)</span> 且 <span class="arithmatex">\(H\le G\)</span>，有 <span class="arithmatex">\(hxh^{-1}\in H\)</span>；因 <span class="arithmatex">\(h\in G\)</span>、<span class="arithmatex">\(x\in N\trianglelefteq G\)</span>，有 <span class="arithmatex">\(hxh^{-1}\in N\)</span>。故 <span class="arithmatex">\(hxh^{-1}\in H\cap N\)</span>，即 <span class="arithmatex">\(h(H\cap N)h^{-1}\subseteq H\cap N\)</span>，从而 <span class="arithmatex">\(H\cap N\trianglelefteq H\)</span>。</li>
+<li>证 <span class="arithmatex">\(HN=NH\)</span>：任取 <span class="arithmatex">\(h\in H,\ n\in N\)</span>。因 <span class="arithmatex">\(N\trianglelefteq G\)</span>，有 <span class="arithmatex">\(hnh^{-1}\in N\)</span>，于是 <span class="arithmatex">\(hn=(hnh^{-1})h\in NH\)</span>，故 <span class="arithmatex">\(HN\subseteq NH\)</span>。反之，<span class="arithmatex">\(h^{-1}nh\in N\)</span>，于是 <span class="arithmatex">\(nh=h(h^{-1}nh)\in HN\)</span>，故 <span class="arithmatex">\(NH\subseteq HN\)</span>。因此 <span class="arithmatex">\(HN=NH\)</span>。</li>
+<li>证 <span class="arithmatex">\(HN\le G\)</span>：因 <span class="arithmatex">\(e=e\cdot e\in HN\)</span>，<span class="arithmatex">\(HN\)</span> 非空。任取 <span class="arithmatex">\(x_1=h_1n_1,\ x_2=h_2n_2\in HN\)</span>（其中 <span class="arithmatex">\(h_1,h_2\in H,\ n_1,n_2\in N\)</span>），计算</li>
+</ol>
+<div class="arithmatex">\[x_1x_2^{-1}=h_1n_1n_2^{-1}h_2^{-1}=(h_1h_2^{-1})\bigl(h_2(n_1n_2^{-1})h_2^{-1}\bigr).\]</div>
+<p>这里 <span class="arithmatex">\(h_1h_2^{-1}\in H\)</span>；同时 <span class="arithmatex">\(n_1n_2^{-1}\in N\)</span> 且 <span class="arithmatex">\(N\trianglelefteq G\)</span>，故 <span class="arithmatex">\(h_2(n_1n_2^{-1})h_2^{-1}\in N\)</span>。于是 <span class="arithmatex">\(x_1x_2^{-1}\in HN\)</span>。由子群判定法知 <span class="arithmatex">\(HN\le G\)</span>。</p>
+<ol>
+<li>若还有 <span class="arithmatex">\(H\trianglelefteq G\)</span>，任取 <span class="arithmatex">\(g\in G,\ h\in H,\ n\in N\)</span>，则</li>
+</ol>
+<div class="arithmatex">\[g(hn)g^{-1}=(ghg^{-1})(gng^{-1})\in HN,\]</div>
+<p>故 <span class="arithmatex">\(g(HN)g^{-1}\subseteq HN\)</span>，从而 <span class="arithmatex">\(HN\trianglelefteq G\)</span>。</p>
+<p><strong>(iii) 的证明。</strong></p>
+<ul>
+<li><em>若 <span class="arithmatex">\(H\)</span> 是 <span class="arithmatex">\(G\)</span> 中唯一的 <span class="arithmatex">\(m\)</span> 阶子群：</em> 任取 <span class="arithmatex">\(g\in G\)</span>，考虑共轭子集 <span class="arithmatex">\(gHg^{-1}\)</span>。首先 <span class="arithmatex">\(e=geg^{-1}\in gHg^{-1}\)</span>，且对任意 <span class="arithmatex">\(h_1,h_2\in H\)</span> 有</li>
+</ul>
+<div class="arithmatex">\[(gh_1g^{-1})(gh_2g^{-1})^{-1}=g(h_1h_2^{-1})g^{-1}\in gHg^{-1},\]</div>
+<p>故 <span class="arithmatex">\(gHg^{-1}\le G\)</span>。其次，映射 <span class="arithmatex">\(\tau\colon H\to gHg^{-1},\ h\mapsto ghg^{-1}\)</span> 为满射；若 <span class="arithmatex">\(gh_1g^{-1}=gh_2g^{-1}\)</span>，左乘 <span class="arithmatex">\(g^{-1}\)</span>、右乘 <span class="arithmatex">\(g\)</span> 得 <span class="arithmatex">\(h_1=h_2\)</span>，故 <span class="arithmatex">\(\tau\)</span> 为单射。因此 <span class="arithmatex">\(\tau\)</span> 是双射，<span class="arithmatex">\(\lvert gHg^{-1}\rvert=\lvert H\rvert=m\)</span>。由 <span class="arithmatex">\(G\)</span> 中 <span class="arithmatex">\(m\)</span> 阶子群的唯一性必有 <span class="arithmatex">\(gHg^{-1}=H\)</span>。因 <span class="arithmatex">\(g\in G\)</span> 任意，故 <span class="arithmatex">\(H\trianglelefteq G\)</span>。</p>
+<ul>
+<li><em>若 <span class="arithmatex">\([G:H]=2\)</span>：</em> 此时 <span class="arithmatex">\(G\)</span> 被划为 <span class="arithmatex">\(2\)</span> 个两两不相交的左陪集，也被划为 <span class="arithmatex">\(2\)</span> 个两两不相交的右陪集，其中 <span class="arithmatex">\(H=eH=He\)</span> 各占其一。任取 <span class="arithmatex">\(g\in G\)</span>：若 <span class="arithmatex">\(g\in H\)</span>，则 <span class="arithmatex">\(gH=H=Hg\)</span>；若 <span class="arithmatex">\(g\notin H\)</span>，则 <span class="arithmatex">\(gH\neq H\)</span> 且 <span class="arithmatex">\(Hg\neq H\)</span>，由陪集划分的完备性与互斥性必有 <span class="arithmatex">\(gH=G\setminus H=Hg\)</span>。故对所有 <span class="arithmatex">\(g\in G\)</span> 均有 <span class="arithmatex">\(gH=Hg\)</span>，即 <span class="arithmatex">\(H\trianglelefteq G\)</span>。</li>
+</ul>
+<p><strong>(iv) 的证明。</strong></p>
+<p>（注意：本证明仅用到 (ii) 与第一章定理 1.3，不预先调用定理 2.2。）</p>
+<p>设 <span class="arithmatex">\(K\le G\)</span> 且 <span class="arithmatex">\(\lvert K\rvert=n\)</span>。考虑集合 <span class="arithmatex">\(\pi(K)=\{kH\colon k\in K\}\subseteq G/H\)</span>，其中 <span class="arithmatex">\(\pi\colon G\to G/H,\ \pi(g)=gH\)</span> 为自然满同态。</p>
+<ol>
+<li>先证 <span class="arithmatex">\(\pi(K)\le G/H\)</span>：<span class="arithmatex">\(H=\pi(e)\in\pi(K)\)</span>，故非空；对任意 <span class="arithmatex">\(k_1,k_2\in K\)</span>，有 <span class="arithmatex">\((k_1H)(k_2H)^{-1}=(k_1k_2^{-1})H\in\pi(K)\)</span>。由子群判定法知 <span class="arithmatex">\(\pi(K)\le G/H\)</span>。因 <span class="arithmatex">\(\lvert G/H\rvert=[G:H]=m\)</span>，由第一章定理 1.3（Lagrange 定理）知 <span class="arithmatex">\(\lvert\pi(K)\rvert\mid m\)</span>。</li>
+<li>再证 <span class="arithmatex">\(\lvert\pi(K)\rvert\mid n\)</span>：由 (ii) 知 <span class="arithmatex">\(K\cap H\trianglelefteq K\)</span>。定义映射 <span class="arithmatex">\(K/(K\cap H)\to\pi(K),\ k(K\cap H)\mapsto kH\)</span>。对任意 <span class="arithmatex">\(k_1,k_2\in K\)</span>，有</li>
+</ol>
+<div class="arithmatex">\[k_1(K\cap H)=k_2(K\cap H)\iff k_2^{-1}k_1\in K\cap H\iff k_2^{-1}k_1\in H\iff k_1H=k_2H.\]</div>
+<p>这同时表明该映射良定义且单射，且由 <span class="arithmatex">\(\pi(K)=\{kH\colon k\in K\}\)</span> 的定义知其为满射，故 <span class="arithmatex">\(\lvert\pi(K)\rvert=[K:K\cap H]\)</span>。由第一章定理 1.3 知 <span class="arithmatex">\([K:K\cap H]=\lvert K\rvert/\lvert K\cap H\rvert\)</span>，从而 <span class="arithmatex">\(\lvert\pi(K)\rvert\mid\lvert K\rvert=n\)</span>。</p>
+<ol>
+<li>合并 (1) 与 (2)：<span class="arithmatex">\(\lvert\pi(K)\rvert\)</span> 是 <span class="arithmatex">\(m\)</span> 与 <span class="arithmatex">\(n\)</span> 的正公因子。由 <span class="arithmatex">\(\gcd(m,n)=1\)</span> 必有 <span class="arithmatex">\(\lvert\pi(K)\rvert=1\)</span>。因 <span class="arithmatex">\(H\in\pi(K)\)</span>，故 <span class="arithmatex">\(\pi(K)=\{H\}\)</span>，即对所有 <span class="arithmatex">\(k\in K\)</span> 都有 <span class="arithmatex">\(kH=H\)</span>，从而 <span class="arithmatex">\(k\in H\)</span>，于是 <span class="arithmatex">\(K\subseteq H\)</span>。又 <span class="arithmatex">\(K,H\)</span> 都是有限集且 <span class="arithmatex">\(\lvert K\rvert=n=\lvert H\rvert\)</span>，因此 <span class="arithmatex">\(K=H\)</span>。故 <span class="arithmatex">\(H\)</span> 是 <span class="arithmatex">\(G\)</span> 中唯一的 <span class="arithmatex">\(n\)</span> 阶子群。</li>
+</ol>
+<p><strong>(v) 的证明。</strong></p>
+<p>记 <span class="arithmatex">\(k=\operatorname{ord}(b)&lt;\infty\)</span>。先对正整数 <span class="arithmatex">\(t\)</span> 用数学归纳法验证 <span class="arithmatex">\((bN)^t=b^tN\)</span>：<span class="arithmatex">\(t=1\)</span> 时两边相等；若 <span class="arithmatex">\((bN)^t=b^tN\)</span>，则由商群乘法定义有 <span class="arithmatex">\((bN)^{t+1}=(bN)^t(bN)=(b^tN)(bN)=(b^tb)N=b^{t+1}N\)</span>。</p>
+<p>取 <span class="arithmatex">\(t=k\)</span>，得 <span class="arithmatex">\((bN)^k=b^kN=eN=N\)</span>，而 <span class="arithmatex">\(N\)</span> 正是商群 <span class="arithmatex">\(G/N\)</span> 的幺元。由第一章定理 1.2（若元素 <span class="arithmatex">\(x\)</span> 满足 <span class="arithmatex">\(x^k=e\)</span>，<span class="arithmatex">\(k\)</span> 为正整数，则 <span class="arithmatex">\(\operatorname{ord}(x)\)</span> 有限且 <span class="arithmatex">\(\operatorname{ord}(x)\mid k\)</span>）知 <span class="arithmatex">\(\operatorname{ord}(bN)\)</span> 有限且 <span class="arithmatex">\(\operatorname{ord}(bN)\mid k=\operatorname{ord}(b)\)</span>。</p>
+<h3 id="42-22">4.2 群同态基本定理与三大同构定理的证明（定理 2.2）</h3>
+<p>在进入 (i) 之前，先记录群同态的三条基础性质（设为 <span class="arithmatex">\(f\colon G\to G'\)</span>，<span class="arithmatex">\(e,e'\)</span> 分别为 <span class="arithmatex">\(G,G'\)</span> 的幺元）：</p>
+<ul>
+<li><span class="arithmatex">\(f(e)=e'\)</span>：由 <span class="arithmatex">\(f(e)e'=f(e)=f(ee)=f(e)f(e)\)</span>，左消去 <span class="arithmatex">\(f(e)\)</span> 得 <span class="arithmatex">\(f(e)=e'\)</span>。</li>
+<li><span class="arithmatex">\(f(x^{-1})=f(x)^{-1}\)</span>：由 <span class="arithmatex">\(f(x)f(x^{-1})=f(xx^{-1})=f(e)=e'\)</span>，由逆元唯一性即得。</li>
+<li>对任意 <span class="arithmatex">\(k\in\mathbb{Z}\)</span> 有 <span class="arithmatex">\(f(x^k)=f(x)^k\)</span>：<span class="arithmatex">\(k=0\)</span> 由 <span class="arithmatex">\(f(e)=e'\)</span>；<span class="arithmatex">\(k&gt;0\)</span> 对 <span class="arithmatex">\(k\)</span> 归纳；<span class="arithmatex">\(k&lt;0\)</span> 则 <span class="arithmatex">\(f(x^k)=f((x^{-k})^{-1})=f(x^{-k})^{-1}=(f(x)^{-k})^{-1}=f(x)^k\)</span>。</li>
+</ul>
+<p><strong>(i) 的证明。</strong></p>
+<ol>
+<li><em>核的正规性：</em> 因 <span class="arithmatex">\(f(e)=e'\)</span>，<span class="arithmatex">\(e\in\ker f\)</span>。若 <span class="arithmatex">\(x,y\in\ker f\)</span>，则 <span class="arithmatex">\(f(xy^{-1})=f(x)f(y)^{-1}=e'(e')^{-1}=e'\)</span>，故 <span class="arithmatex">\(xy^{-1}\in\ker f\)</span>，即 <span class="arithmatex">\(\ker f\le G\)</span>。再任取 <span class="arithmatex">\(g\in G,\ x\in\ker f\)</span>，有 <span class="arithmatex">\(f(gxg^{-1})=f(g)f(x)f(g)^{-1}=f(g)e'f(g)^{-1}=e'\)</span>，故 <span class="arithmatex">\(gxg^{-1}\in\ker f\)</span>，即 <span class="arithmatex">\(\ker f\trianglelefteq G\)</span>。</li>
+<li><em>像的子群性：</em> 因 <span class="arithmatex">\(e'=f(e)\in f(G)\)</span>，<span class="arithmatex">\(f(G)\)</span> 非空。任取 <span class="arithmatex">\(f(x),f(y)\in f(G)\)</span>，有 <span class="arithmatex">\(f(x)f(y)^{-1}=f(xy^{-1})\in f(G)\)</span>，故 <span class="arithmatex">\(f(G)\le G'\)</span>。</li>
+<li><em>单同态判别：</em> 若 <span class="arithmatex">\(f\)</span> 单射，则任意 <span class="arithmatex">\(x\in\ker f\)</span> 满足 <span class="arithmatex">\(f(x)=e'=f(e)\)</span>，故 <span class="arithmatex">\(x=e\)</span>，即 <span class="arithmatex">\(\ker f=\{e\}\)</span>。反之若 <span class="arithmatex">\(\ker f=\{e\}\)</span>，设 <span class="arithmatex">\(f(x)=f(y)\)</span>，则 <span class="arithmatex">\(f(xy^{-1})=f(x)f(y)^{-1}=e'\)</span>，故 <span class="arithmatex">\(xy^{-1}\in\ker f=\{e\}\)</span>，从而 <span class="arithmatex">\(x=y\)</span>，即 <span class="arithmatex">\(f\)</span> 单射。</li>
+<li><em>同构 <span class="arithmatex">\(G/\ker f\cong f(G)\)</span>：</em> 定义映射 <span class="arithmatex">\(\bar{f}\colon G/\ker f\to f(G),\ \bar{f}(g\ker f)=f(g)\)</span>。对任意 <span class="arithmatex">\(g_1,g_2\in G\)</span>，有</li>
+</ol>
+<div class="arithmatex">\[g_1\ker f=g_2\ker f\iff g_2^{-1}g_1\in\ker f\iff f(g_2^{-1}g_1)=e'\iff f(g_2)^{-1}f(g_1)=e'\iff f(g_1)=f(g_2).\]</div>
+<p>这串等价关系同时证明了 <span class="arithmatex">\(\bar{f}\)</span> 良定义（从左到右）和单射（从右到左）。满射性由 <span class="arithmatex">\(f(G)\)</span> 的定义直接成立：任意 <span class="arithmatex">\(y\in f(G)\)</span> 均可写为 <span class="arithmatex">\(y=f(g)=\bar{f}(g\ker f)\)</span>。最后验证同态性：</p>
+<div class="arithmatex">\[\bar{f}\bigl((g_1\ker f)(g_2\ker f)\bigr)=\bar{f}(g_1g_2\ker f)=f(g_1g_2)=f(g_1)f(g_2)=\bar{f}(g_1\ker f)\bar{f}(g_2\ker f).\]</div>
+<p>因此 <span class="arithmatex">\(\bar{f}\)</span> 是群同构，即 <span class="arithmatex">\(G/\ker f\cong f(G)\)</span>。</p>
+<p><strong>(ii) 的证明。</strong></p>
+<p>设 <span class="arithmatex">\(\ker f\subseteq H\trianglelefteq G\)</span>。先证 <span class="arithmatex">\(f(H)\trianglelefteq f(G)\)</span>：因 <span class="arithmatex">\(e'=f(e)\in f(H)\)</span> 且对 <span class="arithmatex">\(h_1,h_2\in H\)</span> 有 <span class="arithmatex">\(f(h_1)f(h_2)^{-1}=f(h_1h_2^{-1})\in f(H)\)</span>，知 <span class="arithmatex">\(f(H)\le f(G)\)</span>。任取 <span class="arithmatex">\(y=f(g)\in f(G)\)</span> 与 <span class="arithmatex">\(z=f(h)\in f(H)\)</span>（其中 <span class="arithmatex">\(g\in G,\ h\in H\)</span>），由 <span class="arithmatex">\(H\trianglelefteq G\)</span> 得 <span class="arithmatex">\(ghg^{-1}\in H\)</span>，故</p>
+<div class="arithmatex">\[yzy^{-1}=f(g)f(h)f(g)^{-1}=f(ghg^{-1})\in f(H).\]</div>
+<p>因此 <span class="arithmatex">\(f(H)\trianglelefteq f(G)\)</span>，商群 <span class="arithmatex">\(f(G)/f(H)\)</span> 有意义。</p>
+<p>记 <span class="arithmatex">\(\pi'\colon f(G)\to f(G)/f(H)\)</span> 为自然满同态，考虑复合映射 <span class="arithmatex">\(\psi=\pi'\circ f\colon G\to f(G)/f(H),\ \psi(g)=f(g)f(H)\)</span>。因为 <span class="arithmatex">\(f\)</span>（值域缩至 <span class="arithmatex">\(f(G)\)</span>）与 <span class="arithmatex">\(\pi'\)</span> 都是满同态，它们的复合 <span class="arithmatex">\(\psi\)</span> 也是满同态：</p>
+<div class="arithmatex">\[\psi(g_1g_2)=\pi'(f(g_1g_2))=\pi'(f(g_1))\pi'(f(g_2))=\psi(g_1)\psi(g_2).\]</div>
+<p>下面精确计算 <span class="arithmatex">\(\ker\psi\)</span>：</p>
+<ul>
+<li>若 <span class="arithmatex">\(g\in H\)</span>，则 <span class="arithmatex">\(f(g)\in f(H)\)</span>，故 <span class="arithmatex">\(\psi(g)=f(g)f(H)=f(H)\)</span>（幺元），从而 <span class="arithmatex">\(H\subseteq\ker\psi\)</span>。</li>
+<li>反之若 <span class="arithmatex">\(g\in\ker\psi\)</span>，则 <span class="arithmatex">\(f(g)\in f(H)\)</span>，故存在 <span class="arithmatex">\(h\in H\)</span> 使得 <span class="arithmatex">\(f(g)=f(h)\)</span>。于是 <span class="arithmatex">\(f(h^{-1}g)=f(h)^{-1}f(g)=e'\)</span>，即 <span class="arithmatex">\(h^{-1}g\in\ker f\)</span>。由前提 <span class="arithmatex">\(\ker f\subseteq H\)</span> 及 <span class="arithmatex">\(h\in H\)</span>，得 <span class="arithmatex">\(g=h(h^{-1}g)\in H\)</span>，从而 <span class="arithmatex">\(\ker\psi\subseteq H\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\ker\psi=H\)</span>。对满同态 <span class="arithmatex">\(\psi\)</span> 应用 (i) 即得 <span class="arithmatex">\(G/H\cong f(G)/f(H)\)</span>。</p>
+<p><strong>(iii) 的证明。</strong></p>
+<p>由定理 2.1(ii)，<span class="arithmatex">\(H\cap N\trianglelefteq H\)</span> 且 <span class="arithmatex">\(HN\le G\)</span>。因 <span class="arithmatex">\(N\subseteq HN\subseteq G\)</span> 且对任意 <span class="arithmatex">\(g\in G\)</span> 有 <span class="arithmatex">\(gNg^{-1}=N\)</span>，特别地对任意 <span class="arithmatex">\(g\in HN\)</span> 有 <span class="arithmatex">\(gNg^{-1}=N\)</span>，故 <span class="arithmatex">\(N\trianglelefteq HN\)</span>，商群 <span class="arithmatex">\(HN/N\)</span> 有意义。</p>
+<p>定义限制自然映射 <span class="arithmatex">\(\varphi\colon H\to HN/N,\ \varphi(h)=hN\)</span>。因 <span class="arithmatex">\(\varphi\)</span> 是自然满同态 <span class="arithmatex">\(\pi\colon G\to G/N\)</span> 限制在 <span class="arithmatex">\(H\)</span> 上的映射，它自然保持乘法：<span class="arithmatex">\(\varphi(h_1h_2)=(h_1h_2)N=(h_1N)(h_2N)=\varphi(h_1)\varphi(h_2)\)</span>。</p>
+<ul>
+<li><em>计算像：</em> 任意 <span class="arithmatex">\(xN\in HN/N\)</span> 中 <span class="arithmatex">\(x\)</span> 可写为 <span class="arithmatex">\(x=hn\)</span>（<span class="arithmatex">\(h\in H,\ n\in N\)</span>），则 <span class="arithmatex">\(xN=(hn)N=h(nN)=hN=\varphi(h)\)</span>，故 <span class="arithmatex">\(\varphi\)</span> 是满同态，<span class="arithmatex">\(\varphi(H)=HN/N\)</span>。</li>
+<li><em>计算核：</em> 对 <span class="arithmatex">\(h\in H\)</span>，<span class="arithmatex">\(h\in\ker\varphi\iff hN=N\iff h\in N\)</span>，故 <span class="arithmatex">\(\ker\varphi=H\cap N\)</span>。</li>
+</ul>
+<p>对 <span class="arithmatex">\(\varphi\)</span> 应用 (i) 即得 <span class="arithmatex">\(H/(H\cap N)\cong HN/N\)</span>。</p>
+<p><strong>(iv) 的证明。</strong></p>
+<p>记自然满同态为 <span class="arithmatex">\(\pi\colon G\to G/N,\ \pi(g)=gN\)</span>，其核为 <span class="arithmatex">\(\ker\pi=N\)</span>。</p>
+<ol>
+<li><em>第三同构定理：</em> 若 <span class="arithmatex">\(H\trianglelefteq G\)</span> 且 <span class="arithmatex">\(N\subseteq H\)</span>，则 <span class="arithmatex">\(\ker\pi=N\subseteq H\)</span>。直接对 <span class="arithmatex">\(f=\pi\)</span> 应用 (ii)，即得 <span class="arithmatex">\(\pi(H)=H/N\trianglelefteq G/N\)</span> 且 <span class="arithmatex">\((G/N)/(H/N)\cong G/H\)</span>。</li>
+<li><em>建立子群双射：</em> 记 <span class="arithmatex">\(\mathcal{S}=\{K\le G\colon N\subseteq K\}\)</span>，<span class="arithmatex">\(\overline{\mathcal{S}}=\{\overline{K}\le G/N\}\)</span>。定义 <span class="arithmatex">\(\Phi\colon\mathcal{S}\to\overline{\mathcal{S}},\ \Phi(K)=\pi(K)=K/N\)</span> 与 <span class="arithmatex">\(\Psi\colon\overline{\mathcal{S}}\to\mathcal{S},\ \Psi(\overline{K})=\pi^{-1}(\overline{K})=\{g\in G\colon gN\in\overline{K}\}\)</span>。</li>
+<li>良定义：由 (i) 知 <span class="arithmatex">\(K\in\mathcal{S}\implies\pi(K)\le G/N\)</span>。对 <span class="arithmatex">\(\overline{K}\in\overline{\mathcal{S}}\)</span>，因 <span class="arithmatex">\(\pi(e)=N\in\overline{K}\)</span> 故 <span class="arithmatex">\(e\in\pi^{-1}(\overline{K})\)</span>；若 <span class="arithmatex">\(g_1,g_2\in\pi^{-1}(\overline{K})\)</span>，则 <span class="arithmatex">\(\pi(g_1g_2^{-1})=\pi(g_1)\pi(g_2)^{-1}\in\overline{K}\)</span>，故 <span class="arithmatex">\(g_1g_2^{-1}\in\pi^{-1}(\overline{K})\)</span>，即 <span class="arithmatex">\(\pi^{-1}(\overline{K})\le G\)</span>；又对任意 <span class="arithmatex">\(n\in N\)</span> 有 <span class="arithmatex">\(\pi(n)=N\in\overline{K}\)</span>，故 <span class="arithmatex">\(N\subseteq\pi^{-1}(\overline{K})\)</span>，因此 <span class="arithmatex">\(\pi^{-1}(\overline{K})\in\mathcal{S}\)</span>。</li>
+<li>互逆性：因 <span class="arithmatex">\(\pi\)</span> 为满射，对任意 <span class="arithmatex">\(\overline{K}\in\overline{\mathcal{S}}\)</span> 均有 <span class="arithmatex">\(\Phi(\Psi(\overline{K}))=\pi(\pi^{-1}(\overline{K}))=\overline{K}\)</span>。对任意 <span class="arithmatex">\(K\in\mathcal{S}\)</span>，包含关系 <span class="arithmatex">\(K\subseteq\pi^{-1}(\pi(K))\)</span> 恒成立；反之若 <span class="arithmatex">\(g\in\pi^{-1}(\pi(K))\)</span>，则存在 <span class="arithmatex">\(k\in K\)</span> 使得 <span class="arithmatex">\(gN=kN\)</span>，即 <span class="arithmatex">\(k^{-1}g\in N\subseteq K\)</span>，故 <span class="arithmatex">\(g=k(k^{-1}g)\in K\)</span>，因此 <span class="arithmatex">\(\Psi(\Phi(K))=K\)</span>。于是 <span class="arithmatex">\(\Phi\)</span> 为双射。</li>
+<li><em>保包含关系：</em> 若 <span class="arithmatex">\(K_1,K_2\in\mathcal{S}\)</span> 且 <span class="arithmatex">\(K_1\subseteq K_2\)</span>，则 <span class="arithmatex">\(\pi(K_1)\subseteq\pi(K_2)\)</span>。反之若 <span class="arithmatex">\(\pi(K_1)\subseteq\pi(K_2)\)</span>，取原像得 <span class="arithmatex">\(K_1=\pi^{-1}(\pi(K_1))\subseteq\pi^{-1}(\pi(K_2))=K_2\)</span>。</li>
+<li><em>保正规性：</em> 若 <span class="arithmatex">\(K\trianglelefteq G\)</span> 且 <span class="arithmatex">\(N\subseteq K\)</span>，由上述 (1) 知 <span class="arithmatex">\(\pi(K)\trianglelefteq G/N\)</span>。反之若 <span class="arithmatex">\(\pi(K)\trianglelefteq G/N\)</span>，任取 <span class="arithmatex">\(g\in G,\ k\in K\)</span>，有 <span class="arithmatex">\(\pi(gkg^{-1})=\pi(g)\pi(k)\pi(g)^{-1}\in\pi(K)\)</span>，故 <span class="arithmatex">\(gkg^{-1}\in\pi^{-1}(\pi(K))=K\)</span>，从而 <span class="arithmatex">\(K\trianglelefteq G\)</span>。</li>
+<li><em>保指数：</em> 对 <span class="arithmatex">\(K\in\mathcal{S}\)</span>，记 <span class="arithmatex">\(G/K=\{gK\colon g\in G\}\)</span> 为 <span class="arithmatex">\(K\)</span> 在 <span class="arithmatex">\(G\)</span> 中的全部左陪集构成的集合（当 <span class="arithmatex">\(K\)</span> 不正规时仅作集合理解），<span class="arithmatex">\((G/N)/(K/N)=\{(gN)(K/N)\colon g\in G\}\)</span> 为 <span class="arithmatex">\(K/N\)</span> 在 <span class="arithmatex">\(G/N\)</span> 中的全部左陪集构成的集合。定义映射 <span class="arithmatex">\(\theta\colon G/K\to (G/N)/(K/N),\ \theta(gK)=(gN)(K/N)\)</span>。注意到对任意 <span class="arithmatex">\(x\in G\)</span>，因 <span class="arithmatex">\(N\subseteq K\)</span>，有</li>
+</ol>
+<div class="arithmatex">\[xN\in K/N\iff \exists k\in K,\ xN=kN\iff \exists k\in K,\ k^{-1}x\in N\iff x\in K\]</div>
+<p>（最后一步反向取 <span class="arithmatex">\(k=x\)</span>，正向用 <span class="arithmatex">\(N\subseteq K\)</span> 得 <span class="arithmatex">\(x=k(k^{-1}x)\in K\)</span>）。由此对任意 <span class="arithmatex">\(g_1,g_2\in G\)</span> 得</p>
+<div class="arithmatex">\[g_1K=g_2K\iff g_2^{-1}g_1\in K\iff (g_2^{-1}g_1)N\in K/N\iff (g_2N)^{-1}(g_1N)\in K/N\iff (g_1N)(K/N)=(g_2N)(K/N).\]</div>
+<p>因此 <span class="arithmatex">\(\theta\)</span> 良定义且单射，同时由定义知 <span class="arithmatex">\(\theta\)</span> 为满射，故 <span class="arithmatex">\(\theta\)</span> 为双射，从而 <span class="arithmatex">\([G:K]=[G/N:K/N]\)</span>。</p>
+<p><strong>(v) 的证明。</strong></p>
+<ol>
+<li><em><span class="arithmatex">\(\operatorname{Aut}(G)\)</span> 成群：</em> 映射复合满足结合律，恒等映射 <span class="arithmatex">\(\operatorname{id}_G\in\operatorname{Aut}(G)\)</span> 为幺元。若 <span class="arithmatex">\(\alpha,\beta\in\operatorname{Aut}(G)\)</span>，则 <span class="arithmatex">\(\alpha\circ\beta\)</span> 为双射且 <span class="arithmatex">\((\alpha\circ\beta)(xy)=\alpha(\beta(x)\beta(y))=\alpha(\beta(x))\alpha(\beta(y))\)</span>，故 <span class="arithmatex">\(\alpha\circ\beta\in\operatorname{Aut}(G)\)</span>。对 <span class="arithmatex">\(\alpha\in\operatorname{Aut}(G)\)</span>，逆映射 <span class="arithmatex">\(\alpha^{-1}\)</span> 为双射；任取 <span class="arithmatex">\(x,y\in G\)</span>，设 <span class="arithmatex">\(x=\alpha(u),\ y=\alpha(v)\)</span>，则 <span class="arithmatex">\(\alpha^{-1}(xy)=\alpha^{-1}(\alpha(uv))=uv=\alpha^{-1}(x)\alpha^{-1}(y)\)</span>，故 <span class="arithmatex">\(\alpha^{-1}\in\operatorname{Aut}(G)\)</span>。</li>
+<li><em><span class="arithmatex">\(\sigma_g\in\operatorname{Aut}(G)\)</span>：</em> 任取 <span class="arithmatex">\(g\in G\)</span>。对任意 <span class="arithmatex">\(x,y\in G\)</span>，</li>
+</ol>
+<div class="arithmatex">\[\sigma_g(xy)=gxyg^{-1}=(gxg^{-1})(gyg^{-1})=\sigma_g(x)\sigma_g(y),\]</div>
+<p>且 <span class="arithmatex">\(\sigma_{g^{-1}}(\sigma_g(x))=g^{-1}(gxg^{-1})g=x\)</span>、<span class="arithmatex">\(\sigma_g(\sigma_{g^{-1}}(x))=g(g^{-1}xg)g^{-1}=x\)</span>，故 <span class="arithmatex">\(\sigma_g\)</span> 具有双边逆 <span class="arithmatex">\(\sigma_{g^{-1}}\)</span>，为双射。从而 <span class="arithmatex">\(\sigma_g\in\operatorname{Aut}(G)\)</span>。</p>
+<ol>
+<li><em><span class="arithmatex">\(\operatorname{Ad}\)</span> 是群同态：</em> 对任意 <span class="arithmatex">\(g,h,x\in G\)</span>，</li>
+</ol>
+<div class="arithmatex">\[\sigma_{gh}(x)=(gh)x(gh)^{-1}=g(hxh^{-1})g^{-1}=\sigma_g(\sigma_h(x))=(\sigma_g\circ\sigma_h)(x),\]</div>
+<p>故 <span class="arithmatex">\(\operatorname{Ad}(gh)=\sigma_{gh}=\sigma_g\circ\sigma_h=\operatorname{Ad}(g)\circ\operatorname{Ad}(h)\)</span>。</p>
+<ol>
+<li><em>求像与核：</em> 按定义，<span class="arithmatex">\(\operatorname{Ad}(G)=\{\sigma_g\colon g\in G\}=\operatorname{Inn}(G)\)</span>。核的元素满足</li>
+</ol>
+<div class="arithmatex">\[g\in\ker\operatorname{Ad}\iff \sigma_g=\operatorname{id}_G\iff \forall x\in G,\ gxg^{-1}=x\iff \forall x\in G,\ gx=xg\iff g\in C(G).\]</div>
+<p>故 <span class="arithmatex">\(\ker\operatorname{Ad}=C(G)\)</span>。由 (i) 得 <span class="arithmatex">\(C(G)\trianglelefteq G\)</span> 且 <span class="arithmatex">\(G/C(G)\cong\operatorname{Inn}(G)\)</span>。</p>
+<ol>
+<li><em>证 <span class="arithmatex">\(\operatorname{Inn}(G)\trianglelefteq\operatorname{Aut}(G)\)</span>：</em> 由 (i) 知 <span class="arithmatex">\(\operatorname{Inn}(G)\le\operatorname{Aut}(G)\)</span>。任取 <span class="arithmatex">\(\alpha\in\operatorname{Aut}(G)\)</span> 与 <span class="arithmatex">\(\sigma_g\in\operatorname{Inn}(G)\)</span>，对任意 <span class="arithmatex">\(x\in G\)</span> 计算</li>
+</ol>
+<div class="arithmatex">\[(\alpha\circ\sigma_g\circ\alpha^{-1})(x)=\alpha\bigl(g\alpha^{-1}(x)g^{-1}\bigr)=\alpha(g)\alpha(\alpha^{-1}(x))\alpha(g)^{-1}=\alpha(g)x\alpha(g)^{-1}=\sigma_{\alpha(g)}(x).\]</div>
+<p>于是 <span class="arithmatex">\(\alpha\circ\sigma_g\circ\alpha^{-1}=\sigma_{\alpha(g)}\in\operatorname{Inn}(G)\)</span>。因此 <span class="arithmatex">\(\operatorname{Inn}(G)\trianglelefteq\operatorname{Aut}(G)\)</span>。</p>
+<h3 id="43-cayley-abel-23">4.3 Cayley 定理与有限 Abel 群幂自同构的证明（定理 2.3）</h3>
+<p><strong>(i) 的证明。</strong></p>
+<p>设 <span class="arithmatex">\(S_G\)</span> 为 <span class="arithmatex">\(G\)</span> 上全体双射在映射复合下构成的群。对每个 <span class="arithmatex">\(a\in G\)</span>，定义左平移映射 <span class="arithmatex">\(L_a\colon G\to G,\ L_a(x)=ax\)</span>。</p>
+<ol>
+<li><em><span class="arithmatex">\(L_a\in S_G\)</span>：</em> 对任意 <span class="arithmatex">\(x\in G\)</span> 有 <span class="arithmatex">\((L_{a^{-1}}\circ L_a)(x)=a^{-1}(ax)=x\)</span> 与 <span class="arithmatex">\((L_a\circ L_{a^{-1}})(x)=a(a^{-1}x)=x\)</span>，故 <span class="arithmatex">\(L_a\)</span> 是双射，<span class="arithmatex">\(L_a\in S_G\)</span>。</li>
+<li><em>定义 <span class="arithmatex">\(L\colon G\to S_G,\ a\mapsto L_a\)</span> 并证其为群同态：</em> 对任意 <span class="arithmatex">\(a,b,x\in G\)</span>，由群乘法结合律得</li>
+</ol>
+<div class="arithmatex">\[L_{ab}(x)=(ab)x=a(bx)=L_a(L_b(x))=(L_a\circ L_b)(x),\]</div>
+<p>故 <span class="arithmatex">\(L(ab)=L_{ab}=L_a\circ L_b=L(a)\circ L(b)\)</span>。</p>
+<ol>
+<li><em>证 <span class="arithmatex">\(L\)</span> 为单同态：</em> 若 <span class="arithmatex">\(a\in\ker L\)</span>，则 <span class="arithmatex">\(L_a=\operatorname{id}_G\)</span>。将 <span class="arithmatex">\(x=e\)</span> 代入得 <span class="arithmatex">\(a=ae=L_a(e)=\operatorname{id}_G(e)=e\)</span>。因此 <span class="arithmatex">\(\ker L=\{e\}\)</span>，由定理 2.2(i) 知 <span class="arithmatex">\(L\)</span> 是单同态，从而 <span class="arithmatex">\(G\cong L(G)\le S_G\)</span>。</li>
+<li><em>有限群情形：</em> 若 <span class="arithmatex">\(\lvert G\rvert=n&lt;\infty\)</span>，取双射 <span class="arithmatex">\(\tau\colon G\to\{1,2,\dots,n\}\)</span>，定义映射 <span class="arithmatex">\(\Gamma\colon S_G\to S_n,\ \Gamma(\sigma)=\tau\circ\sigma\circ\tau^{-1}\)</span>。对任意 <span class="arithmatex">\(\sigma_1,\sigma_2\in S_G\)</span> 有</li>
+</ol>
+<div class="arithmatex">\[\Gamma(\sigma_1\circ\sigma_2)=\tau\circ\sigma_1\circ\sigma_2\circ\tau^{-1}=(\tau\circ\sigma_1\circ\tau^{-1})\circ(\tau\circ\sigma_2\circ\tau^{-1})=\Gamma(\sigma_1)\circ\Gamma(\sigma_2),\]</div>
+<p>且 <span class="arithmatex">\(\Gamma\)</span> 有双边逆 <span class="arithmatex">\(\rho\mapsto\tau^{-1}\circ\rho\circ\tau\)</span>，故 <span class="arithmatex">\(\Gamma\)</span> 为群同构，<span class="arithmatex">\(S_G\cong S_n\)</span>。因此 <span class="arithmatex">\(\Gamma\circ L\colon G\to S_n\)</span> 是单同态，<span class="arithmatex">\(G\)</span> 同构于 <span class="arithmatex">\(S_n\)</span> 的一个子群。</p>
+<p><strong>(ii) 的证明。</strong></p>
+<p>设 <span class="arithmatex">\(G\)</span> 为有限 Abel 群，记 <span class="arithmatex">\(n=\lvert G\rvert\)</span>，<span class="arithmatex">\(k\in\mathbb{Z}\)</span>。</p>
+<p>首先验证 <span class="arithmatex">\(\varphi_k(g)=g^k\)</span> 总是群同态：因为 <span class="arithmatex">\(G\)</span> 为 Abel 群，对任意 <span class="arithmatex">\(a,b\in G\)</span> 有 <span class="arithmatex">\((ab)^k=a^kb^k\)</span>（<span class="arithmatex">\(k=0\)</span> 时 <span class="arithmatex">\((ab)^0=e=e\cdot e=a^0b^0\)</span>；<span class="arithmatex">\(k&gt;0\)</span> 对 <span class="arithmatex">\(k\)</span> 归纳并用 <span class="arithmatex">\(ab=ba\)</span> 交换因子；<span class="arithmatex">\(k&lt;0\)</span> 时 <span class="arithmatex">\((ab)^k=((ab)^{-k})^{-1}=(a^{-k}b^{-k})^{-1}=b^ka^k=a^kb^k\)</span>）。因此 <span class="arithmatex">\(\varphi_k(ab)=\varphi_k(a)\varphi_k(b)\)</span>。</p>
+<p><em>必要性（<span class="arithmatex">\(\varphi_k\in\operatorname{Aut}(G)\implies\gcd(k,n)=1\)</span>）：</em> 用反证法。假设 <span class="arithmatex">\(d=\gcd(k,n)&gt;1\)</span>，则存在素数 <span class="arithmatex">\(p\)</span> 满足 <span class="arithmatex">\(p\mid d\)</span>，从而 <span class="arithmatex">\(p\mid k\)</span> 且 <span class="arithmatex">\(p\mid n=\lvert G\rvert\)</span>。</p>
+<p>此处直接引用 <strong>4.5 节定理 2.5 证明的第一步（有限 Abel 群情形）</strong>：请读者核查 4.5 节该部分，它仅使用了定理 2.1(v)、定理 2.2 与第一章定理 1.2–1.3，完全没有使用定理 2.3，因此此处引用<strong>不存在循环论证</strong>。由此结论，<span class="arithmatex">\(G\)</span> 中必存在阶为 <span class="arithmatex">\(p\)</span> 的元素 <span class="arithmatex">\(a\)</span>。</p>
+<p>因为 <span class="arithmatex">\(p\mid k\)</span>，可写 <span class="arithmatex">\(k=pq\)</span>（<span class="arithmatex">\(q\in\mathbb{Z}\)</span>），于是</p>
+<div class="arithmatex">\[\varphi_k(a)=a^k=a^{pq}=(a^p)^q=e^q=e.\]</div>
+<p>但 <span class="arithmatex">\(\operatorname{ord}(a)=p\ge 2\)</span> 说明 <span class="arithmatex">\(a\neq e\)</span>，这导致 <span class="arithmatex">\(a\in\ker\varphi_k\setminus\{e\}\)</span>，与 <span class="arithmatex">\(\varphi_k\)</span> 为单同态矛盾（定理 2.2(i)）。故必有 <span class="arithmatex">\(\gcd(k,n)=1\)</span>。</p>
+<p><em>充分性（<span class="arithmatex">\(\gcd(k,n)=1\implies\varphi_k\in\operatorname{Aut}(G)\)</span>）：</em> 由 Bézout 等式，存在整数 <span class="arithmatex">\(u,v\in\mathbb{Z}\)</span> 使得 <span class="arithmatex">\(uk+vn=1\)</span>。考虑群同态 <span class="arithmatex">\(\varphi_u\colon G\to G,\ \varphi_u(g)=g^u\)</span>。由第一章定理 1.3 的推论，有限群中任意元素 <span class="arithmatex">\(g\in G\)</span> 都满足 <span class="arithmatex">\(g^n=e\)</span>。因此对任意 <span class="arithmatex">\(g\in G\)</span> 有</p>
+<div class="arithmatex">\[(\varphi_u\circ\varphi_k)(g)=(g^k)^u=g^{uk}=g^{1-vn}=g\cdot(g^n)^{-v}=g\cdot e^{-v}=g,\]</div>
+<div class="arithmatex">\[(\varphi_k\circ\varphi_u)(g)=(g^u)^k=g^{uk}=g^{1-vn}=g.\]</div>
+<p>这表明 <span class="arithmatex">\(\varphi_u\circ\varphi_k=\varphi_k\circ\varphi_u=\operatorname{id}_G\)</span>，故 <span class="arithmatex">\(\varphi_k\)</span> 为双射。结合已知 <span class="arithmatex">\(\varphi_k\)</span> 是群同态，即得 <span class="arithmatex">\(\varphi_k\in\operatorname{Aut}(G)\)</span>。</p>
+<h3 id="44-24">4.4 正规化子、中心化子与共轭类方程的证明（定理 2.4）</h3>
+<p><strong>(i) 的证明。</strong></p>
+<p>设 <span class="arithmatex">\(S\)</span> 为 <span class="arithmatex">\(G\)</span> 的非空子集。</p>
+<ol>
+<li><em><span class="arithmatex">\(N_G(S)\le G\)</span>：</em> 因 <span class="arithmatex">\(eSe^{-1}=S\)</span>，有 <span class="arithmatex">\(e\in N_G(S)\)</span>。若 <span class="arithmatex">\(g,h\in N_G(S)\)</span>，则 <span class="arithmatex">\(hSh^{-1}=S\)</span>，两边左乘 <span class="arithmatex">\(h^{-1}\)</span>、右乘 <span class="arithmatex">\(h\)</span> 得 <span class="arithmatex">\(h^{-1}Sh=S\)</span>；于是</li>
+</ol>
+<div class="arithmatex">\[(gh^{-1})S(gh^{-1})^{-1}=g(h^{-1}Sh)g^{-1}=gSg^{-1}=S,\]</div>
+<p>故 <span class="arithmatex">\(gh^{-1}\in N_G(S)\)</span>。因此 <span class="arithmatex">\(N_G(S)\le G\)</span>。</p>
+<ol>
+<li><em><span class="arithmatex">\(C_G(S)\le G\)</span>：</em> 对任意 <span class="arithmatex">\(s\in S\)</span> 有 <span class="arithmatex">\(es=s=se\)</span>，故 <span class="arithmatex">\(e\in C_G(S)\)</span>。若 <span class="arithmatex">\(g,h\in C_G(S)\)</span>，对任意 <span class="arithmatex">\(s\in S\)</span> 由 <span class="arithmatex">\(hs=sh\)</span> 两边左乘 <span class="arithmatex">\(h^{-1}\)</span>、右乘 <span class="arithmatex">\(h^{-1}\)</span> 得 <span class="arithmatex">\(sh^{-1}=h^{-1}s\)</span>；于是</li>
+</ol>
+<div class="arithmatex">\[(gh^{-1})s=g(h^{-1}s)=g(sh^{-1})=(gs)h^{-1}=(sg)h^{-1}=s(gh^{-1}),\]</div>
+<p>故 <span class="arithmatex">\(gh^{-1}\in C_G(S)\)</span>。因此 <span class="arithmatex">\(C_G(S)\le G\)</span>。</p>
+<ol>
+<li><em><span class="arithmatex">\(C_G(S)\trianglelefteq N_G(S)\)</span>：</em> 若 <span class="arithmatex">\(g\in C_G(S)\)</span>，则对任意 <span class="arithmatex">\(s\in S\)</span> 有 <span class="arithmatex">\(gsg^{-1}=s\)</span>，故 <span class="arithmatex">\(gSg^{-1}=S\)</span>，即 <span class="arithmatex">\(C_G(S)\subseteq N_G(S)\)</span>，从而 <span class="arithmatex">\(C_G(S)\le N_G(S)\)</span>。再任取 <span class="arithmatex">\(x\in N_G(S)\)</span> 与 <span class="arithmatex">\(g\in C_G(S)\)</span>。对任意 <span class="arithmatex">\(s\in S\)</span>，因 <span class="arithmatex">\(x\in N_G(S)\)</span> 有 <span class="arithmatex">\(x^{-1}Sx=S\)</span>，故 <span class="arithmatex">\(x^{-1}sx\in S\)</span>。由 <span class="arithmatex">\(g\in C_G(S)\)</span> 知 <span class="arithmatex">\(g\)</span> 与 <span class="arithmatex">\(x^{-1}sx\)</span> 交换：</li>
+</ol>
+<div class="arithmatex">\[g(x^{-1}sx)=(x^{-1}sx)g.\]</div>
+<p>两边左乘 <span class="arithmatex">\(x\)</span>、右乘 <span class="arithmatex">\(x^{-1}\)</span>，得 <span class="arithmatex">\((xgx^{-1})s=s(xgx^{-1})\)</span>。因 <span class="arithmatex">\(s\in S\)</span> 任意，这表明 <span class="arithmatex">\(xgx^{-1}\in C_G(S)\)</span>。因此 <span class="arithmatex">\(C_G(S)\trianglelefteq N_G(S)\)</span>。</p>
+<ol>
+<li><em>特例：</em> 若 <span class="arithmatex">\(S=\{a\}\)</span>，则 <span class="arithmatex">\(g\{a\}g^{-1}=\{a\}\iff gag^{-1}=a\iff ga=ag\)</span>，故 <span class="arithmatex">\(N_G(\{a\})=C_G(a)\)</span>。若 <span class="arithmatex">\(S=G\)</span>，则对任意 <span class="arithmatex">\(g\in G\)</span> 都有 <span class="arithmatex">\(gGg^{-1}=G\)</span>（因 <span class="arithmatex">\(\sigma_g\)</span> 是 <span class="arithmatex">\(G\)</span> 上的双射），故 <span class="arithmatex">\(N_G(G)=G\)</span>；按定义 <span class="arithmatex">\(C_G(G)=C(G)\)</span>，从而 <span class="arithmatex">\(C(G)\trianglelefteq N_G(G)=G\)</span>。</li>
+</ol>
+<p><strong>(ii) 的证明。</strong></p>
+<p>设 <span class="arithmatex">\(S\le G\)</span>。对任意 <span class="arithmatex">\(s\in S\)</span>，由子群对乘法封闭有 <span class="arithmatex">\(sSs^{-1}\subseteq S\)</span>，同时由 <span class="arithmatex">\(s^{-1}\in S\)</span> 有 <span class="arithmatex">\(s^{-1}Ss\subseteq S\)</span>，故 <span class="arithmatex">\(sSs^{-1}=S\)</span>，从而 <span class="arithmatex">\(S\subseteq N_G(S)\)</span>。又由 <span class="arithmatex">\(N_G(S)\)</span> 定义，对每个 <span class="arithmatex">\(g\in N_G(S)\)</span> 都有 <span class="arithmatex">\(gSg^{-1}=S\)</span>，故 <span class="arithmatex">\(S\trianglelefteq N_G(S)\)</span>。</p>
+<p>若另有子群 <span class="arithmatex">\(H\le G\)</span> 满足 <span class="arithmatex">\(S\trianglelefteq H\)</span>，则对任意 <span class="arithmatex">\(h\in H\)</span> 都有 <span class="arithmatex">\(hSh^{-1}=S\)</span>，按定义即 <span class="arithmatex">\(h\in N_G(S)\)</span>，故 <span class="arithmatex">\(H\subseteq N_G(S)\)</span>。因此 <span class="arithmatex">\(N_G(S)\)</span> 是 <span class="arithmatex">\(G\)</span> 中包含 <span class="arithmatex">\(S\)</span> 并使 <span class="arithmatex">\(S\)</span> 成为正规子群的最大子群。</p>
+<p><strong>(iii) 的证明。</strong></p>
+<p>记 <span class="arithmatex">\(\mathcal{C}_G(S)=\{gSg^{-1}\colon g\in G\}\)</span> 为与 <span class="arithmatex">\(S\)</span> 共轭的不同子集构成的集合，记 <span class="arithmatex">\(G/N_G(S)=\{gN_G(S)\colon g\in G\}\)</span> 为 <span class="arithmatex">\(N_G(S)\)</span> 在 <span class="arithmatex">\(G\)</span> 中的全部左陪集构成的集合。定义映射 <span class="arithmatex">\(\Theta\colon G/N_G(S)\to\mathcal{C}_G(S),\ \Theta(gN_G(S))=gSg^{-1}\)</span>。对任意 <span class="arithmatex">\(g_1,g_2\in G\)</span>，有</p>
+<div class="arithmatex">\[g_1Sg_1^{-1}=g_2Sg_2^{-1}\iff (g_2^{-1}g_1)S(g_2^{-1}g_1)^{-1}=S\iff g_2^{-1}g_1\in N_G(S)\iff g_1N_G(S)=g_2N_G(S).\]</div>
+<p>这一串等价关系同时说明 <span class="arithmatex">\(\Theta\)</span> 良定义（从右到左）和单射（从左到右）。由 <span class="arithmatex">\(\mathcal{C}_G(S)\)</span> 的定义，<span class="arithmatex">\(\Theta\)</span> 也为满射。因此 <span class="arithmatex">\(\Theta\)</span> 为双射，从而 <span class="arithmatex">\(\lvert\mathcal{C}_G(S)\rvert=[G:N_G(S)]\)</span>（有限或无限均成立）。</p>
+<p>特别地，取 <span class="arithmatex">\(S=\{a\}\)</span>。由于 <span class="arithmatex">\(g\{a\}g^{-1}=\{gag^{-1}\}\)</span>，集合 <span class="arithmatex">\(\mathcal{C}_G(\{a\})\)</span> 与共轭类 <span class="arithmatex">\(\operatorname{Cl}_G(a)\)</span> 通过 <span class="arithmatex">\(\{b\}\leftrightarrow b\)</span> 一一对应；又由 (i) 知 <span class="arithmatex">\(N_G(\{a\})=C_G(a)\)</span>，故 <span class="arithmatex">\(\lvert\operatorname{Cl}_G(a)\rvert=[G:C_G(a)]\)</span>。</p>
+<p><strong>(iv) 的证明。</strong></p>
+<p>由定义 2.5，共轭关系将有限群 <span class="arithmatex">\(G\)</span> 划分为两两不相交的共轭类的并集：</p>
+<div class="arithmatex">\[G=\bigsqcup_{j=1}^s \operatorname{Cl}_G(x_j).\]</div>
+<p>对任意 <span class="arithmatex">\(a\in G\)</span>，有</p>
+<div class="arithmatex">\[\lvert\operatorname{Cl}_G(a)\rvert=1\iff \forall g\in G,\ gag^{-1}=a\iff \forall g\in G,\ ga=ag\iff a\in C(G).\]</div>
+<p>因此，所有大小为 <span class="arithmatex">\(1\)</span> 的共轭类恰好各含一个中心元，它们的并等于 <span class="arithmatex">\(C(G)\)</span>，元素总数为 <span class="arithmatex">\(\lvert C(G)\rvert\)</span>。其余（大小 <span class="arithmatex">\(&gt;1\)</span> 的）非中心共轭类记作 <span class="arithmatex">\(\operatorname{Cl}_G(a_1),\dots,\operatorname{Cl}_G(a_r)\)</span>（其中 <span class="arithmatex">\(a_i\in G\setminus C(G)\)</span>；若 <span class="arithmatex">\(G\)</span> 为 Abel 群，则 <span class="arithmatex">\(C(G)=G\)</span>，故 <span class="arithmatex">\(r=0\)</span>）。由 (iii) 得 <span class="arithmatex">\(\lvert\operatorname{Cl}_G(a_i)\rvert=[G:C_G(a_i)]&gt;1\)</span>，将各等价类元素数相加即得</p>
+<div class="arithmatex">\[\lvert G\rvert=\lvert C(G)\rvert+\sum_{i=1}^r [G:C_G(a_i)].\]</div>
+<p>此外，由第一章定理 1.3（Lagrange 定理），对每个 <span class="arithmatex">\(i\)</span> 有 <span class="arithmatex">\(\lvert G\rvert=[G:C_G(a_i)]\cdot\lvert C_G(a_i)\rvert\)</span>，故 <span class="arithmatex">\([G:C_G(a_i)]\mid\lvert G\rvert\)</span>。</p>
+<h3 id="45-cauchy-25">4.5 Cauchy 定理的证明（定理 2.5）</h3>
+<p>分两步完成，均采用对群阶 <span class="arithmatex">\(n=\lvert G\rvert\)</span> 的强数学归纳法。</p>
+<p><strong>第一步：先证明有限 Abel 群情形。</strong></p>
+<p>（依赖核查：本步仅用到定理 2.1(v)、定理 2.2、第一章定理 1.2 与第一章定理 1.3，完全不依赖定理 2.3 与定理 2.4。）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为有限 Abel 群，素数 <span class="arithmatex">\(p\mid n=\lvert G\rvert\)</span>。因 <span class="arithmatex">\(p\ge 2\)</span>，必有 <span class="arithmatex">\(n\ge p\)</span>。</p>
+<p><em>基础情形（<span class="arithmatex">\(n=p\)</span>）：</em> 因 <span class="arithmatex">\(p\ge 2\)</span>，可任取非幺元 <span class="arithmatex">\(a\in G\setminus\{e\}\)</span>。由第一章定理 1.3（Lagrange 定理）知 <span class="arithmatex">\(\operatorname{ord}(a)\mid p\)</span>；因 <span class="arithmatex">\(a\neq e\)</span> 知 <span class="arithmatex">\(\operatorname{ord}(a)&gt;1\)</span>，又 <span class="arithmatex">\(p\)</span> 为素数，故 <span class="arithmatex">\(\operatorname{ord}(a)=p\)</span>，<span class="arithmatex">\(a\)</span> 即为所求。</p>
+<p><em>归纳步骤：</em> 设 <span class="arithmatex">\(n&gt;p\)</span>，且假设对所有阶严格小于 <span class="arithmatex">\(n\)</span>、阶被 <span class="arithmatex">\(p\)</span> 整除的有限 Abel 群结论均成立。任取非幺元 <span class="arithmatex">\(a\in G\setminus\{e\}\)</span>，记 <span class="arithmatex">\(m=\operatorname{ord}(a)\)</span>。因 <span class="arithmatex">\(G\)</span> 有限且 <span class="arithmatex">\(a\neq e\)</span>，有 <span class="arithmatex">\(2\le m&lt;\infty\)</span>。分两种情形讨论：</p>
+<ul>
+<li>
+<p><em>情形 1（<span class="arithmatex">\(p\mid m\)</span>）：</em> 令 <span class="arithmatex">\(c=a^{m/p}\)</span>。由于 <span class="arithmatex">\(m/p\)</span> 是整除 <span class="arithmatex">\(m\)</span> 的正整数，由第一章定理 1.2（若 <span class="arithmatex">\(\operatorname{ord}(a)=m\)</span> 且正整数 <span class="arithmatex">\(k\mid m\)</span>，则 <span class="arithmatex">\(\operatorname{ord}(a^k)=m/k\)</span>）得</p>
+<div class="arithmatex">\[\operatorname{ord}(c)=\operatorname{ord}(a^{m/p})=\frac{m}{m/p}=p,\]</div>
+<p>故 <span class="arithmatex">\(c\in G\)</span> 为 <span class="arithmatex">\(p\)</span> 阶元素。</p>
+</li>
+<li>
+<p><em>情形 2（<span class="arithmatex">\(p\nmid m\)</span>）：</em> 令 <span class="arithmatex">\(N=\langle a\rangle\)</span>，则 <span class="arithmatex">\(\lvert N\rvert=m\ge 2\)</span>。因 <span class="arithmatex">\(G\)</span> 为 Abel 群，对任意 <span class="arithmatex">\(g\in G,\ x\in N\)</span> 都有 <span class="arithmatex">\(gxg^{-1}=x\in N\)</span>，故 <span class="arithmatex">\(N\trianglelefteq G\)</span>。考察商群 <span class="arithmatex">\(G/N\)</span>：它仍是有限 Abel 群（因为 <span class="arithmatex">\((xN)(yN)=(xy)N=(yx)N=(yN)(xN)\)</span>），且其阶为</p>
+<div class="arithmatex">\[\lvert G/N\rvert=\frac{\lvert G\rvert}{\lvert N\rvert}=\frac{n}{m}&lt;n\qquad(\text{因为 }m\ge 2).\]</div>
+<p>由于 <span class="arithmatex">\(p\mid n=m\cdot\lvert G/N\rvert\)</span>，<span class="arithmatex">\(p\)</span> 为素数且 <span class="arithmatex">\(p\nmid m\)</span>，必有 <span class="arithmatex">\(p\mid\lvert G/N\rvert\)</span>。由归纳假设，<span class="arithmatex">\(G/N\)</span> 中存在阶为 <span class="arithmatex">\(p\)</span> 的元素 <span class="arithmatex">\(bN\)</span>（其中 <span class="arithmatex">\(b\in G\)</span>）。记 <span class="arithmatex">\(d=\operatorname{ord}(b)&lt;\infty\)</span>。由定理 2.1(v) 知 <span class="arithmatex">\(p=\operatorname{ord}(bN)\mid\operatorname{ord}(b)=d\)</span>。令 <span class="arithmatex">\(c=b^{d/p}\)</span>，再由第一章定理 1.2 得</p>
+<div class="arithmatex">\[\operatorname{ord}(c)=\operatorname{ord}(b^{d/p})=\frac{d}{d/p}=p,\]</div>
+<p>故 <span class="arithmatex">\(c\in G\)</span> 为 <span class="arithmatex">\(p\)</span> 阶元素。</p>
+</li>
+</ul>
+<p>由强数学归纳法，结论对一切有限 Abel 群成立。</p>
+<p><strong>第二步：证明一般有限群情形。</strong></p>
+<p>设 <span class="arithmatex">\(G\)</span> 为任意有限群，素数 <span class="arithmatex">\(p\mid n=\lvert G\rvert\)</span>。</p>
+<p><em>基础情形（<span class="arithmatex">\(n=p\)</span>）：</em> 同第一步基础情形，任取 <span class="arithmatex">\(a\in G\setminus\{e\}\)</span> 必有 <span class="arithmatex">\(\operatorname{ord}(a)=p\)</span>。</p>
+<p><em>归纳步骤：</em> 设 <span class="arithmatex">\(n&gt;p\)</span>，且假设对所有阶严格小于 <span class="arithmatex">\(n\)</span>、阶被 <span class="arithmatex">\(p\)</span> 整除的有限群结论均成立。若 <span class="arithmatex">\(G\)</span> 为 Abel 群，直接由第一步得证。下设 <span class="arithmatex">\(G\)</span> 非 Abel，由定理 2.4(iv) 写出共轭类方程</p>
+<div class="arithmatex">\[\lvert G\rvert=\lvert C(G)\rvert+\sum_{i=1}^r [G:C_G(a_i)],\]</div>
+<p>其中 <span class="arithmatex">\(a_1,\dots,a_r\in G\setminus C(G)\)</span> 取遍非中心共轭类代表元（因 <span class="arithmatex">\(G\)</span> 非 Abel，<span class="arithmatex">\(C(G)\neq G\)</span>，故 <span class="arithmatex">\(r\ge 1\)</span>），且每一项均满足 <span class="arithmatex">\([G:C_G(a_i)]&gt;1\)</span>，从而 <span class="arithmatex">\(\lvert C_G(a_i)\rvert=\lvert G\rvert/[G:C_G(a_i)]&lt;n\)</span>。分两种情形讨论：</p>
+<ul>
+<li><em>情形 1：</em> 存在某个 <span class="arithmatex">\(i\in\{1,\dots,r\}\)</span> 使得 <span class="arithmatex">\(p\nmid [G:C_G(a_i)]\)</span>。由于 <span class="arithmatex">\(p\mid\lvert G\rvert=[G:C_G(a_i)]\cdot\lvert C_G(a_i)\rvert\)</span> 且 <span class="arithmatex">\(p\)</span> 为素数，必有 <span class="arithmatex">\(p\mid\lvert C_G(a_i)\rvert\)</span>。因为 <span class="arithmatex">\(C_G(a_i)\)</span> 是阶严格小于 <span class="arithmatex">\(n\)</span> 的有限群，由归纳假设，<span class="arithmatex">\(C_G(a_i)\)</span> 中（因而也在 <span class="arithmatex">\(G\)</span> 中）必存在 <span class="arithmatex">\(p\)</span> 阶元素。</li>
+<li>
+<p><em>情形 2：</em> 对每一个 <span class="arithmatex">\(i\in\{1,\dots,r\}\)</span> 都有 <span class="arithmatex">\(p\mid [G:C_G(a_i)]\)</span>。因为 <span class="arithmatex">\(p\mid\lvert G\rvert\)</span> 且 <span class="arithmatex">\(p\)</span> 整除求和中的每一项，故</p>
+<div class="arithmatex">\[p\mid\Bigl(\lvert G\rvert-\sum_{i=1}^r [G:C_G(a_i)]\Bigr)=\lvert C(G)\rvert.\]</div>
+<p>因为 <span class="arithmatex">\(C(G)\)</span> 是有限 Abel 群且 <span class="arithmatex">\(p\mid\lvert C(G)\rvert\)</span>，直接对 <span class="arithmatex">\(C(G)\)</span> 应用第一步的结论，可知 <span class="arithmatex">\(C(G)\)</span> 中（因而也在 <span class="arithmatex">\(G\)</span> 中）必存在 <span class="arithmatex">\(p\)</span> 阶元素。</p>
+</li>
+</ul>
+<p>（注：若非 Abel 群满足 <span class="arithmatex">\(C(G)=\{e\}\)</span>，则 <span class="arithmatex">\(\lvert C(G)\rvert=1\)</span> 不被 <span class="arithmatex">\(p\)</span> 整除，此时必自动落入情形 1，逻辑无遗漏。）</p>
+<p>由强数学归纳法，Cauchy 定理对一切有限群成立。</p>
+<hr />
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 2.1 · 互素阶条件下的子群包含与乘积判定</p>
+<p><strong>题目</strong>　设 <span class="arithmatex">\(G\)</span> 为有限群，<span class="arithmatex">\(H_1\le G\)</span>，<span class="arithmatex">\(H_2\trianglelefteq G\)</span>，<span class="arithmatex">\(N\trianglelefteq G\)</span>，且满足 <span class="arithmatex">\(\gcd(\lvert H_1\rvert,\lvert G/N\rvert)=1\)</span>，<span class="arithmatex">\(\gcd(\lvert H_2\rvert,\lvert G/N\rvert)=1\)</span>。证明：<span class="arithmatex">\(H_1H_2\le N\)</span>。</p>
+<p><strong>思路</strong>　结论 <span class="arithmatex">\(H_1H_2\le N\)</span> 包含两层要求：其一，<span class="arithmatex">\(H_1H_2\)</span> 是 <span class="arithmatex">\(G\)</span> 的子群（靠 <span class="arithmatex">\(H_2\trianglelefteq G\)</span> 与定理 2.1(ii) 保证）；其二，<span class="arithmatex">\(H_1H_2\subseteq N\)</span>（只需分别证 <span class="arithmatex">\(H_1\subseteq N\)</span> 与 <span class="arithmatex">\(H_2\subseteq N\)</span>，再由 <span class="arithmatex">\(N\)</span> 对乘法封闭收尾）。证明 <span class="arithmatex">\(K\subseteq N\)</span> 的标准手段是把自然满同态 <span class="arithmatex">\(\pi\colon G\to G/N\)</span> 限制到 <span class="arithmatex">\(K\)</span> 上，利用像的阶同时整除 <span class="arithmatex">\(\lvert K\rvert\)</span> 与 <span class="arithmatex">\(\lvert G/N\rvert\)</span> 迫使其为平凡子群。</p>
+<p><strong>证明</strong></p>
+<ul>
+<li><strong>第 1 步（确认 <span class="arithmatex">\(H_1H_2\)</span> 是子群）：</strong> 因为 <span class="arithmatex">\(H_1\le G\)</span> 且 <span class="arithmatex">\(H_2\trianglelefteq G\)</span>，由定理 2.1(ii) 知 <span class="arithmatex">\(H_1H_2\le G\)</span>。</li>
+<li><strong>第 2 步（证明 <span class="arithmatex">\(H_1\subseteq N\)</span> 与 <span class="arithmatex">\(H_2\subseteq N\)</span>）：</strong> 设 <span class="arithmatex">\(K\in\{H_1,H_2\}\)</span>，则 <span class="arithmatex">\(K\le G\)</span> 且 <span class="arithmatex">\(\gcd(\lvert K\rvert,\lvert G/N\rvert)=1\)</span>。考虑自然满同态 <span class="arithmatex">\(\pi\colon G\to G/N,\ \pi(g)=gN\)</span>，并将其限制在 <span class="arithmatex">\(K\)</span> 上得群同态 <span class="arithmatex">\(\pi\vert_K\colon K\to G/N\)</span>。由定理 2.2(i)，<span class="arithmatex">\(\pi(K)\le G/N\)</span> 且 <span class="arithmatex">\(K/\ker(\pi\vert_K)\cong\pi(K)\)</span>（其中 <span class="arithmatex">\(\ker(\pi\vert_K)=K\cap N\)</span>）。由此：<ul>
+<li>一方面，<span class="arithmatex">\(\lvert\pi(K)\rvert=\lvert K/(K\cap N)\rvert=\lvert K\rvert/\lvert K\cap N\rvert\)</span>，故 <span class="arithmatex">\(\lvert\pi(K)\rvert\mid\lvert K\rvert\)</span>；</li>
+<li>另一方面，因为 <span class="arithmatex">\(\pi(K)\le G/N\)</span>，由第一章定理 1.3（Lagrange 定理）知 <span class="arithmatex">\(\lvert\pi(K)\rvert\mid\lvert G/N\rvert\)</span>。</li>
+</ul>
+</li>
+</ul>
+<p>合并两者知 <span class="arithmatex">\(\lvert\pi(K)\rvert\)</span> 是 <span class="arithmatex">\(\lvert K\rvert\)</span> 与 <span class="arithmatex">\(\lvert G/N\rvert\)</span> 的正公因子。由 <span class="arithmatex">\(\gcd(\lvert K\rvert,\lvert G/N\rvert)=1\)</span> 必有 <span class="arithmatex">\(\lvert\pi(K)\rvert=1\)</span>。由于商群幺元 <span class="arithmatex">\(N=\pi(e)\in\pi(K)\)</span>，故 <span class="arithmatex">\(\pi(K)=\{N\}\)</span>，即对任意 <span class="arithmatex">\(k\in K\)</span> 都有 <span class="arithmatex">\(kN=N\)</span>，从而 <span class="arithmatex">\(k\in N\)</span>。于是 <span class="arithmatex">\(K\subseteq N\)</span>。分别取 <span class="arithmatex">\(K=H_1,H_2\)</span>，得 <span class="arithmatex">\(H_1\subseteq N\)</span> 与 <span class="arithmatex">\(H_2\subseteq N\)</span>。
+- <strong>第 3 步（得出 <span class="arithmatex">\(H_1H_2\le N\)</span>）：</strong> 任取 <span class="arithmatex">\(h_1\in H_1\)</span> 与 <span class="arithmatex">\(h_2\in H_2\)</span>。由第 2 步知 <span class="arithmatex">\(h_1,h_2\in N\)</span>，又因 <span class="arithmatex">\(N\)</span> 对乘法封闭，故 <span class="arithmatex">\(h_1h_2\in N\)</span>，从而 <span class="arithmatex">\(H_1H_2\subseteq N\)</span>。结合第 1 步已知 <span class="arithmatex">\(H_1H_2\le G\)</span>（从而非空且对乘法、求逆封闭），即得 <span class="arithmatex">\(H_1H_2\le N\)</span>。</p>
+<p><strong>结论</strong>　在给定条件下，乘积集合 <span class="arithmatex">\(H_1H_2\)</span> 构成 <span class="arithmatex">\(N\)</span> 的子群，即 <span class="arithmatex">\(H_1H_2\le N\)</span>。（注：互素条件已足以推出 <span class="arithmatex">\(H_1\subseteq N\)</span> 与 <span class="arithmatex">\(H_2\subseteq N\)</span>；<span class="arithmatex">\(H_2\trianglelefteq G\)</span> 的作用在于使 <span class="arithmatex">\(H_1H_2\)</span> 直接成群，而不必退而求其次写成生成子群 <span class="arithmatex">\(\langle H_1,H_2\rangle\le N\)</span>。）</p>
+<p><strong>检验</strong>　在 <span class="arithmatex">\(G=S_3\)</span>（阶为 <span class="arithmatex">\(6\)</span>）中检验各条件的作用（置换复合从右向左）：</p>
+<ul>
+<li><em>正例：</em> 取 <span class="arithmatex">\(N=A_3=\{(1),(123),(132)\}\trianglelefteq S_3\)</span>（因 <span class="arithmatex">\([S_3:A_3]=2\)</span>），则 <span class="arithmatex">\(\lvert G/N\rvert=2\)</span>。取 <span class="arithmatex">\(H_1=H_2=A_3\)</span>，有 <span class="arithmatex">\(\gcd(3,2)=1\)</span>，结论成立：<span class="arithmatex">\(H_1H_2=A_3\le A_3\)</span>。</li>
+<li><em>互素条件缺失：</em> 仍取 <span class="arithmatex">\(N=A_3\)</span>（<span class="arithmatex">\(\lvert G/N\rvert=2\)</span>），取 <span class="arithmatex">\(H_1=\langle(12)\rangle\le S_3\)</span>（阶为 <span class="arithmatex">\(2\)</span>），<span class="arithmatex">\(H_2=\{(1)\}\trianglelefteq S_3\)</span>（阶为 <span class="arithmatex">\(1\)</span>）。此时 <span class="arithmatex">\(\gcd(\lvert H_1\rvert,\lvert G/N\rvert)=\gcd(2,2)=2\neq 1\)</span>，虽然 <span class="arithmatex">\(H_1H_2=H_1\le S_3\)</span>，但 <span class="arithmatex">\((12)\notin A_3\)</span>，故 <span class="arithmatex">\(H_1H_2\not\subseteq N\)</span>。</li>
+<li><em>正规性条件缺失：</em> 取 <span class="arithmatex">\(N=S_3\)</span>（<span class="arithmatex">\(\lvert G/N\rvert=1\)</span>，互素条件自动满足），<span class="arithmatex">\(H_1=\langle(12)\rangle\)</span>，<span class="arithmatex">\(H_2=\langle(13)\rangle\)</span>（非正规）。计算得 <span class="arithmatex">\((12)(13)=(132)\)</span>，于是 <span class="arithmatex">\(H_1H_2=\{(1),(12),(13),(132)\}\subseteq S_3\)</span>，但 <span class="arithmatex">\(\lvert H_1H_2\rvert=4\nmid 6=\lvert S_3\rvert\)</span>（也可直接看到 <span class="arithmatex">\((132)^2=(123)\notin H_1H_2\)</span>），故 <span class="arithmatex">\(H_1H_2\)</span> 不是子群。这精确说明了 <span class="arithmatex">\(H_2\trianglelefteq G\)</span> 不可省略。</li>
+</ul>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.2 · 类方程在 <span class="arithmatex">\(p\)</span>-群与 <span class="arithmatex">\(p^2\)</span> 阶群中的应用</p>
+<p><strong>题目</strong>　设 <span class="arithmatex">\(p\)</span> 为素数。证明：</p>
+<ol>
+<li>若 <span class="arithmatex">\(G\)</span> 为有限 <span class="arithmatex">\(p\)</span>-群（即 <span class="arithmatex">\(\lvert G\rvert=p^k\)</span>，其中 <span class="arithmatex">\(k\ge 1\)</span> 为整数），则 <span class="arithmatex">\(p\mid\lvert C(G)\rvert\)</span>，从而中心 <span class="arithmatex">\(C(G)\)</span> 非平凡（<span class="arithmatex">\(\lvert C(G)\rvert&gt;1\)</span>）。</li>
+<li>任意阶为 <span class="arithmatex">\(p^2\)</span> 的群必为 Abel 群。</li>
+</ol>
+<p><strong>思路</strong>　(1) 是共轭类方程（定理 2.4(iv)）的典型整除计数：非中心共轭类的大小是大于 <span class="arithmatex">\(1\)</span> 且整除 <span class="arithmatex">\(p^k\)</span> 的整数，故必被 <span class="arithmatex">\(p\)</span> 整除，从而余项 <span class="arithmatex">\(\lvert C(G)\rvert\)</span> 也被 <span class="arithmatex">\(p\)</span> 整除。(2) 利用 (1) 排除 <span class="arithmatex">\(\lvert C(G)\rvert=1\)</span>；若 <span class="arithmatex">\(\lvert C(G)\rvert=p\)</span>，则商群 <span class="arithmatex">\(G/C(G)\)</span> 阶为素数 <span class="arithmatex">\(p\)</span> 必循环，进而用经典论断“<span class="arithmatex">\(G/C(G)\)</span> 循环 <span class="arithmatex">\(\implies G\)</span> 为 Abel 群”导出矛盾。</p>
+<p><strong>证明</strong></p>
+<p><strong>第 1 步（证明 (1)）：</strong> 由定理 2.4(iv)，有限 <span class="arithmatex">\(p\)</span>-群 <span class="arithmatex">\(G\)</span> 满足共轭类方程</p>
+<div class="arithmatex">\[p^k=\lvert G\rvert=\lvert C(G)\rvert+\sum_{i=1}^r [G:C_G(a_i)],\]</div>
+<p>其中 <span class="arithmatex">\(a_1,\dots,a_r\)</span> 取遍 <span class="arithmatex">\(G\setminus C(G)\)</span> 的全部非中心共轭类代表元（若 <span class="arithmatex">\(G\)</span> 为 Abel 群则 <span class="arithmatex">\(r=0\)</span>，空和取 <span class="arithmatex">\(0\)</span>）。对每个 <span class="arithmatex">\(i\in\{1,\dots,r\}\)</span>，有 <span class="arithmatex">\([G:C_G(a_i)]&gt;1\)</span> 且 <span class="arithmatex">\([G:C_G(a_i)]\mid p^k\)</span>。因为 <span class="arithmatex">\(p\)</span> 为素数，<span class="arithmatex">\(p^k\)</span> 的任何大于 <span class="arithmatex">\(1\)</span> 的正因子均为 <span class="arithmatex">\(p^t\)</span>（<span class="arithmatex">\(1\le t\le k\)</span>），故必有 <span class="arithmatex">\(p\mid [G:C_G(a_i)]\)</span>。又因 <span class="arithmatex">\(k\ge 1\)</span> 有 <span class="arithmatex">\(p\mid p^k\)</span>，移项即得</p>
+<div class="arithmatex">\[p\mid\Bigl(p^k-\sum_{i=1}^r [G:C_G(a_i)]\Bigr)=\lvert C(G)\rvert.\]</div>
+<p>由于 <span class="arithmatex">\(e\in C(G)\)</span>，知 <span class="arithmatex">\(\lvert C(G)\rvert\ge 1\)</span>；结合 <span class="arithmatex">\(p\mid\lvert C(G)\rvert\)</span> 与 <span class="arithmatex">\(p\ge 2\)</span>，必有 <span class="arithmatex">\(\lvert C(G)\rvert\ge p&gt;1\)</span>，即 <span class="arithmatex">\(C(G)\)</span> 非平凡。</p>
+<p><strong>第 2 步（证明辅助论断：若 <span class="arithmatex">\(G/C(G)\)</span> 为循环群，则 <span class="arithmatex">\(G\)</span> 为 Abel 群）：</strong> 由定理 2.4(i) 知 <span class="arithmatex">\(C(G)\trianglelefteq G\)</span>。设循环群 <span class="arithmatex">\(G/C(G)=\langle gC(G)\rangle\)</span>（其中 <span class="arithmatex">\(g\in G\)</span>）。任取 <span class="arithmatex">\(x,y\in G\)</span>，则陪集 <span class="arithmatex">\(xC(G),yC(G)\)</span> 可分别写成 <span class="arithmatex">\(gC(G)\)</span> 的整数次幂，即存在 <span class="arithmatex">\(u,v\in\mathbb{Z}\)</span> 使得</p>
+<div class="arithmatex">\[xC(G)=(gC(G))^u=g^uC(G),\qquad yC(G)=(gC(G))^v=g^vC(G).\]</div>
+<p>于是存在 <span class="arithmatex">\(z_1,z_2\in C(G)\)</span>，使得 <span class="arithmatex">\(x=g^uz_1\)</span> 且 <span class="arithmatex">\(y=g^vz_2\)</span>。由于 <span class="arithmatex">\(z_1,z_2\in C(G)\)</span> 与 <span class="arithmatex">\(G\)</span> 中所有元素交换，计算得</p>
+<div class="arithmatex">\[xy=(g^uz_1)(g^vz_2)=g^u(z_1g^v)z_2=g^u(g^vz_1)z_2=g^{u+v}z_1z_2,\]</div>
+<div class="arithmatex">\[yx=(g^vz_2)(g^uz_1)=g^v(z_2g^u)z_1=g^v(g^uz_2)z_1=g^{v+u}z_2z_1=g^{u+v}z_1z_2.\]</div>
+<p>故 <span class="arithmatex">\(xy=yx\)</span>，对任意 <span class="arithmatex">\(x,y\in G\)</span> 成立，即 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<p><strong>第 3 步（证明 (2)）：</strong> 设 <span class="arithmatex">\(\lvert G\rvert=p^2\)</span>。因为 <span class="arithmatex">\(C(G)\le G\)</span>，由第一章定理 1.3（Lagrange 定理）知 <span class="arithmatex">\(\lvert C(G)\rvert\mid p^2\)</span>，故 <span class="arithmatex">\(\lvert C(G)\rvert\in\{1,p,p^2\}\)</span>。由 (1) 知 <span class="arithmatex">\(\lvert C(G)\rvert&gt;1\)</span>，排除了 <span class="arithmatex">\(\lvert C(G)\rvert=1\)</span>。</p>
+<p>假设 <span class="arithmatex">\(\lvert C(G)\rvert=p\)</span>。则商群 <span class="arithmatex">\(G/C(G)\)</span> 的阶为 <span class="arithmatex">\(\lvert G/C(G)\rvert=p^2/p=p\)</span>。任取非幺元 <span class="arithmatex">\(gC(G)\in G/C(G)\setminus\{C(G)\}\)</span>，由第一章定理 1.3 知 <span class="arithmatex">\(\operatorname{ord}(gC(G))\mid p\)</span> 且 <span class="arithmatex">\(\operatorname{ord}(gC(G))&gt;1\)</span>，故 <span class="arithmatex">\(\operatorname{ord}(gC(G))=p\)</span>，从而 <span class="arithmatex">\(G/C(G)=\langle gC(G)\rangle\)</span> 为循环群。由第 2 步知 <span class="arithmatex">\(G\)</span> 为 Abel 群，这意味着 <span class="arithmatex">\(C(G)=G\)</span>，即 <span class="arithmatex">\(\lvert C(G)\rvert=p^2\)</span>，与假设 <span class="arithmatex">\(\lvert C(G)\rvert=p\)</span> 矛盾。</p>
+<p>因此必有 <span class="arithmatex">\(\lvert C(G)\rvert=p^2=\lvert G\rvert\)</span>，即 <span class="arithmatex">\(C(G)=G\)</span>，故 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<p><strong>结论</strong>　对任意素数 <span class="arithmatex">\(p\)</span>：(1) 阶为 <span class="arithmatex">\(p^k\)</span>（<span class="arithmatex">\(k\ge 1\)</span>）的有限群均满足 <span class="arithmatex">\(p\mid\lvert C(G)\rvert\)</span> 且 <span class="arithmatex">\(\lvert C(G)\rvert&gt;1\)</span>；(2) 阶为 <span class="arithmatex">\(p^2\)</span> 的群必为 Abel 群。</p>
+<p><strong>检验</strong>　在最小非 Abel <span class="arithmatex">\(p\)</span>-群——阶为 <span class="arithmatex">\(8=2^3\)</span> 的二面体群 <span class="arithmatex">\(D_4=\langle r,s\colon r^4=s^2=e,\ srs=r^{-1}\rangle\)</span> 中验算两问：</p>
+<ul>
+<li>对 (1)：逐一检查共轭类得 <span class="arithmatex">\(C(D_4)=\{e,r^2\}\)</span>（阶为 <span class="arithmatex">\(2\)</span>，确实满足 <span class="arithmatex">\(2\mid 2\)</span> 且非平凡），其余非中心共轭类为 <span class="arithmatex">\(\{r,r^3\}\)</span>、<span class="arithmatex">\(\{s,sr^2\}\)</span>、<span class="arithmatex">\(\{sr,sr^3\}\)</span>，各有 <span class="arithmatex">\(2\)</span> 个元素；类方程 <span class="arithmatex">\(8=2+2+2+2\)</span> 精确成立。</li>
+<li>对 (2)：为何结论在 <span class="arithmatex">\(p^3\)</span> 阶失效？在 <span class="arithmatex">\(D_4\)</span> 中商群 <span class="arithmatex">\(D_4/C(D_4)\)</span> 的阶为 <span class="arithmatex">\(4\)</span>，但它不是循环群（各非幺陪集 <span class="arithmatex">\(rC(D_4),sC(D_4),srC(D_4)\)</span> 的平方均为 <span class="arithmatex">\(C(D_4)\)</span>，阶均为 <span class="arithmatex">\(2\)</span>），恰恰无法触发第 2 步“<span class="arithmatex">\(G/C(G)\)</span> 循环”这一核心前提。</li>
+</ul>
+</div>
+<hr />
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 常见卡点与反例</h3>
+<details class="note">
+<summary>卡点一：正规子群不具有传递性（<span class="arithmatex">\(H\trianglelefteq K\)</span> 且 <span class="arithmatex">\(K\trianglelefteq G\)</span> 不推出 <span class="arithmatex">\(H\trianglelefteq G\)</span>）</summary>
+<p>这是最常见的直觉误区。子群正规性要求对<strong>大群中全体元素</strong>共轭封闭；中间群 <span class="arithmatex">\(K\trianglelefteq G\)</span> 只能保证 <span class="arithmatex">\(gKg^{-1}=K\)</span>，却不能保证 <span class="arithmatex">\(g\)</span> 把 <span class="arithmatex">\(K\)</span> 的某个正规子群 <span class="arithmatex">\(H\)</span> 映回自身。</p>
+<p><strong>反例（<span class="arithmatex">\(G=A_4\)</span>）：</strong> 在 <span class="arithmatex">\(12\)</span> 阶交错群 <span class="arithmatex">\(A_4\)</span> 中取子群</p>
+<div class="arithmatex">\[V_4=\{(1),(12)(34),(13)(24),(14)(23)\},\qquad H=\{(1),(12)(34)\}.\]</div>
+<ol>
+<li><span class="arithmatex">\(V_4\trianglelefteq A_4\)</span>：共轭保持置换的循环类型，而 <span class="arithmatex">\(V_4\)</span> 恰好由恒等置换 <span class="arithmatex">\((1)\)</span> 与 <span class="arithmatex">\(A_4\)</span> 中全部 <span class="arithmatex">\(3\)</span> 个双对换组成，故对所有 <span class="arithmatex">\(\sigma\in A_4\)</span> 都有 <span class="arithmatex">\(\sigma V_4\sigma^{-1}=V_4\)</span>。</li>
+<li><span class="arithmatex">\(H\trianglelefteq V_4\)</span>：因为 <span class="arithmatex">\([V_4:H]=4/2=2\)</span>，由定理 2.1(iii) 知 <span class="arithmatex">\(H\trianglelefteq V_4\)</span>（亦可由 <span class="arithmatex">\(V_4\)</span> 为 Abel 群直接得到）。</li>
+<li>
+<ul>
+<li><span class="arithmatex">\(1\xrightarrow{(132)}3\xrightarrow{(12)(34)}4\xrightarrow{(123)}4\)</span>；</li>
+<li><span class="arithmatex">\(4\xrightarrow{(132)}4\xrightarrow{(12)(34)}3\xrightarrow{(123)}1\)</span>；</li>
+<li><span class="arithmatex">\(2\xrightarrow{(132)}1\xrightarrow{(12)(34)}2\xrightarrow{(123)}3\)</span>；</li>
+<li><span class="arithmatex">\(3\xrightarrow{(132)}2\xrightarrow{(12)(34)}1\xrightarrow{(123)}2\)</span>。</li>
+</ul>
+<p><span class="arithmatex">\(H\not\trianglelefteq A_4\)</span>：取偶置换 <span class="arithmatex">\(\sigma=(123)\in A_4\)</span>，则 <span class="arithmatex">\(\sigma^{-1}=(132)\)</span>。按从右向左复合计算 <span class="arithmatex">\(\sigma(12)(34)\sigma^{-1}\)</span>：</p>
+<p>故</p>
+<div class="arithmatex">\[(123)(12)(34)(123)^{-1}=(14)(23)=(23)(14)\notin H.\]</div>
+</li>
+</ol>
+<p>因此 <span class="arithmatex">\(H\trianglelefteq V_4\trianglelefteq A_4\)</span>，但 <span class="arithmatex">\(H\)</span> 在 <span class="arithmatex">\(A_4\)</span> 中不正规。</p>
+</details>
+<details class="note">
+<summary>卡点二：混淆正规化子 <span class="arithmatex">\(N_G(S)\)</span> 与中心化子 <span class="arithmatex">\(C_G(S)\)</span></summary>
+<p>两者分别要求“<strong>集合整体不变</strong>”与“<strong>元素逐点不变</strong>”：</p>
+<div class="arithmatex">\[N_G(S)=\{g\in G\colon gSg^{-1}=S\},\qquad C_G(S)=\{g\in G\colon gsg^{-1}=s,\ \forall s\in S\}.\]</div>
+<p>一般仅有 <span class="arithmatex">\(C_G(S)\trianglelefteq N_G(S)\)</span>（定理 2.4(i)），不能默认相等；只有当 <span class="arithmatex">\(S=\{a\}\)</span> 为单元素集时，“集合不变”才等价于“逐点不变”，此时 <span class="arithmatex">\(N_G(\{a\})=C_G(a)\)</span>。</p>
+<p><strong>实例（<span class="arithmatex">\(G=S_3,\ S=A_3\)</span>）：</strong> 取 <span class="arithmatex">\(A_3=\{(1),(123),(132)\}\)</span>。</p>
+<ul>
+<li>由 <span class="arithmatex">\([S_3:A_3]=2\)</span> 及定理 2.1(iii) 知 <span class="arithmatex">\(A_3\trianglelefteq S_3\)</span>，所以 <span class="arithmatex">\(N_{S_3}(A_3)=S_3\)</span>（阶为 <span class="arithmatex">\(6\)</span>）。</li>
+<li>再求 <span class="arithmatex">\(C_{S_3}(A_3)\)</span>：首先 <span class="arithmatex">\(A_3\)</span> 为循环群，彼此交换，故 <span class="arithmatex">\(A_3\subseteq C_{S_3}(A_3)\)</span>。接着检验对换 <span class="arithmatex">\((12)\)</span>：按从右向左复合计算</li>
+</ul>
+<div class="arithmatex">\[(12)(123)(12)^{-1}=(12)(123)(12)=(132)\neq(123)\]</div>
+<p>（验算：<span class="arithmatex">\(1\mapsto 2\mapsto 3\mapsto 3\)</span>，<span class="arithmatex">\(3\mapsto 3\mapsto 1\mapsto 2\)</span>，<span class="arithmatex">\(2\mapsto 1\mapsto 2\mapsto 1\)</span>），故 <span class="arithmatex">\((12)\notin C_{S_3}(A_3)\)</span>。类似计算得 <span class="arithmatex">\((13)(123)(13)=(132)\)</span>（<span class="arithmatex">\(1\mapsto 3\mapsto 1\mapsto 3\)</span>，<span class="arithmatex">\(3\mapsto 1\mapsto 2\mapsto 2\)</span>，<span class="arithmatex">\(2\mapsto 2\mapsto 3\mapsto 1\)</span>）与 <span class="arithmatex">\((23)(123)(23)=(132)\)</span>（<span class="arithmatex">\(1\mapsto 1\mapsto 2\mapsto 3\)</span>，<span class="arithmatex">\(3\mapsto 2\mapsto 3\mapsto 2\)</span>，<span class="arithmatex">\(2\mapsto 3\mapsto 1\mapsto 1\)</span>），均不与 <span class="arithmatex">\((123)\)</span> 交换。因此 <span class="arithmatex">\(C_{S_3}(A_3)=A_3\)</span>（阶为 <span class="arithmatex">\(3\)</span>）。</p>
+<p>可以看到 <span class="arithmatex">\(C_{S_3}(A_3)=A_3\subsetneq S_3=N_{S_3}(A_3)\)</span>，两者相差一个指数 <span class="arithmatex">\(2\)</span> 的商群。</p>
+</details>
+<details class="note">
+<summary>卡点三：类方程漏写“非中心”条件、忽视 <span class="arithmatex">\(\ker f\subseteq H\)</span> 前提与误把阶的整除当相等</summary>
+<p>这三个细节在解题时最容易悄然出错：</p>
+<ol>
+<li><strong>类方程的求和范围：</strong> <span class="arithmatex">\(\lvert G\rvert=\lvert C(G)\rvert+\sum_{i=1}^r [G:C_G(a_i)]\)</span> 中的 <span class="arithmatex">\(a_i\)</span> <strong>只能取遍 <span class="arithmatex">\(G\setminus C(G)\)</span> 的共轭类代表元</strong>。如果把中心元也计入求和，则会把 <span class="arithmatex">\(\lvert C(G)\rvert\)</span> 重复算两次。同时记住每一项 <span class="arithmatex">\([G:C_G(a_i)]\)</span> 都严格大于 <span class="arithmatex">\(1\)</span>。</li>
+<li><strong>定理 2.2(ii) 的前提 <span class="arithmatex">\(\ker f\subseteq H\)</span>：</strong> 若 <span class="arithmatex">\(f\colon G\to G'\)</span> 满足 <span class="arithmatex">\(H\trianglelefteq G\)</span> 但不包含 <span class="arithmatex">\(\ker f\)</span>，则 <span class="arithmatex">\(G/H\cong f(G)/f(H)\)</span> 一般<strong>不成立</strong>。反例：取 <span class="arithmatex">\(f\colon\mathbb{Z}_4\to\mathbb{Z}_2,\ f(\bar{x})=x\bmod 2\)</span>，其核为 <span class="arithmatex">\(\ker f=\{\bar{0},\bar{2}\}\)</span>。取 <span class="arithmatex">\(H=\{\bar{0}\}\trianglelefteq\mathbb{Z}_4\)</span>（不满足 <span class="arithmatex">\(\ker f\subseteq H\)</span>），则 <span class="arithmatex">\(f(H)=\{\bar{0}\}\)</span>；此时 <span class="arithmatex">\(\mathbb{Z}_4/H\cong\mathbb{Z}_4\)</span>（阶为 <span class="arithmatex">\(4\)</span>），而 <span class="arithmatex">\(f(\mathbb{Z}_4)/f(H)\cong\mathbb{Z}_2\)</span>（阶为 <span class="arithmatex">\(2\)</span>），阶数不同，绝不可能同构。</li>
+<li><strong>商群元素阶一般严格小于原元素阶：</strong> 定理 2.1(v) 只保证 <span class="arithmatex">\(\operatorname{ord}(bN)\mid\operatorname{ord}(b)\)</span>，不保证相等。例如在 <span class="arithmatex">\(G=\mathbb{Z}_6\)</span>、<span class="arithmatex">\(N=\langle\bar{3}\rangle=\{\bar{0},\bar{3}\}\)</span> 中：取 <span class="arithmatex">\(b=\bar{1}\)</span> 时 <span class="arithmatex">\(\operatorname{ord}(\bar{1})=6\)</span>，而 <span class="arithmatex">\(3\cdot\bar{1}=\bar{3}\in N\)</span> 故 <span class="arithmatex">\(\operatorname{ord}(\bar{1}+N)=3\)</span>；取 <span class="arithmatex">\(b=\bar{3}\)</span> 时 <span class="arithmatex">\(\operatorname{ord}(\bar{3})=2\)</span>，而 <span class="arithmatex">\(\operatorname{ord}(\bar{3}+N)=1\)</span>。只有当 <span class="arithmatex">\(\langle b\rangle\cap N=\{e\}\)</span> 时才一定相等。</li>
+</ol>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<p>本章沿着两条并行主线展开，并在 Cauchy 定理处合流：</p>
+<table>
+<thead>
+<tr>
+<th>主线</th>
+<th>关键桥梁</th>
+<th>核心结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同态—商群主线</td>
+<td>同余关系 <span class="arithmatex">\(\iff N\trianglelefteq G\)</span>（定理 2.1(i)）</td>
+<td>同态基本定理与三大同构定理（定理 2.2）、子群对应与保指数、<span class="arithmatex">\(\operatorname{Inn}(G)\trianglelefteq\operatorname{Aut}(G)\)</span>、Cayley 嵌入（定理 2.3(i)）</td>
+</tr>
+<tr>
+<td>共轭—计数主线</td>
+<td>正规化子/中心化子（定理 2.4(i)–(iii)）</td>
+<td>共轭类方程 <span class="arithmatex">\(\lvert G\rvert=\lvert C(G)\rvert+\sum_{i=1}^r [G:C_G(a_i)]\)</span>（定理 2.4(iv)）、<span class="arithmatex">\(p\)</span>-群中心非平凡与 <span class="arithmatex">\(p^2\)</span> 阶群交换（例 2.2）</td>
+</tr>
+<tr>
+<td>两条主线的汇合</td>
+<td>对 Abel 群取商群 <span class="arithmatex">\(G/\langle a\rangle\)</span>，对一般群用类方程降阶</td>
+<td>Cauchy 定理（定理 2.5），并进而支撑有限 Abel 群幂自同构判别（定理 2.3(ii)）</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition summary">
+<p class="admonition-title">本章要点速览</p>
+<ul>
+<li>正规子群 <span class="arithmatex">\(N\trianglelefteq G\)</span> 是使左陪集集合 <span class="arithmatex">\(G/N\)</span> 继承群结构的充要条件；<span class="arithmatex">\(H\le G,\ N\trianglelefteq G\implies HN=NH\le G\)</span> 且 <span class="arithmatex">\(H\cap N\trianglelefteq H\)</span>；指数 <span class="arithmatex">\(2\)</span> 子群和唯一同阶子群必正规。</li>
+<li>构造商群同构优先使用群同态基本定理（定理 2.2(i)）：定满同态、算核；子群对应定理（定理 2.2(iv)）把 <span class="arithmatex">\(G/N\)</span> 的（正规）子群与 <span class="arithmatex">\(G\)</span> 中包含 <span class="arithmatex">\(N\)</span> 的（正规）子群一一对应并保指数。</li>
+<li>任意群可嵌入 <span class="arithmatex">\(S_G\)</span>（Cayley 定理）；有限 Abel 群中 <span class="arithmatex">\(\varphi_k(g)=g^k\)</span> 为自同构 <span class="arithmatex">\(\iff\gcd(k,\lvert G\rvert)=1\)</span>。</li>
+<li>牢记区分 <span class="arithmatex">\(C_G(S)\trianglelefteq N_G(S)\)</span>；共轭子集数为 <span class="arithmatex">\([G:N_G(S)]\)</span>，元素共轭类大小为 <span class="arithmatex">\([G:C_G(a)]\)</span>；类方程中只对非中心共轭类代表元求和。</li>
+<li>Cauchy 定理（素数 <span class="arithmatex">\(p\mid\lvert G\rvert\implies\)</span> 存在 <span class="arithmatex">\(p\)</span> 阶元）的两步强归纳证法（先 Abel 群取商群，再一般群用类方程）是有限群结构分析的标准范式，且注意在证明幂自同构判别时只引用第一步以避免循环论证。</li>
+</ul>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-aa-ch1-groups-subgroups-order.html"><span class="pager-label">← 上一章</span><span class="pager-title">第一章 群、子群与元素的阶</span></a><a class="pager-item next" href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html"><span class="pager-label">下一章 →</span><span class="pager-title">第三章 循环群、对称群与交错群</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-21">4.1 正规子群判定、乘积性质与商群元素阶的证明（定理 2.1）</a></li>
+<li><a href="#42-22">4.2 群同态基本定理与三大同构定理的证明（定理 2.2）</a></li>
+<li><a href="#43-cayley-abel-23">4.3 Cayley 定理与有限 Abel 群幂自同构的证明（定理 2.3）</a></li>
+<li><a href="#44-24">4.4 正规化子、中心化子与共轭类方程的证明（定理 2.4）</a></li>
+<li><a href="#45-cauchy-25">4.5 Cauchy 定理的证明（定理 2.5）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 常见卡点与反例</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

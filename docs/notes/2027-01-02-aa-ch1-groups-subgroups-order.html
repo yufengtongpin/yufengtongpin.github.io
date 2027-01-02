@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一章 群、子群与元素的阶 · 与风同频</title>
+<meta name="description" content="从半群与群公理出发，系统建立子群判定、元素阶的运算律与互素分解、Lagrange 定理及指数不等式、Euler–Fermat–Wilson 定理与 Abel 群判定。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/chouxiangdaishu1.html">抽象代数I</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li class="current"><a href="2027-01-02-aa-ch1-groups-subgroups-order.html" aria-current="page">第一章 群、子群与元素的阶</a></li><li><a href="2027-01-02-aa-ch2-normal-homomorphisms.html">第二章 正规子群、同态同构与共轭作用</a></li><li><a href="2027-01-02-aa-ch3-cyclic-symmetric-alternating.html">第三章 循环群、对称群与交错群</a></li><li><a href="2027-01-02-aa-ch4-rings-ideals-homomorphisms.html">第四章 环、除环、理想与环同态</a></li><li><a href="2027-01-02-aa-ch5-ufd-pid-ed-polynomials.html">第五章 整环的因子分解、PID/ED 与多项式环</a></li><li><a href="2027-01-02-aa-ch6-fields-extensions.html">第六章 域论基础与代数扩张</a></li><li class="rail-full"><a href="2027-01-02-aa-full-book.html">抽象代数I 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/chouxiangdaishu1.html">抽象代数I</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">抽象代数I</span>
+      <h1 class="note-title">第一章 群、子群与元素的阶</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 8864 字</span>
+        <span class="dot">·</span>
+        <span>预计 25 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=群论">群论</a><a class="tag tag-click" href="../search.html?tag=半群">半群</a><a class="tag tag-click" href="../search.html?tag=子群">子群</a><a class="tag tag-click" href="../search.html?tag=元素的阶">元素的阶</a><a class="tag tag-click" href="../search.html?tag=Lagrange定理">Lagrange定理</a><a class="tag tag-click" href="../search.html?tag=指数不等式">指数不等式</a><a class="tag tag-click" href="../search.html?tag=Euler定理">Euler定理</a><a class="tag tag-click" href="../search.html?tag=Wilson定理">Wilson定理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-aa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>从数的加减乘除到几何对称变换，人们反复遇到同一种结构：一个非空集合配备满足结合律的二元运算，并具备单位元与逆元。抽离具体对象后得到的<strong>群</strong>（group）把“可逆对称”的代数骨架完全暴露出来。本章只依靠群公理本身解决四个基本问题：</p>
+<ol>
+<li>一个满足结合律的代数结构什么时候自动成为群（方程可解性与有限消去条件）；</li>
+<li>单个元素的幂循环何时闭合、乘积的阶如何由因子阶决定与分解；</li>
+<li>子群的规模如何约束母群的规模（Lagrange 定理、子群乘积计数与指数不等式），并由此一举导出 Euler、Fermat 与 Wilson 三个经典数论定理；</li>
+<li>哪些结构条件能迫使乘法自动交换（Abel 群判定）以及奇数阶群中的开平方性质。</li>
+</ol>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题形态</th>
+<th>空间与概念</th>
+<th>核心工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判定半群是否为群</td>
+<td>半群、左右消去律、左右平移</td>
+<td>定理 1.1</td>
+</tr>
+<tr>
+<td>判定子集是否为子群</td>
+<td>一步判定、有限封闭判定、传递性</td>
+<td>§2.1</td>
+</tr>
+<tr>
+<td>求幂元、共轭元、乘积的阶与分解</td>
+<td>元素的阶 <span class="arithmatex">\(\operatorname{ord}(a)\)</span>、Bézout 等式</td>
+<td>定理 1.2</td>
+</tr>
+<tr>
+<td>用子群规模或指数约束群与子群</td>
+<td>左陪集、指数 <span class="arithmatex">\([G:H]\)</span>、<span class="arithmatex">\(HK\)</span> 计数</td>
+<td>定理 1.3</td>
+</tr>
+<tr>
+<td>推导模 <span class="arithmatex">\(n\)</span> 与模 <span class="arithmatex">\(p\)</span> 同余恒等式</td>
+<td>单位群 <span class="arithmatex">\(\mathbb{Z}_n^\times\)</span>、逆元配对</td>
+<td>定理 1.4</td>
+</tr>
+<tr>
+<td>从幂映射或对合映射推交换性</td>
+<td>对合自同构、平方映射、消去律</td>
+<td>定理 1.5、例 1.1</td>
+</tr>
+<tr>
+<td>互素指数子群的分解</td>
+<td>Poincaré 指数不等式、陪集对映射</td>
+<td>定理 1.3、例 1.2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><strong>半群</strong>（semigroup）：设 <span class="arithmatex">\(G\)</span> 为集合，<span class="arithmatex">\(\cdot\colon G\times G\to G\)</span> 为封闭的二元运算（常略写 <span class="arithmatex">\(ab\)</span>）。若满足结合律 <span class="arithmatex">\((ab)c=a(bc)\)</span>（<span class="arithmatex">\(\forall a,b,c\in G\)</span>），则称 <span class="arithmatex">\((G,\cdot)\)</span> 为半群。</li>
+<li><strong>幺半群</strong>（monoid）：半群 <span class="arithmatex">\(G\)</span> 中若存在<strong>幺元</strong>（identity）<span class="arithmatex">\(e\in G\)</span> 使得 <span class="arithmatex">\(ea=ae=a\)</span>（<span class="arithmatex">\(\forall a\in G\)</span>），则称 <span class="arithmatex">\(G\)</span> 为幺半群。幺元必唯一：若 <span class="arithmatex">\(e,e'\)</span> 均为幺元，则 <span class="arithmatex">\(e=ee'=e'\)</span>。</li>
+<li><strong>群</strong>（group）：幺半群 <span class="arithmatex">\(G\)</span> 中若每个 <span class="arithmatex">\(a\in G\)</span> 都存在<strong>逆元</strong>（inverse）<span class="arithmatex">\(b\in G\)</span> 使得 <span class="arithmatex">\(ab=ba=e\)</span>，则称 <span class="arithmatex">\(G\)</span> 为群。群中具有以下基本性质：<ul>
+<li>逆元唯一：若 <span class="arithmatex">\(b,c\)</span> 均为 <span class="arithmatex">\(a\)</span> 的逆元，则 <span class="arithmatex">\(b=be=b(ac)=(ba)c=ec=c\)</span>，记为 <span class="arithmatex">\(a^{-1}\)</span>；</li>
+<li><span class="arithmatex">\((a^{-1})^{-1}=a\)</span>（因 <span class="arithmatex">\(a^{-1}a=aa^{-1}=e\)</span>），且 <span class="arithmatex">\((ab)^{-1}=b^{-1}a^{-1}\)</span>（因 <span class="arithmatex">\((ab)(b^{-1}a^{-1})=a(bb^{-1})a^{-1}=aa^{-1}=e\)</span>，反向乘积亦为 <span class="arithmatex">\(e\)</span>）；</li>
+<li>左、右消去律：若 <span class="arithmatex">\(ab=ac\)</span>，两边左乘 <span class="arithmatex">\(a^{-1}\)</span> 得 <span class="arithmatex">\(b=c\)</span>；若 <span class="arithmatex">\(ba=ca\)</span>，两边右乘 <span class="arithmatex">\(a^{-1}\)</span> 得 <span class="arithmatex">\(b=c\)</span>。</li>
+</ul>
+</li>
+<li><strong>Abel 群</strong>（abelian group，亦称交换群）：满足交换律 <span class="arithmatex">\(ab=ba\)</span>（<span class="arithmatex">\(\forall a,b\in G\)</span>）的群。</li>
+<li><strong>整数幂定义</strong>：在群 <span class="arithmatex">\(G\)</span> 中规定 <span class="arithmatex">\(a^0=e\)</span>；对 <span class="arithmatex">\(k\in\mathbb{Z}_{\ge 1}\)</span>，递归定义 <span class="arithmatex">\(a^k=a^{k-1}a\)</span> 与 <span class="arithmatex">\(a^{-k}=(a^{-1})^k\)</span>。由结合律与归纳法得指数律 <span class="arithmatex">\(a^{m+n}=a^ma^n\)</span>、<span class="arithmatex">\((a^m)^n=a^{mn}\)</span>（<span class="arithmatex">\(\forall m,n\in\mathbb{Z}\)</span>）；且当 <span class="arithmatex">\(ab=ba\)</span> 时有 <span class="arithmatex">\((ab)^n=a^nb^n\)</span>（<span class="arithmatex">\(\forall n\in\mathbb{Z}\)</span>）。</li>
+<li><strong>子群</strong>（subgroup）与判定：群 <span class="arithmatex">\(G\)</span> 的子集 <span class="arithmatex">\(H\subseteq G\)</span> 若在 <span class="arithmatex">\(G\)</span> 的原运算下构成群，称 <span class="arithmatex">\(H\)</span> 为 <span class="arithmatex">\(G\)</span> 的子群，记作 <span class="arithmatex">\(H\le G\)</span>（若 <span class="arithmatex">\(H\neq G\)</span> 称真子群，记 <span class="arithmatex">\(H&lt;G\)</span>）。<span class="arithmatex">\(H=\{e\}\)</span> 与 <span class="arithmatex">\(H=G\)</span> 称为平凡子群。常用的三种等价/简化判定为：<ul>
+<li><strong>一步判定</strong>：非空子集 <span class="arithmatex">\(H\subseteq G\)</span> 满足 <span class="arithmatex">\(\forall a,b\in H,\ ab^{-1}\in H\)</span>，当且仅当 <span class="arithmatex">\(H\le G\)</span>。必要性直接由群公理得到；充分性：取 <span class="arithmatex">\(a\in H\)</span> 得 <span class="arithmatex">\(e=aa^{-1}\in H\)</span>，对任意 <span class="arithmatex">\(b\in H\)</span> 得 <span class="arithmatex">\(b^{-1}=eb^{-1}\in H\)</span>，对任意 <span class="arithmatex">\(a,b\in H\)</span> 得 <span class="arithmatex">\(ab=a(b^{-1})^{-1}\in H\)</span>，结合律从 <span class="arithmatex">\(G\)</span> 继承，故 <span class="arithmatex">\(H\le G\)</span>。</li>
+<li><strong>有限子群判定</strong>：若 <span class="arithmatex">\(H\subseteq G\)</span> 有限非空且对乘法封闭（<span class="arithmatex">\(\forall a,b\in H,\ ab\in H\)</span>），则 <span class="arithmatex">\(H\le G\)</span>。证明：任取 <span class="arithmatex">\(a\in H\)</span>，左平移 <span class="arithmatex">\(L_a\colon H\to H,\ x\mapsto ax\)</span> 良定义且由 <span class="arithmatex">\(G\)</span> 中左消去律知单射；因 <span class="arithmatex">\(H\)</span> 有限，<span class="arithmatex">\(L_a\)</span> 必满射。故存在 <span class="arithmatex">\(b\in H\)</span> 使 <span class="arithmatex">\(ab=a\)</span>，在 <span class="arithmatex">\(G\)</span> 中左消去 <span class="arithmatex">\(a\)</span> 得 <span class="arithmatex">\(b=e\in H\)</span>；再由满射性存在 <span class="arithmatex">\(c\in H\)</span> 使 <span class="arithmatex">\(ac=e\)</span>，右乘 <span class="arithmatex">\(a^{-1}\)</span> 得 <span class="arithmatex">\(c=a^{-1}\in H\)</span>。于是对任意 <span class="arithmatex">\(a,b\in H\)</span> 有 <span class="arithmatex">\(ab^{-1}\in H\)</span>，由一步判定得 <span class="arithmatex">\(H\le G\)</span>。</li>
+<li><strong>子群传递性</strong>：若 <span class="arithmatex">\(H_1\le G,\ H_2\le G\)</span> 且 <span class="arithmatex">\(H_1\subseteq H_2\)</span>，则 <span class="arithmatex">\(H_1\le H_2\)</span>。原因是 <span class="arithmatex">\(H_1\)</span> 与 <span class="arithmatex">\(H_2\)</span> 共享 <span class="arithmatex">\(G\)</span> 的运算与逆元，<span class="arithmatex">\(H_1\)</span> 非空且在 <span class="arithmatex">\(H_2\)</span> 内仍满足 <span class="arithmatex">\(\forall a,b\in H_1,\ ab^{-1}\in H_1\)</span>。</li>
+</ul>
+</li>
+<li><strong>元素的阶</strong>（order of an element）：对群 <span class="arithmatex">\(G\)</span> 中的元素 <span class="arithmatex">\(a\)</span>，若存在正整数 <span class="arithmatex">\(k\)</span> 使 <span class="arithmatex">\(a^k=e\)</span>，则定义 <span class="arithmatex">\(\operatorname{ord}(a)=\min\{k\in\mathbb{Z}_{\ge 1}\colon a^k=e\}\)</span>；否则称 <span class="arithmatex">\(a\)</span> 为无限阶元，记 <span class="arithmatex">\(\operatorname{ord}(a)=\infty\)</span>。由 <span class="arithmatex">\(a\)</span> 生成的<strong>循环子群</strong>记作 <span class="arithmatex">\(\langle a\rangle=\{a^k\colon k\in\mathbb{Z}\}\)</span>：<ul>
+<li>若 <span class="arithmatex">\(\operatorname{ord}(a)=d&lt;\infty\)</span>，则 <span class="arithmatex">\(\langle a\rangle=\{e,a,\dots,a^{d-1}\}\)</span> 且恰含 <span class="arithmatex">\(d\)</span> 个互异元素（若 <span class="arithmatex">\(0\le i&lt;j&lt;d\)</span> 且 <span class="arithmatex">\(a^i=a^j\)</span>，则 <span class="arithmatex">\(a^{j-i}=e\)</span> 且 <span class="arithmatex">\(0&lt;j-i&lt;d\)</span>，与 <span class="arithmatex">\(d\)</span> 的最小性矛盾；而对任意 <span class="arithmatex">\(m\in\mathbb{Z}\)</span>，带余除法 <span class="arithmatex">\(m=qd+r\)</span>（<span class="arithmatex">\(0\le r&lt;d\)</span>）给出 <span class="arithmatex">\(a^m=(a^d)^qa^r=a^r\)</span>）；</li>
+<li>若 <span class="arithmatex">\(\operatorname{ord}(a)=\infty\)</span>，则 <span class="arithmatex">\(\{a^k\colon k\in\mathbb{Z}\}\)</span> 中元素两两不同（若 <span class="arithmatex">\(i&lt;j\)</span> 且 <span class="arithmatex">\(a^i=a^j\)</span>，则 <span class="arithmatex">\(a^{j-i}=e\)</span> 矛盾），故 <span class="arithmatex">\(\lvert\langle a\rangle\rvert=\infty\)</span>。
+更一般地，对非空子集 <span class="arithmatex">\(S\subseteq G\)</span>，称包含 <span class="arithmatex">\(S\)</span> 的所有子群之交（等价于 <span class="arithmatex">\(S\cup S^{-1}\)</span> 中元素的有限乘积全体）为由 <span class="arithmatex">\(S\)</span> 生成的子群，记作 <span class="arithmatex">\(\langle S\rangle\)</span>。</li>
+</ul>
+</li>
+<li><strong>左/右陪集与指数</strong>（coset and index）：设 <span class="arithmatex">\(H\le G\)</span>，<span class="arithmatex">\(a\in G\)</span>。集合 <span class="arithmatex">\(aH=\{ah\colon h\in H\}\)</span> 称为 <span class="arithmatex">\(H\)</span> 在 <span class="arithmatex">\(G\)</span> 中的<strong>左陪集</strong>，<span class="arithmatex">\(Ha=\{ha\colon h\in H\}\)</span> 称为<strong>右陪集</strong>。全体左陪集构成的集合记作 <span class="arithmatex">\(G/H\)</span>（仅表示集合；当 <span class="arithmatex">\(H\)</span> 为正规子群时 <span class="arithmatex">\(G/H\)</span> 才构成商群，详见第二章）。映射 <span class="arithmatex">\(\tau\colon aH\mapsto Ha^{-1}\)</span> 是左陪集集到右陪集集的双射：<ul>
+<li>良定义与单射：<span class="arithmatex">\(aH=bH\iff b^{-1}a\in H\iff a^{-1}b=(b^{-1}a)^{-1}\in H\iff Ha^{-1}=Hb^{-1}\)</span>；</li>
+<li>满射：任意右陪集 <span class="arithmatex">\(Hc\)</span> 恰为 <span class="arithmatex">\(\tau(c^{-1}H)\)</span>。
+故左、右陪集基数总相等，统一定义为 <span class="arithmatex">\(H\)</span> 在 <span class="arithmatex">\(G\)</span> 中的<strong>指数</strong> <span class="arithmatex">\([G:H]=\lvert G/H\rvert\)</span>。</li>
+</ul>
+</li>
+<li><strong>子群乘积</strong>（product of subgroups）：对 <span class="arithmatex">\(H,K\le G\)</span>，定义集合 <span class="arithmatex">\(HK=\{hk\colon h\in H,\ k\in K\}\)</span>。一般地 <span class="arithmatex">\(HK\)</span> 未必为子群，其判定为 <span class="arithmatex">\(HK\le G\iff HK=KH\)</span>：<ul>
+<li>（<span class="arithmatex">\(\Rightarrow\)</span>）若 <span class="arithmatex">\(HK\le G\)</span>，对任意 <span class="arithmatex">\(x=kh\in KH\)</span>，有 <span class="arithmatex">\(x^{-1}=h^{-1}k^{-1}\in HK\)</span>，由 <span class="arithmatex">\(HK\)</span> 对逆元封闭得 <span class="arithmatex">\(x=(x^{-1})^{-1}\in HK\)</span>，故 <span class="arithmatex">\(KH\subseteq HK\)</span>；反之对任意 <span class="arithmatex">\(y\in HK\)</span>，有 <span class="arithmatex">\(y^{-1}\in HK\)</span>，写 <span class="arithmatex">\(y^{-1}=hk\)</span> 得 <span class="arithmatex">\(y=k^{-1}h^{-1}\in KH\)</span>，故 <span class="arithmatex">\(HK\subseteq KH\)</span>。从而 <span class="arithmatex">\(HK=KH\)</span>。</li>
+<li>（<span class="arithmatex">\(\Leftarrow\)</span>）若 <span class="arithmatex">\(HK=KH\)</span>，则 <span class="arithmatex">\(e=ee\in HK\)</span> 非空；对任意 <span class="arithmatex">\(h_1k_1,h_2k_2\in HK\)</span>，因 <span class="arithmatex">\(k_1k_2^{-1}h_2^{-1}\in KH=HK\)</span>，可写为 <span class="arithmatex">\(h'k'\)</span>（<span class="arithmatex">\(h'\in H,\ k'\in K\)</span>），于是 <span class="arithmatex">\((h_1k_1)(h_2k_2)^{-1}=h_1(k_1k_2^{-1}h_2^{-1})=(h_1h')k'\in HK\)</span>。由一步判定得 <span class="arithmatex">\(HK\le G\)</span>。</li>
+</ul>
+</li>
+<li><strong>Euler 函数</strong>（Euler's totient function）：对正整数 <span class="arithmatex">\(n\ge 1\)</span>，定义 <span class="arithmatex">\(\varphi(n)=\lvert\{k\in\mathbb{Z}\colon 1\le k\le n,\ \gcd(k,n)=1\}\rvert\)</span>。特别地 <span class="arithmatex">\(\varphi(1)=1\)</span>，而对任意素数 <span class="arithmatex">\(p\)</span> 有 <span class="arithmatex">\(\varphi(p)=p-1\)</span>。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>数学对象</th>
+<th>统一记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>群与幺元、阶</td>
+<td><span class="arithmatex">\(G,\ e,\ \lvert G\rvert,\ \operatorname{ord}(a)\)</span></td>
+<td>群基数亦称群的阶</td>
+</tr>
+<tr>
+<td>子群与真子群</td>
+<td><span class="arithmatex">\(H\le G,\ H&lt;G\)</span></td>
+<td>全册统一用 <span class="arithmatex">\(\le\)</span> 表子群</td>
+</tr>
+<tr>
+<td>生成子群与循环群</td>
+<td><span class="arithmatex">\(\langle S\rangle,\ \langle a\rangle,\ \mathbb{Z}_n\)</span></td>
+<td>模 <span class="arithmatex">\(n\)</span> 剩余类加群/环记 <span class="arithmatex">\(\mathbb{Z}_n\)</span></td>
+</tr>
+<tr>
+<td>模 <span class="arithmatex">\(n\)</span> 乘法单位群</td>
+<td><span class="arithmatex">\(\mathbb{Z}_n^\times\)</span></td>
+<td>阶为 <span class="arithmatex">\(\varphi(n)\)</span></td>
+</tr>
+<tr>
+<td>陪集与指数</td>
+<td><span class="arithmatex">\(aH,\ Ha,\ G/H,\ [G:H]\)</span></td>
+<td>本章中 <span class="arithmatex">\(G/H\)</span> 仅表左陪集集合</td>
+</tr>
+<tr>
+<td>整除、gcd 与 lcm</td>
+<td><span class="arithmatex">\(a\mid b,\ \gcd(a,b),\ \operatorname{lcm}(a,b)\)</span></td>
+<td>约定 <span class="arithmatex">\(\gcd(d,0)=d\)</span>（<span class="arithmatex">\(d\ge 1\)</span>）</td>
+</tr>
+<tr>
+<td>对称群与置换复合</td>
+<td><span class="arithmatex">\(S_n,\ (\sigma\tau)(i)=\sigma(\tau(i))\)</span></td>
+<td>置换复合统一从右向左</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.1（群的方程判定与有限消去半群）</p>
+<p>设 <span class="arithmatex">\((G,\cdot)\)</span> 为非空半群。</p>
+<p>（i）<span class="arithmatex">\(G\)</span> 为群，当且仅当对任意 <span class="arithmatex">\(a,b\in G\)</span>，方程 <span class="arithmatex">\(ax=b\)</span> 与 <span class="arithmatex">\(ya=b\)</span> 在 <span class="arithmatex">\(G\)</span> 中均有解。</p>
+<p>（ii）若 <span class="arithmatex">\(G\)</span> 有限且同时满足左消去律（<span class="arithmatex">\(ab=ac\implies b=c\)</span>）与右消去律（<span class="arithmatex">\(ba=ca\implies b=c\)</span>），则 <span class="arithmatex">\(G\)</span> 为群。</p>
+<p>（证明见 §4.1。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.2（元素阶的运算律与互素分解）</p>
+<p>设 <span class="arithmatex">\(G\)</span> 为群，<span class="arithmatex">\(a,b\in G\)</span>。</p>
+<p>（i）<span class="arithmatex">\(\operatorname{ord}(a)=\operatorname{ord}(a^{-1})=\operatorname{ord}(bab^{-1})\)</span>（含 <span class="arithmatex">\(\infty\)</span> 情形），且 <span class="arithmatex">\(\operatorname{ord}(ab)=\operatorname{ord}(ba)\)</span>。</p>
+<p>（ii）若 <span class="arithmatex">\(\operatorname{ord}(a)=d&lt;\infty\)</span>，则对任意 <span class="arithmatex">\(m\in\mathbb{Z}\)</span> 有 <span class="arithmatex">\(a^m=e\iff d\mid m\)</span>；且对任意 <span class="arithmatex">\(k\in\mathbb{Z}\)</span> 有</p>
+<div class="arithmatex">\[
+\operatorname{ord}(a^k)=\frac{d}{\gcd(d,k)}
+\]</div>
+<p>（约定 <span class="arithmatex">\(\gcd(d,0)=d\)</span>）。</p>
+<p>（iii）若 <span class="arithmatex">\(ab=ba\)</span> 且 <span class="arithmatex">\(\operatorname{ord}(a)=m&lt;\infty,\ \operatorname{ord}(b)=n&lt;\infty\)</span>，则：
+- <span class="arithmatex">\(\operatorname{ord}(ab)\mid\operatorname{lcm}(m,n)\)</span>；
+- 子群 <span class="arithmatex">\(\langle a,b\rangle\)</span> 中存在阶恰好为 <span class="arithmatex">\(\operatorname{lcm}(m,n)\)</span> 的元素；
+- 若 <span class="arithmatex">\(\langle a\rangle\cap\langle b\rangle=\{e\}\)</span>，则 <span class="arithmatex">\(\operatorname{ord}(ab)=\operatorname{lcm}(m,n)\)</span>；特别地，若 <span class="arithmatex">\(\gcd(m,n)=1\)</span>，则必有 <span class="arithmatex">\(\langle a\rangle\cap\langle b\rangle=\{e\}\)</span> 且 <span class="arithmatex">\(\operatorname{ord}(ab)=mn\)</span>。</p>
+<p>（iv）若 <span class="arithmatex">\(\operatorname{ord}(a)=mn\)</span> 且 <span class="arithmatex">\(m,n\in\mathbb{Z}_{\ge 1}\)</span> 满足 <span class="arithmatex">\(\gcd(m,n)=1\)</span>，则存在唯一的 <span class="arithmatex">\(b,c\in G\)</span> 使得 <span class="arithmatex">\(\operatorname{ord}(b)=m\)</span>、<span class="arithmatex">\(\operatorname{ord}(c)=n\)</span> 且 <span class="arithmatex">\(a=bc=cb\)</span>（进一步，必有 <span class="arithmatex">\(b,c\in\langle a\rangle\)</span>）。</p>
+<p>（证明见 §4.2。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.3（Lagrange 定理、子群乘积计数与 Poincaré 指数不等式）</p>
+<p>（i）（Lagrange 定理）设 <span class="arithmatex">\(G\)</span> 为有限群，<span class="arithmatex">\(H\le G\)</span>，则 <span class="arithmatex">\(\lvert G\rvert=[G:H]\lvert H\rvert\)</span>。由此推出：
+- 对任意 <span class="arithmatex">\(a\in G\)</span>，有 <span class="arithmatex">\(\operatorname{ord}(a)\mid\lvert G\rvert\)</span>，从而 <span class="arithmatex">\(a^{\lvert G\rvert}=e\)</span>；
+- 若 <span class="arithmatex">\(\lvert G\rvert=p\)</span> 为素数，则 <span class="arithmatex">\(G\)</span> 仅有平凡子群 <span class="arithmatex">\(\{e\}\)</span> 与 <span class="arithmatex">\(G\)</span>，且对任意 <span class="arithmatex">\(a\in G\setminus\{e\}\)</span> 有 <span class="arithmatex">\(G=\langle a\rangle\)</span>。</p>
+<p>（ii）（子群乘积计数）设 <span class="arithmatex">\(H,K\)</span> 为群 <span class="arithmatex">\(G\)</span>（不必有限）的有限子群，则</p>
+<div class="arithmatex">\[
+\lvert HK\rvert=\frac{\lvert H\rvert\lvert K\rvert}{\lvert H\cap K\rvert}.
+\]</div>
+<p>（iii）（Poincaré 指数不等式）设 <span class="arithmatex">\(G\)</span> 为任意群，<span class="arithmatex">\(A,B\le G\)</span> 且 <span class="arithmatex">\([G:A]&lt;\infty,\ [G:B]&lt;\infty\)</span>，则 <span class="arithmatex">\([G:A\cap B]&lt;\infty\)</span>，且</p>
+<div class="arithmatex">\[
+\operatorname{lcm}([G:A],[G:B])\le [G:A\cap B]\le [G:A][G:B].
+\]</div>
+<p>（证明见 §4.3。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.4（群论导出的初等数论定理：Euler、Fermat 与 Wilson 定理）</p>
+<p>（i）（Euler 定理）设正整数 <span class="arithmatex">\(n\ge 1\)</span>，整数 <span class="arithmatex">\(a\)</span> 满足 <span class="arithmatex">\(\gcd(a,n)=1\)</span>，则 <span class="arithmatex">\(a^{\varphi(n)}\equiv 1\pmod n\)</span>。</p>
+<p>（ii）（Fermat 小定理）设 <span class="arithmatex">\(p\)</span> 为素数，<span class="arithmatex">\(a\in\mathbb{Z}\)</span>。若 <span class="arithmatex">\(p\nmid a\)</span>，则 <span class="arithmatex">\(a^{p-1}\equiv 1\pmod p\)</span>；对任意 <span class="arithmatex">\(a\in\mathbb{Z}\)</span> 均有 <span class="arithmatex">\(a^p\equiv a\pmod p\)</span>。</p>
+<p>（iii）（Wilson 定理）设 <span class="arithmatex">\(p\)</span> 为素数，则 <span class="arithmatex">\((p-1)!\equiv -1\pmod p\)</span>。</p>
+<p>（证明见 §4.4。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.5（Abel 群判定与奇数阶群开平方）</p>
+<p>（i）若群 <span class="arithmatex">\(G\)</span> 中每个非幺元的阶均为 <span class="arithmatex">\(2\)</span>，则 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<p>（ii）设 <span class="arithmatex">\(G\)</span> 为有限群。若存在保持乘法的双射 <span class="arithmatex">\(\sigma\colon G\to G\)</span>（即 <span class="arithmatex">\(\sigma(xy)=\sigma(x)\sigma(y)\)</span>，亦即群自同构 <span class="arithmatex">\(\sigma\in\operatorname{Aut}(G)\)</span>）满足 <span class="arithmatex">\(\sigma^2=\operatorname{id}_G\)</span> 且无非平凡不动点（<span class="arithmatex">\(\sigma(g)=g\implies g=e\)</span>），则 <span class="arithmatex">\(G\)</span> 为奇数阶 Abel 群，且对一切 <span class="arithmatex">\(g\in G\)</span> 有 <span class="arithmatex">\(\sigma(g)=g^{-1}\)</span>。</p>
+<p>（iii）设 <span class="arithmatex">\(G\)</span> 为奇数阶有限群，则对每个 <span class="arithmatex">\(g\in G\)</span> 存在唯一的 <span class="arithmatex">\(x\in G\)</span> 使得 <span class="arithmatex">\(x^2=g\)</span>（即平方映射 <span class="arithmatex">\(x\mapsto x^2\)</span> 为 <span class="arithmatex">\(G\)</span> 到自身的双射）。</p>
+<p>（证明见 §4.5。）</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-11">4.1 群的方程判定与有限消去半群的证明（定理 1.1）</h3>
+<p><strong>（i）方程判定</strong></p>
+<p>必要性：若 <span class="arithmatex">\(G\)</span> 为群，对任意 <span class="arithmatex">\(a,b\in G\)</span>，取 <span class="arithmatex">\(x=a^{-1}b\)</span> 与 <span class="arithmatex">\(y=ba^{-1}\)</span>，直接验证得 <span class="arithmatex">\(ax=a(a^{-1}b)=b\)</span> 且 <span class="arithmatex">\(ya=(ba^{-1})a=b\)</span>。</p>
+<p>充分性：设非空半群 <span class="arithmatex">\(G\)</span> 中方程 <span class="arithmatex">\(ax=b\)</span> 与 <span class="arithmatex">\(ya=b\)</span> 总有解。由 <span class="arithmatex">\(G\)</span> 非空，固定任一元素 <span class="arithmatex">\(a_0\in G\)</span>。</p>
+<ol>
+<li><strong>左幺元与右幺元存在且相等</strong>：取 <span class="arithmatex">\(e_L\in G\)</span> 为方程 <span class="arithmatex">\(ya_0=a_0\)</span> 的解，取 <span class="arithmatex">\(e_R\in G\)</span> 为方程 <span class="arithmatex">\(a_0x=a_0\)</span> 的解。对任意 <span class="arithmatex">\(b\in G\)</span>，设 <span class="arithmatex">\(x_0,y_0\in G\)</span> 分别满足 <span class="arithmatex">\(a_0x_0=b\)</span> 与 <span class="arithmatex">\(y_0a_0=b\)</span>，由结合律计算得</li>
+</ol>
+<div class="arithmatex">\[
+e_Lb=e_L(a_0x_0)=(e_La_0)x_0=a_0x_0=b,
+\]</div>
+<div class="arithmatex">\[
+be_R=(y_0a_0)e_R=y_0(a_0e_R)=y_0a_0=b.
+\]</div>
+<p>故 <span class="arithmatex">\(e_L\)</span> 为左幺元，<span class="arithmatex">\(e_R\)</span> 为右幺元。于是 <span class="arithmatex">\(e_L=e_Le_R=e_R\)</span>，记此共同元素为 <span class="arithmatex">\(e\)</span>，它即为 <span class="arithmatex">\(G\)</span> 的双侧幺元。</p>
+<ol>
+<li><strong>每个元素存在双侧逆元</strong>：对任意 <span class="arithmatex">\(a\in G\)</span>，取 <span class="arithmatex">\(a_L,a_R\in G\)</span> 分别满足 <span class="arithmatex">\(a_La=e\)</span> 与 <span class="arithmatex">\(aa_R=e\)</span>。由结合律得</li>
+</ol>
+<div class="arithmatex">\[
+a_L=a_Le=a_L(aa_R)=(a_La)a_R=ea_R=a_R.
+\]</div>
+<p>因此 <span class="arithmatex">\(a_L=a_R\)</span> 为 <span class="arithmatex">\(a\)</span> 的双侧逆元。综上，<span class="arithmatex">\(G\)</span> 为群。</p>
+<p><strong>（ii）有限消去半群</strong></p>
+<p>对任意固定 <span class="arithmatex">\(a\in G\)</span>，定义左平移 <span class="arithmatex">\(L_a\colon G\to G,\ L_a(x)=ax\)</span> 与右平移 <span class="arithmatex">\(R_a\colon G\to G,\ R_a(y)=ya\)</span>。由左消去律，若 <span class="arithmatex">\(L_a(x_1)=L_a(x_2)\)</span> 即 <span class="arithmatex">\(ax_1=ax_2\)</span>，则 <span class="arithmatex">\(x_1=x_2\)</span>，故 <span class="arithmatex">\(L_a\)</span> 单射；由右消去律，若 <span class="arithmatex">\(R_a(y_1)=R_a(y_2)\)</span> 即 <span class="arithmatex">\(y_1a=y_2a\)</span>，则 <span class="arithmatex">\(y_1=y_2\)</span>，故 <span class="arithmatex">\(R_a\)</span> 单射。由于 <span class="arithmatex">\(G\)</span> 是有限集，有限集到自身的单射必为满射。于是对任意 <span class="arithmatex">\(b\in G\)</span>，存在 <span class="arithmatex">\(x,y\in G\)</span> 使 <span class="arithmatex">\(ax=L_a(x)=b\)</span> 与 <span class="arithmatex">\(ya=R_a(y)=b\)</span>。由（i）知 <span class="arithmatex">\(G\)</span> 为群。</p>
+<h3 id="42-12">4.2 元素阶的运算律与互素分解的证明（定理 1.2）</h3>
+<p><strong>（i）逆元、共轭元与 <span class="arithmatex">\(ab,ba\)</span> 的阶</strong></p>
+<p>对任意正整数 <span class="arithmatex">\(k\in\mathbb{Z}_{\ge 1}\)</span>：</p>
+<ul>
+<li>由 <span class="arithmatex">\((a^{-1})^k=(a^k)^{-1}\)</span>，有 <span class="arithmatex">\((a^{-1})^k=e\iff a^k=e\)</span>；</li>
+<li>由归纳法可得 <span class="arithmatex">\((bab^{-1})^k=ba^kb^{-1}\)</span>（<span class="arithmatex">\(k=1\)</span> 时等式两侧均为 <span class="arithmatex">\(bab^{-1}\)</span>；若对 <span class="arithmatex">\(k\)</span> 成立，则 <span class="arithmatex">\((bab^{-1})^{k+1}=(ba^kb^{-1})(bab^{-1})=ba^{k+1}b^{-1}\)</span>），故 <span class="arithmatex">\((bab^{-1})^k=e\iff ba^kb^{-1}=e\iff a^k=b^{-1}eb=e\)</span>。</li>
+</ul>
+<p>因此使 <span class="arithmatex">\(a^k=e\)</span>、<span class="arithmatex">\((a^{-1})^k=e\)</span>、<span class="arithmatex">\((bab^{-1})^k=e\)</span> 成立的正整数集合完全相同，从而三者的最小元同时不存在（均为 <span class="arithmatex">\(\infty\)</span>）或同时存在且相等，即 <span class="arithmatex">\(\operatorname{ord}(a)=\operatorname{ord}(a^{-1})=\operatorname{ord}(bab^{-1})\)</span>。又因 <span class="arithmatex">\(ba=a^{-1}(ab)a\)</span>，将共轭不变性用于 <span class="arithmatex">\(a^{-1}\)</span> 与 <span class="arithmatex">\(ab\)</span> 立得 <span class="arithmatex">\(\operatorname{ord}(ba)=\operatorname{ord}(ab)\)</span>。</p>
+<p><strong>（ii）整除判定与幂元的阶</strong></p>
+<p>设 <span class="arithmatex">\(\operatorname{ord}(a)=d&lt;\infty\)</span>，<span class="arithmatex">\(m\in\mathbb{Z}\)</span>。由带余除法写 <span class="arithmatex">\(m=qd+r\)</span>，其中 <span class="arithmatex">\(q,r\in\mathbb{Z}\)</span> 且 <span class="arithmatex">\(0\le r&lt;d\)</span>。则 <span class="arithmatex">\(a^m=(a^d)^qa^r=e^qa^r=a^r\)</span>。若 <span class="arithmatex">\(d\mid m\)</span>，则 <span class="arithmatex">\(r=0\)</span>，故 <span class="arithmatex">\(a^m=a^0=e\)</span>；反之若 <span class="arithmatex">\(a^m=e\)</span>，则 <span class="arithmatex">\(a^r=e\)</span>，若 <span class="arithmatex">\(r&gt;0\)</span> 则 <span class="arithmatex">\(0&lt;r&lt;d\)</span> 与 <span class="arithmatex">\(d\)</span> 的最小性矛盾，故 <span class="arithmatex">\(r=0\)</span> 即 <span class="arithmatex">\(d\mid m\)</span>。</p>
+<p>现求 <span class="arithmatex">\(\operatorname{ord}(a^k)\)</span>（<span class="arithmatex">\(k\in\mathbb{Z}\)</span>）。若 <span class="arithmatex">\(k=0\)</span>，约定 <span class="arithmatex">\(\gcd(d,0)=d\)</span>，而 <span class="arithmatex">\(\operatorname{ord}(a^0)=\operatorname{ord}(e)=1=d/d\)</span> 成立。一般设 <span class="arithmatex">\(g=\gcd(d,k)\in\mathbb{Z}_{\ge 1}\)</span>，记 <span class="arithmatex">\(d_1=d/g\in\mathbb{Z}_{\ge 1}\)</span> 与 <span class="arithmatex">\(k_1=k/g\in\mathbb{Z}\)</span>，则 <span class="arithmatex">\(\gcd(d_1,k_1)=1\)</span>。对任意 <span class="arithmatex">\(t\in\mathbb{Z}_{\ge 1}\)</span>，应用刚证的整除判定得</p>
+<div class="arithmatex">\[
+(a^k)^t=e\iff a^{kt}=e\iff d\mid kt\iff d_1g\mid k_1gt\iff d_1\mid k_1t.
+\]</div>
+<p>因 <span class="arithmatex">\(\gcd(d_1,k_1)=1\)</span>，由 Euclid 引理得 <span class="arithmatex">\(d_1\mid k_1t\iff d_1\mid t\)</span>。满足 <span class="arithmatex">\(d_1\mid t\)</span> 的最小正整数 <span class="arithmatex">\(t\)</span> 即 <span class="arithmatex">\(d_1\)</span>，故 <span class="arithmatex">\(\operatorname{ord}(a^k)=d_1=d/\gcd(d,k)\)</span>。</p>
+<p><strong>（iii）交换元乘积的阶与达到 <span class="arithmatex">\(\operatorname{lcm}(m,n)\)</span> 的元</strong></p>
+<p>设 <span class="arithmatex">\(ab=ba\)</span>，<span class="arithmatex">\(\operatorname{ord}(a)=m&lt;\infty,\ \operatorname{ord}(b)=n&lt;\infty\)</span>，记 <span class="arithmatex">\(L=\operatorname{lcm}(m,n)\)</span>。</p>
+<ol>
+<li>
+<p><strong>证明 <span class="arithmatex">\(\operatorname{ord}(ab)\mid L\)</span></strong>：由交换性 <span class="arithmatex">\((ab)^L=a^Lb^L\)</span>。因 <span class="arithmatex">\(m\mid L\)</span> 且 <span class="arithmatex">\(n\mid L\)</span>，由（ii）得 <span class="arithmatex">\(a^L=e\)</span> 与 <span class="arithmatex">\(b^L=e\)</span>，故 <span class="arithmatex">\((ab)^L=ee=e\)</span>。再由（ii）得 <span class="arithmatex">\(\operatorname{ord}(ab)\mid L\)</span>。</p>
+</li>
+<li>
+<p><strong>证明 <span class="arithmatex">\(\langle a\rangle\cap\langle b\rangle=\{e\}\implies\operatorname{ord}(ab)=L\)</span>，以及互素情形</strong>：记 <span class="arithmatex">\(t=\operatorname{ord}(ab)\)</span>，由第 1 步已有 <span class="arithmatex">\(t\mid L\)</span>。另一方面，由 <span class="arithmatex">\((ab)^t=e\)</span> 与交换性得 <span class="arithmatex">\(a^tb^t=e\)</span>，即 <span class="arithmatex">\(a^t=b^{-t}\in\langle a\rangle\cap\langle b\rangle=\{e\}\)</span>。于是 <span class="arithmatex">\(a^t=e\)</span> 且 <span class="arithmatex">\(b^{-t}=e\)</span>（即 <span class="arithmatex">\(b^t=e\)</span>）。由（ii）得 <span class="arithmatex">\(m\mid t\)</span> 且 <span class="arithmatex">\(n\mid t\)</span>，故 <span class="arithmatex">\(L=\operatorname{lcm}(m,n)\mid t\)</span>。因为 <span class="arithmatex">\(t,L\)</span> 均为正整数且互相整除，所以 <span class="arithmatex">\(t=L\)</span>。</p>
+<p>特别地，若 <span class="arithmatex">\(\gcd(m,n)=1\)</span>，任取 <span class="arithmatex">\(x\in\langle a\rangle\cap\langle b\rangle\)</span>，写 <span class="arithmatex">\(x=a^r=b^s\)</span>（<span class="arithmatex">\(r,s\in\mathbb{Z}\)</span>）。则 <span class="arithmatex">\(x^m=(a^m)^r=e\)</span> 且 <span class="arithmatex">\(x^n=(b^n)^s=e\)</span>。由（ii）知 <span class="arithmatex">\(\operatorname{ord}(x)\mid m\)</span> 且 <span class="arithmatex">\(\operatorname{ord}(x)\mid n\)</span>，故 <span class="arithmatex">\(\operatorname{ord}(x)\mid\gcd(m,n)=1\)</span>，即 <span class="arithmatex">\(\operatorname{ord}(x)=1\)</span>、<span class="arithmatex">\(x=e\)</span>。因此 <span class="arithmatex">\(\langle a\rangle\cap\langle b\rangle=\{e\}\)</span>，从而 <span class="arithmatex">\(\operatorname{ord}(ab)=\operatorname{lcm}(m,n)=mn\)</span>。</p>
+</li>
+<li>
+<p><strong>证明 <span class="arithmatex">\(\langle a,b\rangle\)</span> 中存在阶为 <span class="arithmatex">\(L\)</span> 的元</strong>：若 <span class="arithmatex">\(L=1\)</span>，取 <span class="arithmatex">\(e\in\langle a,b\rangle\)</span> 即可。现设 <span class="arithmatex">\(L&gt;1\)</span>，将 <span class="arithmatex">\(L\)</span> 的全部不同素因子列为 <span class="arithmatex">\(p_1,\dots,p_r\)</span>，把 <span class="arithmatex">\(m,n\)</span> 素因子分解为</p>
+</li>
+</ol>
+<div class="arithmatex">\[
+m=\prod_{i=1}^r p_i^{\alpha_i},\qquad n=\prod_{i=1}^r p_i^{\beta_i}\qquad (\alpha_i,\beta_i\in\mathbb{Z}_{\ge 0}),
+\]</div>
+<p>则 <span class="arithmatex">\(L=\prod_{i=1}^r p_i^{\max(\alpha_i,\beta_i)}\)</span>。将指标集 <span class="arithmatex">\(\{1,\dots,r\}\)</span> 划分为不交并 <span class="arithmatex">\(I\sqcup J\)</span>：</p>
+<div class="arithmatex">\[
+I=\{i\colon \alpha_i\ge \beta_i\},\qquad J=\{i\colon \alpha_i&lt;\beta_i\}.
+\]</div>
+<p>令 <span class="arithmatex">\(u=\prod_{i\in J}p_i^{\alpha_i}\)</span>，<span class="arithmatex">\(v=\prod_{i\in I}p_i^{\beta_i}\)</span>（空积定义为 <span class="arithmatex">\(1\)</span>），并取 <span class="arithmatex">\(a'=a^u,\ b'=b^v\in\langle a,b\rangle\)</span>。因为 <span class="arithmatex">\(u\mid m\)</span> 且 <span class="arithmatex">\(v\mid n\)</span>，由（ii）得</p>
+<div class="arithmatex">\[
+m'=\operatorname{ord}(a')=\frac{m}{\gcd(m,u)}=\frac{m}{u}=\prod_{i\in I}p_i^{\alpha_i},\qquad n'=\operatorname{ord}(b')=\frac{n}{\gcd(n,v)}=\frac{n}{v}=\prod_{i\in J}p_i^{\beta_i}.
+\]</div>
+<p>由于 <span class="arithmatex">\(I\cap J=\varnothing\)</span>，<span class="arithmatex">\(m'\)</span> 与 <span class="arithmatex">\(n'\)</span> 无公共素因子，故 <span class="arithmatex">\(\gcd(m',n')=1\)</span>。又因 <span class="arithmatex">\(ab=ba\)</span> 蕴含 <span class="arithmatex">\(a'b'=b'a'\)</span>，将第 2 步的互素结论应用于 <span class="arithmatex">\(a',b'\)</span> 立得</p>
+<div class="arithmatex">\[
+\operatorname{ord}(a'b')=m'n'=\prod_{i\in I}p_i^{\alpha_i}\prod_{i\in J}p_i^{\beta_i}=\prod_{i=1}^r p_i^{\max(\alpha_i,\beta_i)}=L,
+\]</div>
+<p>且 <span class="arithmatex">\(a'b'=a^ub^v\in\langle a,b\rangle\)</span>。</p>
+<p><strong>（iv）互素阶分解的存在与唯一性</strong></p>
+<p><strong>存在性</strong>：因 <span class="arithmatex">\(\gcd(m,n)=1\)</span>，由 Bézout 等式存在 <span class="arithmatex">\(u,v\in\mathbb{Z}\)</span> 使得 <span class="arithmatex">\(um+vn=1\)</span>。令 <span class="arithmatex">\(b=a^{vn}\)</span> 与 <span class="arithmatex">\(c=a^{um}\)</span>，二者均为 <span class="arithmatex">\(a\)</span> 的整数幂故 <span class="arithmatex">\(b,c\in\langle a\rangle\)</span>，且</p>
+<div class="arithmatex">\[
+bc=a^{vn}a^{um}=a^{vn+um}=a^1=a=a^{um+vn}=a^{um}a^{vn}=cb.
+\]</div>
+<p>由 <span class="arithmatex">\(um+vn=1\)</span> 可知 <span class="arithmatex">\(\gcd(m,v)=1\)</span> 与 <span class="arithmatex">\(\gcd(n,u)=1\)</span>。再由（ii）计算得</p>
+<div class="arithmatex">\[
+\operatorname{ord}(b)=\frac{mn}{\gcd(mn,vn)}=\frac{mn}{n\gcd(m,v)}=\frac{m}{1}=m,
+\]</div>
+<div class="arithmatex">\[
+\operatorname{ord}(c)=\frac{mn}{\gcd(mn,um)}=\frac{mn}{m\gcd(n,u)}=\frac{n}{1}=n.
+\]</div>
+<p><strong>唯一性</strong>：设另有 <span class="arithmatex">\(b',c'\in G\)</span> 满足 <span class="arithmatex">\(\operatorname{ord}(b')=m\)</span>、<span class="arithmatex">\(\operatorname{ord}(c')=n\)</span> 且 <span class="arithmatex">\(a=b'c'=c'b'\)</span>。因 <span class="arithmatex">\(b'\)</span> 与 <span class="arithmatex">\(c'\)</span> 可交换，且 <span class="arithmatex">\((b')^m=e\)</span>、<span class="arithmatex">\((c')^n=e\)</span>，利用 <span class="arithmatex">\(um+vn=1\)</span> 计算得</p>
+<div class="arithmatex">\[
+a^{vn}=(b'c')^{vn}=(b')^{vn}(c')^{vn}=(b')^{1-um}\bigl((c')^n\bigr)^v=b'\bigl((b')^m\bigr)^{-u}\cdot e^v=b',
+\]</div>
+<div class="arithmatex">\[
+a^{um}=(b'c')^{um}=(b')^{um}(c')^{um}=\bigl((b')^m\bigr)^u(c')^{1-vn}=e^u\cdot c'\bigl((c')^n\bigr)^{-v}=c'.
+\]</div>
+<p>因此 <span class="arithmatex">\(b'=a^{vn}=b\)</span> 且 <span class="arithmatex">\(c'=a^{um}=c\)</span>，分解唯一且必有 <span class="arithmatex">\(b,c\in\langle a\rangle\)</span>。</p>
+<h3 id="43-lagrange-poincare-13">4.3 Lagrange 定理、子群乘积计数与 Poincaré 指数不等式的证明（定理 1.3）</h3>
+<p><strong>（i）Lagrange 定理及推论</strong></p>
+<p>在有限群 <span class="arithmatex">\(G\)</span> 上定义二元关系 <span class="arithmatex">\(a\sim b\iff a^{-1}b\in H\)</span>。因 <span class="arithmatex">\(H\le G\)</span>：</p>
+<ul>
+<li>自反性：<span class="arithmatex">\(a^{-1}a=e\in H\)</span>，故 <span class="arithmatex">\(a\sim a\)</span>；</li>
+<li>对称性：<span class="arithmatex">\(a^{-1}b\in H\implies b^{-1}a=(a^{-1}b)^{-1}\in H\)</span>，故 <span class="arithmatex">\(b\sim a\)</span>；</li>
+<li>传递性：<span class="arithmatex">\(a^{-1}b\in H,\ b^{-1}c\in H\implies a^{-1}c=(a^{-1}b)(b^{-1}c)\in H\)</span>，故 <span class="arithmatex">\(a\sim c\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\(\sim\)</span> 为等价关系，元素 <span class="arithmatex">\(a\)</span> 所在的等价类为 <span class="arithmatex">\(\{b\in G\colon a^{-1}b\in H\}=\{ah\colon h\in H\}=aH\)</span>，恰为左陪集。于是不同的左陪集两两不交，且其并集等于 <span class="arithmatex">\(G\)</span>。又对每个 <span class="arithmatex">\(a\in G\)</span>，映射 <span class="arithmatex">\(h\mapsto ah\)</span> 是 <span class="arithmatex">\(H\)</span> 到 <span class="arithmatex">\(aH\)</span> 的双射（满射由定义得到，单射由左消去律得到），故每个左陪集的基数均等于 <span class="arithmatex">\(\lvert H\rvert\)</span>。由于 <span class="arithmatex">\(G\)</span> 有限，共有 <span class="arithmatex">\([G:H]\)</span> 个不同的左陪集，从而 <span class="arithmatex">\(\lvert G\rvert=[G:H]\lvert H\rvert\)</span>。</p>
+<p>推论证明：
+- 任取 <span class="arithmatex">\(a\in G\)</span>，取 <span class="arithmatex">\(H=\langle a\rangle\)</span>。由 §2.1 知 <span class="arithmatex">\(\lvert\langle a\rangle\rvert=\operatorname{ord}(a)\)</span>，由 Lagrange 定理得 <span class="arithmatex">\(\operatorname{ord}(a)\mid\lvert G\rvert\)</span>，再由定理 1.2（ii）得 <span class="arithmatex">\(a^{\lvert G\rvert}=e\)</span>。
+- 若 <span class="arithmatex">\(\lvert G\rvert=p\)</span> 为素数，任意子群 <span class="arithmatex">\(H\le G\)</span> 的阶满足 <span class="arithmatex">\(\lvert H\rvert\mid p\)</span>，故 <span class="arithmatex">\(\lvert H\rvert\in\{1,p\}\)</span>，从而 <span class="arithmatex">\(H=\{e\}\)</span> 或 <span class="arithmatex">\(H=G\)</span>。对任意 <span class="arithmatex">\(a\in G\setminus\{e\}\)</span>，<span class="arithmatex">\(\langle a\rangle\le G\)</span> 且 <span class="arithmatex">\(\lvert\langle a\rangle\rvert\ge 2\)</span>，故 <span class="arithmatex">\(\langle a\rangle=G\)</span>。</p>
+<p><strong>（ii）子群乘积计数</strong></p>
+<p>考虑乘积映射 <span class="arithmatex">\(\mu\colon H\times K\to HK,\ \mu(h,k)=hk\)</span>。由 <span class="arithmatex">\(HK\)</span> 定义知 <span class="arithmatex">\(\mu\)</span> 满射。对任意 <span class="arithmatex">\(x\in HK\)</span>，固定一个表示 <span class="arithmatex">\(x=h_0k_0\)</span>（<span class="arithmatex">\(h_0\in H,\ k_0\in K\)</span>），考察原像集（纤维）<span class="arithmatex">\(\mu^{-1}(x)\)</span>：</p>
+<div class="arithmatex">\[
+(h,k)\in\mu^{-1}(h_0k_0)\iff hk=h_0k_0\iff h_0^{-1}h=k_0k^{-1}.
+\]</div>
+<p>若 <span class="arithmatex">\((h,k)\in\mu^{-1}(h_0k_0)\)</span>，记 <span class="arithmatex">\(t=h_0^{-1}h=k_0k^{-1}\)</span>；由于 <span class="arithmatex">\(h_0^{-1}h\in H\)</span> 且 <span class="arithmatex">\(k_0k^{-1}\in K\)</span>，必有 <span class="arithmatex">\(t\in H\cap K\)</span>，且 <span class="arithmatex">\(h=h_0t,\ k=t^{-1}k_0\)</span>。反之，对任意 <span class="arithmatex">\(t\in H\cap K\)</span>，有 <span class="arithmatex">\(h_0t\in H,\ t^{-1}k_0\in K\)</span> 且 <span class="arithmatex">\((h_0t)(t^{-1}k_0)=h_0k_0\)</span>。映射 <span class="arithmatex">\(t\mapsto (h_0t,t^{-1}k_0)\)</span> 从 <span class="arithmatex">\(H\cap K\)</span> 到 <span class="arithmatex">\(\mu^{-1}(h_0k_0)\)</span> 满射且单射（由 <span class="arithmatex">\(h_0t_1=h_0t_2\)</span> 左消去得 <span class="arithmatex">\(t_1=t_2\)</span>）。故每个纤维的基数均等于 <span class="arithmatex">\(\lvert H\cap K\rvert\)</span>。将有限集 <span class="arithmatex">\(H\times K\)</span> 按各 <span class="arithmatex">\(x\in HK\)</span> 的纤维划分为不交并，得</p>
+<div class="arithmatex">\[
+\lvert H\rvert\lvert K\rvert=\lvert H\times K\rvert=\lvert HK\rvert\lvert H\cap K\rvert.
+\]</div>
+<p>两边同除以正整数 <span class="arithmatex">\(\lvert H\cap K\rvert\)</span>（因 <span class="arithmatex">\(e\in H\cap K\)</span>，故 <span class="arithmatex">\(\lvert H\cap K\rvert\ge 1\)</span>），即得结论。</p>
+<p><strong>（iii）Poincaré 指数不等式</strong></p>
+<p>先建立指数塔公式：若子群链 <span class="arithmatex">\(C\le A\le G\)</span> 满足 <span class="arithmatex">\([G:A]=r&lt;\infty\)</span> 与 <span class="arithmatex">\([A:C]=s&lt;\infty\)</span>，设 <span class="arithmatex">\(\{g_iA\}_{i=1}^r\)</span> 为 <span class="arithmatex">\(G/A\)</span> 的全部互异元素，<span class="arithmatex">\(\{a_jC\}_{j=1}^s\)</span> 为 <span class="arithmatex">\(A/C\)</span> 的全部互异元素，则 <span class="arithmatex">\(\{g_ia_jC\}_{1\le i\le r,\ 1\le j\le s}\)</span> 恰好是 <span class="arithmatex">\(G/C\)</span> 的全部互异元素：</p>
+<ul>
+<li>覆盖性：任取 <span class="arithmatex">\(g\in G\)</span>，存在 <span class="arithmatex">\(i\)</span> 使 <span class="arithmatex">\(g\in g_iA\)</span>，即 <span class="arithmatex">\(g_i^{-1}g\in A\)</span>；再存在 <span class="arithmatex">\(j\)</span> 使 <span class="arithmatex">\(g_i^{-1}g\in a_jC\)</span>，即 <span class="arithmatex">\(g\in g_ia_jC\)</span>。</li>
+<li>互异性：若 <span class="arithmatex">\(g_ia_jC=g_{i'}a_{j'}C\)</span>，因 <span class="arithmatex">\(a_j\in A,\ C\subseteq A\)</span>，有 <span class="arithmatex">\(g_ia_j\in g_{i'}a_{j'}C\subseteq g_{i'}A\)</span>，从而 <span class="arithmatex">\(g_iA=g_{i'}A\)</span>，得 <span class="arithmatex">\(i=i'\)</span>；再在 <span class="arithmatex">\(g_ia_jC=g_ia_{j'}C\)</span> 两侧左乘 <span class="arithmatex">\(g_i^{-1}\)</span> 得 <span class="arithmatex">\(a_jC=a_{j'}C\)</span>，得 <span class="arithmatex">\(j=j'\)</span>。</li>
+</ul>
+<p>因此 <span class="arithmatex">\([G:C]=rs=[G:A][A:C]\)</span>。</p>
+<p><strong>证明上界与有限性</strong>：定义映射</p>
+<div class="arithmatex">\[
+\Phi\colon G/(A\cap B)\to (G/A)\times (G/B),\qquad \Phi\bigl(g(A\cap B)\bigr)=(gA,gB).
+\]</div>
+<ul>
+<li>良定义：若 <span class="arithmatex">\(g(A\cap B)=g'(A\cap B)\)</span>，则 <span class="arithmatex">\(g^{-1}g'\in A\cap B\)</span>，故 <span class="arithmatex">\(g^{-1}g'\in A\)</span> 且 <span class="arithmatex">\(g^{-1}g'\in B\)</span>，得 <span class="arithmatex">\(gA=g'A\)</span> 与 <span class="arithmatex">\(gB=g'B\)</span>。</li>
+<li>单射性：若 <span class="arithmatex">\((gA,gB)=(g'A,g'B)\)</span>，则 <span class="arithmatex">\(g^{-1}g'\in A\)</span> 且 <span class="arithmatex">\(g^{-1}g'\in B\)</span>，即 <span class="arithmatex">\(g^{-1}g'\in A\cap B\)</span>，故 <span class="arithmatex">\(g(A\cap B)=g'(A\cap B)\)</span>。</li>
+</ul>
+<p>由于 <span class="arithmatex">\([G:A],[G:B]&lt;\infty\)</span>，目标集 <span class="arithmatex">\((G/A)\times (G/B)\)</span> 有限，基数为 <span class="arithmatex">\([G:A][G:B]\)</span>。由 <span class="arithmatex">\(\Phi\)</span> 单射得 <span class="arithmatex">\([G:A\cap B]&lt;\infty\)</span> 且 <span class="arithmatex">\([G:A\cap B]\le [G:A][G:B]\)</span>。</p>
+<p><strong>证明下界</strong>：因为 <span class="arithmatex">\(A\cap B\le A\le G\)</span>，映射 <span class="arithmatex">\(a(A\cap B)\mapsto a(A\cap B)\)</span> 将 <span class="arithmatex">\(A/(A\cap B)\)</span> 单射嵌入有限集 <span class="arithmatex">\(G/(A\cap B)\)</span>（若 <span class="arithmatex">\(a_1,a_2\in A\)</span> 且 <span class="arithmatex">\(a_1(A\cap B)=a_2(A\cap B)\)</span>，在 <span class="arithmatex">\(A\)</span> 与 <span class="arithmatex">\(G\)</span> 中均等价于 <span class="arithmatex">\(a_1^{-1}a_2\in A\cap B\)</span>），故 <span class="arithmatex">\([A:A\cap B]&lt;\infty\)</span>。由指数塔公式得</p>
+<div class="arithmatex">\[
+[G:A\cap B]=[G:A][A:A\cap B],
+\]</div>
+<p>从而 <span class="arithmatex">\([G:A]\mid [G:A\cap B]\)</span>。将 <span class="arithmatex">\(A,B\)</span> 角色互换，由完全相同的论证得 <span class="arithmatex">\([G:B]\mid [G:A\cap B]\)</span>。由最小公倍数的定义得 <span class="arithmatex">\(\operatorname{lcm}([G:A],[G:B])\mid [G:A\cap B]\)</span>；因为二者均为正整数，故 <span class="arithmatex">\(\operatorname{lcm}([G:A],[G:B])\le [G:A\cap B]\)</span>。</p>
+<h3 id="44-eulerfermat-wilson-14">4.4 Euler、Fermat 与 Wilson 定理的证明（定理 1.4）</h3>
+<p><strong>（i）Euler 定理</strong></p>
+<p>设 <span class="arithmatex">\(n\ge 1\)</span>。用 <span class="arithmatex">\(\bar{k}=\{k+nt\colon t\in\mathbb{Z}\}\)</span> 表示模 <span class="arithmatex">\(n\)</span> 剩余类，令 <span class="arithmatex">\(\mathbb{Z}_n^\times=\{\bar{k}\in\mathbb{Z}_n\colon \gcd(k,n)=1\}\)</span>，并定义乘法 <span class="arithmatex">\(\bar{a}\cdot\bar{b}=\overline{ab}\)</span>。先验证 <span class="arithmatex">\((\mathbb{Z}_n^\times,\cdot)\)</span> 为群：</p>
+<ul>
+<li>良定义：若 <span class="arithmatex">\(a\equiv a'\pmod n,\ b\equiv b'\pmod n\)</span>，则 <span class="arithmatex">\(ab-a'b'=(a-a')b+a'(b-b')\)</span> 可被 <span class="arithmatex">\(n\)</span> 整除，故 <span class="arithmatex">\(\overline{ab}=\overline{a'b'}\)</span>；且 <span class="arithmatex">\(\gcd(a,n)=\gcd(a',n)\)</span>，故集合定义不依赖代表元。</li>
+<li>封闭性：若 <span class="arithmatex">\(\gcd(a,n)=1\)</span> 且 <span class="arithmatex">\(\gcd(b,n)=1\)</span>，由 Bézout 等式存在 <span class="arithmatex">\(u_1,v_1,u_2,v_2\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(u_1a+v_1n=1,\ u_2b+v_2n=1\)</span>；两式相乘并整理得 <span class="arithmatex">\((u_1u_2)(ab)+(u_1av_2+v_1u_2b+v_1v_2n)n=1\)</span>，故 <span class="arithmatex">\(\gcd(ab,n)=1\)</span>，即 <span class="arithmatex">\(\overline{ab}\in\mathbb{Z}_n^\times\)</span>。</li>
+<li>结合律与交换律：直接继承自整数乘法。</li>
+<li>幺元：因 <span class="arithmatex">\(\gcd(1,n)=1\)</span>，有 <span class="arithmatex">\(\bar{1}\in\mathbb{Z}_n^\times\)</span> 且 <span class="arithmatex">\(\bar{1}\cdot\bar{a}=\bar{a}\cdot\bar{1}=\bar{a}\)</span>。</li>
+<li>逆元：对任意 <span class="arithmatex">\(\bar{a}\in\mathbb{Z}_n^\times\)</span>，因 <span class="arithmatex">\(\gcd(a,n)=1\)</span>，存在 <span class="arithmatex">\(u,v\in\mathbb{Z}\)</span> 使 <span class="arithmatex">\(ua+vn=1\)</span>。该式同时给出 <span class="arithmatex">\(\gcd(u,n)=1\)</span>（即 <span class="arithmatex">\(\bar{u}\in\mathbb{Z}_n^\times\)</span>）与 <span class="arithmatex">\(\bar{u}\bar{a}=\overline{ua}=\bar{1}\)</span>。</li>
+</ul>
+<p>（注：<span class="arithmatex">\(n=1\)</span> 时，<span class="arithmatex">\(\mathbb{Z}_1^\times=\{\bar{0}\}=\{\bar{1}\}\)</span> 是 <span class="arithmatex">\(1\)</span> 阶群，一切条件均成立。）</p>
+<p>因为 <span class="arithmatex">\(\{1,2,\dots,n\}\)</span> 构成模 <span class="arithmatex">\(n\)</span> 的完系，故 <span class="arithmatex">\(\lvert\mathbb{Z}_n^\times\rvert=\varphi(n)\)</span>。若 <span class="arithmatex">\(\gcd(a,n)=1\)</span>，则 <span class="arithmatex">\(\bar{a}\in\mathbb{Z}_n^\times\)</span>，由定理 1.3（i）的推论得 <span class="arithmatex">\(\bar{a}^{\varphi(n)}=\bar{1}\)</span>，即 <span class="arithmatex">\(a^{\varphi(n)}\equiv 1\pmod n\)</span>。</p>
+<p><strong>（ii）Fermat 小定理</strong></p>
+<p>设 <span class="arithmatex">\(p\)</span> 为素数。在 <span class="arithmatex">\(1,2,\dots,p-1\)</span> 中没有整数被 <span class="arithmatex">\(p\)</span> 整除，故均与 <span class="arithmatex">\(p\)</span> 互素，而 <span class="arithmatex">\(\gcd(p,p)=p\neq 1\)</span>，因此 <span class="arithmatex">\(\varphi(p)=p-1\)</span>。若 <span class="arithmatex">\(p\nmid a\)</span>，则 <span class="arithmatex">\(\gcd(a,p)=1\)</span>，由（i）得 <span class="arithmatex">\(a^{p-1}\equiv 1\pmod p\)</span>，两边同乘 <span class="arithmatex">\(a\)</span> 得 <span class="arithmatex">\(a^p\equiv a\pmod p\)</span>。若 <span class="arithmatex">\(p\mid a\)</span>，则 <span class="arithmatex">\(a\equiv 0\pmod p\)</span> 且 <span class="arithmatex">\(a^p\equiv 0\pmod p\)</span>，故仍有 <span class="arithmatex">\(a^p\equiv a\pmod p\)</span>。</p>
+<p><strong>（iii）Wilson 定理</strong></p>
+<p>先单独检验 <span class="arithmatex">\(p=2\)</span>：<span class="arithmatex">\((2-1)!=1!=1\)</span>，而 <span class="arithmatex">\(1-(-1)=2\)</span> 被 <span class="arithmatex">\(2\)</span> 整除，故 <span class="arithmatex">\((2-1)!\equiv -1\pmod 2\)</span> 成立。</p>
+<p>现设 <span class="arithmatex">\(p\)</span> 为奇素数（<span class="arithmatex">\(p\ge 3\)</span>），考虑 Abel 群 <span class="arithmatex">\(\mathbb{Z}_p^\times=\{\bar{1},\bar{2},\dots,\overline{p-1}\}\)</span>。先找出其中所有满足 <span class="arithmatex">\(\bar{x}=\bar{x}^{-1}\)</span> 的元素：</p>
+<div class="arithmatex">\[
+\bar{x}=\bar{x}^{-1}\iff \bar{x}^2=\bar{1}\iff p\mid (x^2-1)=(x-1)(x+1).
+\]</div>
+<p>因 <span class="arithmatex">\(p\)</span> 为素数，得 <span class="arithmatex">\(p\mid (x-1)\)</span> 或 <span class="arithmatex">\(p\mid (x+1)\)</span>，即 <span class="arithmatex">\(\bar{x}=\bar{1}\)</span> 或 <span class="arithmatex">\(\bar{x}=\overline{p-1}=\overline{-1}\)</span>。因为 <span class="arithmatex">\(p\ge 3\)</span>，<span class="arithmatex">\(p\nmid 2\)</span>，所以 <span class="arithmatex">\(\bar{1}\neq\overline{p-1}\)</span>。</p>
+<p>于是剩余的 <span class="arithmatex">\(p-3\)</span> 个元素 <span class="arithmatex">\(\{\bar{2},\dots,\overline{p-2}\}\)</span> 中没有任何元素等于自身的逆元（且 <span class="arithmatex">\(\bar{x}^{-1}\)</span> 也必不在 <span class="arithmatex">\(\{\bar{1},\overline{p-1}\}\)</span> 中）。将这 <span class="arithmatex">\(p-3\)</span> 个元素按无序对 <span class="arithmatex">\(\{\bar{x},\bar{x}^{-1}\}\)</span> 划分为 <span class="arithmatex">\((p-3)/2\)</span> 个互不相交的二元对，每对乘积均为 <span class="arithmatex">\(\bar{1}\)</span>。利用 <span class="arithmatex">\(\mathbb{Z}_p^\times\)</span> 的交换律重排乘积得</p>
+<div class="arithmatex">\[
+\overline{(p-1)!}=\prod_{k=1}^{p-1}\bar{k}=\bar{1}\cdot\overline{p-1}\cdot\prod_{\text{各二元对}}(\bar{x}\bar{x}^{-1})=\bar{1}\cdot\overline{-1}\cdot\bar{1}=\overline{-1},
+\]</div>
+<p>即 <span class="arithmatex">\((p-1)!\equiv -1\pmod p\)</span>。</p>
+<h3 id="45-abel-15">4.5 Abel 群判定与奇数阶群开平方的证明（定理 1.5）</h3>
+<p><strong>（i）所有非幺元阶均为 <span class="arithmatex">\(2\)</span> 的群</strong></p>
+<p>对任意 <span class="arithmatex">\(a\in G\)</span>：若 <span class="arithmatex">\(a=e\)</span>，则 <span class="arithmatex">\(a^2=e\)</span>；若 <span class="arithmatex">\(a\neq e\)</span>，由 <span class="arithmatex">\(\operatorname{ord}(a)=2\)</span> 仍有 <span class="arithmatex">\(a^2=e\)</span>。因此对一切 <span class="arithmatex">\(a\in G\)</span> 都有 <span class="arithmatex">\(a=a^{-1}\)</span>。于是对任意 <span class="arithmatex">\(a,b\in G\)</span>，利用逆元公式 <span class="arithmatex">\((ab)^{-1}=b^{-1}a^{-1}\)</span> 得</p>
+<div class="arithmatex">\[
+ab=(ab)^{-1}=b^{-1}a^{-1}=ba.
+\]</div>
+<p>故 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<p><strong>（ii）无非平凡不动点对合自同构</strong></p>
+<p>先记录 <span class="arithmatex">\(\sigma\)</span> 保持幺元与逆元：由 <span class="arithmatex">\(\sigma(e)=\sigma(ee)=\sigma(e)\sigma(e)\)</span> 左消去 <span class="arithmatex">\(\sigma(e)\)</span> 得 <span class="arithmatex">\(\sigma(e)=e\)</span>；对任意 <span class="arithmatex">\(x\in G\)</span>，由 <span class="arithmatex">\(\sigma(x)\sigma(x^{-1})=\sigma(xx^{-1})=\sigma(e)=e\)</span> 得 <span class="arithmatex">\(\sigma(x^{-1})=\sigma(x)^{-1}\)</span>。</p>
+<p>定义映射 <span class="arithmatex">\(\psi\colon G\to G,\ \psi(x)=x^{-1}\sigma(x)\)</span>。</p>
+<ol>
+<li><strong><span class="arithmatex">\(\psi\)</span> 为双射</strong>：设 <span class="arithmatex">\(\psi(x)=\psi(y)\)</span>，即 <span class="arithmatex">\(x^{-1}\sigma(x)=y^{-1}\sigma(y)\)</span>。两侧左乘 <span class="arithmatex">\(y\)</span>、右乘 <span class="arithmatex">\(\sigma(x)^{-1}\)</span> 得</li>
+</ol>
+<div class="arithmatex">\[
+yx^{-1}=\sigma(y)\sigma(x)^{-1}=\sigma(y)\sigma(x^{-1})=\sigma(yx^{-1}).
+\]</div>
+<p>由无非平凡不动点假设得 <span class="arithmatex">\(yx^{-1}=e\)</span>，即 <span class="arithmatex">\(x=y\)</span>。故 <span class="arithmatex">\(\psi\)</span> 单射。因为 <span class="arithmatex">\(G\)</span> 有限，<span class="arithmatex">\(\psi\)</span> 必为满射（从而双射）。</p>
+<ol>
+<li><strong>证明 <span class="arithmatex">\(\sigma(g)=g^{-1}\)</span></strong>：对任意 <span class="arithmatex">\(g\in G\)</span>，由 <span class="arithmatex">\(\psi\)</span> 满射存在 <span class="arithmatex">\(x\in G\)</span> 使 <span class="arithmatex">\(g=x^{-1}\sigma(x)\)</span>。两端作用 <span class="arithmatex">\(\sigma\)</span>，利用 <span class="arithmatex">\(\sigma\)</span> 保乘法、保逆元及 <span class="arithmatex">\(\sigma^2=\operatorname{id}_G\)</span> 得</li>
+</ol>
+<div class="arithmatex">\[
+\sigma(g)=\sigma\bigl(x^{-1}\sigma(x)\bigr)=\sigma(x)^{-1}\sigma^2(x)=\sigma(x)^{-1}x=\bigl(x^{-1}\sigma(x)\bigr)^{-1}=g^{-1}.
+\]</div>
+<ol>
+<li><strong>证明 <span class="arithmatex">\(G\)</span> 为 Abel 群</strong>：对任意 <span class="arithmatex">\(g,h\in G\)</span>，计算</li>
+</ol>
+<div class="arithmatex">\[
+h^{-1}g^{-1}=(gh)^{-1}=\sigma(gh)=\sigma(g)\sigma(h)=g^{-1}h^{-1}.
+\]</div>
+<p>将上式应用于 <span class="arithmatex">\(g^{-1},h^{-1}\)</span>（或两侧同时取逆）即得 <span class="arithmatex">\(gh=hg\)</span>，故 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<ol>
+<li><strong>证明 <span class="arithmatex">\(\lvert G\rvert\)</span> 为奇数</strong>：若某 <span class="arithmatex">\(g\in G\)</span> 满足 <span class="arithmatex">\(g^2=e\)</span>，则 <span class="arithmatex">\(g=g^{-1}=\sigma(g)\)</span>，由不动点条件得 <span class="arithmatex">\(g=e\)</span>。因此对每个 <span class="arithmatex">\(g\in G\setminus\{e\}\)</span>，必有 <span class="arithmatex">\(g\neq g^{-1}\)</span>（否则 <span class="arithmatex">\(g^2=e\)</span>）。由于 <span class="arithmatex">\((g^{-1})^{-1}=g\)</span> 且 <span class="arithmatex">\(g^{-1}\neq e\)</span>，非幺元集合 <span class="arithmatex">\(G\setminus\{e\}\)</span> 可划分为互不相交的二元无序对 <span class="arithmatex">\(\{g,g^{-1}\}\)</span>。故 <span class="arithmatex">\(\lvert G\setminus\{e\}\rvert\)</span> 为偶数，从而 <span class="arithmatex">\(\lvert G\rvert=1+\lvert G\setminus\{e\}\rvert\)</span> 为奇数。</li>
+</ol>
+<p><strong>（iii）奇数阶有限群中每个元素存在唯一平方根</strong></p>
+<p>设 <span class="arithmatex">\(\lvert G\rvert=2k+1\)</span>（<span class="arithmatex">\(k\in\mathbb{Z}_{\ge 0}\)</span>），考虑平方映射 <span class="arithmatex">\(f\colon G\to G,\ f(x)=x^2\)</span>。</p>
+<ul>
+<li><strong>满射性（存在性）</strong>：任取 <span class="arithmatex">\(g\in G\)</span>，由定理 1.3（i）的推论有 <span class="arithmatex">\(g^{2k+1}=e\)</span>。取 <span class="arithmatex">\(x=g^{k+1}\in G\)</span>，计算得</li>
+</ul>
+<div class="arithmatex">\[
+f(x)=(g^{k+1})^2=g^{2k+2}=g^{2k+1}\cdot g=e\cdot g=g.
+\]</div>
+<ul>
+<li><strong>单射性（唯一性）</strong>：因 <span class="arithmatex">\(G\)</span> 有限，满射 <span class="arithmatex">\(f\colon G\to G\)</span> 必为双射。（亦可直接验证：若 <span class="arithmatex">\(x^2=y^2\)</span>，则 <span class="arithmatex">\(x=x^{2k+2}=(x^2)^{k+1}=(y^2)^{k+1}=y^{2k+2}=y\)</span>。）</li>
+</ul>
+<p>因此 <span class="arithmatex">\(f\)</span> 为双射，每个 <span class="arithmatex">\(g\in G\)</span> 都有唯一的平方根 <span class="arithmatex">\(g^{k+1}\)</span>。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 1.1 · 幂映射单同态推 Abel 群</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(G\)</span> 为群。若映射 <span class="arithmatex">\(\varphi\colon G\to G,\ \varphi(x)=x^3\)</span> 满足对一切 <span class="arithmatex">\(x,y\in G\)</span> 有 <span class="arithmatex">\((xy)^3=x^3y^3\)</span>，且 <span class="arithmatex">\(x^3=e\implies x=e\)</span>，证明 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<p><strong>思路</strong>：先从 <span class="arithmatex">\((xy)^3=x^3y^3\)</span> 消去首尾字母得 <span class="arithmatex">\((yx)^2=x^2y^2\)</span>；再比较 <span class="arithmatex">\((yx)^3\)</span> 的两种展开，得到任意平方元与任意立方元交换；最后借助 <span class="arithmatex">\(\varphi\)</span> 的单射性把“<span class="arithmatex">\(x^2\)</span> 与 <span class="arithmatex">\(y^3\)</span> 交换”降阶为“<span class="arithmatex">\(x^2\)</span> 与 <span class="arithmatex">\(y\)</span> 交换”，代回 <span class="arithmatex">\((yx)^2=x^2y^2\)</span> 消去即得交换律。</p>
+<p><strong>证明</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（验证 <span class="arithmatex">\(\varphi\)</span> 为单射）</strong>：对任意 <span class="arithmatex">\(b\in G\)</span>，由 <span class="arithmatex">\(e=e^3=(bb^{-1})^3=b^3(b^{-1})^3\)</span> 知 <span class="arithmatex">\((b^{-1})^3=(b^3)^{-1}\)</span>。若 <span class="arithmatex">\(\varphi(a)=\varphi(b)\)</span> 即 <span class="arithmatex">\(a^3=b^3\)</span>，则 <span class="arithmatex">\((ab^{-1})^3=a^3(b^{-1})^3=a^3(b^3)^{-1}=e\)</span>，由条件得 <span class="arithmatex">\(ab^{-1}=e\)</span>，即 <span class="arithmatex">\(a=b\)</span>。</p>
+</li>
+<li>
+<p><strong>第 2 步（导出 <span class="arithmatex">\((yx)^2=x^2y^2\)</span>）</strong>：对任意 <span class="arithmatex">\(x,y\in G\)</span>，展开 <span class="arithmatex">\((xy)^3=x^3y^3\)</span> 得</p>
+<div class="arithmatex">\[
+xyxyxy=xxxyyy.
+\]</div>
+<p>左侧左消去 <span class="arithmatex">\(x\)</span>、右消去 <span class="arithmatex">\(y\)</span>，得</p>
+<div class="arithmatex">\[
+yxyx=x^2y^2,\qquad\text{即}\qquad (yx)^2=x^2y^2.
+\]</div>
+</li>
+<li>
+<p><strong>第 3 步（证明 <span class="arithmatex">\(x^2\)</span> 与 <span class="arithmatex">\(y^3\)</span> 交换）</strong>：将第 2 步的 <span class="arithmatex">\((yx)^2=x^2y^2\)</span> 代入 <span class="arithmatex">\((yx)^3\)</span> 得 <span class="arithmatex">\((yx)^3=(yx)^2(yx)=x^2y^2yx=x^2y^3x\)</span>；另一方面，将假设用于 <span class="arithmatex">\(y,x\)</span> 得 <span class="arithmatex">\((yx)^3=y^3x^3\)</span>。比较两式并右消去 <span class="arithmatex">\(x\)</span>，得</p>
+<div class="arithmatex">\[
+x^2y^3=y^3x^2.
+\]</div>
+</li>
+<li>
+<p><strong>第 4 步（利用 <span class="arithmatex">\(\varphi\)</span> 单射导出 <span class="arithmatex">\(x^2y=yx^2\)</span>）</strong>：因为 <span class="arithmatex">\(x^2\)</span> 与 <span class="arithmatex">\(y^3\)</span> 交换，反复运用交换性可得 <span class="arithmatex">\(x^6y^3=(x^2)^3y^3=y^3(x^2)^3=y^3x^6\)</span>。再由 <span class="arithmatex">\((ab)^3=a^3b^3\)</span> 得</p>
+<div class="arithmatex">\[
+\varphi(x^2y)=(x^2)^3y^3=x^6y^3=y^3x^6=y^3(x^2)^3=\varphi(yx^2).
+\]</div>
+<p>由第 1 步 <span class="arithmatex">\(\varphi\)</span> 的单射性，得到 <span class="arithmatex">\(x^2y=yx^2\)</span>。</p>
+</li>
+<li>
+<p><strong>第 5 步（推出 <span class="arithmatex">\(xy=yx\)</span>）</strong>：将 <span class="arithmatex">\(x^2y=yx^2\)</span> 代入第 2 步的 <span class="arithmatex">\(yxyx=x^2y^2\)</span> 得</p>
+<div class="arithmatex">\[
+yxyx=x^2y^2=(x^2y)y=(yx^2)y=yx^2y.
+\]</div>
+<p>先左消去 <span class="arithmatex">\(y\)</span> 得 <span class="arithmatex">\(xyx=x^2y\)</span>；再左消去 <span class="arithmatex">\(x\)</span> 得 <span class="arithmatex">\(yx=xy\)</span>。</p>
+</li>
+</ul>
+<p><strong>结论</strong>：对任意 <span class="arithmatex">\(x,y\in G\)</span> 均有 <span class="arithmatex">\(xy=yx\)</span>，故 <span class="arithmatex">\(G\)</span> 为 Abel 群。</p>
+<p><strong>验证</strong>：检查两个条件均不可省。（1）若去掉“<span class="arithmatex">\(x^3=e\implies x=e\)</span>”，考虑 <span class="arithmatex">\(\mathbb{Z}_3\)</span> 上的 <span class="arithmatex">\(3\times 3\)</span> 上三角单位矩阵群</p>
+<div class="arithmatex">\[
+H=\left\{\begin{pmatrix}1 &amp; a &amp; c \\ 0 &amp; 1 &amp; b \\ 0 &amp; 0 &amp; 1\end{pmatrix}\colon a,b,c\in\mathbb{Z}_3\right\}.
+\]</div>
+<p>直接计算矩阵乘方得 <span class="arithmatex">\(M^2=\begin{pmatrix}1 &amp; 2a &amp; 2c+ab \\ 0 &amp; 1 &amp; 2b \\ 0 &amp; 0 &amp; 1\end{pmatrix}\)</span>，从而 <span class="arithmatex">\(M^3=\begin{pmatrix}1 &amp; 3a &amp; 3c+3ab \\ 0 &amp; 1 &amp; 3b \\ 0 &amp; 0 &amp; 1\end{pmatrix}=I\)</span>（模 <span class="arithmatex">\(3\)</span>）。因此 <span class="arithmatex">\((MN)^3=I=M^3N^3\)</span> 恒成立，但取 <span class="arithmatex">\(a=1,b=c=0\)</span> 的矩阵 <span class="arithmatex">\(A\)</span> 与 <span class="arithmatex">\(b=1,a=c=0\)</span> 的矩阵 <span class="arithmatex">\(B\)</span>，有 <span class="arithmatex">\(AB\)</span> 的 <span class="arithmatex">\((1,3)\)</span> 元为 <span class="arithmatex">\(1\)</span> 而 <span class="arithmatex">\(BA\)</span> 的 <span class="arithmatex">\((1,3)\)</span> 元为 <span class="arithmatex">\(0\)</span>，故 <span class="arithmatex">\(H\)</span> 非 Abel。（2）若去掉同态条件 <span class="arithmatex">\((xy)^3=x^3y^3\)</span>，例如 <span class="arithmatex">\(S_3\)</span> 中 <span class="arithmatex">\((12)(123)=(23)\)</span>，而 <span class="arithmatex">\(((12)(123))^3=(23)^3=(23)\neq (12)=(12)^3(123)^3\)</span>，不满足前提。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.2 · 互素指数条件与 <span class="arithmatex">\(S_3\)</span> 算例</p>
+<p><strong>题目</strong>：设群 <span class="arithmatex">\(G\)</span> 有子群 <span class="arithmatex">\(A,B\le G\)</span> 满足 <span class="arithmatex">\([G:A],[G:B]&lt;\infty\)</span> 且 <span class="arithmatex">\(\gcd([G:A],[G:B])=1\)</span>。</p>
+<p>（1）证明 <span class="arithmatex">\([G:A\cap B]=[G:A][G:B]\)</span> 且 <span class="arithmatex">\(G=AB\)</span>（不假定 <span class="arithmatex">\(G\)</span> 有限）；</p>
+<p>（2）在 <span class="arithmatex">\(G=S_3\)</span> 中取 <span class="arithmatex">\(A=\langle(12)\rangle\)</span> 与 <span class="arithmatex">\(B=\langle(123)\rangle\)</span>，逐项计算 <span class="arithmatex">\([G:A]\)</span>、<span class="arithmatex">\([G:B]\)</span>、<span class="arithmatex">\(A\cap B\)</span>、<span class="arithmatex">\([G:A\cap B]\)</span> 与 <span class="arithmatex">\(AB\)</span>，验证全部等式。</p>
+<p><strong>思路</strong>：第一问由 Poincaré 指数不等式（定理 1.3（iii））夹逼出指数乘积公式，再借助该证明中的单射 <span class="arithmatex">\(\Phi\colon G/(A\cap B)\to (G/A)\times (G/B)\)</span> 变为有限同阶集间的双射，对 <span class="arithmatex">\((eA,gB)\)</span> 取原像直接拆出 <span class="arithmatex">\(g\in AB\)</span>。第二问在 <span class="arithmatex">\(S_3\)</span> 中显式算出所有元素与乘积。</p>
+<p><strong>关键步骤</strong>：</p>
+<ul>
+<li>
+<p><strong>第 1 步（证明 <span class="arithmatex">\([G:A\cap B]=[G:A][G:B]\)</span>）</strong>：由定理 1.3（iii），</p>
+<div class="arithmatex">\[
+\operatorname{lcm}([G:A],[G:B])\le [G:A\cap B]\le [G:A][G:B].
+\]</div>
+<p>因 <span class="arithmatex">\(\gcd([G:A],[G:B])=1\)</span>，有 <span class="arithmatex">\(\operatorname{lcm}([G:A],[G:B])=[G:A][G:B]\)</span>，上下界相等，故 <span class="arithmatex">\([G:A\cap B]=[G:A][G:B]\)</span>。</p>
+</li>
+<li>
+<p><strong>第 2 步（证明 <span class="arithmatex">\(G=AB\)</span>）</strong>：回顾 §4.3（iii）构造的单射</p>
+<div class="arithmatex">\[
+\Phi\colon G/(A\cap B)\to (G/A)\times (G/B),\qquad \Phi\bigl(x(A\cap B)\bigr)=(xA,xB).
+\]</div>
+<p>由于定义域与目标集均为有限集，且由第 1 步二者基数同为 <span class="arithmatex">\([G:A][G:B]\)</span>，单射 <span class="arithmatex">\(\Phi\)</span> 必为满射。任取 <span class="arithmatex">\(g\in G\)</span>，对 <span class="arithmatex">\((eA,gB)\in (G/A)\times (G/B)\)</span> 取原像 <span class="arithmatex">\(x(A\cap B)\)</span>，则 <span class="arithmatex">\(xA=eA\)</span> 且 <span class="arithmatex">\(xB=gB\)</span>。由此得 <span class="arithmatex">\(x\in A\)</span> 且 <span class="arithmatex">\(g^{-1}x\in B\)</span>，后者取逆给出 <span class="arithmatex">\(x^{-1}g\in B\)</span>。从而</p>
+<div class="arithmatex">\[
+g=x(x^{-1}g)\in AB.
+\]</div>
+<p>因 <span class="arithmatex">\(g\in G\)</span> 任意，得 <span class="arithmatex">\(G\subseteq AB\subseteq G\)</span>，即 <span class="arithmatex">\(G=AB\)</span>。</p>
+</li>
+<li>
+<p><strong>第 3 步（<span class="arithmatex">\(S_3\)</span> 算例逐项计算）</strong>：取 <span class="arithmatex">\(G=S_3\)</span>（<span class="arithmatex">\(\lvert S_3\rvert=6\)</span>），置换复合从右向左：</p>
+<ul>
+<li><span class="arithmatex">\(A=\langle(12)\rangle=\{(1),(12)\}\)</span>，<span class="arithmatex">\(\lvert A\rvert=2\)</span>，<span class="arithmatex">\([S_3:A]=\frac{6}{2}=3\)</span>；</li>
+<li><span class="arithmatex">\(B=\langle(123)\rangle=\{(1),(123),(132)\}\)</span>，<span class="arithmatex">\(\lvert B\rvert=3\)</span>，<span class="arithmatex">\([S_3:B]=\frac{6}{3}=2\)</span>；</li>
+<li><span class="arithmatex">\(\gcd([S_3:A],[S_3:B])=\gcd(3,2)=1\)</span>，满足题设；</li>
+<li><span class="arithmatex">\(A\cap B=\{(1)\}\)</span>，故 <span class="arithmatex">\(\lvert A\cap B\rvert=1\)</span>，<span class="arithmatex">\([S_3:A\cap B]=\frac{6}{1}=6\)</span>；</li>
+<li>逐个计算 <span class="arithmatex">\(AB\)</span> 的 <span class="arithmatex">\(2\times 3=6\)</span> 个乘积：<span class="arithmatex">\((1)(1)=(1)\)</span>，<span class="arithmatex">\((1)(123)=(123)\)</span>，<span class="arithmatex">\((1)(132)=(132)\)</span>，<span class="arithmatex">\((12)(1)=(12)\)</span>，<span class="arithmatex">\((12)(123)=(23)\)</span>（核对：<span class="arithmatex">\(1\mapsto 2\mapsto 1,\ 2\mapsto 3\mapsto 3,\ 3\mapsto 1\mapsto 2\)</span>），<span class="arithmatex">\((12)(132)=(13)\)</span>（核对：<span class="arithmatex">\(1\mapsto 3\mapsto 3,\ 3\mapsto 2\mapsto 1,\ 2\mapsto 1\mapsto 2\)</span>）。故 <span class="arithmatex">\(AB=\{(1),(123),(132),(12),(23),(13)\}=S_3\)</span>。</li>
+</ul>
+</li>
+</ul>
+<p><strong>结论</strong>：当 <span class="arithmatex">\(\gcd([G:A],[G:B])=1\)</span> 时必有 <span class="arithmatex">\([G:A\cap B]=[G:A][G:B]\)</span> 且 <span class="arithmatex">\(G=AB\)</span>；在 <span class="arithmatex">\(S_3\)</span> 算例中，<span class="arithmatex">\([S_3:A\cap B]=6=3\times 2=[S_3:A][S_3:B]\)</span> 且 <span class="arithmatex">\(AB=S_3\)</span>。</p>
+<p><strong>验证</strong>：（1）核对定理 1.3（ii）：<span class="arithmatex">\(\lvert AB\rvert=6=\frac{2\times 3}{1}=\frac{\lvert A\rvert\lvert B\rvert}{\lvert A\cap B\rvert}\)</span>，完全一致。（2）检查互素条件不可省：在 <span class="arithmatex">\(S_3\)</span> 中若改取 <span class="arithmatex">\(A=\langle(12)\rangle,\ B=\langle(13)\rangle\)</span>，则 <span class="arithmatex">\([S_3:A]=[S_3:B]=3\)</span>（<span class="arithmatex">\(\gcd(3,3)=3\neq 1\)</span>），此时 <span class="arithmatex">\(A\cap B=\{(1)\}\)</span> 给出 <span class="arithmatex">\([S_3:A\cap B]=6\neq 9=[S_3:A][S_3:B]\)</span>，且 <span class="arithmatex">\(\lvert AB\rvert=\frac{2\times 2}{1}=4&lt;6\)</span>，故 <span class="arithmatex">\(AB\neq S_3\)</span>。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<details class="note">
+<summary>卡点一：交换元乘积的阶未必等于 <span class="arithmatex">\(\operatorname{lcm}(m,n)\)</span></summary>
+<p>若仅知 <span class="arithmatex">\(ab=ba\)</span> 且 <span class="arithmatex">\(\operatorname{ord}(a)=m,\ \operatorname{ord}(b)=n\)</span>，只能保证 <span class="arithmatex">\(\operatorname{ord}(ab)\mid\operatorname{lcm}(m,n)\)</span>，<strong>不能</strong>断定 <span class="arithmatex">\(\operatorname{ord}(ab)=\operatorname{lcm}(m,n)\)</span>。</p>
+<ul>
+<li>最简反例：取 <span class="arithmatex">\(6\)</span> 阶元 <span class="arithmatex">\(a\)</span> 与 <span class="arithmatex">\(b=a^{-1}\)</span>，则 <span class="arithmatex">\(ab=ba\)</span> 且 <span class="arithmatex">\(m=n=6\)</span>，<span class="arithmatex">\(\operatorname{lcm}(6,6)=6\)</span>，但 <span class="arithmatex">\(\operatorname{ord}(ab)=\operatorname{ord}(e)=1\neq 6\)</span>。</li>
+<li>非平凡反例：仍取 <span class="arithmatex">\(6\)</span> 阶元 <span class="arithmatex">\(a\)</span>，令 <span class="arithmatex">\(b=a^2\)</span>，则 <span class="arithmatex">\(ab=ba\)</span>，<span class="arithmatex">\(m=6,\ n=3\)</span>，<span class="arithmatex">\(\operatorname{lcm}(6,3)=6\)</span>，但 <span class="arithmatex">\(ab=a^3\)</span> 的阶为 <span class="arithmatex">\(2\neq 6\)</span>。</li>
+</ul>
+<p>真正使 <span class="arithmatex">\(\operatorname{ord}(ab)=\operatorname{lcm}(m,n)\)</span> 的附加条件是 <span class="arithmatex">\(\langle a\rangle\cap\langle b\rangle=\{e\}\)</span>（最常用充分条件为 <span class="arithmatex">\(\gcd(m,n)=1\)</span>）；而正确的一般结论是“<span class="arithmatex">\(\langle a,b\rangle\)</span> 中<strong>存在</strong>阶为 <span class="arithmatex">\(\operatorname{lcm}(m,n)\)</span> 的元素”（见定理 1.2（iii））。</p>
+</details>
+<details class="note">
+<summary>卡点二：Lagrange 定理的逆命题不成立，且子群乘积 <span class="arithmatex">\(HK\)</span> 未必为子群</summary>
+<ol>
+<li><strong>Lagrange 定理不可逆</strong>：若 <span class="arithmatex">\(d\mid\lvert G\rvert\)</span>，群 <span class="arithmatex">\(G\)</span> 未必有 <span class="arithmatex">\(d\)</span> 阶子群。经典反例是阶为 <span class="arithmatex">\(12\)</span> 的交错群 <span class="arithmatex">\(A_4\)</span>：虽然 <span class="arithmatex">\(6\mid 12\)</span>，但 <span class="arithmatex">\(A_4\)</span> 没有 <span class="arithmatex">\(6\)</span> 阶子群（详见第三章对交错群 <span class="arithmatex">\(A_4\)</span> 的分析）。</li>
+<li>
+<p><strong><span class="arithmatex">\(HK\)</span> 一般不是子群</strong>：子群乘积 <span class="arithmatex">\(HK\)</span> 为子群的充要条件是 <span class="arithmatex">\(HK=KH\)</span>（见 §2.1）。在 <span class="arithmatex">\(S_3\)</span> 中取 <span class="arithmatex">\(H=\langle(12)\rangle\)</span> 与 <span class="arithmatex">\(K=\langle(13)\rangle\)</span>（均 <span class="arithmatex">\(2\)</span> 阶），从右向左计算乘积得</p>
+<div class="arithmatex">\[
+HK=\{(1),(12),(13),(132)\},\qquad KH=\{(1),(12),(13),(123)\}.
+\]</div>
+<p>可见 <span class="arithmatex">\(HK\neq KH\)</span>（且 <span class="arithmatex">\((132)^{-1}=(123)\notin HK\)</span>）；也可直接由定理 1.3（ii）得 <span class="arithmatex">\(\lvert HK\rvert=\frac{2\times 2}{1}=4\)</span>，而 <span class="arithmatex">\(4\nmid 6=\lvert S_3\rvert\)</span>，由 Lagrange 定理立知 <span class="arithmatex">\(HK\)</span> 不是 <span class="arithmatex">\(S_3\)</span> 的子群。</p>
+</li>
+</ol>
+</details>
+<details class="note">
+<summary>卡点三：有限消去半群的“有限性”不可省略</summary>
+<p>定理 1.1（ii）中“有限”条件是用单射推满射（鸽笼原理）的唯一依据，去掉后结论立即失效：</p>
+<ul>
+<li>无幺元反例：正整数加法半群 <span class="arithmatex">\((\mathbb{Z}_{\ge 1},+)\)</span> 满足结合律与左右消去律（<span class="arithmatex">\(a+b=a+c\implies b=c\)</span>），但连幺元都不存在，方程 <span class="arithmatex">\(2+x=1\)</span> 无解，不是群。</li>
+<li>含幺元反例：非负整数加法幺半群 <span class="arithmatex">\((\mathbb{Z}_{\ge 0},+)\)</span> 满足左右消去律且含幺元 <span class="arithmatex">\(0\)</span>，但除 <span class="arithmatex">\(0\)</span> 外所有元素均无逆元，也不是群。</li>
+</ul>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">本章知识总结</p>
+<p>本章从半群公理出发，完成了群论第一层的全部基础工具构建：</p>
+<ol>
+<li><strong>公理与子群</strong>：群等价于非空半群上 <span class="arithmatex">\(ax=b\)</span> 与 <span class="arithmatex">\(ya=b\)</span> 恒可解，也包含全部有限消去半群（定理 1.1）。判定子群用一步判定 <span class="arithmatex">\(ab^{-1}\in H\)</span>，有限非空子集只需检验乘法封闭；<span class="arithmatex">\(HK\le G\iff HK=KH\)</span>。</li>
+<li><strong>元素的阶</strong>：逆元、共轭元与 <span class="arithmatex">\(ab,ba\)</span> 等阶；<span class="arithmatex">\(\operatorname{ord}(a^k)=d/\gcd(d,k)\)</span>；交换元满足 <span class="arithmatex">\(\operatorname{ord}(ab)\mid\operatorname{lcm}(m,n)\)</span> 且 <span class="arithmatex">\(\langle a,b\rangle\)</span> 内必达 <span class="arithmatex">\(\operatorname{lcm}(m,n)\)</span>，互素阶时等式 <span class="arithmatex">\(\operatorname{ord}(ab)=mn\)</span> 成立且 <span class="arithmatex">\(mn\)</span> 阶元有唯一的互素阶交换分解（定理 1.2）。</li>
+<li><strong>计数与指数</strong>：Lagrange 定理 <span class="arithmatex">\(\lvert G\rvert=[G:H]\lvert H\rvert\)</span> 给出 <span class="arithmatex">\(\operatorname{ord}(a)\mid\lvert G\rvert\)</span> 与 <span class="arithmatex">\(a^{\lvert G\rvert}=e\)</span>；有限子群乘积满足 <span class="arithmatex">\(\lvert HK\rvert=\lvert H\rvert\lvert K\rvert/\lvert H\cap K\rvert\)</span>；任意群的有限指数子群满足 Poincaré 指数不等式 <span class="arithmatex">\(\operatorname{lcm}([G:A],[G:B])\le [G:A\cap B]\le [G:A][G:B]\)</span>（定理 1.3），互素指数进一步迫使 <span class="arithmatex">\(G=AB\)</span>（例 1.2）。</li>
+<li><strong>数论与交换性</strong>：将 Lagrange 定理与逆元配对用于 <span class="arithmatex">\(\mathbb{Z}_n^\times\)</span> 与 <span class="arithmatex">\(\mathbb{Z}_p^\times\)</span> 即得 Euler、Fermat 与 Wilson 定理（定理 1.4）；非幺元全为 <span class="arithmatex">\(2\)</span> 阶或存在无非平凡不动点的对合自同构均迫使群成为 Abel 群，且奇数阶有限群中每个元素有唯一平方根 <span class="arithmatex">\(g^{(\lvert G\rvert+1)/2}\)</span>（定理 1.5）；幂映射单同态亦可迫使群成为 Abel 群（例 1.1）。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item next" href="2027-01-02-aa-ch2-normal-homomorphisms.html"><span class="pager-label">下一章 →</span><span class="pager-title">第二章 正规子群、同态同构与共轭作用</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-11">4.1 群的方程判定与有限消去半群的证明（定理 1.1）</a></li>
+<li><a href="#42-12">4.2 元素阶的运算律与互素分解的证明（定理 1.2）</a></li>
+<li><a href="#43-lagrange-poincare-13">4.3 Lagrange 定理、子群乘积计数与 Poincaré 指数不等式的证明（定理 1.3）</a></li>
+<li><a href="#44-eulerfermat-wilson-14">4.4 Euler、Fermat 与 Wilson 定理的证明（定理 1.4）</a></li>
+<li><a href="#45-abel-15">4.5 Abel 群判定与奇数阶群开平方的证明（定理 1.5）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>
