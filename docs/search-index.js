@@ -1,5 +1,122 @@
 window.NOTE_INDEX = [
  {
+  "slug": "2027-01-02-fa-ch1-metric-spaces",
+  "title": "第一章 度量空间与拓扑空间",
+  "category": "泛函分析",
+  "tags": [
+   "度量空间",
+   "拓扑空间",
+   "完备性",
+   "Baire纲定理",
+   "压缩映射",
+   "紧性",
+   "Arzelà-Ascoli定理"
+  ],
+  "summary": "围绕度量空间与拓扑空间，建立闭球套、Baire 纲、完备化、压缩映射及紧性判别，至 Arzelà–Ascoli 定理。",
+  "text": "1. 问题是什么 1.1 为什么值得学 在 \\(\\mathbb{R}^n\\) 中，Cauchy 列必收敛、闭有界集必紧，但在无穷维函数空间中二者均可能失效。本章仅靠 距离 与 开集 建立三大支柱： 完备性 （保极限并避开可数坏集）、 不动点 （迭代求解）、 紧性 （有限化覆盖以抽子列）。 1.2 核心概念与方法识别表 问题形态 空间与概念 核心工具 嵌套缩小集合 [完备度量空间] 闭球套 定理 1.1 逐点有界推局部一致有界 [完备度量空间] 闭覆盖 定理 1.2 补全极限 [度量空间] 等价类 定理 1.3 方程 \\(Tx=x\\) [完备度量空间] 压缩 定理 1.4 开覆盖有限化与同胚 [拓扑空间] Hausdorff 定理 1.5 抽收敛子列 [度量空间] 全有界 定理 1.6 函数族列紧 [连续函数空间] \\(C[a,b]\\) 定理 1.7 2. 定义与记号 2.1 核心定义 度量空间 （metric space） \\((X,d)\\) ：开球 \\(B(x,r)=\\{y:d(x,y)&lt;r\\}\\) ，闭球 \\(B[x,r]=\\{y:d(x,y)\\le r\\}\\) 。一般空间中 \\(B[x,r]\\) 闭，但未必等于 \\(\\overline{B(x,r)}\\) （离散空间中 \\(B(x,1)=\\{x\\}\\subsetneq B[x,1]=X\\) ）。 完备 （complete）：每个 Cauchy 列都在 \\(X\\) 内收敛。 \\((C[a,b],\\|\\cdot\\|_\\infty)\\) （ \\(\\|f\\|_\\infty=\\max|f|\\) ）完备：对 Cauchy 列 \\((f_n)\\) 及 \\(\\varepsilon&gt;0\\) ，取 \\(N\\) 使 \\(m,n\\ge N\\) 时 \\(|f_n(t)-f_m(t)|&lt;\\varepsilon/2\\) ；逐点极限 \\(f(t)\\) 存在，固定 \\(n\\) 令 \\(m\\to\\infty\\) 得 \\(\\|f_n-f\\|_\\infty\\le\\varepsilon/2&lt;\\varepsilon\\) ，一致极限连续故 \\(f\\in C[a,b]\\) 。 疏集与纲 （nowhere dense）： \\(\\operatorname{int}(\\overline{E})=\\varnothing\\) 称疏集；可数并称第一纲，其余称第二纲。 全有界 （totally bounded）： \\(\\forall\\varepsilon&gt;0\\) 有有限个半径 \\(\\varepsilon\\) 开球覆盖 \\(A\\) （环境 \\(\\varepsilon/2\\) 网可换为 \\(A\\) 内 \\(\\varepsilon\\) 网：对每球若非空，任选其中一点为新中心并加倍半径至 \\(\\varepsilon\\) ）。 紧与 Hausd"
+ },
+ {
+  "slug": "2027-01-02-fa-ch2-normed-spaces",
+  "title": "第二章 赋范线性空间与巴拿赫空间",
+  "category": "泛函分析",
+  "tags": [
+   "赋范线性空间",
+   "巴拿赫空间",
+   "Lp空间",
+   "商空间",
+   "有限维空间",
+   "Riesz引理",
+   "最佳逼近",
+   "Schauder基"
+  ],
+  "summary": "绝对可和判别、L^p/\\ell^p 完备与可分性、商空间完备性、有限维范数等价、Riesz 引理、最佳逼近与基。",
+  "text": "1. 问题是什么 1.1 为什么值得学 度量空间无线性运算。赋范空间以 \\(\\|\\cdot\\|\\) 统一代数与分析，完备者即 Banach 空间。本章解决：级数判别与 \\(L^p,V[a,b]\\) 、商空间完备性； \\(L^p\\) 与 \\(\\ell^p\\) 的可分及包含分化；有限与无限维分界；最佳逼近与两类基。 1.2 核心概念与方法识别表 问题 类型 关键手法 完备性判别 [巴拿赫空间] 绝对可和；快速子列望远镜和 \\(L^p/\\ell^p\\) 范数与完备 [Lp空间] Young→Hölder→Minkowski；Fatou 可分与不可分 [可分性] 三层逼近；不可数统一分离族 对闭子空间作商 [商空间] 近似极小代表与连续商映射 范数等价与闭紧性 [有限维空间] 紧欧氏球面正最小值 无限维分离序列 [Riesz引理] 近似最短向量归一化 最近点存在与唯一 [最佳逼近] 有限维紧性；严格凸 有限与级数展开 [Schauder基] 空内点闭集与 Baire 纲 2. 定义与记号 2.1 核心定义 沿用第一章度量空间、Cauchy 列、完备、紧、列紧（极限在环境空间）及 Baire 纲。设 \\(\\mathbb{K}\\in\\{\\mathbb{R},\\mathbb{C}\\}\\) ， \\(\\mathbb{Q}_{\\mathbb{K}}\\) 为 \\(\\mathbb{Q}\\) 或 \\(\\mathbb{Q}+i\\mathbb{Q}\\) 。 赋范空间 （normed space）：配范数 \\(\\|\\cdot\\|\\) （正定、绝对齐次、三角不等式），诱导 \\(d(x,y)=\\|x-y\\|\\) ，且 \\(|\\|x\\|-\\|y\\||\\le\\|x-y\\|\\) 。完备者称 Banach 空间 。 等价范数 （equivalent norms）：存在与 \\(x\\) 无关的 \\(0&lt;c\\le C&lt;\\infty\\) 使 \\(c\\|x\\|_1\\le\\|x\\|_2\\le C\\|x\\|_1\\) 。 \\(L^p(E)\\) 与 \\(\\ell^p\\) ： \\(1\\le p&lt;\\infty\\) 时为 \\(\\|f\\|_p=(\\int|f|^p)^{1/p}&lt;\\infty\\) 的函数几乎处处等价类空间； \\(L^\\infty\\) 配 \\(\\|f\\|_\\infty=\\operatorname{ess\\,sup}|f|\\) 。 \\(\\ell^p\\) 为计数测度序列空间； \\(c_0,c_{00}\\) 为趋零、有限支撑序列空间（ \\(c_0,\\ell^\\infty\\) 配上确界范数）。 商空间 （quotient space） \\(X/M\\) ：陪集 \\([x]=x+M\\) 构成，商映射 \\(Q:X\\to X/M\\) ， \\(Qx=[x]\\) 。 严格凸 （strictly convex）"
+ },
+ {
+  "slug": "2027-01-02-fa-ch3-operators-1",
+  "title": "第三章 有界线性算子与基本定理（一）",
+  "category": "泛函分析",
+  "tags": [
+   "有界线性算子",
+   "一致有界原理",
+   "Neumann级数",
+   "谱",
+   "开映射定理",
+   "闭图像定理",
+   "Hahn-Banach定理",
+   "共轭算子"
+  ],
+  "summary": "算子空间完备、一致有界、Neumann 级数与谱、开映射/有界逆/闭图像、Hahn–Banach 延拓、分离与 Banach 共轭算子。",
+  "text": "1. 问题是什么 1.1 为什么值得学 本章研究赋范空间之间的有界线性算子，解决三问：算子空间何时完备？点态性质何时自动升级为一致或有界结论？如何造出足够的连续泛函分离点与子空间？工具是 Baire 纲（第一章定理 1.2）、Neumann 级数与 Hahn–Banach 延拓。 1.2 核心概念与方法识别表 问题特征 类型 首选工具 判连续并求范数 [有界线性算子] 估上界，构造逼近列取下界 点态有界推统一界 [一致有界原理] 验定义域完备，用定理 3.2 小扰动求逆与谱 [Neumann级数] 验 \\(\\lVert T^{-1}E\\rVert&lt;1\\) ，用定理 3.3 满射/双射/图闭 [开映射与闭图像] 验双完备与全定义，定理 3.4–3.5 受控泛函延拓 [Hahn–Banach] 实域次线性；复域相位旋转 点与闭子空间分离 [对偶分离] 用定理 3.7 造支撑/消去泛函 2. 定义与记号 2.1 核心定义 赋范空间、Banach 空间、距离与商空间沿用第一章与第二章定义。设 \\(X,Y,Z\\) 为 \\(\\mathbb{K}\\) 上赋范空间（ \\(\\mathbb{K}\\in\\{\\mathbb{R},\\mathbb{C}\\}\\) ）。 有界线性算子 （bounded linear operator）：线性 \\(T:X\\to Y\\) 存在 \\(C\\ge 0\\) 使 \\(\\|Tx\\|\\le C\\|x\\|\\) 。全体记 \\(B(X,Y)\\) ， \\(B(X)=B(X,X)\\) 。 算子范数 （operator norm）： \\(\\|T\\|=\\sup_{\\|x\\|\\le 1}\\|Tx\\|\\) （兼容 \\(X=\\{0\\}\\) ）。 图像 （graph）与 闭算子 （closed operator）： \\(G(T)=\\{(x,Tx):x\\in D(T)\\}\\subset X\\times Y\\) 在和范数 \\(\\|(x,y)\\|=\\|x\\|+\\|y\\|\\) 下闭。 正则集与谱 （resolvent set, spectrum）：复 Banach 空间中使 \\(R_\\lambda(T)=(T-\\lambda I)^{-1}\\in B(X)\\) 存在的 \\(\\lambda\\) 构成 \\(\\rho(T)\\) ； \\(\\sigma(T)=\\mathbb{C}\\setminus\\rho(T)\\) 。 \\(R_\\lambda(T)\\) 称 预解式 （resolvent）。 开映射 （open mapping）：把开集映为开集。 次线性泛函 （sublinear functional）：实空间上 \\(p(x+y)\\le p(x)+p(y)\\) ， \\(p(tx)=tp(x)\\) （ \\(t\\ge 0\\) ）。 Banach 共轭算子 （conjugate operator）"
+ },
+ {
+  "slug": "2027-01-02-fa-ch3-operators-2",
+  "title": "第三章 对偶表示、弱收敛与紧算子（二）",
+  "category": "泛函分析",
+  "tags": [
+   "对偶表示",
+   "自反空间",
+   "弱收敛",
+   "Schur定理",
+   "紧算子",
+   "Schauder定理",
+   "非零特征值",
+   "弱绝对可和"
+  ],
+  "summary": "典型空间对偶表示、自反性、弱收敛与 Schur 定理、紧算子及其共轭与特征值有限性、弱绝对可和级数。",
+  "text": "1. 问题是什么 1.1 为什么值得学 本章回答三个核心问题：典型空间的对偶 \\(X^*\\) 能否具象化？弱收敛何时带来有界性乃至强收敛？哪些无限维算子保留紧性与特征值离散性？答案把对偶表示、自反空间、弱收敛与紧算子串成一条主线。 1.2 核心概念与方法识别表 类型 概念 首选工具 [对偶表示] \\(\\ell^p,c_0,c,L^p,C\\) 相位测试、原函数、 \\(L^\\infty\\) 延拓 [自反空间] \\(J_X\\) 满射 闭子空间/对偶互推、反证 [弱收敛] \\(x_n\\rightharpoonup x\\) \\(X^*\\) 上一致有界、分块拼接 [紧算子] \\(\\overline{T(B)}\\) 紧 弱到强、对角线、有限采样 [非零特征值] 有限性 不变旗标、Riesz 引理 2. 定义与记号 2.1 核心定义 沿用 \\(B(X,Y),X^*,T',B(x,r),B[x,r]\\) 与 \\(\\ell^p,c_0,c,c_{00},C[a,b],V[a,b],L^p[a,b]\\) ，仅定义新术语： 规范有界变差空间 （normalized BV space）： \\(V_0[a,b]=\\{v\\in V[a,b]:v(a)=0,\\ v(t+)=v(t)\\ (a&lt;t&lt;b)\\}\\) ，范数 \\(V(v)\\) 。 典范嵌入 （canonical embedding）： \\(J_X:X\\to X^{**}\\) ， \\((J_Xx)(f)=f(x)\\) 。 自反空间 （reflexive space）： \\(J_X\\) 满射的赋范空间。 弱收敛 （weak convergence）： \\(x_n\\rightharpoonup x\\) 指 \\(\\forall f\\in X^*\\) ， \\(f(x_n)\\to f(x)\\) ；范数收敛称 强收敛 ，记 \\(x_n\\to x\\) 。 紧算子 （compact operator）：将有界集 \\(B\\subset X\\) 映为相对紧集（ \\(\\overline{T(B)}\\) 紧）的线性 \\(T:X\\to Y\\) ，记 \\(K(X,Y)\\) ， \\(K(X)=K(X,X)\\) 。 弱绝对可和 （weakly absolutely summable）： \\((x_n)\\subset X\\) 满足 \\(\\forall f\\in X^*\\) ， \\(\\sum_{n=1}^\\infty|f(x_n)|&lt;\\infty\\) 。 2.2 记号统一说明 对象 记号 说明 共轭指数 \\(1/p+1/q=1\\) \\(p=1\\Rightarrow q=\\infty\\) 单位/常值列 \\(e_j,\\ \\mathbf{1}\\) \\(\\mathbf{1}=(1,1,\\ldots)\\) 指标函数 \\(\\chi_t=\\mathbf{1}_{[a"
+ },
+ {
+  "slug": "2027-01-02-fa-ch4-hilbert-1",
+  "title": "第四章 希尔伯特空间与正交展开（一）",
+  "category": "泛函分析",
+  "tags": [
+   "希尔伯特空间",
+   "内积",
+   "Cauchy-Schwarz不等式",
+   "平行四边形法则",
+   "正交投影",
+   "Bessel不等式",
+   "Parseval等式",
+   "Riesz-Fischer定理"
+  ],
+  "summary": "以平行四边形法则刻画内积，推导完备凸集最近点、正交分解、Bessel/Parseval/Riesz–Fischer 与可分空间 \\ell^2 坐标化。",
+  "text": "1. 问题是什么 1.1 为什么值得学 一般赋范空间只有长度与距离，没有夹角与垂直。当范数由内积诱导并完备时，就得到 希尔伯特空间 。本章用三个问题把欧氏几何推广到无限维：什么样的范数来自内积（定理 4.1）？点到完备凸集或闭子空间是否有唯一最近点与正交分解（定理 4.2、4.3）？正交级数收敛到何处、何时能建立 \\(\\ell^2\\) 坐标（定理 4.4–4.6）？ 1.2 核心概念与方法识别表 问题形态 概念/类型 第一步 判定范数是否来自内积 [内积空间] 检验平行四边形法则，或由极化验证双线性 范数等式判正交 [内积空间] 展开 \\(\\lVert x+\\lambda y\\rVert^2-\\lVert x-\\lambda y\\rVert^2\\) 完备凸集最近点 [希尔伯特空间] 平行四边形化极小化列为 Cauchy 列 子空间分解与稠密性 [希尔伯特空间] 构造 \\(P_M\\) ，用 \\((S^\\perp)^\\perp=\\overline{\\mathrm{span}\\,S}\\) 正交级数收敛与实现 [标准正交系] 有限投影误差恒等式结合完备性 求正交基与最佳逼近 [正交化] Gram–Schmidt 单位化后写 Fourier 投影 2. 定义与记号 2.1 核心定义 赋范空间、巴拿赫空间、最佳逼近与弱收敛沿用第二章与第三章定义，这里只列新概念： 内积 （inner product）与 内积空间 （inner product space）： \\(\\mathbb{K}\\in\\{\\mathbb{R},\\mathbb{C}\\}\\) 上线性空间 \\(X\\) 的映射 \\(\\langle\\cdot,\\cdot\\rangle:X\\times X\\to\\mathbb{K}\\) ，满足正定性（ \\(\\langle x,x\\rangle\\ge 0\\) ，取零当且仅当 \\(x=0\\) ）、共轭对称性（ \\(\\langle x,y\\rangle=\\overline{\\langle y,x\\rangle}\\) ）和第一变量线性（ \\(\\langle\\alpha x+\\beta y,z\\rangle=\\alpha\\langle x,z\\rangle+\\beta\\langle y,z\\rangle\\) ，故第二变量共轭线性）。诱导范数 \\(\\|x\\|=\\sqrt{\\langle x,x\\rangle}\\) 。 希尔伯特空间 （Hilbert space）：在诱导范数下完备的内积空间，记为 \\(H\\) 。 正交 （orthogonal）与 正交补 （orthogonal complement）： \\(\\langle x,y\\rangle=0\\) 记 \\(x\\perp y\\) ；非空子集 \\(S\\) 的正交补为 \\(S^\\perp=\\{x\\in X:\\langle x,s\\rangle="
+ },
+ {
+  "slug": "2027-01-02-fa-ch4-hilbert-2",
+  "title": "第四章 里斯表示与希尔伯特空间算子（二）",
+  "category": "泛函分析",
+  "tags": [
+   "Riesz表示定理",
+   "希尔伯特伴随算子",
+   "自伴算子",
+   "正算子",
+   "半双线性形式",
+   "Hellinger-Toeplitz定理"
+  ],
+  "summary": "建立 Hilbert 空间 Riesz 表示与保范延拓唯一性，构造伴随算子并刻画自伴、正算子、半双线性形式与 Hellinger–Toeplitz 定理。",
+  "text": "1. 问题是什么 1.1 为什么值得学 一般 Banach 空间中，对偶 \\(X^*\\) 难以刻画、保范延拓未必唯一、共轭 \\(T'\\) 落在 \\(Y^*\\) 上。Hilbert 空间借内积与正交分解同时打通三者：连续线性泛函由唯一向量表示，保范延拓唯一，有界算子也有伴随 \\(T^*\\) 。本章依次解决泛函与形式表示、 \\(T^*\\) 与 \\(T'\\) 区别、二次型刻画自伴与正算子，以及对称算子自动有界。 1.2 核心概念与方法识别表 对象或条件 概念类型 核心工具 \\(f\\in H^*\\) [希尔伯特空间] 连续泛函 核正交补一维方向，定理 4.7 \\(f\\in M^*\\) （ \\(M\\) 任意） [保范延拓] 唯一性 延至 \\(\\overline{M}\\) ，Riesz 与勾股 \\(T\\in B(H_1,H_2)\\) [希尔伯特伴随算子] 构造 固定第二槽用 Riesz，定理 4.8 \\(q_T(x)\\in\\mathbb{R}\\) [自伴算子] 判别 复域极化，定理 4.9 \\(T\\ge 0\\) [正算子] 估计 半正定 Schwarz 有界 \\(\\varphi(x,y)\\) [半双线性形式] 表示 取共轭后用 Riesz，定理 4.10 处处定义对称 \\(T\\) [闭图像定理] 有界性 证图闭后用第三章定理 3.5 2. 定义与记号 2.1 核心定义 本章沿用内积 \\(\\langle x,y\\rangle\\) （第一线性、第二共轭线性）、 \\(H\\) 、 \\(M^\\perp\\) 、 \\(B(X,Y)\\) 、 \\(X^*\\) 。 Hilbert 伴随算子 （Hilbert adjoint operator）：对 \\(T\\in B(H_1,H_2)\\) ，满足 \\(\\langle Tx,y\\rangle=\\langle x,T^*y\\rangle\\) 的 \\(T^*:H_2\\to H_1\\) 。 自伴算子 （self-adjoint operator）： \\(T\\in B(H)\\) 且 \\(T^*=T\\) 。 正算子 （positive operator）：自伴 \\(T\\in B(H)\\) 且 \\(\\langle Tx,x\\rangle\\ge 0\\) （ \\(\\forall x\\) ），记作 \\(T\\ge 0\\) 。 对称算子 （symmetric operator）： \\(T:D(T)\\to H\\) 线性且 \\(\\langle Tx,y\\rangle=\\langle x,Ty\\rangle\\) （ \\(\\forall x,y\\in D(T)\\) ），不预设有界。 半双线性形式 （sesquilinear form）： \\(\\varphi:H_1\\times H_2\\to\\mathbb{K}\\) 第一线性、第二共轭线性；若 \\(|\\varphi(x,y)|"
+ },
+ {
+  "slug": "2027-01-02-fa-full-book",
+  "title": "泛函分析 全册通读",
+  "category": "泛函分析",
+  "tags": [
+   "度量空间",
+   "巴拿赫空间",
+   "有界线性算子",
+   "三大基本定理",
+   "对偶空间",
+   "弱收敛",
+   "紧算子",
+   "希尔伯特空间",
+   "伴随算子"
+  ],
+  "summary": "泛函分析全册四章六篇合并通读：度量空间与紧性、赋范与巴拿赫空间、有界线性算子与基本定理、对偶表示与弱收敛及紧算子、希尔伯特空间几何与伴随算子。",
+  "text": "本篇是泛函分析全册的合并通读版，按章序串联四章六篇内容；各章内部的定理、引理、推论与例题编号沿用章号.序号，跨章引用统一写明章号与精确编号。站内另有六篇独立分章版本，便于按章精读。 第一章 度量空间与拓扑空间 1. 问题是什么 1.1 为什么值得学 在 \\(\\mathbb{R}^n\\) 中，Cauchy 列必收敛、闭有界集必紧，但在无穷维函数空间中二者均可能失效。本章仅靠 距离 与 开集 建立三大支柱： 完备性 （保极限并避开可数坏集）、 不动点 （迭代求解）、 紧性 （有限化覆盖以抽子列）。 1.2 核心概念与方法识别表 问题形态 空间与概念 核心工具 嵌套缩小集合 [完备度量空间] 闭球套 定理 1.1 逐点有界推局部一致有界 [完备度量空间] 闭覆盖 定理 1.2 补全极限 [度量空间] 等价类 定理 1.3 方程 \\(Tx=x\\) [完备度量空间] 压缩 定理 1.4 开覆盖有限化与同胚 [拓扑空间] Hausdorff 定理 1.5 抽收敛子列 [度量空间] 全有界 定理 1.6 函数族列紧 [连续函数空间] \\(C[a,b]\\) 定理 1.7 2. 定义与记号 2.1 核心定义 度量空间 （metric space） \\((X,d)\\) ：开球 \\(B(x,r)=\\{y:d(x,y)&lt;r\\}\\) ，闭球 \\(B[x,r]=\\{y:d(x,y)\\le r\\}\\) 。一般空间中 \\(B[x,r]\\) 闭，但未必等于 \\(\\overline{B(x,r)}\\) （离散空间中 \\(B(x,1)=\\{x\\}\\subsetneq B[x,1]=X\\) ）。 完备 （complete）：每个 Cauchy 列都在 \\(X\\) 内收敛。 \\((C[a,b],\\|\\cdot\\|_\\infty)\\) （ \\(\\|f\\|_\\infty=\\max|f|\\) ）完备：对 Cauchy 列 \\((f_n)\\) 及 \\(\\varepsilon&gt;0\\) ，取 \\(N\\) 使 \\(m,n\\ge N\\) 时 \\(|f_n(t)-f_m(t)|&lt;\\varepsilon/2\\) ；逐点极限 \\(f(t)\\) 存在，固定 \\(n\\) 令 \\(m\\to\\infty\\) 得 \\(\\|f_n-f\\|_\\infty\\le\\varepsilon/2&lt;\\varepsilon\\) ，一致极限连续故 \\(f\\in C[a,b]\\) 。 疏集与纲 （nowhere dense）： \\(\\operatorname{int}(\\overline{E})=\\varnothing\\) 称疏集；可数并称第一纲，其余称第二纲。 全有界 （totally bounded）： \\(\\forall\\varepsilon&gt;0\\) 有有限个半径 \\(\\varepsilon\\) 开球覆盖 \\(A\\)"
+ },
+ {
   "slug": "2027-01-01-ode-ch1-first-order-elementary",
   "title": "第一章 一阶微分方程的初等解法",
   "category": "常微分方程",

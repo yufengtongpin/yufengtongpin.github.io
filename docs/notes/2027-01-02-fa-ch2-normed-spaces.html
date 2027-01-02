@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 赋范线性空间与巴拿赫空间 · 与风同频</title>
+<meta name="description" content="绝对可和判别、L^p/\ell^p 完备与可分性、商空间完备性、有限维范数等价、Riesz 引理、最佳逼近与基。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/fanhanfenxi.html">泛函分析</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-fa-ch1-metric-spaces.html">第一章 度量空间与拓扑空间</a></li><li class="current"><a href="2027-01-02-fa-ch2-normed-spaces.html" aria-current="page">第二章 赋范线性空间与巴拿赫空间</a></li><li><a href="2027-01-02-fa-ch3-operators-1.html">第三章 有界线性算子与基本定理（一）</a></li><li><a href="2027-01-02-fa-ch3-operators-2.html">第三章 对偶表示、弱收敛与紧算子（二）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-1.html">第四章 希尔伯特空间与正交展开（一）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-2.html">第四章 里斯表示与希尔伯特空间算子（二）</a></li><li class="rail-full"><a href="2027-01-02-fa-full-book.html">泛函分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/fanhanfenxi.html">泛函分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">泛函分析</span>
+      <h1 class="note-title">第二章 赋范线性空间与巴拿赫空间</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 4039 字</span>
+        <span class="dot">·</span>
+        <span>预计 12 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=赋范线性空间">赋范线性空间</a><a class="tag tag-click" href="../search.html?tag=巴拿赫空间">巴拿赫空间</a><a class="tag tag-click" href="../search.html?tag=Lp空间">Lp空间</a><a class="tag tag-click" href="../search.html?tag=商空间">商空间</a><a class="tag tag-click" href="../search.html?tag=有限维空间">有限维空间</a><a class="tag tag-click" href="../search.html?tag=Riesz引理">Riesz引理</a><a class="tag tag-click" href="../search.html?tag=最佳逼近">最佳逼近</a><a class="tag tag-click" href="../search.html?tag=Schauder基">Schauder基</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-fa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>度量空间无线性运算。赋范空间以 <span class="arithmatex">\(\|\cdot\|\)</span> 统一代数与分析，完备者即 Banach 空间。本章解决：级数判别与 <span class="arithmatex">\(L^p,V[a,b]\)</span>、商空间完备性；<span class="arithmatex">\(L^p\)</span> 与 <span class="arithmatex">\(\ell^p\)</span> 的可分及包含分化；有限与无限维分界；最佳逼近与两类基。</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>类型</th>
+<th>关键手法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完备性判别</td>
+<td><code>[巴拿赫空间]</code></td>
+<td>绝对可和；快速子列望远镜和</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(L^p/\ell^p\)</span> 范数与完备</td>
+<td><code>[Lp空间]</code></td>
+<td>Young→Hölder→Minkowski；Fatou</td>
+</tr>
+<tr>
+<td>可分与不可分</td>
+<td><code>[可分性]</code></td>
+<td>三层逼近；不可数统一分离族</td>
+</tr>
+<tr>
+<td>对闭子空间作商</td>
+<td><code>[商空间]</code></td>
+<td>近似极小代表与连续商映射</td>
+</tr>
+<tr>
+<td>范数等价与闭紧性</td>
+<td><code>[有限维空间]</code></td>
+<td>紧欧氏球面正最小值</td>
+</tr>
+<tr>
+<td>无限维分离序列</td>
+<td><code>[Riesz引理]</code></td>
+<td>近似最短向量归一化</td>
+</tr>
+<tr>
+<td>最近点存在与唯一</td>
+<td><code>[最佳逼近]</code></td>
+<td>有限维紧性；严格凸</td>
+</tr>
+<tr>
+<td>有限与级数展开</td>
+<td><code>[Schauder基]</code></td>
+<td>空内点闭集与 Baire 纲</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<p>沿用第一章度量空间、Cauchy 列、完备、紧、列紧（极限在环境空间）及 Baire 纲。设 <span class="arithmatex">\(\mathbb{K}\in\{\mathbb{R},\mathbb{C}\}\)</span>，<span class="arithmatex">\(\mathbb{Q}_{\mathbb{K}}\)</span> 为 <span class="arithmatex">\(\mathbb{Q}\)</span> 或 <span class="arithmatex">\(\mathbb{Q}+i\mathbb{Q}\)</span>。</p>
+<ul>
+<li><strong>赋范空间</strong>（normed space）：配范数 <span class="arithmatex">\(\|\cdot\|\)</span>（正定、绝对齐次、三角不等式），诱导 <span class="arithmatex">\(d(x,y)=\|x-y\|\)</span>，且 <span class="arithmatex">\(|\|x\|-\|y\||\le\|x-y\|\)</span>。完备者称 <strong>Banach 空间</strong>。</li>
+<li><strong>等价范数</strong>（equivalent norms）：存在与 <span class="arithmatex">\(x\)</span> 无关的 <span class="arithmatex">\(0&lt;c\le C&lt;\infty\)</span> 使 <span class="arithmatex">\(c\|x\|_1\le\|x\|_2\le C\|x\|_1\)</span>。</li>
+<li><strong><span class="arithmatex">\(L^p(E)\)</span> 与 <span class="arithmatex">\(\ell^p\)</span></strong>：<span class="arithmatex">\(1\le p&lt;\infty\)</span> 时为 <span class="arithmatex">\(\|f\|_p=(\int|f|^p)^{1/p}&lt;\infty\)</span> 的函数几乎处处等价类空间；<span class="arithmatex">\(L^\infty\)</span> 配 <span class="arithmatex">\(\|f\|_\infty=\operatorname{ess\,sup}|f|\)</span>。<span class="arithmatex">\(\ell^p\)</span> 为计数测度序列空间；<span class="arithmatex">\(c_0,c_{00}\)</span> 为趋零、有限支撑序列空间（<span class="arithmatex">\(c_0,\ell^\infty\)</span> 配上确界范数）。</li>
+<li><strong>商空间</strong>（quotient space）<span class="arithmatex">\(X/M\)</span>：陪集 <span class="arithmatex">\([x]=x+M\)</span> 构成，商映射 <span class="arithmatex">\(Q:X\to X/M\)</span>，<span class="arithmatex">\(Qx=[x]\)</span>。</li>
+<li><strong>严格凸</strong>（strictly convex）：不同单位向量满足 <span class="arithmatex">\(\|(u+v)/2\|&lt;1\)</span>。</li>
+<li><strong>最佳逼近</strong>（best approximation）：满足 <span class="arithmatex">\(\|x-y_0\|=d(x,C)\)</span> 的 <span class="arithmatex">\(y_0\in C\)</span>，全体记 <span class="arithmatex">\(P_C(x)\)</span>。</li>
+<li><strong>Hamel 基 / Schauder 基</strong>：前者唯一表为基元<strong>有限</strong>组合；后者唯一表为范数收敛<strong>级数</strong> <span class="arithmatex">\(\sum_j\alpha_j e_j\)</span>。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>域/有理域</td>
+<td><span class="arithmatex">\(\mathbb{K},\mathbb{Q}_{\mathbb{K}}\)</span></td>
+<td>实/复标量及可数稠密子域</td>
+</tr>
+<tr>
+<td>商空间/映射</td>
+<td><span class="arithmatex">\(X/M,Q\)</span></td>
+<td>需 <span class="arithmatex">\(M\)</span> 闭</td>
+</tr>
+<tr>
+<td>欧氏范数/球面</td>
+<td><span class="arithmatex">\(\lVert\alpha\rVert_2,S_2\)</span></td>
+<td><span class="arithmatex">\(\alpha\in\mathbb{K}^d\)</span>，<span class="arithmatex">\(\lVert\alpha\rVert_2=1\)</span></td>
+</tr>
+<tr>
+<td>BV 范数</td>
+<td><span class="arithmatex">\(V(f),\lVert f\rVert_V\)</span></td>
+<td>见例 2.1（实际函数）</td>
+</tr>
+<tr>
+<td>共轭指标</td>
+<td><span class="arithmatex">\(p,q\)</span></td>
+<td><span class="arithmatex">\(1/p+1/q=1\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.1（绝对可和级数刻画 Banach 空间）</p>
+<p><strong>一句话</strong>：绝对可和必收敛恰好等价于完备。</p>
+<p>赋范空间 <span class="arithmatex">\(X\)</span> 完备，当且仅当 <span class="arithmatex">\(\sum_k\|u_k\|&lt;\infty\)</span> 必推出 <span class="arithmatex">\(\sum_k u_k\)</span> 在 <span class="arithmatex">\(X\)</span> 中收敛；此时 <span class="arithmatex">\(\|\sum_k u_k\|\le\sum_k\|u_k\|\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.2（Hölder/Minkowski 与 <span class="arithmatex">\(L^p/\ell^p\)</span> 性质）</p>
+<p><strong>一句话</strong>：两不等式确立范数，有限与计数测度的包含方向相反。</p>
+<p>设 <span class="arithmatex">\(1\le p\le\infty\)</span>，<span class="arithmatex">\(1/p+1/q=1\)</span>（约定 <span class="arithmatex">\(1/\infty=0\)</span>）。</p>
+<p>（i）Hölder：<span class="arithmatex">\(\|fg\|_1\le\|f\|_p\|g\|_q\)</span>；（ii）Minkowski：<span class="arithmatex">\(\|f+g\|_p\le\|f\|_p+\|g\|_p\)</span>；</p>
+<p>（iii）完备性：<span class="arithmatex">\(L^p(E)\)</span>、<span class="arithmatex">\(\ell^p\)</span>（<span class="arithmatex">\(1\le p\le\infty\)</span>）及 <span class="arithmatex">\(c_0\)</span> 均为 Banach 空间；</p>
+<p>（iv）可分性：<span class="arithmatex">\(a&lt;b\)</span> 时 <span class="arithmatex">\(L^p[a,b]\)</span>（<span class="arithmatex">\(p&lt;\infty\)</span>）、<span class="arithmatex">\(\ell^p\)</span>（<span class="arithmatex">\(p&lt;\infty\)</span>）、<span class="arithmatex">\(c_0\)</span> 可分；<span class="arithmatex">\(\ell^\infty,L^\infty[a,b]\)</span> 不可分（有限原子 <span class="arithmatex">\(L^\infty\)</span> 可分）；</p>
+<p>（v）包含：<span class="arithmatex">\(1\le r&lt;s&lt;\infty\)</span> 时，若 <span class="arithmatex">\(0&lt;\mu(E)&lt;\infty\)</span> 则 <span class="arithmatex">\(L^s(E)\subset L^r(E)\)</span>（<span class="arithmatex">\(\|f\|_r\le\mu(E)^{1/r-1/s}\|f\|_s\)</span>）；而 <span class="arithmatex">\(\ell^r\subset\ell^s\)</span>（<span class="arithmatex">\(\|x\|_s\le\|x\|_r\)</span>）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.3（商空间范数与完备性）</p>
+<p><strong>一句话</strong>：闭子空间保商范数并传递完备性。</p>
+<p>设 <span class="arithmatex">\(M\)</span> 是 <span class="arithmatex">\(X\)</span> 的闭子空间，则 <span class="arithmatex">\(\|[x]\|_{X/M}=\inf_{m\in M}\|x-m\|=d(x,M)\)</span> 是范数，<span class="arithmatex">\(Q\)</span> 线性且 <span class="arithmatex">\(\|Qx\|\le\|x\|\)</span>。若 <span class="arithmatex">\(X\)</span> 完备，则 <span class="arithmatex">\(X/M\)</span> 完备。（<span class="arithmatex">\(M\)</span> 不闭时仅得半范数。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.4（有限维范数等价与推论）</p>
+<p><strong>一句话</strong>：有限维上所有范数都与欧氏坐标范数等价。</p>
+<p>设 <span class="arithmatex">\(\dim X=d&lt;\infty\)</span>，基为 <span class="arithmatex">\(e_1,\dots,e_d\)</span>，则存在 <span class="arithmatex">\(0&lt;c\le C&lt;\infty\)</span> 使 <span class="arithmatex">\(c\|\alpha\|_2\le\|\sum_j\alpha_j e_j\|\le C\|\alpha\|_2\)</span>。由此：（i）任意两范数等价；（ii）<span class="arithmatex">\(X\)</span> 完备，有限维子空间在任意赋范空间中闭；（iii）<span class="arithmatex">\(A\subset X\)</span> 紧当且仅当闭有界；（iv）<span class="arithmatex">\(X\)</span> 上任意线性映射连续。</p>
+</div>
+<div class="admonition lemma">
+<p class="admonition-title">引理 2.1（Riesz 引理）</p>
+<p><strong>一句话</strong>：真闭子空间外有距离几乎为 <span class="arithmatex">\(1\)</span> 的单位向量。</p>
+<p>设 <span class="arithmatex">\(M\)</span> 为 <span class="arithmatex">\(X\)</span> 的真闭子空间，<span class="arithmatex">\(0&lt;\theta&lt;1\)</span>，则存在 <span class="arithmatex">\(u\in X\)</span> 使 <span class="arithmatex">\(\|u\|=1\)</span> 且 <span class="arithmatex">\(d(u,M)&gt;\theta\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.5（闭单位球紧性刻画有限维）</p>
+<p><strong>一句话</strong>：闭单位球紧等价于空间有限维。</p>
+<p>赋范空间 <span class="arithmatex">\(X\)</span> 有限维，当且仅当闭单位球 <span class="arithmatex">\(B[0,1]\)</span> 紧（也等价于有界集皆列紧）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 2.6（最佳逼近的存在与唯一）</p>
+<p><strong>一句话</strong>：有限维保存在，严格凸保至多唯一。</p>
+<p>设 <span class="arithmatex">\(C\subset X\)</span> 非空，<span class="arithmatex">\(x\in X\)</span>：（i）<span class="arithmatex">\(C\)</span> 为有限维子空间则存在最佳逼近；（ii）<span class="arithmatex">\(C\)</span> 凸且 <span class="arithmatex">\(X\)</span> 严格凸则至多唯一；（iii）<span class="arithmatex">\(C\)</span> 凸时 <span class="arithmatex">\(P_C(x)\)</span> 凸，<span class="arithmatex">\(C\)</span> 闭时 <span class="arithmatex">\(P_C(x)\)</span> 闭。</p>
+</div>
+<div class="admonition lemma">
+<p class="admonition-title">推论 2.1（无可数 Hamel 基）</p>
+<p><strong>一句话</strong>：完备性排除无限维空间的可数 Hamel 基。</p>
+<p>无限维 Banach 空间不存在可数 Hamel 基。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-21">4.1 绝对可和判别（定理 2.1）</h3>
+<p><strong>正向</strong>：设 <span class="arithmatex">\(s_n=\sum_{k=1}^n u_k\)</span>。对 <span class="arithmatex">\(m&gt;n\)</span>，<span class="arithmatex">\(\|s_m-s_n\|\le\sum_{k=n+1}^\infty\|u_k\|\to 0\)</span>，故 <span class="arithmatex">\((s_n)\)</span> Cauchy 而收敛；有限三角不等式取极限得和范数界。</p>
+<p><strong>逆向</strong>：对 Cauchy 列 <span class="arithmatex">\((x_n)\)</span>，递归选 <span class="arithmatex">\(n_k\uparrow\infty\)</span> 使 <span class="arithmatex">\(m,n\ge n_k\)</span> 时 <span class="arithmatex">\(\|x_m-x_n\|&lt;2^{-k}\)</span>。令 <span class="arithmatex">\(u_k=x_{n_{k+1}}-x_{n_k}\)</span>，则 <span class="arithmatex">\(\sum_k\|u_k\|&lt;\infty\)</span>，故 <span class="arithmatex">\(\sum_k u_k\)</span> 收敛。由</p>
+<div class="arithmatex">\[
+x_{n_{N+1}}=x_{n_1}+\sum_{k=1}^N u_k
+\]</div>
+<p>得收敛子列，设极限 <span class="arithmatex">\(x\)</span>。由 Cauchy 性与三角不等式（各控 <span class="arithmatex">\(\varepsilon/2\)</span>）得 <span class="arithmatex">\(x_n\to x\)</span>。</p>
+<h3 id="42-lp-22">4.2 <span class="arithmatex">\(L^p\)</span> 不等式、完备、可分与包含（定理 2.2）</h3>
+<p><strong>Young→Hölder→Minkowski</strong>：<span class="arithmatex">\(1&lt;p&lt;\infty,b&gt;0\)</span> 时 <span class="arithmatex">\(a\mapsto ab-a^p/p\)</span> 在 <span class="arithmatex">\(a=b^{1/(p-1)}\)</span> 取最大值 <span class="arithmatex">\(b^q/q\)</span>（<span class="arithmatex">\(b=0\)</span> 直接成立），得 Young 不等式 <span class="arithmatex">\(ab\le a^p/p+b^q/q\)</span>。对 <span class="arithmatex">\(|f|/\|f\|_p\)</span> 与 <span class="arithmatex">\(|g|/\|g\|_q\)</span> 用 Young 积分得 Hölder（零范数及 <span class="arithmatex">\(p=1\)</span> 直接得）。先由 <span class="arithmatex">\(|f+g|^p\le 2^{p-1}(|f|^p+|g|^p)\)</span> 保 <span class="arithmatex">\(f+g\in L^p\)</span>；<span class="arithmatex">\(p=1\)</span> 直接积分；<span class="arithmatex">\(p&gt;1\)</span> 且 <span class="arithmatex">\(\|f+g\|_p&gt;0\)</span> 时由 <span class="arithmatex">\((p-1)q=p\)</span> 及 Hölder 得</p>
+<div class="arithmatex">\[
+\|f+g\|_p^p\le(\|f\|_p+\|g\|_p)\|f+g\|_p^{p-1},
+\]</div>
+<p>约去正因子即得 Minkowski。</p>
+<p><strong>完备性</strong>：<span class="arithmatex">\(1\le p&lt;\infty\)</span> 时，对 Cauchy 列取 <span class="arithmatex">\(\|h_k\|_p\le 2^{-k}\)</span>（<span class="arithmatex">\(h_k=f_{n_{k+1}}-f_{n_k}\)</span>，固定代表）。令 <span class="arithmatex">\(g_N=\sum_{k=1}^N|h_k|\uparrow g\)</span>，有限 Minkowski 给 <span class="arithmatex">\(\|g_N\|_p\le 1\)</span>，Fatou 得 <span class="arithmatex">\(\int g^p\le 1\)</span>，故 <span class="arithmatex">\(g&lt;\infty\)</span> a.e.，<span class="arithmatex">\(\sum_k h_k\)</span> a.e. 绝对收敛。定义 <span class="arithmatex">\(f=f_{n_1}+\sum_k h_k\)</span>（在零测集 <span class="arithmatex">\(\{g=\infty\}\)</span> 补取 <span class="arithmatex">\(0\)</span>），由 <span class="arithmatex">\(|f|\le|f_{n_1}|+g\)</span> 知 <span class="arithmatex">\(f\in L^p\)</span>。固定 <span class="arithmatex">\(K\)</span>，再由 Fatou 与有限 Minkowski：</p>
+<div class="arithmatex">\[
+\int|f-f_{n_K}|^p\le\liminf_N\int\left|\sum_{k=K}^N h_k\right|^p\le\left(\sum_{k=K}^\infty\|h_k\|_p\right)^p\to 0.
+\]</div>
+<p>未循环调用定理 2.1，子列收敛且原列 Cauchy 故全列收敛；计数测度即 <span class="arithmatex">\(\ell^p\)</span>。<span class="arithmatex">\(L^\infty\)</span> 将全部 <span class="arithmatex">\(|f_n|\le\|f_n\|_\infty\)</span> 与 <span class="arithmatex">\(|f_n-f_m|\le\|f_n-f_m\|_\infty\)</span> 的零测集取可数并得 <span class="arithmatex">\(N\)</span>，在 <span class="arithmatex">\(E\setminus N\)</span> 上一致收敛于有界 <span class="arithmatex">\(f\)</span>（由固定 <span class="arithmatex">\(f_{n_0}\)</span> 有界）。<span class="arithmatex">\(c_0\)</span> 在 <span class="arithmatex">\(\ell^\infty\)</span> 中闭（<span class="arithmatex">\(\varepsilon/2\)</span> 估尾）故完备。</p>
+<p><strong>可分与包含</strong>：实值 <span class="arithmatex">\(f\in L^p[a,b]\)</span>（复值分实虚部）经三层逼近：（1）截断 <span class="arithmatex">\(f_N=f\mathbf{1}_{\{|f|\le N\}}\)</span>，因 <span class="arithmatex">\(|f-f_N|^p\le|f|^p\in L^1\)</span> 且逐点趋零，由控制收敛定理取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(\|f-f_N\|_p&lt;\varepsilon/3\)</span>；（2）Lusin 定理取连续 <span class="arithmatex">\(g\)</span> 在测度 <span class="arithmatex">\(&lt;\eta\)</span> 的集外等于 <span class="arithmatex">\(f_N\)</span> 并截断到 <span class="arithmatex">\([-N,N]\)</span>，则 <span class="arithmatex">\(|f_N-g|\le 2N\)</span> 且仅在测度 <span class="arithmatex">\(&lt;\eta\)</span> 上非零，选 <span class="arithmatex">\(\eta\)</span> 使 <span class="arithmatex">\(\|f_N-g\|_p\le\bigl((2N)^p\eta\bigr)^{1/p}=2N\eta^{1/p}&lt;\varepsilon/3\)</span>；（3）Weierstrass 定理取多项式并有理化系数得有理多项式 <span class="arithmatex">\(Q\)</span>，使 <span class="arithmatex">\(\sup_{[a,b]}|g-Q|&lt;\varepsilon/\bigl(3(b-a)^{1/p}\bigr)\)</span>，从而 <span class="arithmatex">\(\|g-Q\|_p\le(b-a)^{1/p}\|g-Q\|_\infty&lt;\varepsilon/3\)</span>。故 <span class="arithmatex">\(L^p[a,b]\)</span> 可分；<span class="arithmatex">\(c_0,\ell^p\)</span> 截尾后有理化头部可分。而 <span class="arithmatex">\(\ell^\infty\)</span> 中 <span class="arithmatex">\(0\)</span>–<span class="arithmatex">\(1\)</span> 序列与 <span class="arithmatex">\(L^\infty[a,b]\)</span> 中 <span class="arithmatex">\(\mathbf{1}_{[a,t]}\)</span>（<span class="arithmatex">\(a&lt;t&lt;b\)</span>）均不可数且两两距 <span class="arithmatex">\(1\)</span>，不交 <span class="arithmatex">\(1/3\)</span>-球排除可数稠密集。对 <span class="arithmatex">\(1\le r&lt;s&lt;\infty\)</span>，<span class="arithmatex">\(|f|^r\)</span> 与 <span class="arithmatex">\(1\)</span> 用 Hölder（指标 <span class="arithmatex">\(s/r,s/(s-r)\)</span>）得 <span class="arithmatex">\(L^s\subset L^r\)</span>；序列因 <span class="arithmatex">\(|x_j|\le\|x\|_r\)</span> 有 <span class="arithmatex">\(\sum|x_j|^s\le\|x\|_r^{s-r}\sum|x_j|^r\)</span> 得 <span class="arithmatex">\(\ell^r\subset\ell^s\)</span>。</p>
+<h3 id="43-23">4.3 商空间完备性（定理 2.3）</h3>
+<p>更换代表仅平移下确界；<span class="arithmatex">\(\|[x]\|=0\)</span> 由闭性得 <span class="arithmatex">\(x\in\overline{M}=M\)</span>。齐次性换 <span class="arithmatex">\(m=\alpha m'\)</span>（<span class="arithmatex">\(\alpha=0\)</span> 直接成立）。三角性：给 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 取 <span class="arithmatex">\(m_1,m_2\in M\)</span> 使 <span class="arithmatex">\(\|x-m_1\|&lt;\|[x]\|+\varepsilon/2\)</span> 与 <span class="arithmatex">\(\|y-m_2\|&lt;\|[y]\|+\varepsilon/2\)</span>，则 <span class="arithmatex">\(\|[x+y]\|\le\|(x+y)-(m_1+m_2)\|&lt;\|[x]\|+\|[y]\|+\varepsilon\)</span>，令 <span class="arithmatex">\(\varepsilon\to 0\)</span>；取 <span class="arithmatex">\(m=0\)</span> 得 <span class="arithmatex">\(\|Qx\|\le\|x\|\)</span>。</p>
+<p>设 <span class="arithmatex">\(X\)</span> 完备，对 Cauchy 列 <span class="arithmatex">\((z_n)\subset X/M\)</span> 选子列使 <span class="arithmatex">\(\|z_{n_{k+1}}-z_{n_k}\|&lt;2^{-k}\)</span>。取近似代表 <span class="arithmatex">\(u_k\)</span> 使 <span class="arithmatex">\(Qu_k=z_{n_{k+1}}-z_{n_k}\)</span>、<span class="arithmatex">\(\|u_k\|&lt;2^{1-k}\)</span>，并取 <span class="arithmatex">\(Qv_1=z_{n_1}\)</span>。由定理 2.1 得 <span class="arithmatex">\(v=v_1+\sum_{k=1}^\infty u_k\in X\)</span>；记 <span class="arithmatex">\(v_{K+1}=v_1+\sum_{k=1}^K u_k\)</span>，望远镜和给 <span class="arithmatex">\(Qv_{K+1}=z_{n_{K+1}}\)</span>，而 <span class="arithmatex">\(v_{K+1}\to v\)</span> 且 <span class="arithmatex">\(Q\)</span> 连续，故 <span class="arithmatex">\(z_{n_{K+1}}\to Qv\)</span>；原列 Cauchy 故全列收敛于 <span class="arithmatex">\(Qv\)</span>。（注：赋范完备化复用第一章定理 1.3，定义 <span class="arithmatex">\(\|[x_n]\|=\lim\|x_n\|\)</span>。）</p>
+<h3 id="44-24">4.4 有限维范数等价（定理 2.4）</h3>
+<p><span class="arithmatex">\(d=0\)</span> 退化直接成立。<span class="arithmatex">\(d\ge 1\)</span> 时令双射 <span class="arithmatex">\(T\alpha=\sum_j\alpha_j e_j\)</span>。Cauchy–Schwarz 给上界 <span class="arithmatex">\(\|T\alpha\|\le C\|\alpha\|_2\)</span>，其中 <span class="arithmatex">\(C=(\sum_j\|e_j\|^2)^{1/2}\)</span>。在紧欧氏球面 <span class="arithmatex">\(S_2\subset\mathbb{K}^d\)</span>（复数视作 <span class="arithmatex">\(\mathbb{R}^{2d}\)</span>）上，<span class="arithmatex">\(h(\alpha)=\|T\alpha\|\)</span> 满足 <span class="arithmatex">\(|h(\alpha)-h(\beta)|\le C\|\alpha-\beta\|_2\)</span> 故连续，线性无关保 <span class="arithmatex">\(h&gt;0\)</span>。紧性使 <span class="arithmatex">\(h\)</span> 取到最小值 <span class="arithmatex">\(c&gt;0\)</span>。对 <span class="arithmatex">\(\alpha\ne 0\)</span> 取 <span class="arithmatex">\(\alpha/\|\alpha\|_2\in S_2\)</span> 并利用绝对齐次性（<span class="arithmatex">\(\alpha=0\)</span> 直接成立），得 <span class="arithmatex">\(c\|\alpha\|_2\le\|T\alpha\|\le C\|\alpha\|_2\)</span>。此证不依赖 <span class="arithmatex">\(X\)</span> 单位球紧，无循环。</p>
+<p>四推论：（i）均等价于 <span class="arithmatex">\(\|\cdot\|_2\)</span>；（ii）<span class="arithmatex">\(\mathbb{K}^d\)</span> 完备故有限维子空间完备而必闭；（iii）闭有界经 <span class="arithmatex">\(T,T^{-1}\)</span> 对应紧集；（iv）<span class="arithmatex">\(\|Ax\|\le C_A\|\alpha\|_2\le(C_A/c)\|x\|\)</span> 连续。</p>
+<h3 id="45-riesz-21-2526">4.5 Riesz 引理、紧刻画与最佳逼近（引理 2.1、定理 2.5–2.6）</h3>
+<p><strong>Riesz</strong>：取 <span class="arithmatex">\(y\notin M\)</span>，闭性保 <span class="arithmatex">\(d=d(y,M)&gt;0\)</span>。因 <span class="arithmatex">\(\theta&lt;1\)</span> 有 <span class="arithmatex">\(d/\theta&gt;d\)</span>，可选 <span class="arithmatex">\(m_0\in M\)</span> 使 <span class="arithmatex">\(\|y-m_0\|&lt;d/\theta\)</span>（<span class="arithmatex">\(\theta=1\)</span> 下确界不保证）。令 <span class="arithmatex">\(u=(y-m_0)/\|y-m_0\|\)</span>，对一切 <span class="arithmatex">\(m\in M\)</span> 有</p>
+<div class="arithmatex">\[
+\|u-m\|=\frac{\|y-(m_0+\|y-m_0\|m)\|}{\|y-m_0\|}\ge\frac{d}{\|y-m_0\|}&gt;\theta.
+\]</div>
+<p>统一常数 <span class="arithmatex">\(d/\|y-m_0\|&gt;\theta\)</span> 保下确界 <span class="arithmatex">\(d(u,M)&gt;\theta\)</span>。</p>
+<p><strong>单位球紧</strong>：无限维时反复对真闭子空间 <span class="arithmatex">\(F_n=\operatorname{span}\{u_1,\dots,u_n\}\)</span> 用引理 2.1 取 <span class="arithmatex">\(\|u_{n+1}\|=1\)</span> 且 <span class="arithmatex">\(d(u_{n+1},F_n)&gt;1/2\)</span>，得两两间距大于 <span class="arithmatex">\(1/2\)</span> 的列，故 <span class="arithmatex">\(B[0,1]\)</span> 不全有界；由第一章定理 1.5、第一章定理 1.6 知不紧且有界集不都列紧。</p>
+<p><strong>最佳逼近</strong>：有限维 <span class="arithmatex">\(Y\)</span> 中极小化列 <span class="arithmatex">\(\|x-y_n\|\to d\)</span> 满足 <span class="arithmatex">\(\|y_n\|\le\|x\|+\|x-y_n\|\)</span> 有界，紧性给收敛子列极限 <span class="arithmatex">\(y_0\in Y\)</span> 使 <span class="arithmatex">\(\|x-y_0\|=d\)</span>。严格凸时若 <span class="arithmatex">\(y_1\ne y_2\)</span> 均为最优，<span class="arithmatex">\(d=0\)</span> 直接得 <span class="arithmatex">\(y_1=x=y_2\)</span> 矛盾；<span class="arithmatex">\(d&gt;0\)</span> 则 <span class="arithmatex">\(u=(x-y_1)/d\)</span> 与 <span class="arithmatex">\(v=(x-y_2)/d\)</span> 为不同单位向量，严格凸给</p>
+<div class="arithmatex">\[
+\left\|x-\frac{y_1+y_2}{2}\right\|=d\left\|\frac{u+v}{2}\right\|&lt;d,
+\]</div>
+<p>与 <span class="arithmatex">\((y_1+y_2)/2\in C\)</span> 及 <span class="arithmatex">\(d\)</span> 最优矛盾。<span class="arithmatex">\(P_C(x)\)</span> 的凸/闭由三角不等式与 <span class="arithmatex">\(C\cap\{y:\|x-y\|=d\}\)</span> 即得。</p>
+<h3 id="46-hamel-21">4.6 无可数 Hamel 基（推论 2.1）</h3>
+<p>反设可数 Hamel 基 <span class="arithmatex">\((e_j)\)</span>，令 <span class="arithmatex">\(F_n=\operatorname{span}\{e_1,\dots,e_n\}\)</span>。各 <span class="arithmatex">\(F_n\)</span> 由定理 2.4 闭且真；若子空间含开球，平移作差含原点小球，缩放即覆盖全空间，矛盾，故 <span class="arithmatex">\(F_n\)</span> 内点为空。有限展开使 <span class="arithmatex">\(X=\bigcup_n F_n\)</span>，与第一章定理 1.2（Baire 纲定理）矛盾。Schauder 基允许无穷级数（如 <span class="arithmatex">\((2^{-j})\in\ell^2\)</span> 不属任何 <span class="arithmatex">\(F_n\)</span>），故不矛盾。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 2.1 · 范数空间完备性（<span class="arithmatex">\(V[a,b]\)</span>）</p>
+<p><strong>题目</strong>：对实际函数空间 <span class="arithmatex">\(V[a,b]\)</span> 定义 <span class="arithmatex">\(V(f)=\sup_P\sum_{j=1}^m|f(t_j)-f(t_{j-1})|\)</span>（<span class="arithmatex">\(P\)</span> 遍历 <span class="arithmatex">\([a,b]\)</span> 有限分割）及 <span class="arithmatex">\(\|f\|_V=|f(a)|+V(f)\)</span>。证明它是 Banach 空间。</p>
+<p><strong>思路</strong>：先证范数公理；对 Cauchy 列逐点取极限，再固定有限分割取极限后对分割取上确界。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\(\|f\|_V=0\)</span> 推出 <span class="arithmatex">\(f\)</span> 常值且 <span class="arithmatex">\(f(a)=0\)</span>，故正定；齐次直接成立；三角性在固定分割估计后取上确界。</p>
+<p><strong>第 2 步</strong>：对 Cauchy 列 <span class="arithmatex">\((f_n)\)</span>，任意 <span class="arithmatex">\(t\)</span> 有 <span class="arithmatex">\(|f_m(t)-f_n(t)|\le\|f_m-f_n\|_V\)</span>，存在逐点极限 <span class="arithmatex">\(f(t)\)</span>。</p>
+<p><strong>第 3 步</strong>：取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(m,n\ge N\)</span> 时 <span class="arithmatex">\(\|f_m-f_n\|_V&lt;\varepsilon/2\)</span>。固定 <span class="arithmatex">\(n\ge N\)</span> 及有限分割 <span class="arithmatex">\(a=t_0&lt;\dots&lt;t_r=b\)</span>，令 <span class="arithmatex">\(m\to\infty\)</span> 得</p>
+<div class="arithmatex">\[
+|f(a)-f_n(a)|+\sum_{j=1}^r|(f-f_n)(t_j)-(f-f_n)(t_{j-1})|\le\frac{\varepsilon}{2}.
+\]</div>
+<p><strong>第 4 步</strong>：对所有分割取上确界得 <span class="arithmatex">\(\|f-f_n\|_V\le\varepsilon/2\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(f\in V[a,b]\)</span> 且 <span class="arithmatex">\(\|f-f_n\|_V\to 0\)</span>，完备。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(\|\mathbf{1}_{\{a\}}\|_V=2\)</span> 说明元素须为实际函数；第 3 步只在有限和上取极限。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 2.2 · 无最佳逼近反例（<span class="arithmatex">\(c_0\)</span> 闭超平面）</p>
+<p><strong>题目</strong>：实 <span class="arithmatex">\(c_0\)</span> 上设 <span class="arithmatex">\(\varphi(x)=\sum_j 2^{-j}x_j\)</span>，<span class="arithmatex">\(M=\ker\varphi\)</span>。证 <span class="arithmatex">\(M\)</span> 闭真但 <span class="arithmatex">\(x\notin M\)</span> 皆无最佳逼近，并说明引理 2.1 中 <span class="arithmatex">\(\theta\)</span> 不能取 <span class="arithmatex">\(1\)</span>。</p>
+<p><strong>思路</strong>：证 <span class="arithmatex">\(\varphi\)</span> 连续得 <span class="arithmatex">\(M\)</span> 闭，用截断全 <span class="arithmatex">\(1\)</span> 列算 <span class="arithmatex">\(d(x,M)=|\varphi(x)|\)</span>，再由 <span class="arithmatex">\(z_j\to 0\)</span> 证严格不等式。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\(|\varphi(x)|\le\sum_j 2^{-j}|x_j|\le\|x\|_\infty\)</span> 保连续，<span class="arithmatex">\(M\)</span> 闭；<span class="arithmatex">\(\varphi(e_1)=1/2\)</span> 故真。</p>
+<p><strong>第 2 步</strong>：若 <span class="arithmatex">\(z\in c_0\)</span> 非零，因 <span class="arithmatex">\(z_j\to 0\)</span> 存在 <span class="arithmatex">\(j_0\)</span> 使 <span class="arithmatex">\(|z_{j_0}|&lt;\|z\|_\infty\)</span>；权重 <span class="arithmatex">\(2^{-j_0}&gt;0\)</span>，故</p>
+<div class="arithmatex">\[
+|\varphi(z)|\le\sum_{j\ne j_0}2^{-j}\|z\|_\infty+2^{-j_0}|z_{j_0}|&lt;\|z\|_\infty\sum_{j=1}^\infty 2^{-j}=\|z\|_\infty.
+\]</div>
+<p><strong>第 3 步</strong>：对 <span class="arithmatex">\(m\in M\)</span>，<span class="arithmatex">\(|\varphi(x)|=|\varphi(x-m)|\le\|x-m\|_\infty\)</span> 得 <span class="arithmatex">\(d(x,M)\ge|\varphi(x)|\)</span>。取前 <span class="arithmatex">\(N\)</span> 项为 <span class="arithmatex">\(1\)</span> 的截断 <span class="arithmatex">\(w^{(N)}\in c_0\)</span>，<span class="arithmatex">\(\varphi(w^{(N)})=1-2^{-N}\)</span>。令 <span class="arithmatex">\(m_N=x-\frac{\varphi(x)}{\varphi(w^{(N)})}w^{(N)}\in M\)</span>，有</p>
+<div class="arithmatex">\[
+\|x-m_N\|_\infty=\frac{|\varphi(x)|}{1-2^{-N}}\to|\varphi(x)|,
+\]</div>
+<p>故 <span class="arithmatex">\(d(x,M)=|\varphi(x)|\)</span>。</p>
+<p><strong>第 4 步</strong>：若 <span class="arithmatex">\(x\notin M\)</span> 有最优点 <span class="arithmatex">\(m\)</span>，则 <span class="arithmatex">\(z=x-m\ne 0\)</span> 满足 <span class="arithmatex">\(\|z\|_\infty=|\varphi(z)|\)</span>，矛盾。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(M\)</span> 外点皆无最佳逼近；单位向量均 <span class="arithmatex">\(d(u,M)=|\varphi(u)|&lt;1\)</span>，故引理 2.1 不推广至 <span class="arithmatex">\(\theta=1\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(x=e_1\)</span> 时 <span class="arithmatex">\(m_N=e_1-\frac{1}{2(1-2^{-N})}w^{(N)}\in M\)</span> 使 <span class="arithmatex">\(\|e_1-m_N\|_\infty\to 1/2=|\varphi(e_1)|\)</span>，而 <span class="arithmatex">\(1/2\)</span> 不可取到。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：循环调用完备判别</summary>
+<p><strong>错在哪</strong>：用“部分和有界”代绝对可和，或在证 <span class="arithmatex">\(L^p\)</span> 完备时直接调用定理 2.1。</p>
+<p><strong>为什么错</strong>：定理 2.1 需控制尾和，未证 <span class="arithmatex">\(L^p\)</span> 完备前调用它是循环论证。</p>
+<p><strong>正确做法</strong>：一般空间抽 <span class="arithmatex">\(\|x_{n_{k+1}}-x_{n_k}\|&lt;2^{-k}\)</span> 子列；<span class="arithmatex">\(L^p\)</span> 先用 Fatou 造极限再估尾范数。</p>
+</details>
+<details class="note">
+<summary>卡点二：混用包含方向与不可数并</summary>
+<p><strong>错在哪</strong>：误记 <span class="arithmatex">\(\ell^s\subset\ell^r\)</span>，或对不可数零测集取并。</p>
+<p><strong>为什么错</strong>：有限测度与计数测度嵌入方向相反；不可数零测并未必零测。</p>
+<p><strong>正确做法</strong>：记“有限测度 <span class="arithmatex">\(L^s\subset L^r\)</span>，序列 <span class="arithmatex">\(\ell^r\subset\ell^s\)</span>”；<span class="arithmatex">\(L^\infty\)</span> 只对 <span class="arithmatex">\((n,m)\)</span> 取可数并。</p>
+</details>
+<details class="note">
+<summary>卡点三：点点为正误作正下界</summary>
+<p><strong>错在哪</strong>：从 <span class="arithmatex">\(h&gt;0\)</span> 直接推 <span class="arithmatex">\(h\ge c&gt;0\)</span>，或对 <span class="arithmatex">\(C[0,1]\)</span> 套有限维范数等价。</p>
+<p><strong>为什么错</strong>：非紧集上正连续函数下确界可为零；<span class="arithmatex">\(f_n(t)=\max(1-nt,0)\)</span> 满足 <span class="arithmatex">\(\|f_n\|_\infty=1,\|f_n\|_1=1/(2n)\)</span>。</p>
+<p><strong>正确做法</strong>：齐次缩至紧欧氏球面 <span class="arithmatex">\(S_2\)</span> 取最小值。</p>
+</details>
+<details class="note">
+<summary>卡点四：删去 Riesz 闭性或取 <span class="arithmatex">\(\theta=1\)</span></summary>
+<p><strong>错在哪</strong>：删去闭性，或误以为逐点 <span class="arithmatex">\(\|u-m\|&gt;\theta\)</span> 即得 <span class="arithmatex">\(d(u,M)&gt;\theta\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(\ell^2\)</span> 中真子空间 <span class="arithmatex">\(c_{00}\)</span> 稠密而距离为零；<span class="arithmatex">\(\theta+1/j\)</span> 下确界仍为 <span class="arithmatex">\(\theta\)</span>；例 2.2 反驳 <span class="arithmatex">\(\theta=1\)</span>。</p>
+<p><strong>正确做法</strong>：确认 <span class="arithmatex">\(M\)</span> 闭保 <span class="arithmatex">\(d&gt;0\)</span>，再用 <span class="arithmatex">\(\theta&lt;1\)</span> 取统一严格下界。</p>
+</details>
+<details class="note">
+<summary>卡点五：混淆两类基与存在唯一</summary>
+<p><strong>错在哪</strong>：用可数 Schauder 基套推论 2.1，或误认严格凸保证存在最佳逼近。</p>
+<p><strong>为什么错</strong>：无穷级数不在有限 <span class="arithmatex">\(F_n\)</span> 内；严格凸仅保唯一。</p>
+<p><strong>正确做法</strong>：Baire 仅用于有限组合的 Hamel 基；逼近题分证存在与唯一。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心骨架</p>
+<p>四主线：（1）快速子列望远镜和贯通定理 2.1、例 2.1 与定理 2.3；（2）Young→Hölder→Minkowski、Fatou 完备、三层可分与相反包含构成定理 2.2；（3）紧球面给定理 2.4，引理 2.1 刻画定理 2.5；（4）有限维存在与严格凸唯一（定理 2.6、例 2.2），Baire 排除可数 Hamel 基（推论 2.1）。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-fa-ch1-metric-spaces.html"><span class="pager-label">← 上一章</span><span class="pager-title">第一章 度量空间与拓扑空间</span></a><a class="pager-item next" href="2027-01-02-fa-ch3-operators-1.html"><span class="pager-label">下一章 →</span><span class="pager-title">第三章 有界线性算子与基本定理（一）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-21">4.1 绝对可和判别（定理 2.1）</a></li>
+<li><a href="#42-lp-22">4.2 \(L^p\) 不等式、完备、可分与包含（定理 2.2）</a></li>
+<li><a href="#43-23">4.3 商空间完备性（定理 2.3）</a></li>
+<li><a href="#44-24">4.4 有限维范数等价（定理 2.4）</a></li>
+<li><a href="#45-riesz-21-2526">4.5 Riesz 引理、紧刻画与最佳逼近（引理 2.1、定理 2.5–2.6）</a></li>
+<li><a href="#46-hamel-21">4.6 无可数 Hamel 基（推论 2.1）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

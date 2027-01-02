@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一章 度量空间与拓扑空间 · 与风同频</title>
+<meta name="description" content="围绕度量空间与拓扑空间，建立闭球套、Baire 纲、完备化、压缩映射及紧性判别，至 Arzelà–Ascoli 定理。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/fanhanfenxi.html">泛函分析</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li class="current"><a href="2027-01-02-fa-ch1-metric-spaces.html" aria-current="page">第一章 度量空间与拓扑空间</a></li><li><a href="2027-01-02-fa-ch2-normed-spaces.html">第二章 赋范线性空间与巴拿赫空间</a></li><li><a href="2027-01-02-fa-ch3-operators-1.html">第三章 有界线性算子与基本定理（一）</a></li><li><a href="2027-01-02-fa-ch3-operators-2.html">第三章 对偶表示、弱收敛与紧算子（二）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-1.html">第四章 希尔伯特空间与正交展开（一）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-2.html">第四章 里斯表示与希尔伯特空间算子（二）</a></li><li class="rail-full"><a href="2027-01-02-fa-full-book.html">泛函分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/fanhanfenxi.html">泛函分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">泛函分析</span>
+      <h1 class="note-title">第一章 度量空间与拓扑空间</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 4615 字</span>
+        <span class="dot">·</span>
+        <span>预计 13 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=度量空间">度量空间</a><a class="tag tag-click" href="../search.html?tag=拓扑空间">拓扑空间</a><a class="tag tag-click" href="../search.html?tag=完备性">完备性</a><a class="tag tag-click" href="../search.html?tag=Baire纲定理">Baire纲定理</a><a class="tag tag-click" href="../search.html?tag=压缩映射">压缩映射</a><a class="tag tag-click" href="../search.html?tag=紧性">紧性</a><a class="tag tag-click" href="../search.html?tag=Arzelà-Ascoli定理">Arzelà-Ascoli定理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-fa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>在 <span class="arithmatex">\(\mathbb{R}^n\)</span> 中，Cauchy 列必收敛、闭有界集必紧，但在无穷维函数空间中二者均可能失效。本章仅靠<strong>距离</strong>与<strong>开集</strong>建立三大支柱：<strong>完备性</strong>（保极限并避开可数坏集）、<strong>不动点</strong>（迭代求解）、<strong>紧性</strong>（有限化覆盖以抽子列）。</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题形态</th>
+<th>空间与概念</th>
+<th>核心工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>嵌套缩小集合</td>
+<td><code>[完备度量空间]</code> 闭球套</td>
+<td>定理 1.1</td>
+</tr>
+<tr>
+<td>逐点有界推局部一致有界</td>
+<td><code>[完备度量空间]</code> 闭覆盖</td>
+<td>定理 1.2</td>
+</tr>
+<tr>
+<td>补全极限</td>
+<td><code>[度量空间]</code> 等价类</td>
+<td>定理 1.3</td>
+</tr>
+<tr>
+<td>方程 <span class="arithmatex">\(Tx=x\)</span></td>
+<td><code>[完备度量空间]</code> 压缩</td>
+<td>定理 1.4</td>
+</tr>
+<tr>
+<td>开覆盖有限化与同胚</td>
+<td><code>[拓扑空间]</code> Hausdorff</td>
+<td>定理 1.5</td>
+</tr>
+<tr>
+<td>抽收敛子列</td>
+<td><code>[度量空间]</code> 全有界</td>
+<td>定理 1.6</td>
+</tr>
+<tr>
+<td>函数族列紧</td>
+<td><code>[连续函数空间]</code> <span class="arithmatex">\(C[a,b]\)</span></td>
+<td>定理 1.7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<ul>
+<li><strong>度量空间</strong>（metric space）<span class="arithmatex">\((X,d)\)</span>：开球 <span class="arithmatex">\(B(x,r)=\{y:d(x,y)&lt;r\}\)</span>，闭球 <span class="arithmatex">\(B[x,r]=\{y:d(x,y)\le r\}\)</span>。一般空间中 <span class="arithmatex">\(B[x,r]\)</span> 闭，但未必等于 <span class="arithmatex">\(\overline{B(x,r)}\)</span>（离散空间中 <span class="arithmatex">\(B(x,1)=\{x\}\subsetneq B[x,1]=X\)</span>）。</li>
+<li><strong>完备</strong>（complete）：每个 Cauchy 列都在 <span class="arithmatex">\(X\)</span> 内收敛。<span class="arithmatex">\((C[a,b],\|\cdot\|_\infty)\)</span>（<span class="arithmatex">\(\|f\|_\infty=\max|f|\)</span>）完备：对 Cauchy 列 <span class="arithmatex">\((f_n)\)</span> 及 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(m,n\ge N\)</span> 时 <span class="arithmatex">\(|f_n(t)-f_m(t)|&lt;\varepsilon/2\)</span>；逐点极限 <span class="arithmatex">\(f(t)\)</span> 存在，固定 <span class="arithmatex">\(n\)</span> 令 <span class="arithmatex">\(m\to\infty\)</span> 得 <span class="arithmatex">\(\|f_n-f\|_\infty\le\varepsilon/2&lt;\varepsilon\)</span>，一致极限连续故 <span class="arithmatex">\(f\in C[a,b]\)</span>。</li>
+<li><strong>疏集与纲</strong>（nowhere dense）：<span class="arithmatex">\(\operatorname{int}(\overline{E})=\varnothing\)</span> 称疏集；可数并称第一纲，其余称第二纲。</li>
+<li><strong>全有界</strong>（totally bounded）：<span class="arithmatex">\(\forall\varepsilon&gt;0\)</span> 有有限个半径 <span class="arithmatex">\(\varepsilon\)</span> 开球覆盖 <span class="arithmatex">\(A\)</span>（环境 <span class="arithmatex">\(\varepsilon/2\)</span> 网可换为 <span class="arithmatex">\(A\)</span> 内 <span class="arithmatex">\(\varepsilon\)</span> 网：对每球若非空，任选其中一点为新中心并加倍半径至 <span class="arithmatex">\(\varepsilon\)</span>）。</li>
+<li><strong>紧与 Hausdorff</strong>（compact）：两不同点有不交开邻域称 Hausdorff；任意开覆盖有有限子覆盖称紧。</li>
+<li><strong>列紧与紧</strong>：<span class="arithmatex">\(A\subset X\)</span> <strong>列紧</strong>（relatively compact）指任意点列有在 <span class="arithmatex">\(X\)</span> 内收敛的子列，极限不必在 <span class="arithmatex">\(A\)</span>（如 <span class="arithmatex">\((0,1)\subset\mathbb{R}\)</span>）；再加 <span class="arithmatex">\(A\)</span> 闭即 <span class="arithmatex">\(A\)</span> <strong>紧</strong>。</li>
+<li><strong>一致有界与等度连续</strong>：<span class="arithmatex">\(\mathcal{A}\subset C[a,b]\)</span> 中 <span class="arithmatex">\(\exists M\)</span> 使 <span class="arithmatex">\(|f(t)|\le M\)</span> 称一致有界；<span class="arithmatex">\(\forall\varepsilon&gt;0,\ \exists\delta&gt;0\)</span> 使 <span class="arithmatex">\(|s-t|&lt;\delta\implies |f(s)-f(t)|&lt;\varepsilon\)</span>（<span class="arithmatex">\(\delta\)</span> 与 <span class="arithmatex">\(f\)</span> 无关）称等度连续。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标量域</td>
+<td><span class="arithmatex">\(\mathbb{K}\in\{\mathbb{R},\mathbb{C}\}\)</span></td>
+<td>实、复统一</td>
+</tr>
+<tr>
+<td>球 / 子空间球</td>
+<td><span class="arithmatex">\(B(x,r),B[x,r]\)</span> / <span class="arithmatex">\(B_A(a,r)\)</span></td>
+<td>开球与闭球</td>
+</tr>
+<tr>
+<td>闭包 / 内部 / 直径</td>
+<td><span class="arithmatex">\(\overline{A},\operatorname{int}(A),\operatorname{diam}F\)</span></td>
+<td><span class="arithmatex">\(\sup_{x,y\in F}d(x,y)\)</span></td>
+</tr>
+<tr>
+<td>完备化与嵌入</td>
+<td><span class="arithmatex">\(\widehat{X},\widehat{d},i\)</span></td>
+<td><span class="arithmatex">\(i(x)=[(x)]\)</span></td>
+</tr>
+<tr>
+<td>一致范数</td>
+<td><span class="arithmatex">\(\lVert f\rVert_\infty\)</span></td>
+<td><span class="arithmatex">\(\max\lvert f\rvert\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.1（闭球套与完备性）</p>
+<p><strong>一句话</strong>：完备等价于半径趋零的嵌套闭球交于一点。</p>
+<p><span class="arithmatex">\((X,d)\)</span> 完备 <span class="arithmatex">\(\iff\)</span> 非空闭球 <span class="arithmatex">\(C_n=B[x_n,r_n]\)</span> 满足 <span class="arithmatex">\(C_{n+1}\subset C_n,\ r_n\to 0\)</span> 时 <span class="arithmatex">\(\bigcap C_n\neq\varnothing\)</span>（恰一点）；完备时换为非空闭集 <span class="arithmatex">\(F_n\)</span> 且 <span class="arithmatex">\(\operatorname{diam}F_n\to 0\)</span> 亦然。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.2（Baire 纲定理）</p>
+<p><strong>一句话</strong>：非空完备空间不可表示为可数个疏集之并。</p>
+<p>非空完备 <span class="arithmatex">\(X\)</span> 中：（i）开稠密集列 <span class="arithmatex">\(\{G_n\}\)</span> 的交 <span class="arithmatex">\(\bigcap G_n\)</span> 稠密；（ii）<span class="arithmatex">\(X\)</span> 第二纲；（iii）闭覆盖 <span class="arithmatex">\(X=\bigcup F_n\)</span> 必有某 <span class="arithmatex">\(\operatorname{int}(F_N)\neq\varnothing\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.3（度量空间完备化）</p>
+<p><strong>一句话</strong>：任意度量空间可唯一等距嵌入完备空间的稠密子集。</p>
+<p>对 <span class="arithmatex">\((X,d)\)</span> 存在完备 <span class="arithmatex">\((\widehat{X},\widehat{d})\)</span> 与稠密等距嵌入 <span class="arithmatex">\(i:X\to\widehat{X}\)</span>。若另有完备 <span class="arithmatex">\(Y\)</span> 及稠密等距 <span class="arithmatex">\(j:X\to Y\)</span>，则存在唯一满等距 <span class="arithmatex">\(U:\widehat{X}\to Y\)</span> 使 <span class="arithmatex">\(U\circ i=j\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.4（Banach 压缩映射与幂压缩）</p>
+<p><strong>一句话</strong>：完备空间上的压缩或幂压缩必有唯一不动点。</p>
+<p>非空完备 <span class="arithmatex">\(X\)</span> 上 <span class="arithmatex">\(T:X\to X\)</span>。（i）若 <span class="arithmatex">\(d(Tx,Ty)\le q\,d(x,y)\)</span>（<span class="arithmatex">\(q\in[0,1)\)</span>），则 <span class="arithmatex">\(T\)</span> 有唯一不动点 <span class="arithmatex">\(x_*\)</span>，<span class="arithmatex">\(x_{n+1}=Tx_n\to x_*\)</span>，误差界 <span class="arithmatex">\(d(x_n,x_*)\le\frac{q^n}{1-q}d(x_1,x_0)\)</span> 及 <span class="arithmatex">\(\frac{1}{1-q}d(x_{n+1},x_n)\)</span>。（ii）若某 <span class="arithmatex">\(T^m\)</span> 压缩，结论仍成立（无需 <span class="arithmatex">\(T\)</span> 连续）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.5（拓扑紧性与 Hausdorff 性质）</p>
+<p><strong>一句话</strong>：紧等价于闭集有限交性质，并使 Hausdorff 空间中的连续双射成为同胚。</p>
+<p>（i）<span class="arithmatex">\(X\)</span> 紧 <span class="arithmatex">\(\iff\)</span> 具有限交性质的闭集族全交非空。（ii）紧集闭子集紧；Hausdorff 空间紧子集闭；连续像紧。（iii）<span class="arithmatex">\(f:X\to Y\)</span> 为连续双射，<span class="arithmatex">\(X\)</span> 紧、<span class="arithmatex">\(Y\)</span> 为 Hausdorff，则 <span class="arithmatex">\(f\)</span> 为同胚。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.6（度量空间紧性判别）</p>
+<p><strong>一句话</strong>：全有界管尺度，完备或闭性管极限。</p>
+<p>设 <span class="arithmatex">\(A\subset X\)</span>。（i）<span class="arithmatex">\(A\)</span> 紧 <span class="arithmatex">\(\iff (A,d)\)</span> 完备且全有界。（ii）若 <span class="arithmatex">\(X\)</span> 完备，则 <span class="arithmatex">\(A\)</span> 紧 <span class="arithmatex">\(\iff\)</span> 闭且全有界；<span class="arithmatex">\(A\)</span> 列紧 <span class="arithmatex">\(\iff\)</span> 全有界。（iii）任意度量空间中，<span class="arithmatex">\(A\)</span> 紧 <span class="arithmatex">\(\iff\)</span> 列紧且闭。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 1.7（Arzelà–Ascoli 定理）</p>
+<p><strong>一句话</strong>：<span class="arithmatex">\(C[a,b]\)</span> 中的函数族列紧，当且仅当一致有界且等度连续。</p>
+<p>对 <span class="arithmatex">\(\mathcal{A}\subset C[a,b]\)</span>：<span class="arithmatex">\(\mathcal{A}\)</span> 列紧 <span class="arithmatex">\(\iff\)</span> 一致有界且等度连续；<span class="arithmatex">\(\mathcal{A}\)</span> 紧 <span class="arithmatex">\(\iff\)</span> 闭、一致有界且等度连续。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-11">4.1 闭球套与完备性（定理 1.1）</h3>
+<p><strong>正推</strong>：给 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(2r_N&lt;\varepsilon\)</span>。<span class="arithmatex">\(m,n\ge N\)</span> 时 <span class="arithmatex">\(x_m,x_n\in C_N\)</span>，故 <span class="arithmatex">\(d(x_m,x_n)\le 2r_N&lt;\varepsilon\)</span>，<span class="arithmatex">\((x_n)\)</span> 为 Cauchy 列，完备性给 <span class="arithmatex">\(x_n\to x\)</span>。固定 <span class="arithmatex">\(N\)</span>，尾列 <span class="arithmatex">\(x_n\in C_N\)</span>（<span class="arithmatex">\(n\ge N\)</span>）且 <span class="arithmatex">\(C_N\)</span> 闭，得 <span class="arithmatex">\(x\in C_N\)</span>。若 <span class="arithmatex">\(x,y\in\bigcap C_n\)</span>，则 <span class="arithmatex">\(d(x,y)\le 2r_n\to 0\)</span>，唯一。闭集 <span class="arithmatex">\(F_n\)</span> 版本任取 <span class="arithmatex">\(x_n\in F_n\)</span> 并以 <span class="arithmatex">\(\operatorname{diam}F_n\)</span> 替 <span class="arithmatex">\(2r_n\)</span>。</p>
+<p><strong>逆推</strong>：任取 Cauchy 列 <span class="arithmatex">\((z_j)\)</span>，递归选递增 <span class="arithmatex">\(n_k\)</span> 使 <span class="arithmatex">\(p,q\ge n_k\)</span> 时 <span class="arithmatex">\(d(z_p,z_q)&lt;2^{-k-2}\)</span>。令 <span class="arithmatex">\(x_k=z_{n_k},\ r_k=2^{-k}\)</span>。对任意 <span class="arithmatex">\(y\in B[x_{k+1},r_{k+1}]\)</span>，因 <span class="arithmatex">\(x_{k+1}=z_{n_{k+1}}\)</span>、<span class="arithmatex">\(x_k=z_{n_k}\)</span> 且 <span class="arithmatex">\(n_{k+1}&gt;n_k\)</span>，由三角不等式得</p>
+<div class="arithmatex">\[
+d(y,x_k)\le d(y,x_{k+1})+d(x_{k+1},x_k)\le 2^{-k-1}+2^{-k-2}&lt;2^{-k}=r_k,
+\]</div>
+<p>故闭球套 <span class="arithmatex">\(B[x_{k+1},r_{k+1}]\subset B[x_k,r_k]\)</span> 严格嵌套且 <span class="arithmatex">\(r_k\to 0\)</span>。公共点 <span class="arithmatex">\(x\)</span> 满足 <span class="arithmatex">\(d(x_k,x)\le 2^{-k}\to 0\)</span>。最后证明 Cauchy 列有收敛子列必全列收敛：给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(p,q\ge N\)</span> 时 <span class="arithmatex">\(d(z_p,z_q)&lt;\varepsilon/2\)</span>，再选 <span class="arithmatex">\(k\)</span> 使 <span class="arithmatex">\(n_k\ge N\)</span> 且 <span class="arithmatex">\(d(z_{n_k},x)&lt;\varepsilon/2\)</span>；则对一切 <span class="arithmatex">\(p\ge N\)</span>，<span class="arithmatex">\(d(z_p,x)\le d(z_p,z_{n_k})+d(z_{n_k},x)&lt;\varepsilon\)</span>，故 <span class="arithmatex">\(z_p\to x\)</span>，<span class="arithmatex">\(X\)</span> 完备。</p>
+<h3 id="42-baire-12">4.2 Baire 纲定理（定理 1.2）</h3>
+<p>任取非空开集 <span class="arithmatex">\(U\)</span>。因 <span class="arithmatex">\(G_1\)</span> 开稠密，非空开集 <span class="arithmatex">\(U\cap G_1\)</span> 中存在 <span class="arithmatex">\(x_1\)</span> 及开球 <span class="arithmatex">\(B(x_1,\rho_1)\subset U\cap G_1\)</span>；缩小半径取 <span class="arithmatex">\(0&lt;r_1&lt;\min(\rho_1/2,2^{-1})\)</span>，由三角不等式保 <span class="arithmatex">\(C_1=B[x_1,r_1]\subset B(x_1,\rho_1)\subset U\cap G_1\)</span>（避免闭球溢出开集）。递归地，在非空开集 <span class="arithmatex">\(B(x_n,r_n)\cap G_{n+1}\)</span> 内先取开球 <span class="arithmatex">\(B(x_{n+1},\rho_{n+1})\)</span>，再取 <span class="arithmatex">\(0&lt;r_{n+1}&lt;\min(\rho_{n+1}/2,2^{-(n+1)})\)</span>，得</p>
+<div class="arithmatex">\[
+C_{n+1}=B[x_{n+1},r_{n+1}]\subset B(x_{n+1},\rho_{n+1})\subset B(x_n,r_n)\cap G_{n+1}.
+\]</div>
+<p>从而 <span class="arithmatex">\(C_{n+1}\subset C_n\)</span> 且 <span class="arithmatex">\(r_n\to 0\)</span>，由定理 1.1 得 <span class="arithmatex">\(x\in\bigcap C_n\subset U\cap\bigcap G_n\)</span>，证（i）。若 <span class="arithmatex">\(X=\bigcup E_n\)</span>（<span class="arithmatex">\(E_n\)</span> 疏），取开稠密集 <span class="arithmatex">\(G_n=X\setminus\overline{E_n}\)</span>，由（i）得 <span class="arithmatex">\(x\in\bigcap G_n\)</span> 不属于任何 <span class="arithmatex">\(E_n\)</span>，矛盾，证（ii）。若闭集覆盖 <span class="arithmatex">\(X=\bigcup F_n\)</span> 各内点均空，则 <span class="arithmatex">\(\operatorname{int}(\overline{F_n})=\operatorname{int}(F_n)=\varnothing\)</span> 即各 <span class="arithmatex">\(F_n\)</span> 疏，与（ii）矛盾，证（iii）。</p>
+<h3 id="43-13">4.3 完备化（定理 1.3）</h3>
+<p>在 Cauchy 列集合上定义 <span class="arithmatex">\((x_n)\sim(y_n)\iff d(x_n,y_n)\to 0\)</span>。自反与对称直接成立；若 <span class="arithmatex">\((x_n)\sim(y_n)\)</span> 且 <span class="arithmatex">\((y_n)\sim(z_n)\)</span>，则 <span class="arithmatex">\(0\le d(x_n,z_n)\le d(x_n,y_n)+d(y_n,z_n)\to 0\)</span>，故传递。商集记 <span class="arithmatex">\(\widehat{X}\)</span>。</p>
+<p>定义 <span class="arithmatex">\(\widehat{d}([x_n],[y_n])=\lim d(x_n,y_n)\)</span>：由 <span class="arithmatex">\(|d(x_n,y_n)-d(x_m,y_m)|\le d(x_n,x_m)+d(y_n,y_m)\to 0\)</span> 知右端为实 Cauchy 列故收敛；若 <span class="arithmatex">\((x'_n)\sim(x_n),(y'_n)\sim(y_n)\)</span>，则 <span class="arithmatex">\(|d(x_n,y_n)-d(x'_n,y'_n)|\le d(x_n,x'_n)+d(y_n,y'_n)\to 0\)</span>，极限与代表无关。非负性、对称性与三角不等式由 <span class="arithmatex">\(d\)</span> 的对应性质取极限继承；<span class="arithmatex">\(\widehat{d}([x_n],[y_n])=0\iff d(x_n,y_n)\to 0\iff [x_n]=[y_n]\)</span>，正定性成立。</p>
+<p>令 <span class="arithmatex">\(i(x)=[(x,x,\ldots)]\)</span>，则 <span class="arithmatex">\(\widehat{d}(i(x),i(y))=d(x,y)\)</span> 等距。对 <span class="arithmatex">\(z=[x_n]\)</span> 与 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(n,m\ge N\)</span> 时 <span class="arithmatex">\(d(x_n,x_m)&lt;\varepsilon/2\)</span>，固定 <span class="arithmatex">\(n\ge N\)</span> 令 <span class="arithmatex">\(m\to\infty\)</span> 得 <span class="arithmatex">\(\widehat{d}(i(x_n),z)\le\varepsilon/2&lt;\varepsilon\)</span>，故 <span class="arithmatex">\(i(X)\)</span> 在 <span class="arithmatex">\(\widehat{X}\)</span> 中稠密。设 <span class="arithmatex">\((z_k)\)</span> 为 <span class="arithmatex">\(\widehat{X}\)</span> 中 Cauchy 列，由稠密性各选 <span class="arithmatex">\(y_k\in X\)</span> 使 <span class="arithmatex">\(\widehat{d}(z_k,i(y_k))&lt;2^{-k}\)</span>，则</p>
+<div class="arithmatex">\[
+d(y_k,y_l)=\widehat{d}(i(y_k),i(y_l))\le 2^{-k}+\widehat{d}(z_k,z_l)+2^{-l}\to 0.
+\]</div>
+<p>故 <span class="arithmatex">\(z=[y_k]\in\widehat{X}\)</span> 有定义；由稠密性证明 <span class="arithmatex">\(i(y_k)\to z\)</span>，进而 <span class="arithmatex">\(\widehat{d}(z_k,z)\le 2^{-k}+\widehat{d}(i(y_k),z)\to 0\)</span>，故 <span class="arithmatex">\(\widehat{X}\)</span> 完备。</p>
+<p>唯一性：若 <span class="arithmatex">\(j:X\to Y\)</span> 满足题设，定义 <span class="arithmatex">\(U([x_n])=\lim j(x_n)\)</span>。等距性使 <span class="arithmatex">\((j(x_n))\)</span> 为 <span class="arithmatex">\(Y\)</span> 中 Cauchy 列，<span class="arithmatex">\(Y\)</span> 完备保极限存在；换等价代表 <span class="arithmatex">\(d(j(x_n),j(x'_n))=d(x_n,x'_n)\to 0\)</span> 保良定义；取极限保等距且 <span class="arithmatex">\(U(i(x))=j(x)\)</span>。对任意 <span class="arithmatex">\(y\in Y\)</span>，由 <span class="arithmatex">\(j(X)\)</span> 稠密选 <span class="arithmatex">\(j(x_n)\to y\)</span>，等距性推 <span class="arithmatex">\((x_n)\)</span> 为 <span class="arithmatex">\(X\)</span> 中 Cauchy 列，故 <span class="arithmatex">\(U([x_n])=y\)</span>，满射。若另有连续 <span class="arithmatex">\(V:\widehat{X}\to Y\)</span> 满足 <span class="arithmatex">\(V\circ i=j\)</span>，则在稠密集 <span class="arithmatex">\(i(X)\)</span> 上 <span class="arithmatex">\(V=U\)</span>，取序列极限知 <span class="arithmatex">\(V=U\)</span> 处处成立。</p>
+<h3 id="44-14">4.4 压缩与幂压缩（定理 1.4）</h3>
+<p>（i）<span class="arithmatex">\(q=0\)</span> 时 <span class="arithmatex">\(T\)</span> 常值。<span class="arithmatex">\(0&lt;q&lt;1\)</span> 时归纳得 <span class="arithmatex">\(d(x_{n+1},x_n)\le q^n d(x_1,x_0)\)</span>。对 <span class="arithmatex">\(m&gt;n\)</span>，</p>
+<div class="arithmatex">\[
+d(x_m,x_n)\le\sum_{k=n}^{m-1}q^k d(x_1,x_0)\le\frac{q^n}{1-q}d(x_1,x_0)\to 0.
+\]</div>
+<p>故 <span class="arithmatex">\(x_n\to x_*\)</span>。<span class="arithmatex">\(T\)</span> 连续，对 <span class="arithmatex">\(x_{n+1}=Tx_n\)</span> 取极限得 <span class="arithmatex">\(Tx_*=x_*\)</span>；若 <span class="arithmatex">\(Ty_*=y_*\)</span>，由 <span class="arithmatex">\(d(x_*,y_*)\le q\,d(x_*,y_*)\)</span> 与 <span class="arithmatex">\(q&lt;1\)</span> 得唯一。令 <span class="arithmatex">\(m\to\infty\)</span> 得先验误差；改从第 <span class="arithmatex">\(n\)</span> 阶差 <span class="arithmatex">\(d(x_{n+1},x_n)\)</span> 几何求和得后验误差。</p>
+<p>（ii）设 <span class="arithmatex">\(p\)</span> 为 <span class="arithmatex">\(T^m\)</span> 唯一不动点。由交换律 <span class="arithmatex">\(T^m(Tp)=T(T^mp)=Tp\)</span>，故 <span class="arithmatex">\(Tp\)</span> 也是 <span class="arithmatex">\(T^m\)</span> 的不动点，唯一性迫使 <span class="arithmatex">\(Tp=p\)</span>。反之任何 <span class="arithmatex">\(T\)</span> 不动点亦为 <span class="arithmatex">\(T^m\)</span> 不动点，故唯一。</p>
+<h3 id="45-15">4.5 拓扑紧性（定理 1.5）</h3>
+<p>（i）设闭集族 <span class="arithmatex">\(\{F_\alpha\}\)</span> 与补集开集族 <span class="arithmatex">\(\{G_\alpha=X\setminus F_\alpha\}\)</span> 对应。由 De Morgan 律，<span class="arithmatex">\(\bigcap_\alpha F_\alpha=\varnothing\iff\bigcup_\alpha G_\alpha=X\)</span>，且有限子交 <span class="arithmatex">\(\bigcap_{j=1}^m F_{\alpha_j}=\varnothing\iff\bigcup_{j=1}^m G_{\alpha_j}=X\)</span>。取逆否命题即得：<span class="arithmatex">\(X\)</span> 紧 <span class="arithmatex">\(\iff\)</span> 具有限交性质的闭集族全交非空。</p>
+<p>（ii）闭子集 <span class="arithmatex">\(F\)</span> 的开覆盖添入开集 <span class="arithmatex">\(X\setminus F\)</span> 得 <span class="arithmatex">\(X\)</span> 的开覆盖，取有限子覆盖后去掉 <span class="arithmatex">\(X\setminus F\)</span> 即得 <span class="arithmatex">\(F\)</span> 紧。Hausdorff 空间中对 <span class="arithmatex">\(K\)</span> 紧、<span class="arithmatex">\(x\notin K\)</span>：为各 <span class="arithmatex">\(y\in K\)</span> 取不交开集 <span class="arithmatex">\(U_y\ni x,\ V_y\ni y\)</span>；由 <span class="arithmatex">\(\{V_y\}\)</span> 覆盖 <span class="arithmatex">\(K\)</span> 取有限子覆盖 <span class="arithmatex">\(V_{y_1},\ldots,V_{y_m}\)</span>，令 <span class="arithmatex">\(U=\bigcap_{j=1}^m U_{y_j}\)</span>，有限开交保 <span class="arithmatex">\(U\)</span> 为含 <span class="arithmatex">\(x\)</span> 开邻域且 <span class="arithmatex">\(U\cap K=\varnothing\)</span>，故 <span class="arithmatex">\(X\setminus K\)</span> 开、<span class="arithmatex">\(K\)</span> 闭。连续像通过原像开覆盖取有限子覆盖回到像集。</p>
+<p>（iii）闭集 <span class="arithmatex">\(F\subset X\)</span> 经“闭子集紧→连续像紧→Hausdorff 紧集闭”得 <span class="arithmatex">\(f(F)\)</span> 闭，即 <span class="arithmatex">\((f^{-1})^{-1}(F)\)</span> 闭，故 <span class="arithmatex">\(f^{-1}\)</span> 连续。</p>
+<h3 id="46-16">4.6 度量紧性等价（定理 1.6）</h3>
+<ol>
+<li><strong>列紧 <span class="arithmatex">\(\Rightarrow\)</span> 全有界</strong>：否则存在 <span class="arithmatex">\(\varepsilon_0&gt;0\)</span>，无法用有限个半径 <span class="arithmatex">\(\varepsilon_0\)</span> 开球覆盖 <span class="arithmatex">\(A\)</span>；递归选 <span class="arithmatex">\(x_{n+1}\in A\setminus\bigcup_{j=1}^n B(x_j,\varepsilon_0)\)</span>，得两两距 <span class="arithmatex">\(\ge\varepsilon_0\)</span> 的序列，无收敛子列。</li>
+<li><strong>全有界 <span class="arithmatex">\(\Rightarrow\)</span> 含 Cauchy 子列</strong>：设 <span class="arithmatex">\(I_0=\mathbb{N}\)</span>。第 <span class="arithmatex">\(k\)</span> 层有限 <span class="arithmatex">\(2^{-k}\)</span> 球覆盖 <span class="arithmatex">\(A\)</span>，按鸽笼原理必有一球含 <span class="arithmatex">\(I_{k-1}\)</span> 中无穷多个指标，记这些指标为 <span class="arithmatex">\(I_k\)</span>。递归选递增 <span class="arithmatex">\(n_k\in I_k\)</span>；<span class="arithmatex">\(l\ge k\)</span> 时 <span class="arithmatex">\(n_k,n_l\in I_k\)</span> 同落一半径 <span class="arithmatex">\(2^{-k}\)</span> 球内，故 <span class="arithmatex">\(d(x_{n_k},x_{n_l})&lt;2^{1-k}\)</span>。若环境 <span class="arithmatex">\(X\)</span> 完备，则该子列在 <span class="arithmatex">\(X\)</span> 收敛，即列紧。</li>
+<li><strong>紧 <span class="arithmatex">\(\Rightarrow\)</span> 自身序列紧、完备、闭</strong>：设 <span class="arithmatex">\((a_n)\subset A\)</span> 无在 <span class="arithmatex">\(A\)</span> 内收敛的子列，则对每点 <span class="arithmatex">\(a\in A\)</span> 必存在开邻域 <span class="arithmatex">\(V_a\)</span> 仅含序列有限多个指标（否则可递归取 <span class="arithmatex">\(d(a_{n_k},a)&lt;1/k\)</span> 得收敛子列）。由 <span class="arithmatex">\(A\)</span> 紧取有限子覆盖 <span class="arithmatex">\(V_{a_1},\ldots,V_{a_m}\)</span>，则全部无限指标落在有限并中，矛盾。故每个 Cauchy 列含收敛子列进而自身收敛（如 4.1 末），得 <span class="arithmatex">\(A\)</span> 完备；由（1）全有界；度量空间 Hausdorff（不同点取距之半开球），由定理 1.5（ii）知 <span class="arithmatex">\(A\)</span> 闭。</li>
+<li><strong>完备全有界 <span class="arithmatex">\(\Rightarrow\)</span> 紧</strong>：由（2）知 <span class="arithmatex">\(A\)</span> 自身序列紧。先证 <strong>Lebesgue 数引理</strong>：设 <span class="arithmatex">\(\mathcal{U}\)</span> 是 <span class="arithmatex">\(A\)</span> 的开覆盖，若不存在 <span class="arithmatex">\(\delta&gt;0\)</span> 使每个 <span class="arithmatex">\(B_A(a,\delta)\)</span> 落入某个 <span class="arithmatex">\(U\in\mathcal{U}\)</span>，则各选 <span class="arithmatex">\(a_n\in A\)</span> 使 <span class="arithmatex">\(B_A(a_n,1/n)\)</span> 不落入任何 <span class="arithmatex">\(U\)</span>。抽子列 <span class="arithmatex">\(a_{n_k}\to a\in A\)</span>，选 <span class="arithmatex">\(U_0\in\mathcal{U}\)</span> 含 <span class="arithmatex">\(B_A(a,r)\)</span>；取充分大 <span class="arithmatex">\(k\)</span> 使 <span class="arithmatex">\(d(a_{n_k},a)&lt;r/2\)</span> 且 <span class="arithmatex">\(1/n_k&lt;r/2\)</span>，三角不等式得 <span class="arithmatex">\(B_A(a_{n_k},1/n_k)\subset B_A(a,r)\subset U_0\)</span>，矛盾。最后取 <span class="arithmatex">\(A\)</span> 内有限 <span class="arithmatex">\(\delta/2\)</span> 网，其半径 <span class="arithmatex">\(\delta\)</span> 开球各落入一 <span class="arithmatex">\(U_j\)</span>，给出有限子覆盖。</li>
+</ol>
+<h3 id="47-arzelaascoli-17">4.7 Arzelà–Ascoli（定理 1.7）</h3>
+<p><span class="arithmatex">\(C[a,b]\)</span> 完备（§2.1），依定理 1.6 只需证全有界 <span class="arithmatex">\(\iff\)</span> 一致有界且等度连续。</p>
+<p><strong>必要性</strong>：有限 <span class="arithmatex">\(1\)</span> 网 <span class="arithmatex">\(g_1,\ldots,g_N\)</span> 给 <span class="arithmatex">\(\|f\|_\infty\le 1+\max_j\|g_j\|_\infty\)</span>。给 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 取有限 <span class="arithmatex">\(\varepsilon/3\)</span> 网 <span class="arithmatex">\(g_1,\ldots,g_M\)</span>，各 <span class="arithmatex">\(g_j\)</span> 在紧区间 <span class="arithmatex">\([a,b]\)</span> 上一致连续给 <span class="arithmatex">\(\delta_j&gt;0\)</span>，令 <span class="arithmatex">\(\delta=\min_j\delta_j&gt;0\)</span>。当 <span class="arithmatex">\(|s-t|&lt;\delta\)</span> 时，为 <span class="arithmatex">\(f\in\mathcal{A}\)</span> 选 <span class="arithmatex">\(\|f-g_j\|_\infty&lt;\varepsilon/3\)</span>，</p>
+<div class="arithmatex">\[
+|f(s)-f(t)|\le |f(s)-g_j(s)|+|g_j(s)-g_j(t)|+|g_j(t)-f(t)|&lt;\varepsilon.
+\]</div>
+<p><strong>充分性</strong>：设 <span class="arithmatex">\(|f(t)|\le M\)</span>。给 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 取 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\(|s-t|&lt;\delta\implies |f(s)-f(t)|&lt;\varepsilon/4\)</span>。取分点 <span class="arithmatex">\(a=t_0&lt;\cdots&lt;t_m=b\)</span>（步长 <span class="arithmatex">\(&lt;\delta\)</span>），并在紧集 <span class="arithmatex">\(\{z\in\mathbb{K}:|z|\le M\}\)</span> 取有限 <span class="arithmatex">\(\varepsilon/4\)</span> 网 <span class="arithmatex">\(Q\)</span>。以 <span class="arithmatex">\(Q\)</span> 为节点值的分段线性函数 <span class="arithmatex">\(g\)</span> 仅 <span class="arithmatex">\(|Q|^{m+1}\)</span> 个（属 <span class="arithmatex">\(C[a,b]\)</span>）。对 <span class="arithmatex">\(f\in\mathcal{A}\)</span> 各节点选 <span class="arithmatex">\(q_i\in Q\)</span> 使 <span class="arithmatex">\(|f(t_i)-q_i|&lt;\varepsilon/4\)</span>，得对应 <span class="arithmatex">\(g\)</span>。对 <span class="arithmatex">\(t\in[t_i,t_{i+1}]\)</span> 令 <span class="arithmatex">\(\theta=(t-t_i)/(t_{i+1}-t_i)\in[0,1]\)</span>，则 <span class="arithmatex">\(g(t)=(1-\theta)q_i+\theta q_{i+1}\)</span>；把 <span class="arithmatex">\(f(t)\)</span> 拆作 <span class="arithmatex">\((1-\theta)f(t)+\theta f(t)\)</span> 并插入 <span class="arithmatex">\(f(t_i),f(t_{i+1})\)</span> 得</p>
+<div class="arithmatex">\[
+|f(t)-g(t)|\le(1-\theta)|f(t)-f(t_i)|+\theta|f(t)-f(t_{i+1})|+(1-\theta)|f(t_i)-q_i|+\theta|f(t_{i+1})-q_{i+1}|&lt;\frac{\varepsilon}{2}.
+\]</div>
+<p>紧区间最大值严格小于 <span class="arithmatex">\(\varepsilon/2&lt;\varepsilon\)</span>，故 <span class="arithmatex">\(\mathcal{A}\)</span> 有有限 <span class="arithmatex">\(\varepsilon\)</span> 网，全有界。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 1.1 · 任意参数 Volterra 积分方程</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(a&lt;b\)</span>，<span class="arithmatex">\(\varphi\in C[a,b]\)</span>，<span class="arithmatex">\(K\)</span> 在 <span class="arithmatex">\(\Delta=\{(t,s):a\le s\le t\le b\}\)</span> 上连续，<span class="arithmatex">\(\lambda\in\mathbb{K}\)</span> 任意。证 <span class="arithmatex">\(x(t)=\varphi(t)+\lambda\int_a^t K(t,s)x(s)\,ds\)</span> 在 <span class="arithmatex">\(C[a,b]\)</span> 有唯一解。</p>
+<p><strong>思路</strong>：定义算子 <span class="arithmatex">\(T\)</span>；一次 Lipschitz 常数未必 <span class="arithmatex">\(&lt;1\)</span>，利用变上限归纳出阶乘 <span class="arithmatex">\(1/n!\)</span>，调用定理 1.4（ii）。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：令 <span class="arithmatex">\((Tx)(t)=\varphi(t)+\lambda\int_a^t K(t,s)x(s)\,ds\)</span>。<span class="arithmatex">\(\Delta\)</span> 紧知 <span class="arithmatex">\(K\)</span> 一致连续且 <span class="arithmatex">\(M=\max_\Delta|K|&lt;\infty\)</span>，故 <span class="arithmatex">\(T:C[a,b]\to C[a,b]\)</span>。</p>
+<p><strong>第 2 步</strong>：归纳证对一切 <span class="arithmatex">\(n\ge 1\)</span> 与 <span class="arithmatex">\(t\in[a,b]\)</span>，</p>
+<div class="arithmatex">\[
+|(T^nx)(t)-(T^ny)(t)|\le\frac{(|\lambda|M)^n(t-a)^n}{n!}\|x-y\|_\infty.
+\]</div>
+<p><span class="arithmatex">\(n=1\)</span> 时相减消 <span class="arithmatex">\(\varphi\)</span> 即得；若 <span class="arithmatex">\(n\)</span> 成立，积分得</p>
+<div class="arithmatex">\[
+|(T^{n+1}x)(t)-(T^{n+1}y)(t)|\le |\lambda|M\int_a^t\frac{(|\lambda|M)^n(s-a)^n}{n!}\,ds\,\|x-y\|_\infty=\frac{(|\lambda|M)^{n+1}(t-a)^{n+1}}{(n+1)!}\|x-y\|_\infty.
+\]</div>
+<p><strong>第 3 步</strong>：设 <span class="arithmatex">\(c=|\lambda|M(b-a)\)</span>，得 <span class="arithmatex">\(\|T^nx-T^ny\|_\infty\le\frac{c^n}{n!}\|x-y\|_\infty\)</span>。比值 <span class="arithmatex">\(\frac{c}{n+1}\to 0\)</span>，故取 <span class="arithmatex">\(m\)</span> 使 <span class="arithmatex">\(\frac{c^m}{m!}&lt;1\)</span>，<span class="arithmatex">\(T^m\)</span> 在完备空间 <span class="arithmatex">\(C[a,b]\)</span> 压缩。</p>
+<p><strong>结果</strong>：由定理 1.4（ii），方程对任意 <span class="arithmatex">\(\lambda\in\mathbb{K}\)</span> 有唯一连续解 <span class="arithmatex">\(x_*\)</span>。</p>
+<p><strong>验证</strong>：若 <span class="arithmatex">\(x_*,y_*\)</span> 同解，则 <span class="arithmatex">\(\|x_*-y_*\|_\infty\le\frac{c^m}{m!}\|x_*-y_*\|_\infty\)</span>，得 <span class="arithmatex">\(x_*=y_*\)</span>；<span class="arithmatex">\(K\equiv 1,\ \varphi\equiv 1\)</span> 时迭代部分和趋于唯一解 <span class="arithmatex">\(e^{\lambda(t-a)}\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 1.2 · 连续核积分算子像集的列紧性</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(K\in C([a,b]^2)\)</span>，<span class="arithmatex">\((Tx)(t)=\int_a^b K(t,s)x(s)\,ds\)</span>，<span class="arithmatex">\(E=\{x\in C[a,b]:\|x\|_\infty\le R\}\)</span>（<span class="arithmatex">\(R&gt;0\)</span>）。证 <span class="arithmatex">\(T(E)\)</span> 在 <span class="arithmatex">\(C[a,b]\)</span> 列紧。</p>
+<p><strong>思路</strong>：用定理 1.7 验证一致有界与等度连续。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\([a,b]^2\)</span> 紧，<span class="arithmatex">\(M=\max|K|&lt;\infty\)</span>。对 <span class="arithmatex">\(x\in E\)</span>、<span class="arithmatex">\(t\in[a,b]\)</span>，</p>
+<div class="arithmatex">\[
+|(Tx)(t)|\le\int_a^b|K(t,s)|\,|x(s)|\,ds\le M(b-a)R,
+\]</div>
+<p>故 <span class="arithmatex">\(T(E)\)</span> 一致有界。</p>
+<p><strong>第 2 步</strong>：给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，由 <span class="arithmatex">\(K\)</span> 在 <span class="arithmatex">\([a,b]^2\)</span> 一致连续取 <span class="arithmatex">\(\delta&gt;0\)</span>，使 <span class="arithmatex">\(|t_1-t_2|&lt;\delta\)</span> 时 <span class="arithmatex">\(|K(t_1,s)-K(t_2,s)|&lt;\frac{\varepsilon}{(b-a)R}\)</span>。则对一切 <span class="arithmatex">\(x\in E\)</span>，</p>
+<div class="arithmatex">\[
+|(Tx)(t_1)-(Tx)(t_2)|\le\int_a^b|K(t_1,s)-K(t_2,s)|\,|x(s)|\,ds&lt;\varepsilon.
+\]</div>
+<p>既证 <span class="arithmatex">\(Tx\in C[a,b]\)</span>，又证 <span class="arithmatex">\(T(E)\)</span> 等度连续。</p>
+<p><strong>结果</strong>：由定理 1.7，<span class="arithmatex">\(T(E)\)</span> 在 <span class="arithmatex">\(C[a,b]\)</span> 中列紧。</p>
+<p><strong>验证</strong>：取 <span class="arithmatex">\([0,1]\)</span> 上 <span class="arithmatex">\(K(t,s)=t-s,\ R=1\)</span>，则 <span class="arithmatex">\((Tx)(t)=\alpha t+\beta\)</span> 且 <span class="arithmatex">\(|\alpha|\le 1,\ |\beta|\le 1/2\)</span>，系数落于有界集，可直接抽收敛子列。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：误写 <span class="arithmatex">\(B[x,r]=\overline{B(x,r)}\)</span></summary>
+<p><strong>错在哪</strong>：把一般空间闭球当作开球闭包。</p>
+<p><strong>为什么错</strong>：反向包含未必成立（离散空间 <span class="arithmatex">\(B(x,1)=\{x\}\subsetneq B[x,1]=X\)</span>）。</p>
+<p><strong>正确做法</strong>：嵌套时在 <span class="arithmatex">\(B(x,\rho)\)</span> 内取 <span class="arithmatex">\(r&lt;\rho/2\)</span> 使 <span class="arithmatex">\(B[x,r]\subset B(x,\rho)\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：混淆列紧与紧</summary>
+<p><strong>错在哪</strong>：证完列紧或 Arzelà–Ascoli 即断言紧。</p>
+<p><strong>为什么错</strong>：列紧允许极限在集合外（如 <span class="arithmatex">\((0,1)\)</span> 中 <span class="arithmatex">\(1/n\to 0\)</span>）。</p>
+<p><strong>正确做法</strong>：要证紧，必须补证集合闭。</p>
+</details>
+<details class="note">
+<summary>卡点三：Baire 漏嵌套或漏闭条件</summary>
+<p><strong>错在哪</strong>：各选 <span class="arithmatex">\(x_n\in G_n\)</span> 不嵌套，或把非闭空内点集当疏集。</p>
+<p><strong>为什么错</strong>：开集不保极限；<span class="arithmatex">\(\mathbb{Q}\)</span> 内点空却非疏集。</p>
+<p><strong>正确做法</strong>：取 <span class="arithmatex">\(C_{n+1}\subset B(x_n,r_n)\cap G_{n+1}\)</span>，固定 <span class="arithmatex">\(n\)</span> 取极限；闭覆盖须各集闭。</p>
+</details>
+<details class="note">
+<summary>卡点四：严格减距与 Fredholm 边界</summary>
+<p><strong>错在哪</strong>：对严格减距或固定上限 Fredholm 方程套定理 1.4。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\([1,\infty)\)</span> 上 <span class="arithmatex">\(x+1/x\)</span> 无不动点；Fredholm 无变上限阶乘。</p>
+<p><strong>正确做法</strong>：核验统一 <span class="arithmatex">\(q\in[0,1)\)</span> 与分母 <span class="arithmatex">\(1-q\)</span>；Fredholm 另控参数。</p>
+</details>
+<details class="note">
+<summary>卡点五：无穷维“闭有界 <span class="arithmatex">\(\Rightarrow\)</span> 紧”</summary>
+<p><strong>错在哪</strong>：在 <span class="arithmatex">\(\ell^2\)</span> 或 <span class="arithmatex">\(C[a,b]\)</span> 中仅靠闭有界断言紧。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(\ell^2\)</span> 基向量 <span class="arithmatex">\(e_n\)</span> 两两距 <span class="arithmatex">\(\sqrt{2}\)</span>，缺全有界。</p>
+<p><strong>正确做法</strong>：改查完备且全有界；<span class="arithmatex">\(C[a,b]\)</span> 用定理 1.7（闭、一致有界、等度连续）。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">度量与拓扑主线</p>
+<p>本章以“闭球套—等价类—有限网”筑基：<strong>定理 1.1–1.2</strong> 管完备与 Baire 纲；<strong>定理 1.3–1.4</strong> 完备化与解方程；<strong>定理 1.5–1.7</strong> 落脚全有界与等度连续。遇极限或极值先查：<strong>完备性、统一尺度、闭性</strong>。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item next" href="2027-01-02-fa-ch2-normed-spaces.html"><span class="pager-label">下一章 →</span><span class="pager-title">第二章 赋范线性空间与巴拿赫空间</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-11">4.1 闭球套与完备性（定理 1.1）</a></li>
+<li><a href="#42-baire-12">4.2 Baire 纲定理（定理 1.2）</a></li>
+<li><a href="#43-13">4.3 完备化（定理 1.3）</a></li>
+<li><a href="#44-14">4.4 压缩与幂压缩（定理 1.4）</a></li>
+<li><a href="#45-15">4.5 拓扑紧性（定理 1.5）</a></li>
+<li><a href="#46-16">4.6 度量紧性等价（定理 1.6）</a></li>
+<li><a href="#47-arzelaascoli-17">4.7 Arzelà–Ascoli（定理 1.7）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

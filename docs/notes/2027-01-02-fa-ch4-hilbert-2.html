@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 里斯表示与希尔伯特空间算子（二） · 与风同频</title>
+<meta name="description" content="建立 Hilbert 空间 Riesz 表示与保范延拓唯一性，构造伴随算子并刻画自伴、正算子、半双线性形式与 Hellinger–Toeplitz 定理。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/fanhanfenxi.html">泛函分析</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-fa-ch1-metric-spaces.html">第一章 度量空间与拓扑空间</a></li><li><a href="2027-01-02-fa-ch2-normed-spaces.html">第二章 赋范线性空间与巴拿赫空间</a></li><li><a href="2027-01-02-fa-ch3-operators-1.html">第三章 有界线性算子与基本定理（一）</a></li><li><a href="2027-01-02-fa-ch3-operators-2.html">第三章 对偶表示、弱收敛与紧算子（二）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-1.html">第四章 希尔伯特空间与正交展开（一）</a></li><li class="current"><a href="2027-01-02-fa-ch4-hilbert-2.html" aria-current="page">第四章 里斯表示与希尔伯特空间算子（二）</a></li><li class="rail-full"><a href="2027-01-02-fa-full-book.html">泛函分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/fanhanfenxi.html">泛函分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">泛函分析</span>
+      <h1 class="note-title">第四章 里斯表示与希尔伯特空间算子（二）</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 3681 字</span>
+        <span class="dot">·</span>
+        <span>预计 11 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=Riesz表示定理">Riesz表示定理</a><a class="tag tag-click" href="../search.html?tag=希尔伯特伴随算子">希尔伯特伴随算子</a><a class="tag tag-click" href="../search.html?tag=自伴算子">自伴算子</a><a class="tag tag-click" href="../search.html?tag=正算子">正算子</a><a class="tag tag-click" href="../search.html?tag=半双线性形式">半双线性形式</a><a class="tag tag-click" href="../search.html?tag=Hellinger-Toeplitz定理">Hellinger-Toeplitz定理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-fa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>一般 Banach 空间中，对偶 <span class="arithmatex">\(X^*\)</span> 难以刻画、保范延拓未必唯一、共轭 <span class="arithmatex">\(T'\)</span> 落在 <span class="arithmatex">\(Y^*\)</span> 上。Hilbert 空间借内积与正交分解同时打通三者：连续线性泛函由唯一向量表示，保范延拓唯一，有界算子也有伴随 <span class="arithmatex">\(T^*\)</span>。本章依次解决泛函与形式表示、<span class="arithmatex">\(T^*\)</span> 与 <span class="arithmatex">\(T'\)</span> 区别、二次型刻画自伴与正算子，以及对称算子自动有界。</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>对象或条件</th>
+<th>概念类型</th>
+<th>核心工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(f\in H^*\)</span></td>
+<td><code>[希尔伯特空间]</code> 连续泛函</td>
+<td>核正交补一维方向，定理 4.7</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f\in M^*\)</span>（<span class="arithmatex">\(M\)</span> 任意）</td>
+<td><code>[保范延拓]</code> 唯一性</td>
+<td>延至 <span class="arithmatex">\(\overline{M}\)</span>，Riesz 与勾股</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T\in B(H_1,H_2)\)</span></td>
+<td><code>[希尔伯特伴随算子]</code> 构造</td>
+<td>固定第二槽用 Riesz，定理 4.8</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(q_T(x)\in\mathbb{R}\)</span></td>
+<td><code>[自伴算子]</code> 判别</td>
+<td>复域极化，定理 4.9</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T\ge 0\)</span></td>
+<td><code>[正算子]</code> 估计</td>
+<td>半正定 Schwarz</td>
+</tr>
+<tr>
+<td>有界 <span class="arithmatex">\(\varphi(x,y)\)</span></td>
+<td><code>[半双线性形式]</code> 表示</td>
+<td>取共轭后用 Riesz，定理 4.10</td>
+</tr>
+<tr>
+<td>处处定义对称 <span class="arithmatex">\(T\)</span></td>
+<td><code>[闭图像定理]</code> 有界性</td>
+<td>证图闭后用第三章定理 3.5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<p>本章沿用内积 <span class="arithmatex">\(\langle x,y\rangle\)</span>（第一线性、第二共轭线性）、<span class="arithmatex">\(H\)</span>、<span class="arithmatex">\(M^\perp\)</span>、<span class="arithmatex">\(B(X,Y)\)</span>、<span class="arithmatex">\(X^*\)</span>。</p>
+<ul>
+<li><strong>Hilbert 伴随算子</strong>（Hilbert adjoint operator）：对 <span class="arithmatex">\(T\in B(H_1,H_2)\)</span>，满足 <span class="arithmatex">\(\langle Tx,y\rangle=\langle x,T^*y\rangle\)</span> 的 <span class="arithmatex">\(T^*:H_2\to H_1\)</span>。</li>
+<li><strong>自伴算子</strong>（self-adjoint operator）：<span class="arithmatex">\(T\in B(H)\)</span> 且 <span class="arithmatex">\(T^*=T\)</span>。</li>
+<li><strong>正算子</strong>（positive operator）：自伴 <span class="arithmatex">\(T\in B(H)\)</span> 且 <span class="arithmatex">\(\langle Tx,x\rangle\ge 0\)</span>（<span class="arithmatex">\(\forall x\)</span>），记作 <span class="arithmatex">\(T\ge 0\)</span>。</li>
+<li><strong>对称算子</strong>（symmetric operator）：<span class="arithmatex">\(T:D(T)\to H\)</span> 线性且 <span class="arithmatex">\(\langle Tx,y\rangle=\langle x,Ty\rangle\)</span>（<span class="arithmatex">\(\forall x,y\in D(T)\)</span>），不预设有界。</li>
+<li><strong>半双线性形式</strong>（sesquilinear form）：<span class="arithmatex">\(\varphi:H_1\times H_2\to\mathbb{K}\)</span> 第一线性、第二共轭线性；若 <span class="arithmatex">\(|\varphi(x,y)|\le C\|x\|\|y\|\)</span> 则有界，范数 <span class="arithmatex">\(\|\varphi\|=\sup_{\|x\|,\|y\|\le 1}|\varphi(x,y)|\)</span>。</li>
+<li><strong>Hermitian 形式</strong>（Hermitian form）：<span class="arithmatex">\(H\times H\)</span> 上满足 <span class="arithmatex">\(\varphi(y,x)=\overline{\varphi(x,y)}\)</span> 的半双线性形式。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Riesz 对应</td>
+<td><span class="arithmatex">\(\Phi_H:H\to H^*\)</span></td>
+<td><span class="arithmatex">\(\Phi_H(y)(x)=\langle x,y\rangle\)</span>，共轭线性等距满射</td>
+</tr>
+<tr>
+<td>伴随与共轭</td>
+<td><span class="arithmatex">\(T^*\)</span> 与 <span class="arithmatex">\(T'\)</span></td>
+<td><span class="arithmatex">\((\alpha T)^*=\overline{\alpha}T^*\)</span>；<span class="arithmatex">\((\alpha T)'=\alpha T'\)</span></td>
+</tr>
+<tr>
+<td>二次型</td>
+<td><span class="arithmatex">\(q_T(x)\)</span></td>
+<td><span class="arithmatex">\(\langle Tx,x\rangle\)</span></td>
+</tr>
+<tr>
+<td>核与值域</td>
+<td><span class="arithmatex">\(\ker T,\ \operatorname{ran}T\)</span></td>
+<td>区分 <span class="arithmatex">\(\operatorname{ran}T\)</span> 与 <span class="arithmatex">\(\overline{\operatorname{ran}T}\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.7（Riesz 表示定理与保范延拓唯一性）</p>
+<p><strong>一句话</strong>：连续线性泛函由唯一向量经内积表示，保范延拓也唯一。</p>
+<p>设 <span class="arithmatex">\(H\)</span> 为 <span class="arithmatex">\(\mathbb{K}\)</span> 上 Hilbert 空间。</p>
+<p>（i）<span class="arithmatex">\(\forall f\in H^*\)</span>，存在唯一 <span class="arithmatex">\(y_f\in H\)</span> 使 <span class="arithmatex">\(f(x)=\langle x,y_f\rangle\)</span> 且 <span class="arithmatex">\(\|y_f\|=\|f\|\)</span>。</p>
+<p>（ii）<span class="arithmatex">\(\Phi_H:y\mapsto\langle\cdot,y\rangle\)</span> 是共轭线性等距满射，且 <span class="arithmatex">\(H\)</span> 自反。</p>
+<p>（iii）任意子空间 <span class="arithmatex">\(M\subset H\)</span> 上 <span class="arithmatex">\(f\in M^*\)</span> 存在唯一保范延拓 <span class="arithmatex">\(F\in H^*\)</span>，且 <span class="arithmatex">\(F|_{M^\perp}=0\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.8（Hilbert 伴随算子与核值域关系）</p>
+<p><strong>一句话</strong>：<span class="arithmatex">\(T^*\)</span> 将算子移至第二槽并保范，复域对标量取共轭，核与值域正交。</p>
+<p>设 <span class="arithmatex">\(H_1,H_2,H_3\)</span> 为 Hilbert 空间，<span class="arithmatex">\(T,S\in B(H_1,H_2)\)</span>，<span class="arithmatex">\(R\in B(H_2,H_3)\)</span>，<span class="arithmatex">\(\alpha\in\mathbb{K}\)</span>。</p>
+<p>（i）存在唯一 <span class="arithmatex">\(T^*\in B(H_2,H_1)\)</span> 使 <span class="arithmatex">\(\langle Tx,y\rangle=\langle x,T^*y\rangle\)</span>，且 <span class="arithmatex">\(\|T^*\|=\|T\|\)</span>，<span class="arithmatex">\((T^*)^*=T\)</span>。</p>
+<p>（ii）<span class="arithmatex">\((S+T)^*=S^*+T^*\)</span>，<span class="arithmatex">\((\alpha T)^*=\overline{\alpha}T^*\)</span>，<span class="arithmatex">\((RT)^*=T^*R^*\)</span>，<span class="arithmatex">\(T^*=\Phi_{H_1}^{-1}T'\Phi_{H_2}\)</span>。</p>
+<p>（iii）<span class="arithmatex">\(\ker T^*=(\operatorname{ran}T)^\perp\)</span>，<span class="arithmatex">\(\ker T=(\operatorname{ran}T^*)^\perp\)</span>，<span class="arithmatex">\(\overline{\operatorname{ran}T}=(\ker T^*)^\perp\)</span>，<span class="arithmatex">\(\overline{\operatorname{ran}T^*}=(\ker T)^\perp\)</span>。</p>
+<p>（iv）<span class="arithmatex">\(\|T^*T\|=\|T\|^2\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.9（自伴算子与正算子的刻画）</p>
+<p><strong>一句话</strong>：复域二次型实值即自伴；自伴范数由对角二次型决定；正算子有半正定 Schwarz。</p>
+<p>设 <span class="arithmatex">\(T\in B(H)\)</span>。</p>
+<p>（i）<span class="arithmatex">\(T=T^*\implies q_T(x)\in\mathbb{R}\)</span>；<span class="arithmatex">\(\mathbb{K}=\mathbb{C}\)</span> 时反之亦真（实域不成立）。</p>
+<p>（ii）若 <span class="arithmatex">\(T=T^*\)</span> 且 <span class="arithmatex">\(H\neq\{0\}\)</span>，则 <span class="arithmatex">\(\|T\|=\sup_{\|x\|=1}|q_T(x)|\)</span>。</p>
+<p>（iii）自伴算子特征值实，不同特征值特征向量正交。</p>
+<p>（iv）若 <span class="arithmatex">\(T\ge 0\)</span>，则 <span class="arithmatex">\(|\langle Tx,y\rangle|^2\le q_T(x)q_T(y)\)</span>，且 <span class="arithmatex">\(q_T(x)=0\iff Tx=0\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.10（半双线性形式表示与 Hellinger–Toeplitz 定理）</p>
+<p><strong>一句话</strong>：有界半双线性形式由唯一算子实现；全空间对称算子必有界自伴。</p>
+<p>（i）有界半双线性形式 <span class="arithmatex">\(\varphi:H_1\times H_2\to\mathbb{K}\)</span> 由唯一 <span class="arithmatex">\(T\in B(H_1,H_2)\)</span> 表示为 <span class="arithmatex">\(\varphi(x,y)=\langle Tx,y\rangle\)</span>，且 <span class="arithmatex">\(\|T\|=\|\varphi\|\)</span>。<span class="arithmatex">\(H_1=H_2\)</span> 时，<span class="arithmatex">\(T=T^*\iff\varphi\)</span> 为 Hermitian。</p>
+<p>（ii）（Hellinger–Toeplitz）全空间定义的对称线性算子 <span class="arithmatex">\(T:H\to H\)</span> 必有 <span class="arithmatex">\(T\in B(H)\)</span> 且 <span class="arithmatex">\(T=T^*\)</span>。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-riesz-47">4.1 Riesz 表示与保范延拓（定理 4.7）</h3>
+<p><strong>(i)</strong> <span class="arithmatex">\(f=0\)</span> 取 <span class="arithmatex">\(y_f=0\)</span>。否则 <span class="arithmatex">\(M=\ker f\)</span> 为真闭子空间；取 <span class="arithmatex">\(z\notin M\)</span>，由第四章定理 4.3 分解 <span class="arithmatex">\(z=m+u\)</span>（<span class="arithmatex">\(m\in M,u\in M^\perp\)</span>），必有 <span class="arithmatex">\(u\neq 0\)</span>（否则 <span class="arithmatex">\(z\in M\)</span>）且 <span class="arithmatex">\(f(u)=f(z)\neq 0\)</span>。对任意 <span class="arithmatex">\(x\in H\)</span>，<span class="arithmatex">\(x-\frac{f(x)}{f(u)}u\in M\)</span>，故 <span class="arithmatex">\(H=M+\mathbb{K}u\)</span>。令 <span class="arithmatex">\(y_f=\frac{\overline{f(u)}}{\|u\|^2}u\)</span>，由 <span class="arithmatex">\(m\perp u\)</span> 与第二槽共轭线性得</p>
+<div class="arithmatex">\[
+\langle x,y_f\rangle=\frac{f(x)}{f(u)}\left\langle u,\frac{\overline{f(u)}}{\|u\|^2}u\right\rangle=f(x)
+\]</div>
+<p>分子须取共轭，否则复域错一次共轭。第四章定理 4.1（Schwarz）给 <span class="arithmatex">\(\|f\|\le\|y_f\|\)</span>；<span class="arithmatex">\(y_f\neq 0\)</span> 时取 <span class="arithmatex">\(x=y_f/\|y_f\|\)</span> 得等号。若有另一 <span class="arithmatex">\(y\)</span>，则 <span class="arithmatex">\(\langle x,y-y_f\rangle=0\)</span>，取 <span class="arithmatex">\(x=y-y_f\)</span> 得唯一。</p>
+<p><strong>(ii)</strong> <span class="arithmatex">\(\Phi_H\)</span> 满射等距且 <span class="arithmatex">\(\Phi_H(\alpha y+\beta z)=\overline{\alpha}\Phi_H(y)+\overline{\beta}\Phi_H(z)\)</span>。验证第三章定理 3.10 自反性须核典范嵌入 <span class="arithmatex">\(J_H\)</span>：对 <span class="arithmatex">\(F\in H^{**}\)</span>，令 <span class="arithmatex">\(G(y)=\overline{F(\Phi_H y)}\)</span>，它连续线性，由 (i) 存在 <span class="arithmatex">\(z\)</span> 使 <span class="arithmatex">\(G(y)=\langle y,z\rangle\)</span>，故 <span class="arithmatex">\(F(\Phi_H y)=\langle z,y\rangle=\Phi_H(y)(z)\)</span>；因 <span class="arithmatex">\(\Phi_H\)</span> 满射，<span class="arithmatex">\(F=J_H z\)</span>。</p>
+<p><strong>(iii)</strong> 由连续性将 <span class="arithmatex">\(f\)</span> 唯一保范延拓至 Hilbert 子空间 <span class="arithmatex">\(N=\overline{M}\)</span>，(i) 给 <span class="arithmatex">\(y\in N\)</span> 使 <span class="arithmatex">\(f(m)=\langle m,y\rangle\)</span>。令 <span class="arithmatex">\(F(x)=\langle x,y\rangle\)</span>，因 <span class="arithmatex">\(M^\perp=N^\perp\)</span>（内积连续性），故 <span class="arithmatex">\(F|_{M^\perp}=0\)</span> 且 <span class="arithmatex">\(\|F\|=\|y\|=\|f\|\)</span>（<span class="arithmatex">\(M=\{0\}\)</span> 时 <span class="arithmatex">\(y=0\)</span>）。若另有保范延拓 <span class="arithmatex">\(F'(x)=\langle x,y'\rangle\)</span>，则 <span class="arithmatex">\(y'-y\perp M\)</span> 故 <span class="arithmatex">\(\perp N\)</span>，由 <span class="arithmatex">\(\|y'\|^2=\|y\|^2+\|y'-y\|^2\)</span> 及 <span class="arithmatex">\(\|y'\|=\|y\|\)</span> 得 <span class="arithmatex">\(y'=y\)</span>。对有界算子 <span class="arithmatex">\(T:M\to H\)</span>，虽可用 <span class="arithmatex">\(\widetilde{T}=\overline{T}P_N\)</span> 保范延拓（零空间取零），但一般不唯一。</p>
+<h3 id="42-hilbert-48">4.2 Hilbert 伴随与核值域（定理 4.8）</h3>
+<p><strong>(i)–(ii)</strong> 固定 <span class="arithmatex">\(y\)</span>，<span class="arithmatex">\(x\mapsto\langle Tx,y\rangle\)</span> 连续线性且范数 <span class="arithmatex">\(\le\|T\|\|y\|\)</span>，定理 4.7 给唯一 <span class="arithmatex">\(T^*y\)</span>。检验线性：</p>
+<div class="arithmatex">\[
+\langle Tx,\alpha y_1+\beta y_2\rangle=\overline{\alpha}\langle x,T^*y_1\rangle+\overline{\beta}\langle x,T^*y_2\rangle=\langle x,\alpha T^*y_1+\beta T^*y_2\rangle
+\]</div>
+<p>唯一性给 <span class="arithmatex">\(T^*\)</span> 线性，且 <span class="arithmatex">\(\|T^*y\|\le\|T\|\|y\|\)</span>。定义式共轭换位得 <span class="arithmatex">\(\langle T^*y,x\rangle=\langle y,Tx\rangle\)</span>，故 <span class="arithmatex">\((T^*)^*=T\)</span> 且 <span class="arithmatex">\(\|T^*\|=\|T\|\)</span>。代入定义得 <span class="arithmatex">\((S+T)^*=S^*+T^*\)</span>、<span class="arithmatex">\((RT)^*=T^*R^*\)</span> 及 <span class="arithmatex">\((\alpha T)^*=\overline{\alpha}T^*\)</span>。对比第三章定理 3.7：<span class="arithmatex">\((T'\Phi_{H_2}y)(x)=\langle Tx,y\rangle=\Phi_{H_1}(T^*y)(x)\)</span>，即 <span class="arithmatex">\(T^*=\Phi_{H_1}^{-1}T'\Phi_{H_2}\)</span>——双共轭夹线性保持线性，但提取标量 <span class="arithmatex">\(\alpha\)</span> 时经 <span class="arithmatex">\(\Phi\)</span> 变共轭，故 <span class="arithmatex">\((\alpha T)'=\alpha T'\)</span> 而 <span class="arithmatex">\((\alpha T)^*=\overline{\alpha}T^*\)</span>。</p>
+<p><strong>(iii)–(iv)</strong> <span class="arithmatex">\(y\in\ker T^*\iff\langle Tx,y\rangle=0\)</span>（<span class="arithmatex">\(\forall x\)</span>）<span class="arithmatex">\(\iff y\in(\operatorname{ran}T)^\perp\)</span>。换 <span class="arithmatex">\(T\)</span> 为 <span class="arithmatex">\(T^*\)</span> 得 <span class="arithmatex">\(\ker T=(\operatorname{ran}T^*)^\perp\)</span>；因值域已是线性子空间，再取正交补并用第四章定理 4.3 得 <span class="arithmatex">\(\overline{\operatorname{ran}T}=(\ker T^*)^\perp\)</span> 与 <span class="arithmatex">\(\overline{\operatorname{ran}T^*}=(\ker T)^\perp\)</span>。闭包不可删：<span class="arithmatex">\(\ell^2\)</span> 上 <span class="arithmatex">\(D(x_j)=(x_j/j)\)</span> 单射自伴但 <span class="arithmatex">\((1/j)\notin\operatorname{ran}D\)</span>（其原像必为常值序列 <span class="arithmatex">\((1)\notin\ell^2\)</span>）。</p>
+<p>对 (iv)，<span class="arithmatex">\(\|T^*T\|\le\|T^*\|\|T\|=\|T\|^2\)</span>；反向对 <span class="arithmatex">\(\|x\|\le 1\)</span>，<span class="arithmatex">\(\|Tx\|^2=\langle T^*Tx,x\rangle\le\|T^*T\|\)</span>，取上确界得等号。</p>
+<h3 id="43-49">4.3 自伴、二次型与正算子（定理 4.9）</h3>
+<p><strong>(i)</strong> <span class="arithmatex">\(T=T^*\implies q_T(x)=\langle x,Tx\rangle=\overline{q_T(x)}\in\mathbb{R}\)</span>。反向 <span class="arithmatex">\(\mathbb{K}=\mathbb{C}\)</span> 令 <span class="arithmatex">\(B=T-T^*\)</span>，有 <span class="arithmatex">\(q_B(x)=q_T(x)-\overline{q_T(x)}=0\)</span>。对任意半双线性形式（不预设有自伴性，无循环论证），恒有极化公式</p>
+<div class="arithmatex">\[
+\langle Bx,y\rangle=\frac{1}{4}\bigl(q_B(x+y)-q_B(x-y)+iq_B(x+iy)-iq_B(x-iy)\bigr)=0
+\]</div>
+<p>取 <span class="arithmatex">\(y=Bx\)</span> 得 <span class="arithmatex">\(B=0\)</span>。实域 <span class="arithmatex">\(\mathbb{R}^2\)</span> 上 <span class="arithmatex">\(R(x_1,x_2)=(-x_2,x_1)\)</span> 有 <span class="arithmatex">\(q_R\equiv 0\)</span> 却 <span class="arithmatex">\(R^*=-R\neq R\)</span>。</p>
+<p><strong>(ii)</strong> 设 <span class="arithmatex">\(Q=\sup_{\|x\|=1}|q_T(x)|\le\|T\|\)</span>。自伴使 <span class="arithmatex">\(q_T(x+y)-q_T(x-y)=4\operatorname{Re}\langle Tx,y\rangle\)</span>，结合 <span class="arithmatex">\(|q_T(z)|\le Q\|z\|^2\)</span> 与第四章定理 4.1 平行四边形法则：</p>
+<div class="arithmatex">\[
+\operatorname{Re}\langle Tx,y\rangle\le\frac{Q}{4}(\|x+y\|^2+\|x-y\|^2)=\frac{Q}{2}(\|x\|^2+\|y\|^2)
+\]</div>
+<p>对 <span class="arithmatex">\(\|x\|=1\)</span>：若 <span class="arithmatex">\(Tx\neq 0\)</span> 取 <span class="arithmatex">\(y=Tx/\|Tx\|\)</span> 得 <span class="arithmatex">\(\|Tx\|\le Q\)</span>；若 <span class="arithmatex">\(Tx=0\)</span> 直接成立。取上确界得 <span class="arithmatex">\(\|T\|=Q\)</span>。<span class="arithmatex">\(H=\{0\}\)</span> 不适用。</p>
+<p><strong>(iii)–(iv)</strong> 若 <span class="arithmatex">\(Tx=\lambda x\)</span>（<span class="arithmatex">\(x\neq 0\)</span>），<span class="arithmatex">\(\lambda=q_T(x)/\|x\|^2\in\mathbb{R}\)</span>；若另 <span class="arithmatex">\(Ty=\mu y\)</span>（<span class="arithmatex">\(\lambda\neq\mu\)</span>），则 <span class="arithmatex">\(\lambda\langle x,y\rangle=\langle Tx,y\rangle=\langle x,Ty\rangle=\mu\langle x,y\rangle\)</span>，故 <span class="arithmatex">\(\langle x,y\rangle=0\)</span>。</p>
+<p>对 <span class="arithmatex">\(T\ge 0\)</span>，<span class="arithmatex">\(0\le q_T(x-ty)=q_T(x)-2\operatorname{Re}(\overline{t}\langle Tx,y\rangle)+|t|^2q_T(y)\)</span>。<span class="arithmatex">\(q_T(y)&gt;0\)</span> 取 <span class="arithmatex">\(t=\langle Tx,y\rangle/q_T(y)\)</span> 得不等式；<span class="arithmatex">\(q_T(y)=0\)</span> 若 <span class="arithmatex">\(\langle Tx,y\rangle\neq 0\)</span>，取 <span class="arithmatex">\(t=r\langle Tx,y\rangle\)</span>（<span class="arithmatex">\(r\to+\infty\)</span>）致右端为负，矛盾，故 <span class="arithmatex">\(\langle Tx,y\rangle=0\)</span>。因此 <span class="arithmatex">\(q_T(x)=0\implies\langle Tx,y\rangle=0\)</span>（<span class="arithmatex">\(\forall y\)</span>）<span class="arithmatex">\(\implies Tx=0\)</span>。</p>
+<h3 id="44-hellingertoeplitz-410">4.4 半双线性形式与 Hellinger–Toeplitz（定理 4.10）</h3>
+<p><strong>(i)</strong> 固定 <span class="arithmatex">\(x\)</span>，<span class="arithmatex">\(y\mapsto\overline{\varphi(x,y)}\)</span> 连续线性，定理 4.7 给唯一 <span class="arithmatex">\(z_x=Tx\)</span> 使 <span class="arithmatex">\(\overline{\varphi(x,y)}=\langle y,Tx\rangle\)</span>，共轭即 <span class="arithmatex">\(\varphi(x,y)=\langle Tx,y\rangle\)</span>。由第一槽线性与唯一性得 <span class="arithmatex">\(T\)</span> 线性；<span class="arithmatex">\(\|Tx\|=\sup_{\|y\|\le 1}|\varphi(x,y)|\le\|\varphi\|\|x\|\)</span> 给有界及 <span class="arithmatex">\(\|T\|\le\|\varphi\|\)</span>，反向由 Schwarz 得等号。唯一性由 <span class="arithmatex">\(\langle(T-S)x,y\rangle=0\)</span>。Hermitian 条件等价于 <span class="arithmatex">\(\langle Tx,y\rangle=\langle x,Ty\rangle\)</span>。</p>
+<p><strong>(ii)</strong> 若 <span class="arithmatex">\(x_n\to x\)</span> 且 <span class="arithmatex">\(Tx_n\to z\)</span>，对固定 <span class="arithmatex">\(y\)</span>，</p>
+<div class="arithmatex">\[
+\langle z,y\rangle=\lim_{n\to\infty}\langle Tx_n,y\rangle=\lim_{n\to\infty}\langle x_n,Ty\rangle=\langle x,Ty\rangle=\langle Tx,y\rangle
+\]</div>
+<p>故 <span class="arithmatex">\(z=Tx\)</span>，图闭。全空间定义且 <span class="arithmatex">\(H\)</span> 完备，由第三章定理 3.5 知 <span class="arithmatex">\(T\in B(H)\)</span>，此时方得定义 <span class="arithmatex">\(T^*\)</span> 并有 <span class="arithmatex">\(T=T^*\)</span>。真稠密子域上此法失效。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.3 · 对角、乘法与连续核积分算子的伴随</p>
+<p><strong>题目</strong>：求下列算子的伴随及自伴条件：（1）<span class="arithmatex">\(\ell^2\)</span> 上 <span class="arithmatex">\(D_a(x_j)=(a_jx_j)\)</span>，<span class="arithmatex">\(a\in\ell^\infty\)</span>；（2）<span class="arithmatex">\(L^2[a,b]\)</span> 上 <span class="arithmatex">\((M_gf)(t)=g(t)f(t)\)</span>，<span class="arithmatex">\(g\in L^\infty[a,b]\)</span>；（3）<span class="arithmatex">\(L^2[a,b]\)</span> 上 <span class="arithmatex">\((Tf)(s)=\int_a^b K(s,t)f(t)\,dt\)</span>，<span class="arithmatex">\(K\in C([a,b]^2)\)</span>。</p>
+<p><strong>思路</strong>：先证有界，再用绝对收敛或 Fubini 把算子移至第二槽取共轭，由唯一性识别。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\(\|D_ax\|_2\le\|a\|_\infty\|x\|_2\)</span> 有界。级数绝对收敛，</p>
+<div class="arithmatex">\[
+\langle D_ax,y\rangle=\sum_{j=1}^\infty a_jx_j\overline{y_j}=\sum_{j=1}^\infty x_j\overline{(\overline{a_j}y_j)}=\langle x,D_{\overline{a}}y\rangle
+\]</div>
+<p>故 <span class="arithmatex">\(D_a^*=D_{\overline{a}}\)</span>；测试基向量 <span class="arithmatex">\(e_j\)</span> 知自伴 <span class="arithmatex">\(\iff\)</span> 全部 <span class="arithmatex">\(a_j\in\mathbb{R}\)</span>。</p>
+<p><strong>第 2 步</strong>：<span class="arithmatex">\(\|M_gf\|_2\le\|g\|_\infty\|f\|_2\)</span> 有界。<span class="arithmatex">\(\langle M_gf,h\rangle=\int_a^b f\overline{(\overline{g}h)}\,dt=\langle f,M_{\overline{g}}h\rangle\)</span>，故 <span class="arithmatex">\(M_g^*=M_{\overline{g}}\)</span>。若 <span class="arithmatex">\(M_g\)</span> 自伴，在 <span class="arithmatex">\(E_\pm=\{t:\pm\operatorname{Im}g(t)&gt;0\}\)</span> 上取 <span class="arithmatex">\(f=\mathbf{1}_{E_\pm}\)</span> 得 <span class="arithmatex">\(\int_{E_\pm}\operatorname{Im}g\,dt=0\)</span>，故 <span class="arithmatex">\(g\)</span> a.e. 实值；反向直接成立。</p>
+<p><strong>第 3 步</strong>：设 <span class="arithmatex">\(M=\sup|K|\)</span>，Schwarz 给 <span class="arithmatex">\(\int_a^b|K(s,t)f(t)|\,dt\le M\sqrt{b-a}\|f\|_2\)</span>，从而 <span class="arithmatex">\(\|Tf\|_2\le M(b-a)\|f\|_2\)</span> 有界，且 <span class="arithmatex">\(\iint|K(s,t)f(t)\overline{h(s)}|\,dt\,ds\le M(b-a)\|f\|_2\|h\|_2&lt;\infty\)</span>。Fubini 换序得</p>
+<div class="arithmatex">\[
+\langle Tf,h\rangle=\int_a^b f(t)\overline{\left(\int_a^b\overline{K(s,t)}h(s)\,ds\right)}\,dt
+\]</div>
+<p>故 <span class="arithmatex">\((T^*h)(t)=\int_a^b\overline{K(s,t)}h(s)\,ds\)</span>；若 <span class="arithmatex">\(K(s,t)=\overline{K(t,s)}\)</span> 则 <span class="arithmatex">\(T=T^*\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(D_a^*=D_{\overline{a}}\)</span>（自伴 <span class="arithmatex">\(\iff a_j\in\mathbb{R}\)</span>）；<span class="arithmatex">\(M_g^*=M_{\overline{g}}\)</span>（自伴 <span class="arithmatex">\(\iff g\)</span> a.e. 实）；<span class="arithmatex">\((T^*h)(t)=\int_a^b\overline{K(s,t)}h(s)\,ds\)</span>（Hermitian 核自伴）。</p>
+<p><strong>验证</strong>：取 <span class="arithmatex">\(a_j=i/j\)</span> 有 <span class="arithmatex">\(D_a^*=-D_a\neq D_a\)</span>；取 <span class="arithmatex">\(K(s,t)=e^{i(s-t)}\)</span>，有 <span class="arithmatex">\(\overline{K(s,t)}=K(t,s)\)</span>，故 <span class="arithmatex">\((T^*h)(t)=(Th)(t)\)</span> 自伴。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.4 · 复域二次型恒实的处处定义算子</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(H\)</span> 为复 Hilbert 空间，线性 <span class="arithmatex">\(T:H\to H\)</span> 全空间定义（不预设有界）且 <span class="arithmatex">\(q_T(x)\in\mathbb{R}\)</span>（<span class="arithmatex">\(\forall x\)</span>）。证明 <span class="arithmatex">\(T\in B(H)\)</span> 且 <span class="arithmatex">\(T=T^*\)</span>。</p>
+<p><strong>思路</strong>：有界未证前禁写 <span class="arithmatex">\(T^*\)</span>。先极化证对称，再闭图证有界，最后归结 <span class="arithmatex">\(T=T^*\)</span>。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：令 <span class="arithmatex">\(b(x,y)=\langle Tx,y\rangle\)</span>，<span class="arithmatex">\(c(x,y)=b(x,y)-\overline{b(y,x)}\)</span>。它是半双线性形式，且 <span class="arithmatex">\(c(x,x)=q_T(x)-\overline{q_T(x)}=0\)</span>。</p>
+<p><strong>第 2 步</strong>：在复域上对 <span class="arithmatex">\(c\)</span> 用极化恒等式</p>
+<div class="arithmatex">\[
+c(x,y)=\frac{1}{4}\bigl(c(x+y,x+y)-c(x-y,x-y)+ic(x+iy,x+iy)-ic(x-iy,x-iy)\bigr)=0
+\]</div>
+<p>故 <span class="arithmatex">\(\langle Tx,y\rangle=\langle x,Ty\rangle\)</span>（仅用有限线性代数，不需连续性）。</p>
+<p><strong>第 3 步</strong>：若 <span class="arithmatex">\(x_n\to x\)</span>、<span class="arithmatex">\(Tx_n\to z\)</span>，对固定 <span class="arithmatex">\(y\)</span>，<span class="arithmatex">\(\langle z,y\rangle=\lim_{n\to\infty}\langle Tx_n,y\rangle=\lim_{n\to\infty}\langle x_n,Ty\rangle=\langle x,Ty\rangle=\langle Tx,y\rangle\)</span>，故 <span class="arithmatex">\(z=Tx\)</span>，图闭。全空间完备，第三章定理 3.5 给 <span class="arithmatex">\(T\in B(H)\)</span>。</p>
+<p><strong>第 4 步</strong>：现可定义 <span class="arithmatex">\(T^*\in B(H)\)</span>，由第 2 步及唯一性得 <span class="arithmatex">\(T=T^*\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(T\in B(H)\)</span> 且 <span class="arithmatex">\(T=T^*\)</span>。</p>
+<p><strong>验证</strong>：两条件缺一不可：实空间 <span class="arithmatex">\(\mathbb{R}^2\)</span> 上 <span class="arithmatex">\(R(x_1,x_2)=(-x_2,x_1)\)</span> 二次型恒 <span class="arithmatex">\(0\)</span> 却非自伴；真稠密子域上零边界 <span class="arithmatex">\(i\frac{d}{dt}\)</span> 对称却无界。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：Riesz 表示向量漏取共轭</summary>
+<p><strong>错在哪</strong>：把 <span class="arithmatex">\(y_f\)</span> 写成 <span class="arithmatex">\(\frac{f(u)}{\|u\|^2}u\)</span>，或在复 <span class="arithmatex">\(L^2\)</span> 中把 <span class="arithmatex">\(F(h)=\int hg\)</span> 的表示向量写成 <span class="arithmatex">\(g\)</span>。</p>
+<p><strong>为什么错</strong>：第二槽共轭线性使标量再共轭一次，漏共轭则 <span class="arithmatex">\(\langle h,g\rangle=\int h\overline{g}\neq F(h)\)</span>。</p>
+<p><strong>正确做法</strong>：先核槽约定；<span class="arithmatex">\(y_f\)</span> 分子必写 <span class="arithmatex">\(\overline{f(u)}\)</span>；<span class="arithmatex">\(\int hg\)</span> 的表示向量是 <span class="arithmatex">\(\overline{g}\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：混淆 <span class="arithmatex">\(T^*\)</span> 与 <span class="arithmatex">\(T'\)</span> 的标量规律</summary>
+<p><strong>错在哪</strong>：误写 <span class="arithmatex">\((\alpha T)^*=\alpha T^*\)</span>，或直接将 <span class="arithmatex">\(T^*\)</span> 等同 <span class="arithmatex">\(T'\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(T^*=\Phi_{H_1}^{-1}T'\Phi_{H_2}\)</span>，提标量须过第二槽共轭。</p>
+<p><strong>正确做法</strong>：区分 <span class="arithmatex">\((\alpha T)^*=\overline{\alpha}T^*\)</span> 与 <span class="arithmatex">\((\alpha T)'=\alpha T'\)</span>；半双线性形式须先取共轭 <span class="arithmatex">\(y\mapsto\overline{\varphi(x,y)}\)</span> 再用 Riesz。</p>
+</details>
+<details class="note">
+<summary>卡点三：核值域关系删去闭包</summary>
+<p><strong>错在哪</strong>：误写 <span class="arithmatex">\(\operatorname{ran}T=(\ker T^*)^\perp\)</span>。</p>
+<p><strong>为什么错</strong>：双正交补是闭线性包 <span class="arithmatex">\(\overline{\operatorname{span}\,S}\)</span>，一般值域未必闭。</p>
+<p><strong>正确做法</strong>：保留闭包 <span class="arithmatex">\(\overline{\operatorname{ran}T}=(\ker T^*)^\perp\)</span>；反例 <span class="arithmatex">\(D(x_j)=(x_j/j)\)</span> 有 <span class="arithmatex">\((1/j)\notin\operatorname{ran}D\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点四：实域判自伴或非正推 <span class="arithmatex">\(Tx=0\)</span></summary>
+<p><strong>错在哪</strong>：实域由 <span class="arithmatex">\(q_T\in\mathbb{R}\)</span> 推自伴；或非正自伴由 <span class="arithmatex">\(q_T(x)=0\)</span> 推 <span class="arithmatex">\(Tx=0\)</span>。</p>
+<p><strong>为什么错</strong>：实域缺 <span class="arithmatex">\(x+iy\)</span>；一般自伴正负抵消可致 <span class="arithmatex">\(q_T(x)=0\)</span>（如 <span class="arithmatex">\((x_1,-x_2)\)</span> 在 <span class="arithmatex">\((1,1)\)</span>）。</p>
+<p><strong>正确做法</strong>：<span class="arithmatex">\(q_T\in\mathbb{R}\implies T=T^*\)</span> 限复域；<span class="arithmatex">\(q_T(x)=0\implies Tx=0\)</span> 须 <span class="arithmatex">\(T\ge 0\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：有界未证前先写 <span class="arithmatex">\(T^*\)</span></summary>
+<p><strong>错在哪</strong>：证对称算子有界时直接设 <span class="arithmatex">\(T^*=T\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(T^*\)</span> 依赖有界性与定理 4.7 构造，未证有界时无定义。</p>
+<p><strong>正确做法</strong>：先代数极化得对称，再用第三章定理 3.5 证有界，最后引入 <span class="arithmatex">\(T^*\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心逻辑链</p>
+<p><strong>槽约定</strong>（第一线性、第二共轭）→ <strong>定理 4.7</strong>（Riesz 表示、自反性、保范延拓唯一）→ <strong>定理 4.8</strong>（<span class="arithmatex">\(T^*\)</span> 保范、<span class="arithmatex">\((\alpha T)^*=\overline{\alpha}T^*\)</span>、核值域闭包、<span class="arithmatex">\(\|T^*T\|=\|T\|^2\)</span>）→ <strong>定理 4.9</strong>（复域极化判自伴、对角定范数、半正定 Schwarz）→ <strong>定理 4.10</strong>（共轭后 Riesz 表示形式、闭图得 Hellinger–Toeplitz）。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-fa-ch4-hilbert-1.html"><span class="pager-label">← 上一章</span><span class="pager-title">第四章 希尔伯特空间与正交展开（一）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-riesz-47">4.1 Riesz 表示与保范延拓（定理 4.7）</a></li>
+<li><a href="#42-hilbert-48">4.2 Hilbert 伴随与核值域（定理 4.8）</a></li>
+<li><a href="#43-49">4.3 自伴、二次型与正算子（定理 4.9）</a></li>
+<li><a href="#44-hellingertoeplitz-410">4.4 半双线性形式与 Hellinger–Toeplitz（定理 4.10）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

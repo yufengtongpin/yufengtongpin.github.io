@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 对偶表示、弱收敛与紧算子（二） · 与风同频</title>
+<meta name="description" content="典型空间对偶表示、自反性、弱收敛与 Schur 定理、紧算子及其共轭与特征值有限性、弱绝对可和级数。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/fanhanfenxi.html">泛函分析</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-fa-ch1-metric-spaces.html">第一章 度量空间与拓扑空间</a></li><li><a href="2027-01-02-fa-ch2-normed-spaces.html">第二章 赋范线性空间与巴拿赫空间</a></li><li><a href="2027-01-02-fa-ch3-operators-1.html">第三章 有界线性算子与基本定理（一）</a></li><li class="current"><a href="2027-01-02-fa-ch3-operators-2.html" aria-current="page">第三章 对偶表示、弱收敛与紧算子（二）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-1.html">第四章 希尔伯特空间与正交展开（一）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-2.html">第四章 里斯表示与希尔伯特空间算子（二）</a></li><li class="rail-full"><a href="2027-01-02-fa-full-book.html">泛函分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/fanhanfenxi.html">泛函分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">泛函分析</span>
+      <h1 class="note-title">第三章 对偶表示、弱收敛与紧算子（二）</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 4664 字</span>
+        <span class="dot">·</span>
+        <span>预计 13 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=对偶表示">对偶表示</a><a class="tag tag-click" href="../search.html?tag=自反空间">自反空间</a><a class="tag tag-click" href="../search.html?tag=弱收敛">弱收敛</a><a class="tag tag-click" href="../search.html?tag=Schur定理">Schur定理</a><a class="tag tag-click" href="../search.html?tag=紧算子">紧算子</a><a class="tag tag-click" href="../search.html?tag=Schauder定理">Schauder定理</a><a class="tag tag-click" href="../search.html?tag=非零特征值">非零特征值</a><a class="tag tag-click" href="../search.html?tag=弱绝对可和">弱绝对可和</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-fa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>本章回答三个核心问题：典型空间的对偶 <span class="arithmatex">\(X^*\)</span> 能否具象化？弱收敛何时带来有界性乃至强收敛？哪些无限维算子保留紧性与特征值离散性？答案把对偶表示、自反空间、弱收敛与紧算子串成一条主线。</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>概念</th>
+<th>首选工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[对偶表示]</code></td>
+<td><span class="arithmatex">\(\ell^p,c_0,c,L^p,C\)</span></td>
+<td>相位测试、原函数、<span class="arithmatex">\(L^\infty\)</span> 延拓</td>
+</tr>
+<tr>
+<td><code>[自反空间]</code></td>
+<td><span class="arithmatex">\(J_X\)</span> 满射</td>
+<td>闭子空间/对偶互推、反证</td>
+</tr>
+<tr>
+<td><code>[弱收敛]</code></td>
+<td><span class="arithmatex">\(x_n\rightharpoonup x\)</span></td>
+<td><span class="arithmatex">\(X^*\)</span> 上一致有界、分块拼接</td>
+</tr>
+<tr>
+<td><code>[紧算子]</code></td>
+<td><span class="arithmatex">\(\overline{T(B)}\)</span> 紧</td>
+<td>弱到强、对角线、有限采样</td>
+</tr>
+<tr>
+<td><code>[非零特征值]</code></td>
+<td>有限性</td>
+<td>不变旗标、Riesz 引理</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<p>沿用 <span class="arithmatex">\(B(X,Y),X^*,T',B(x,r),B[x,r]\)</span> 与 <span class="arithmatex">\(\ell^p,c_0,c,c_{00},C[a,b],V[a,b],L^p[a,b]\)</span>，仅定义新术语：</p>
+<ul>
+<li><strong>规范有界变差空间</strong>（normalized BV space）：<span class="arithmatex">\(V_0[a,b]=\{v\in V[a,b]:v(a)=0,\ v(t+)=v(t)\ (a&lt;t&lt;b)\}\)</span>，范数 <span class="arithmatex">\(V(v)\)</span>。</li>
+<li><strong>典范嵌入</strong>（canonical embedding）：<span class="arithmatex">\(J_X:X\to X^{**}\)</span>，<span class="arithmatex">\((J_Xx)(f)=f(x)\)</span>。</li>
+<li><strong>自反空间</strong>（reflexive space）：<span class="arithmatex">\(J_X\)</span> 满射的赋范空间。</li>
+<li><strong>弱收敛</strong>（weak convergence）：<span class="arithmatex">\(x_n\rightharpoonup x\)</span> 指 <span class="arithmatex">\(\forall f\in X^*\)</span>，<span class="arithmatex">\(f(x_n)\to f(x)\)</span>；范数收敛称<strong>强收敛</strong>，记 <span class="arithmatex">\(x_n\to x\)</span>。</li>
+<li><strong>紧算子</strong>（compact operator）：将有界集 <span class="arithmatex">\(B\subset X\)</span> 映为相对紧集（<span class="arithmatex">\(\overline{T(B)}\)</span> 紧）的线性 <span class="arithmatex">\(T:X\to Y\)</span>，记 <span class="arithmatex">\(K(X,Y)\)</span>，<span class="arithmatex">\(K(X)=K(X,X)\)</span>。</li>
+<li><strong>弱绝对可和</strong>（weakly absolutely summable）：<span class="arithmatex">\((x_n)\subset X\)</span> 满足 <span class="arithmatex">\(\forall f\in X^*\)</span>，<span class="arithmatex">\(\sum_{n=1}^\infty|f(x_n)|&lt;\infty\)</span>。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共轭指数</td>
+<td><span class="arithmatex">\(1/p+1/q=1\)</span></td>
+<td><span class="arithmatex">\(p=1\Rightarrow q=\infty\)</span></td>
+</tr>
+<tr>
+<td>单位/常值列</td>
+<td><span class="arithmatex">\(e_j,\ \mathbf{1}\)</span></td>
+<td><span class="arithmatex">\(\mathbf{1}=(1,1,\ldots)\)</span></td>
+</tr>
+<tr>
+<td>指标函数</td>
+<td><span class="arithmatex">\(\chi_t=\mathbf{1}_{[a,t]}\)</span></td>
+<td>单点零测</td>
+</tr>
+<tr>
+<td>作用与共轭</td>
+<td><span class="arithmatex">\(f(x),\ T'\)</span></td>
+<td><span class="arithmatex">\(T':Y^*\to X^*\)</span></td>
+</tr>
+<tr>
+<td>收敛与嵌入</td>
+<td><span class="arithmatex">\(x_n\to x,\ x_n\rightharpoonup x\)</span></td>
+<td><span class="arithmatex">\(J_X:X\to X^{**}\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.8（<span class="arithmatex">\(\ell^p,c_0,c\)</span> 与 <span class="arithmatex">\(L^p[a,b]\)</span> 对偶表示）</p>
+<p><strong>一句话</strong>：泛函可由序列系数或积分密度唯一恢复且等距。</p>
+<p>设 <span class="arithmatex">\(1\le p&lt;\infty\)</span>、<span class="arithmatex">\(1/p+1/q=1\)</span>。
+（i）域 <span class="arithmatex">\(\mathbb{K}\)</span>：<span class="arithmatex">\((\ell^p)^*\cong\ell^q\)</span>，经 <span class="arithmatex">\(F(x)=\sum_ja_jx_j\)</span>，<span class="arithmatex">\(a_j=F(e_j)\)</span>，<span class="arithmatex">\(\|F\|=\|a\|_q\)</span>；<span class="arithmatex">\(c_0^*\cong\ell^1\)</span>，同式且 <span class="arithmatex">\(\|F\|=\|a\|_1\)</span>；<span class="arithmatex">\(c^*\cong\mathbb{K}\times\ell^1\)</span>，经 <span class="arithmatex">\(F(x)=\alpha\lim_jx_j+\sum_ja_jx_j\)</span>（<span class="arithmatex">\(a_j=F(e_j)\)</span>，<span class="arithmatex">\(\alpha=F(\mathbf{1})-\sum_ja_j\)</span>），<span class="arithmatex">\(\|F\|=|\alpha|+\|a\|_1\)</span>。
+（ii）<span class="arithmatex">\(a&lt;b\)</span>、实域：<span class="arithmatex">\((L^p[a,b])^*\cong L^q[a,b]\)</span>，经 <span class="arithmatex">\(F(f)=\int_a^bfg\)</span>，<span class="arithmatex">\(\|F\|=\|g\|_q\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.9（<span class="arithmatex">\(C[a,b]^*\)</span> 的 Riesz–Stieltjes 表示）</p>
+<p><strong>一句话</strong>：连续函数泛函唯一对应规范 BV 函数的 Stieltjes 积分。</p>
+<p>设 <span class="arithmatex">\(a&lt;b\)</span>、实域。每个 <span class="arithmatex">\(F\in C[a,b]^*\)</span> 有唯一 <span class="arithmatex">\(v\in V_0[a,b]\)</span> 使对所有 <span class="arithmatex">\(f\in C[a,b]\)</span>：</p>
+<div class="arithmatex">\[
+F(f)=\int_a^b f\,dv,\qquad \|F\|=V(v).
+\]</div>
+<p>任意 <span class="arithmatex">\(v\in V[a,b]\)</span> 仅保证 <span class="arithmatex">\(\|F\|\le V(v)\)</span>，故 <span class="arithmatex">\(C[a,b]^*\cong V_0[a,b]\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.10（典范嵌入与自反性保持）</p>
+<p><strong>一句话</strong>：自反要求 <span class="arithmatex">\(J_X\)</span> 本身满射，蕴含完备并按条件传递。</p>
+<p>（i）<span class="arithmatex">\(J_X\)</span> 线性等距；<span class="arithmatex">\(X\)</span> 完备时 <span class="arithmatex">\(J_X(X)\)</span> 在 <span class="arithmatex">\(X^{**}\)</span> 中闭；自反必完备。
+（ii）<span class="arithmatex">\(1&lt;p&lt;\infty\)</span> 时 <span class="arithmatex">\(\ell^p,L^p[a,b]\)</span> 自反。
+（iii）自反空间的闭子空间自反。
+（iv）<span class="arithmatex">\(X\)</span> 自反 <span class="arithmatex">\(\implies X^*\)</span> 自反；<span class="arithmatex">\(X\)</span> 完备且 <span class="arithmatex">\(X^*\)</span> 自反 <span class="arithmatex">\(\implies X\)</span> 自反。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.11（弱收敛性质与 <span class="arithmatex">\(C,L^p\)</span> 判别）</p>
+<p><strong>一句话</strong>：弱收敛必有界；<span class="arithmatex">\(C,L^p\)</span>（<span class="arithmatex">\(p&gt;1\)</span>）只需检验点态或原函数。</p>
+<p>（i）弱极限唯一；强推弱；<span class="arithmatex">\(x_n\rightharpoonup x\implies\sup_n\|x_n\|&lt;\infty\)</span>（<span class="arithmatex">\(X\)</span> 不必完备）；<span class="arithmatex">\(\|x\|\le\liminf_n\|x_n\|\)</span>；闭子空间序列弱闭；<span class="arithmatex">\(T\in B(X,Y)\)</span> 保弱收敛；有限维强弱等价。
+（ii）实域 <span class="arithmatex">\(f_n,f_0\in C[a,b]\)</span>：<span class="arithmatex">\(f_n\rightharpoonup f_0\iff\sup_n\|f_n\|_\infty&lt;\infty\)</span> 且逐点 <span class="arithmatex">\(f_n(t)\to f_0(t)\)</span>。
+（iii）<span class="arithmatex">\(1&lt;p&lt;\infty\)</span>，<span class="arithmatex">\(f_n,f_0\in L^p[a,b]\)</span>：<span class="arithmatex">\(f_n\rightharpoonup f_0\iff\sup_n\|f_n\|_p&lt;\infty\)</span> 且 <span class="arithmatex">\(\forall t\)</span>，<span class="arithmatex">\(\int_a^tf_n\to\int_a^tf_0\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.12（<span class="arithmatex">\(\ell^1\)</span> 的 Schur 定理）</p>
+<p><strong>一句话</strong>：<span class="arithmatex">\(\ell^1\)</span> 中强弱收敛重合。</p>
+<p><span class="arithmatex">\(\ell^1\)</span>（域 <span class="arithmatex">\(\mathbb{K}\)</span>）中 <span class="arithmatex">\(x_n\rightharpoonup x\iff x_n\to x\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.13（紧算子性质与范数极限闭性）</p>
+<p><strong>一句话</strong>：紧算子弱到强，成双侧理想，范数极限仍紧。</p>
+<p>（i）<span class="arithmatex">\(T\)</span> 紧 <span class="arithmatex">\(\iff\)</span> 有界列像含收敛子列。紧算子有界；有界有限秩紧；无限维紧算子无有界逆（<span class="arithmatex">\(I\)</span> 不紧）。
+（ii）<span class="arithmatex">\(T\)</span> 紧、<span class="arithmatex">\(x_n\rightharpoonup x\implies Tx_n\to Tx\)</span>。
+（iii）<span class="arithmatex">\(K(X)\)</span> 为 <span class="arithmatex">\(B(X)\)</span> 双侧理想。
+（iv）<span class="arithmatex">\(Y\)</span> 完备、<span class="arithmatex">\(T_j\in K(X,Y)\)</span>、<span class="arithmatex">\(\|T_j-T\|\to0\implies T\in K(X,Y)\)</span>（强极限不保紧）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.14（Schauder 定理）</p>
+<p><strong>一句话</strong>：原算子紧则 Banach 共轭算子紧。</p>
+<p>赋范空间 <span class="arithmatex">\(X,Y\)</span>（不必完备）：<span class="arithmatex">\(T\in K(X,Y)\implies T'\in K(Y^*,X^*)\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.15（紧算子非零特征值有限性）</p>
+<p><strong>一句话</strong>：远离零的线性无关特征向量总数有限。</p>
+<p>Banach 空间 <span class="arithmatex">\(X\)</span>，<span class="arithmatex">\(T\in K(X)\)</span>。任给 <span class="arithmatex">\(\delta&gt;0\)</span>，<span class="arithmatex">\(|\lambda|&gt;\delta\)</span> 的线性无关特征向量有限；故非零特征空间有限维，<span class="arithmatex">\(|\lambda|&gt;\delta\)</span> 特征值有限，非零特征值至多可数且只向 <span class="arithmatex">\(0\)</span> 聚集（未涉及谱点分类）。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-lp-38">4.1 序列与 <span class="arithmatex">\(L^p\)</span> 对偶表示（定理 3.8）</h3>
+<p><strong>序列</strong>（定理 3.8（i））：<span class="arithmatex">\(1&lt;p&lt;\infty\)</span>，<span class="arithmatex">\(a_j=F(e_j)\)</span>。前 <span class="arithmatex">\(N\)</span> 项取 <span class="arithmatex">\(x_j=\overline{a_j}|a_j|^{q-2}\)</span>（<span class="arithmatex">\(a_j=0\)</span> 取 <span class="arithmatex">\(0\)</span>），余 <span class="arithmatex">\(0\)</span>。因 <span class="arithmatex">\((q-1)p=q\)</span>，</p>
+<div class="arithmatex">\[
+S_N:=\sum_{j=1}^N|a_j|^q=F(x)\le\|F\|S_N^{1/p}.
+\]</div>
+<p>非零约去得 <span class="arithmatex">\(S_N^{1/q}\le\|F\|\)</span>，故 <span class="arithmatex">\(\|a\|_q\le\|F\|\)</span>。由第二章定理 2.2，<span class="arithmatex">\(c_{00}\)</span> 在 <span class="arithmatex">\(\ell^p\)</span> 稠密，由 <span class="arithmatex">\(F\)</span> 连续得 <span class="arithmatex">\(F(x)=\sum_ja_jx_j\)</span>；Hölder 给反向界 <span class="arithmatex">\(\|F\|\le\|a\|_q\)</span>，测试 <span class="arithmatex">\(e_j\)</span> 知系数唯一。<span class="arithmatex">\(p=1\)</span> 时 <span class="arithmatex">\(|a_j|=|F(e_j)|\le\|F\|\)</span>，反向由 <span class="arithmatex">\(|F(x)|\le\|a\|_\infty\|x\|_1\)</span> 得。<span class="arithmatex">\(c_0\)</span> 对前 <span class="arithmatex">\(N\)</span> 项取 <span class="arithmatex">\(a_j\)</span> 的共轭单位相位（零处取 <span class="arithmatex">\(0\)</span>）、余 <span class="arithmatex">\(0\)</span>，得 <span class="arithmatex">\(\sum_{j\le N}|a_j|\le\|F\|\)</span>；由 <span class="arithmatex">\(c_{00}\)</span> 稠密得表示与等距。</p>
+<p>对 <span class="arithmatex">\(c\)</span>：限制 <span class="arithmatex">\(F|_{c_0}\in c_0^*\)</span> 先得 <span class="arithmatex">\(a=(a_j)\in\ell^1\)</span>（<span class="arithmatex">\(a_j=F(e_j)\)</span>）及 <span class="arithmatex">\(F(y)=\sum_ja_jy_j\)</span>（<span class="arithmatex">\(\forall y\in c_0\)</span>）。记 <span class="arithmatex">\(\alpha=F(\mathbf{1})-\sum_ja_j\)</span>；对任意 <span class="arithmatex">\(x\in c\)</span> 设 <span class="arithmatex">\(l=\lim_jx_j\)</span>，则 <span class="arithmatex">\(x-l\mathbf{1}\in c_0\)</span>，故 <span class="arithmatex">\(F(x)=lF(\mathbf{1})+\sum_ja_j(x_j-l)=\alpha l+\sum_ja_jx_j\)</span>，且上界 <span class="arithmatex">\(\|F\|\le|\alpha|+\|a\|_1\)</span>。下界：定义单位向量 <span class="arithmatex">\(x^{(N)}\in c\)</span>，前 <span class="arithmatex">\(N\)</span> 项取 <span class="arithmatex">\(a_j\)</span> 共轭单位相位（零处取 <span class="arithmatex">\(1\)</span>），第 <span class="arithmatex">\(j&gt;N\)</span> 项取 <span class="arithmatex">\(\alpha\)</span> 共轭单位相位（零处取 <span class="arithmatex">\(1\)</span>），则 <span class="arithmatex">\(\lim_jx_j^{(N)}=e^{i\theta_\alpha}\)</span>（或 <span class="arithmatex">\(1\)</span>）使 <span class="arithmatex">\(\alpha l=|\alpha|\)</span>，从而</p>
+<div class="arithmatex">\[
+\|F\|\ge\left|F(x^{(N)})\right|=\left||\alpha|+\sum_{j=1}^N|a_j|+\sum_{j&gt;N}a_jx_j^{(N)}\right|\ge|\alpha|+\sum_{j=1}^N|a_j|-\sum_{j&gt;N}|a_j|.
+\]</div>
+<p>令 <span class="arithmatex">\(N\to\infty\)</span>（<span class="arithmatex">\(\sum_{j&gt;N}|a_j|\to 0\)</span>）得 <span class="arithmatex">\(\|F\|\ge|\alpha|+\|a\|_1\)</span>，故等号成立。</p>
+<p><strong><span class="arithmatex">\(L^p\)</span></strong>（定理 3.8（ii））：令 <span class="arithmatex">\(G(t)=F(\chi_t)\)</span>。对内点不交 <span class="arithmatex">\((s_j,t_j)\subset[a,b]\)</span> 取 <span class="arithmatex">\(\varepsilon_j=\operatorname{sgn}(G(t_j)-G(s_j))\)</span>，用 Hölder 得</p>
+<div class="arithmatex">\[
+\sum_j|G(t_j)-G(s_j)|=F\!\left(\sum_j\varepsilon_j(\chi_{t_j}-\chi_{s_j})\right)\le\|F\|\left(\sum_j(t_j-s_j)\right)^{1/p}.
+\]</div>
+<p>故 <span class="arithmatex">\(G\)</span> 绝对连续，<span class="arithmatex">\(g=G'\in L^1[a,b]\)</span> 且 <span class="arithmatex">\(G(t)-G(a)=\int_a^tg\)</span>（<span class="arithmatex">\(G(a)=F(\chi_a)=0\)</span> 因单点零测）。先由线性扩至阶梯函数；有界可测 <span class="arithmatex">\(h\)</span> 用一致有界阶梯列几乎处处逼近，控制收敛得 <span class="arithmatex">\(F(h)=\int_a^bhg\)</span>。对 <span class="arithmatex">\(p&gt;1\)</span> 取截断 <span class="arithmatex">\(h_N=\operatorname{sgn}g\,|g|^{q-1}\mathbf{1}_{\{|g|\le N\}}\)</span>，<span class="arithmatex">\(A_N=\int_{|g|\le N}|g|^q=F(h_N)\le\|F\|A_N^{1/p}\)</span>，约去（非零时）并令 <span class="arithmatex">\(N\to\infty\)</span> 用单调收敛得 <span class="arithmatex">\(\|g\|_q\le\|F\|\)</span>。一般 <span class="arithmatex">\(f\in L^p\)</span> 用截断 <span class="arithmatex">\(f_N=f\mathbf{1}_{\{|f|\le N\}}\to f\)</span>（在 <span class="arithmatex">\(L^p\)</span> 收敛）与 Hölder 连续性推广。<span class="arithmatex">\(p=1\)</span> 时 <span class="arithmatex">\(G\)</span> Lipschitz 得 <span class="arithmatex">\(|g|\le\|F\|\)</span> a.e.；反向在正测集 <span class="arithmatex">\(E_c=\{|g|&gt;c\}\)</span>（<span class="arithmatex">\(c&lt;\|g\|_\infty\)</span>）测归一化函数 <span class="arithmatex">\(\frac{\operatorname{sgn}g}{\mu(E_c)}\mathbf{1}_{E_c}\)</span> 得 <span class="arithmatex">\(\|F\|\ge c\)</span>。</p>
+<h3 id="42-cab-39">4.2 <span class="arithmatex">\(C[a,b]\)</span> 对偶与规范唯一性（定理 3.9）</h3>
+<p><span class="arithmatex">\(C[a,b]\)</span> 等距嵌入 <span class="arithmatex">\(L^\infty[a,b]\)</span>，第三章定理 3.6 保范延拓为 <span class="arithmatex">\(\widetilde{F}\in L^\infty[a,b]^*\)</span>。令 <span class="arithmatex">\(v(t)=\widetilde{F}(\chi_t)\)</span>，因单点零测 <span class="arithmatex">\(v(a)=0\)</span>。对分割 <span class="arithmatex">\(a=t_0&lt;\cdots&lt;t_n=b\)</span> 取 <span class="arithmatex">\(\varepsilon_j=\operatorname{sgn}(v(t_j)-v(t_{j-1}))\)</span>，阶梯函数 <span class="arithmatex">\(\sum_j\varepsilon_j(\chi_{t_j}-\chi_{t_{j-1}})\)</span> 的 <span class="arithmatex">\(L^\infty\)</span> 范数 <span class="arithmatex">\(\le1\)</span>，得 <span class="arithmatex">\(V(v)\le\|F\|\)</span>。</p>
+<p>设 <span class="arithmatex">\(h_P=\sum_jf(\xi_j)(\chi_{t_j}-\chi_{t_{j-1}})\)</span>（<span class="arithmatex">\(\xi_j\in[t_{j-1},t_j]\)</span>）。一致连续（忽略零测点 <span class="arithmatex">\(a\)</span>）给 <span class="arithmatex">\(\|h_P-f\|_\infty\to0\)</span>，故 <span class="arithmatex">\(F(f)=\lim_P\widetilde{F}(h_P)=\int_a^bf\,dv\)</span>，合 <span class="arithmatex">\(\|F\|\le V(v)\)</span> 得等号。</p>
+<p>规范化：取 <span class="arithmatex">\(\bar{v}(a)=0\)</span>、<span class="arithmatex">\(\bar{v}(b)=v(b)-v(a)\)</span>、内部 <span class="arithmatex">\(\bar{v}(t)=v(t+)-v(a)\)</span>。分割内点右移取极限得 <span class="arithmatex">\(V(\bar{v})\le V(v)\)</span>。分段线性 <span class="arithmatex">\(f\)</span> 分部积分，因 <span class="arithmatex">\(\bar{v}=v-v(a)\)</span> 在 <span class="arithmatex">\(v\)</span> 的连续点（除至多可数点外）重合得 <span class="arithmatex">\(\int f\,d\bar{v}=\int f\,dv\)</span>；一致逼近推广至 <span class="arithmatex">\(C[a,b]\)</span>。唯一性：设 <span class="arithmatex">\(h=v-w\in V_0[a,b]\)</span> 消去 <span class="arithmatex">\(C[a,b]\)</span>。取 <span class="arithmatex">\(f=1\)</span> 得 <span class="arithmatex">\(h(b)-h(a)=h(b)=0\)</span>；对 <span class="arithmatex">\(c\in(a,b)\)</span> 取充分小 <span class="arithmatex">\(r&gt;0\)</span>，令连续斜坡 <span class="arithmatex">\(f_r\)</span> 在 <span class="arithmatex">\([a,c]\)</span> 为 <span class="arithmatex">\(1\)</span>、<span class="arithmatex">\([c,c+r]\)</span> 线性降至 <span class="arithmatex">\(0\)</span>、<span class="arithmatex">\([c+r,b]\)</span> 为 <span class="arithmatex">\(0\)</span>，Riemann–Stieltjes 分部积分得</p>
+<div class="arithmatex">\[
+0=\int_a^bf_r\,dh=\bigl[f_rh\bigr]_a^b-\int_a^bh\,df_r=0-\left(-\frac{1}{r}\int_c^{c+r}h(t)\,dt\right)=\frac{1}{r}\int_c^{c+r}h(t)\,dt\to h(c+)=h(c).
+\]</div>
+<p>故 <span class="arithmatex">\(h\equiv0\)</span>。</p>
+<h3 id="43-310">4.3 自反性：等距、子空间与互推（定理 3.10）</h3>
+<p>由 <span class="arithmatex">\(|f(x)|\le\|x\|\|f\|\)</span> 与第三章定理 3.7 支撑泛函得 <span class="arithmatex">\(\|J_Xx\|=\|x\|\)</span>；<span class="arithmatex">\(X\)</span> 完备使等距像 <span class="arithmatex">\(J_X(X)\)</span> 闭；若 <span class="arithmatex">\(X\)</span> 自反，<span class="arithmatex">\(J_X\)</span> 满射到完备空间 <span class="arithmatex">\(X^{**}\)</span> 且等距，故 <span class="arithmatex">\(X\)</span> 完备。对 <span class="arithmatex">\(L^p\)</span>（<span class="arithmatex">\(1&lt;p&lt;\infty\)</span>），设 <span class="arithmatex">\(U:L^q\to(L^p)^*\)</span> 为定理 3.8 的等距同构；任给 <span class="arithmatex">\(\Phi\in(L^p)^{**}\)</span>，<span class="arithmatex">\(\Phi\circ U\in(L^q)^*\)</span> 对应 <span class="arithmatex">\(f_0\in L^p\)</span>，即 <span class="arithmatex">\(\Phi(Ug)=\int f_0g=(Ug)(f_0)\)</span>，故 <span class="arithmatex">\(\Phi=J_{L^p}f_0\)</span>。<span class="arithmatex">\(\ell^p\)</span> 改用 <span class="arithmatex">\(U:\ell^q\to(\ell^p)^*\)</span> 得 <span class="arithmatex">\(\Phi(Ua)=\sum a_jf_0(j)=(Ua)(f_0)\)</span>。</p>
+<p>闭子空间 <span class="arithmatex">\(M\subset X\)</span>：限制 <span class="arithmatex">\(R:X^*\to M^*\)</span> 由第三章定理 3.6 满射。<span class="arithmatex">\(\Phi\in M^{**}\)</span> 给出 <span class="arithmatex">\(\Phi\circ R\in X^{**}\)</span>，由 <span class="arithmatex">\(X\)</span> 自反存在 <span class="arithmatex">\(x\in X\)</span> 使 <span class="arithmatex">\(\Phi\circ R=J_Xx\)</span>；若 <span class="arithmatex">\(f\in M^\circ\)</span> 则 <span class="arithmatex">\(Rf=0\)</span>，故 <span class="arithmatex">\(f(x)=\Phi(0)=0\)</span>；结合第三章例 3.2 与 <span class="arithmatex">\(M\)</span> 闭知 <span class="arithmatex">\(x\in\overline{M}=M\)</span>，从而对任意 <span class="arithmatex">\(g\in M^*\)</span> 取 <span class="arithmatex">\(f\in X^*\)</span> 使 <span class="arithmatex">\(Rf=g\)</span> 得 <span class="arithmatex">\(\Phi(g)=f(x)=g(x)\)</span>。</p>
+<p>互推：<span class="arithmatex">\(X\)</span> 自反时，任给 <span class="arithmatex">\(\Psi\in X^{***}\)</span> 令 <span class="arithmatex">\(f(x)=\Psi(J_Xx)\in X^*\)</span>；对任意 <span class="arithmatex">\(F\in X^{**}\)</span> 写 <span class="arithmatex">\(F=J_Xx\)</span>，有 <span class="arithmatex">\((J_{X^*}f)(F)=F(f)=f(x)=\Psi(F)\)</span>，故 <span class="arithmatex">\(X^*\)</span> 自反。反向设 <span class="arithmatex">\(X\)</span> 完备、<span class="arithmatex">\(X^*\)</span> 自反。若 <span class="arithmatex">\(J_X(X)\subsetneq X^{**}\)</span>，闭性及第三章定理 3.7 给非零 <span class="arithmatex">\(\Psi\in X^{***}\)</span> 消去 <span class="arithmatex">\(J_X(X)\)</span>。写 <span class="arithmatex">\(\Psi=J_{X^*}f\)</span>（<span class="arithmatex">\(f\in X^*\)</span>），则 <span class="arithmatex">\(\forall x\)</span> 有 <span class="arithmatex">\(0=\Psi(J_Xx)=f(x)\)</span>，得 <span class="arithmatex">\(f=0,\Psi=0\)</span>，矛盾。</p>
+<h3 id="44-schur-311312">4.4 弱收敛与 Schur 拼接（定理 3.11–3.12）</h3>
+<p><strong>弱列有界与基本性质</strong>：把 <span class="arithmatex">\(x_n\)</span> 视作 <span class="arithmatex">\(S_n=J_Xx_n\in B(X^*,\mathbb{K})\)</span>。<span class="arithmatex">\(X^*\)</span> 由第三章定理 3.1 恒完备（无需 <span class="arithmatex">\(X\)</span> 完备），且 <span class="arithmatex">\(\sup_n|S_n(f)|&lt;\infty\)</span>，第三章定理 3.2 得 <span class="arithmatex">\(\sup_n\|x_n\|=\sup_n\|S_n\|&lt;\infty\)</span>。弱极限唯一由第三章定理 3.7（i）区分非零向量；支撑泛函 <span class="arithmatex">\(f\)</span>（<span class="arithmatex">\(\|f\|=1,f(x)=\|x\|\)</span>）给 <span class="arithmatex">\(\|x\|=|f(x)|=\lim|f(x_n)|\le\liminf\|x_n\|\)</span>；分离定理（第三章定理 3.7（ii））得闭子空间弱序列闭；<span class="arithmatex">\(g(Tx_n)=(T'g)(x_n)\)</span> 得 <span class="arithmatex">\(T\)</span> 保弱收敛；有限维取基坐标泛函知弱收敛等价于逐坐标收敛即强收敛。</p>
+<p><strong>判别</strong>：<span class="arithmatex">\(C[a,b]\)</span> 用定理 3.9 将泛函写为有限变差函数诱导的有界 signed 测度积分并应用控制收敛（须预先给 <span class="arithmatex">\(f_0\in C[a,b]\)</span>）。<span class="arithmatex">\(L^p\)</span>（<span class="arithmatex">\(p&gt;1\)</span>）记 <span class="arithmatex">\(u_n=f_n-f_0\)</span>，则 <span class="arithmatex">\(M=\sup_n\|u_n\|_p&lt;\infty\)</span>；因 <span class="arithmatex">\(1&lt;p&lt;\infty\)</span> 有 <span class="arithmatex">\(q&lt;\infty\)</span>，阶梯函数在 <span class="arithmatex">\(L^q[a,b]\)</span> 稠密；给 <span class="arithmatex">\(g\in L^q\)</span> 与 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 选阶梯函数 <span class="arithmatex">\(h\)</span> 使 <span class="arithmatex">\(\|g-h\|_q&lt;\varepsilon/(2M+1)\)</span>，由</p>
+<div class="arithmatex">\[
+\left|\int_a^b u_ng\right|\le M\|g-h\|_q+\left|\int_a^b u_nh\right|
+\]</div>
+<p>及 <span class="arithmatex">\(\int_a^b u_nh\to 0\)</span>（原函数逐点收敛）即得 <span class="arithmatex">\(\int_a^b u_ng\to 0\)</span>。</p>
+<p><strong>Schur</strong>：反设弱零列满足 <span class="arithmatex">\(\|x_n\|_1\ge\varepsilon&gt;0\)</span>，归一化 <span class="arithmatex">\(u_n=x_n/\|x_n\|_1\)</span> 仍弱零（<span class="arithmatex">\(|f(u_n)|\le|f(x_n)|/\varepsilon\to 0\)</span>）、<span class="arithmatex">\(\|u_n\|_1=1\)</span> 且逐坐标趋零（测 <span class="arithmatex">\(e_j\)</span>）。递归构造递增 <span class="arithmatex">\(n_k\)</span> 与 <span class="arithmatex">\(0=m_0&lt;m_1&lt;\cdots\)</span>：取 <span class="arithmatex">\(n_1=1\)</span>，选 <span class="arithmatex">\(m_1&gt;0\)</span> 使 <span class="arithmatex">\(\sum_{j&gt;m_1}|u_1(j)|&lt;1/8\)</span>；已知 <span class="arithmatex">\(m_{k-1}\)</span>，因前 <span class="arithmatex">\(m_{k-1}\)</span> 个坐标逐项趋零，可选 <span class="arithmatex">\(n_k&gt;n_{k-1}\)</span> 使 <span class="arithmatex">\(\sum_{j\le m_{k-1}}|u_{n_k}(j)|&lt;1/8\)</span>，再由 <span class="arithmatex">\(u_{n_k}\in\ell^1\)</span> 选 <span class="arithmatex">\(m_k&gt;m_{k-1}\)</span> 使 <span class="arithmatex">\(\sum_{j&gt;m_k}|u_{n_k}(j)|&lt;1/8\)</span>。于是块 <span class="arithmatex">\((m_{k-1},m_k]\)</span> 上质量和 <span class="arithmatex">\(&gt;1-1/8-1/8=3/4\)</span>。在各互不重叠的块内取 <span class="arithmatex">\(b_j=\overline{u_{n_k}(j)}/|u_{n_k}(j)|\)</span>（零处取 <span class="arithmatex">\(1\)</span>），拼成<strong>同一个</strong> <span class="arithmatex">\(b\in\ell^\infty\)</span>（<span class="arithmatex">\(\|b\|_\infty=1\)</span>）。因块外贡献绝对值 <span class="arithmatex">\(&lt;1/8+1/8=1/4\)</span>，</p>
+<div class="arithmatex">\[
+\operatorname{Re}\sum_{j=1}^\infty b_ju_{n_k}(j)&gt;\frac{3}{4}-\frac{1}{4}=\frac{1}{2},
+\]</div>
+<p>与 <span class="arithmatex">\(u_n\rightharpoonup 0\)</span> 矛盾。</p>
+<h3 id="45-schauder-313315">4.5 紧算子、Schauder 与特征值（定理 3.13–3.15）</h3>
+<p><strong>弱到强</strong>：由定理 3.11（i），<span class="arithmatex">\((x_n)\)</span> 有界且 <span class="arithmatex">\(Tx_n\rightharpoonup Tx\)</span>。若不强收敛，取 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 与子列使 <span class="arithmatex">\(\|Tx_{n_k}-Tx\|\ge\varepsilon\)</span>；紧性再抽收敛子列 <span class="arithmatex">\(Tx_{n_{k_j}}\to y\)</span>，则强推弱与弱极限唯一给 <span class="arithmatex">\(y=Tx\)</span>，矛盾。</p>
+<p><strong>范数极限</strong>：对有界列 <span class="arithmatex">\(\|x_n\|\le M\)</span>，逐次为 <span class="arithmatex">\(T_1,T_2,\ldots\)</span> 抽取嵌套收敛子列，再取对角列 <span class="arithmatex">\((z_n)\)</span>，使对每个固定 <span class="arithmatex">\(j\)</span>，<span class="arithmatex">\((T_jz_n)\)</span> 皆收敛。给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，选 <span class="arithmatex">\(j\)</span> 使 <span class="arithmatex">\(2M\|T-T_j\|&lt;\varepsilon/2\)</span>，再选 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(m,n\ge N\)</span> 时 <span class="arithmatex">\(\|T_jz_n-T_jz_m\|&lt;\varepsilon/2\)</span>，三角不等式得 <span class="arithmatex">\(\|Tz_n-Tz_m\|&lt;\varepsilon\)</span>；<span class="arithmatex">\(Y\)</span> 完备保证 <span class="arithmatex">\((Tz_n)\)</span> 收敛。</p>
+<p><strong>Schauder</strong>：记 <span class="arithmatex">\(U=B_X[0,1]\)</span>，<span class="arithmatex">\(V=B_{Y^*}[0,1]\)</span>。由第一章定理 1.6，<span class="arithmatex">\(T(U)\)</span> 全有界，取有限 <span class="arithmatex">\(\varepsilon/4\)</span>-网 <span class="arithmatex">\(Tx_1,\ldots,Tx_N\)</span>。采样 <span class="arithmatex">\(A:Y^*\to\mathbb{K}^N\)</span>（最大值范数）定义为 <span class="arithmatex">\(Ag=(g(Tx_i))_{i=1}^N\)</span>，满足 <span class="arithmatex">\(\|Ag\|_\infty\le\|T\|\|g\|\)</span>，故 <span class="arithmatex">\(A(V)\)</span> 有界进而全有界，可选像内 <span class="arithmatex">\(\varepsilon/4\)</span>-网 <span class="arithmatex">\(Ag_1,\ldots,Ag_m\)</span>。对任意 <span class="arithmatex">\(g\in V\)</span> 选 <span class="arithmatex">\(g_k\)</span> 使 <span class="arithmatex">\(\|A(g-g_k)\|_\infty&lt;\varepsilon/4\)</span>；对任意 <span class="arithmatex">\(x\in U\)</span> 选 <span class="arithmatex">\(x_i\)</span> 使 <span class="arithmatex">\(\|Tx-Tx_i\|&lt;\varepsilon/4\)</span>。结合 <span class="arithmatex">\(\|g-g_k\|\le 2\)</span> 得</p>
+<div class="arithmatex">\[
+|(T'(g-g_k))(x)|\le\|g-g_k\|\|Tx-Tx_i\|+|(g-g_k)(Tx_i)|&lt;2\cdot\frac{\varepsilon}{4}+\frac{\varepsilon}{4}=\frac{3\varepsilon}{4}.
+\]</div>
+<p>取 <span class="arithmatex">\(x\in U\)</span> 上确界得 <span class="arithmatex">\(\|T'g-T'g_k\|\le 3\varepsilon/4&lt;\varepsilon\)</span>，故 <span class="arithmatex">\(T'(V)\)</span> 全有界；<span class="arithmatex">\(X^*\)</span> 完备，由第一章定理 1.6 知 <span class="arithmatex">\(\overline{T'(V)}\)</span> 紧。</p>
+<p><strong>特征值</strong>：反设存在无穷线性无关 <span class="arithmatex">\(x_n\)</span> 满足 <span class="arithmatex">\(Tx_n=\lambda_nx_n\)</span>、<span class="arithmatex">\(|\lambda_n|&gt;\delta\)</span>。令 <span class="arithmatex">\(F_n=\operatorname{span}\{x_1,\ldots,x_n\}\)</span>（有限维故闭，且 <span class="arithmatex">\(T\)</span>-不变）。取单位 <span class="arithmatex">\(y_1\in F_1\)</span>；<span class="arithmatex">\(n\ge 2\)</span> 由第二章引理 2.1 取单位 <span class="arithmatex">\(y_n\in F_n\)</span> 使 <span class="arithmatex">\(d(y_n,F_{n-1})&gt;1/2\)</span>。写作 <span class="arithmatex">\(y_n=\sum_{k=1}^n c_kx_k\)</span>，则 <span class="arithmatex">\(T(y_n/\lambda_n)-y_n=\sum_{k=1}^{n-1}c_k(\lambda_k/\lambda_n-1)x_k\in F_{n-1}\)</span>，即 <span class="arithmatex">\(T(y_n/\lambda_n)=y_n+z_n\)</span>（<span class="arithmatex">\(z_n\in F_{n-1}\)</span>）。数列 <span class="arithmatex">\((y_n/\lambda_n)\)</span> 范数 <span class="arithmatex">\(&lt;1/\delta\)</span> 有界；而对 <span class="arithmatex">\(n&gt;m\)</span> 有 <span class="arithmatex">\(y_m+z_m-z_n\in F_{n-1}\)</span>，故</p>
+<div class="arithmatex">\[
+\|T(y_n/\lambda_n)-T(y_m/\lambda_m)\|=\|y_n-(y_m+z_m-z_n)\|\ge d(y_n,F_{n-1})&gt;1/2,
+\]</div>
+<p>无收敛子列，与紧性矛盾。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.3 · 非自反空间判别</p>
+<p><strong>题目</strong>：证明实域 <span class="arithmatex">\(c_0,\ell^1,\ell^\infty,L^1[a,b],C[a,b]\)</span>（<span class="arithmatex">\(a&lt;b\)</span>）均非自反。</p>
+<p><strong>思路</strong>：序列算典范像并用定理 3.10（iv）；<span class="arithmatex">\(L^1\)</span> 嵌入 <span class="arithmatex">\(\ell^1\)</span>；<span class="arithmatex">\(C[a,b]\)</span> 用跳跃泛函。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：定理 3.8（i）给 <span class="arithmatex">\(c_0^*\cong\ell^1,(\ell^1)^*\cong\ell^\infty\)</span>。由 <span class="arithmatex">\((J_{c_0}x)(a)=\sum_ja_jx_j\)</span>，<span class="arithmatex">\(J_{c_0}\)</span> 像为 <span class="arithmatex">\(c_0\subsetneq\ell^\infty\)</span>（不含 <span class="arithmatex">\(\mathbf{1}\)</span>），故 <span class="arithmatex">\(c_0\)</span> 非自反。<span class="arithmatex">\(c_0\)</span> 完备，定理 3.10（iv）推得 <span class="arithmatex">\(\ell^1\)</span> 及 <span class="arithmatex">\(\ell^\infty\)</span> 非自反。</p>
+<p><strong>第 2 步</strong>：在 <span class="arithmatex">\([a,b]\)</span> 取两两不交正测集 <span class="arithmatex">\((E_j)\)</span>，<span class="arithmatex">\(Ua=\sum_ja_j\mathbf{1}_{E_j}/\mu(E_j)\)</span>。因 <span class="arithmatex">\(\|Ua\|_1=\|a\|_1\)</span>，<span class="arithmatex">\(U(\ell^1)\)</span> 为 <span class="arithmatex">\(L^1[a,b]\)</span> 中闭等距副本；定理 3.10（iii）知 <span class="arithmatex">\(L^1[a,b]\)</span> 非自反。</p>
+<p><strong>第 3 步</strong>：固定 <span class="arithmatex">\(c\in(a,b)\)</span>，对 <span class="arithmatex">\(F\in C[a,b]^*\)</span> 及其唯一代表 <span class="arithmatex">\(v_F\in V_0[a,b]\)</span> 设 <span class="arithmatex">\(\Psi(F)=v_F(c+)-v_F(c-)\)</span>。线性且 <span class="arithmatex">\(|\Psi(F)|\le V(v_F)=\|F\|\)</span>，故 <span class="arithmatex">\(\Psi\in C[a,b]^{**}\)</span>；点值泛函 <span class="arithmatex">\(\delta_c(f)=f(c)\)</span> 的规范代表为 <span class="arithmatex">\(\mathbf{1}_{[c,b]}\in V_0[a,b]\)</span>，满足 <span class="arithmatex">\(\Psi(\delta_c)=1\)</span>。若 <span class="arithmatex">\(\Psi=J_Cf_0\)</span>（<span class="arithmatex">\(f_0\in C[a,b]\)</span>），取 <span class="arithmatex">\(v(t)=\int_a^tf_0(s)\,ds\in V_0[a,b]\)</span>（连续且 <span class="arithmatex">\(v(a)=0\)</span>），对应 <span class="arithmatex">\(F_v(f)=\int_a^bf f_0\)</span>；于是 <span class="arithmatex">\(0=v(c+)-v(c-)=\Psi(F_v)=F_v(f_0)=\int_a^bf_0^2\)</span>，得 <span class="arithmatex">\(f_0\equiv 0\)</span>，与 <span class="arithmatex">\(\Psi(\delta_c)=1\)</span> 矛盾。</p>
+<p><strong>结果</strong>：五空间皆非自反（且 <span class="arithmatex">\((L^1)^*\cong L^\infty\)</span> 非自反）。</p>
+<p><strong>验证</strong>：第 1 步指明了典范像；第 2 步 <span class="arithmatex">\(\ell^1\)</span> 完备保证像闭；第 3 步 <span class="arithmatex">\(v\)</span> 连续且 <span class="arithmatex">\(v(a)=0\)</span>，确属 <span class="arithmatex">\(V_0[a,b]\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.4 · 弱绝对可和加权级数</p>
+<p><strong>题目</strong>：赋范空间 <span class="arithmatex">\(X\)</span> 中 <span class="arithmatex">\((x_n)\)</span> 弱绝对可和。（1）证存在 <span class="arithmatex">\(C&lt;\infty\)</span> 使 <span class="arithmatex">\(\sup_{\|f\|\le1}\sum_n|f(x_n)|\le C\)</span>；（2）若 <span class="arithmatex">\(X\)</span> 完备且 <span class="arithmatex">\(\lambda_n\to0\)</span>，证 <span class="arithmatex">\(\sum_n\lambda_nx_n\)</span> 范数收敛。</p>
+<p><strong>思路</strong>：在 <span class="arithmatex">\(X^*\)</span> 上构造截断算子族用一致有界，再借对偶范数控尾和。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：设 <span class="arithmatex">\(A_N:X^*\to\ell^1\)</span>，<span class="arithmatex">\(A_Nf=(f(x_1),\ldots,f(x_N),0,\ldots)\)</span>。<span class="arithmatex">\(\|A_Nf\|_1\le(\sum_{n\le N}\|x_n\|)\|f\|\)</span> 故有界，且 <span class="arithmatex">\(\sup_N\|A_Nf\|_1=\sum_n|f(x_n)|&lt;\infty\)</span>。<span class="arithmatex">\(X^*\)</span> 完备（第三章定理 3.1），第三章定理 3.2 得 <span class="arithmatex">\(C=\sup_N\|A_N\|&lt;\infty\)</span>。令 <span class="arithmatex">\(N\to\infty\)</span> 再取 <span class="arithmatex">\(\|f\|\le1\)</span> 上确界得统一界。</p>
+<p><strong>第 2 步</strong>：对 <span class="arithmatex">\(m\ge n\)</span>，第三章定理 3.7 给</p>
+<div class="arithmatex">\[
+\left\|\sum_{k=n}^m\lambda_kx_k\right\|=\sup_{\|f\|\le1}\left|\sum_{k=n}^m\lambda_kf(x_k)\right|\le C\sup_{k\ge n}|\lambda_k|\to0.
+\]</div>
+<p>部分和 Cauchy，<span class="arithmatex">\(X\)</span> 完备即收敛。</p>
+<p><strong>结果</strong>：（1）成立且不需 <span class="arithmatex">\(X\)</span> 完备；（2）级数范数收敛。</p>
+<p><strong>验证</strong>：反例：<span class="arithmatex">\(c_0\)</span> 中 <span class="arithmatex">\(x_n=e_n,\lambda_n=1\)</span> 不收敛；<span class="arithmatex">\(c_{00}\)</span> 中 <span class="arithmatex">\(x_n=e_n,\lambda_n=2^{-n}\)</span> 极限不在空间内。两条件均不可删。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：抽象同构 <span class="arithmatex">\(X\cong X^{**}\)</span> 当作自反</summary>
+<p><strong>错在哪</strong>：忽视 <span class="arithmatex">\(J_X\)</span> 或遗漏反向互推的完备性。</p>
+<p><strong>为什么错</strong>：自反要求 <span class="arithmatex">\(J_X\)</span> 满射；不完备时 <span class="arithmatex">\(J_X(X)\)</span> 未必闭。</p>
+<p><strong>正确做法</strong>：验证 <span class="arithmatex">\(J_X\)</span> 满射；反向互推先核查 <span class="arithmatex">\(X\)</span> 完备。</p>
+</details>
+<details class="note">
+<summary>卡点二：<span class="arithmatex">\(L^1\)</span> 误用原函数判别或漏给 <span class="arithmatex">\(f_0\)</span> 连续</summary>
+<p><strong>错在哪</strong>：<span class="arithmatex">\(L^1\)</span> 用 <span class="arithmatex">\(\int_a^tf_n\to0\)</span> 判弱零，或 <span class="arithmatex">\(C[0,1]\)</span> 说 <span class="arithmatex">\(t^n\)</span> 弱收敛。</p>
+<p><strong>为什么错</strong>：阶梯函数在 <span class="arithmatex">\(L^\infty\)</span> 不稠密；<span class="arithmatex">\(t^n\)</span> 极限不连续。</p>
+<p><strong>正确做法</strong>：<span class="arithmatex">\(L^p\)</span> 判别限 <span class="arithmatex">\(p&gt;1\)</span>；<span class="arithmatex">\(C[a,b]\)</span> 须先给 <span class="arithmatex">\(f_0\in C[a,b]\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点三：Schur 对每个 <span class="arithmatex">\(n\)</span> 换泛函</summary>
+<p><strong>错在哪</strong>：取 <span class="arithmatex">\(b^{(n)}\)</span> 使 <span class="arithmatex">\(b^{(n)}(u_n)=\|u_n\|_1\)</span> 称矛盾。</p>
+<p><strong>为什么错</strong>：弱收敛要求固定泛函，不许依赖 <span class="arithmatex">\(n\)</span>。</p>
+<p><strong>正确做法</strong>：分块隔离主质量，拼出同一固定 <span class="arithmatex">\(b\in\ell^\infty\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点四：强极限误作紧或混淆 BV / 谱点</summary>
+<p><strong>错在哪</strong>：强极限保紧、任意 BV 等距，或非零谱点都是特征值。</p>
+<p><strong>为什么错</strong>：投影强收敛于 <span class="arithmatex">\(I\)</span>；单点尖峰增变差；定理 3.15 仅限特征值。</p>
+<p><strong>正确做法</strong>：范数极限保紧；唯一等距限 <span class="arithmatex">\(V_0[a,b]\)</span>；区分特征值与谱点。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心框架</p>
+<p>对偶表示与 <span class="arithmatex">\(J_X\)</span> 区分自反（<span class="arithmatex">\(1&lt;p&lt;\infty\)</span> 的 <span class="arithmatex">\(\ell^p,L^p\)</span>）与非自反空间；<span class="arithmatex">\(X^*\)</span> 上的一致有界支撑弱列有界、判别、Schur 定理及弱绝对可和级数；紧算子（含第一章定理 1.7 所得积分算子）化弱为强、范数封闭、传至 <span class="arithmatex">\(T'\)</span>，并由 Riesz 引理保证非零特征值有限。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-fa-ch3-operators-1.html"><span class="pager-label">← 上一章</span><span class="pager-title">第三章 有界线性算子与基本定理（一）</span></a><a class="pager-item next" href="2027-01-02-fa-ch4-hilbert-1.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 希尔伯特空间与正交展开（一）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-lp-38">4.1 序列与 \(L^p\) 对偶表示（定理 3.8）</a></li>
+<li><a href="#42-cab-39">4.2 \(C[a,b]\) 对偶与规范唯一性（定理 3.9）</a></li>
+<li><a href="#43-310">4.3 自反性：等距、子空间与互推（定理 3.10）</a></li>
+<li><a href="#44-schur-311312">4.4 弱收敛与 Schur 拼接（定理 3.11–3.12）</a></li>
+<li><a href="#45-schauder-313315">4.5 紧算子、Schauder 与特征值（定理 3.13–3.15）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

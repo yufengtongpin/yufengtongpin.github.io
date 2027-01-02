@@ -5,8 +5,101 @@
     <link>https://yufengtongpin.github.io</link>
     <description>一位南开数学与应用数学专业本科生的个人数学知识库：按课程组织的长篇笔记，定理与推导尽量写全每一步，公式用 KaTeX 在本地渲染。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://yufengtongpin.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>第一章 度量空间与拓扑空间</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch1-metric-spaces.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch1-metric-spaces.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>围绕度量空间与拓扑空间，建立闭球套、Baire 纲、完备化、压缩映射及紧性判别，至 Arzelà–Ascoli 定理。</description>
+      <category>泛函分析</category>
+      <category>度量空间</category>
+      <category>拓扑空间</category>
+      <category>完备性</category>
+      <category>Baire纲定理</category>
+      <category>压缩映射</category>
+      <category>紧性</category>
+      <category>Arzelà-Ascoli定理</category>
+    </item>
+    <item>
+      <title>第二章 赋范线性空间与巴拿赫空间</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch2-normed-spaces.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch2-normed-spaces.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>绝对可和判别、L^p/\ell^p 完备与可分性、商空间完备性、有限维范数等价、Riesz 引理、最佳逼近与基。</description>
+      <category>泛函分析</category>
+      <category>赋范线性空间</category>
+      <category>巴拿赫空间</category>
+      <category>Lp空间</category>
+      <category>商空间</category>
+      <category>有限维空间</category>
+      <category>Riesz引理</category>
+      <category>最佳逼近</category>
+      <category>Schauder基</category>
+    </item>
+    <item>
+      <title>第三章 有界线性算子与基本定理（一）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch3-operators-1.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch3-operators-1.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>算子空间完备、一致有界、Neumann 级数与谱、开映射/有界逆/闭图像、Hahn–Banach 延拓、分离与 Banach 共轭算子。</description>
+      <category>泛函分析</category>
+      <category>有界线性算子</category>
+      <category>一致有界原理</category>
+      <category>Neumann级数</category>
+      <category>谱</category>
+      <category>开映射定理</category>
+      <category>闭图像定理</category>
+      <category>Hahn-Banach定理</category>
+      <category>共轭算子</category>
+    </item>
+    <item>
+      <title>第三章 对偶表示、弱收敛与紧算子（二）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch3-operators-2.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch3-operators-2.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>典型空间对偶表示、自反性、弱收敛与 Schur 定理、紧算子及其共轭与特征值有限性、弱绝对可和级数。</description>
+      <category>泛函分析</category>
+      <category>对偶表示</category>
+      <category>自反空间</category>
+      <category>弱收敛</category>
+      <category>Schur定理</category>
+      <category>紧算子</category>
+      <category>Schauder定理</category>
+      <category>非零特征值</category>
+      <category>弱绝对可和</category>
+    </item>
+    <item>
+      <title>第四章 希尔伯特空间与正交展开（一）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch4-hilbert-1.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch4-hilbert-1.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>以平行四边形法则刻画内积，推导完备凸集最近点、正交分解、Bessel/Parseval/Riesz–Fischer 与可分空间 \ell^2 坐标化。</description>
+      <category>泛函分析</category>
+      <category>希尔伯特空间</category>
+      <category>内积</category>
+      <category>Cauchy-Schwarz不等式</category>
+      <category>平行四边形法则</category>
+      <category>正交投影</category>
+      <category>Bessel不等式</category>
+      <category>Parseval等式</category>
+      <category>Riesz-Fischer定理</category>
+    </item>
+    <item>
+      <title>第四章 里斯表示与希尔伯特空间算子（二）</title>
+      <link>https://yufengtongpin.github.io/notes/2027-01-02-fa-ch4-hilbert-2.html</link>
+      <guid isPermaLink="true">https://yufengtongpin.github.io/notes/2027-01-02-fa-ch4-hilbert-2.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+      <description>建立 Hilbert 空间 Riesz 表示与保范延拓唯一性，构造伴随算子并刻画自伴、正算子、半双线性形式与 Hellinger–Toeplitz 定理。</description>
+      <category>泛函分析</category>
+      <category>Riesz表示定理</category>
+      <category>希尔伯特伴随算子</category>
+      <category>自伴算子</category>
+      <category>正算子</category>
+      <category>半双线性形式</category>
+      <category>Hellinger-Toeplitz定理</category>
+    </item>
     <item>
       <title>第一章 一阶微分方程的初等解法</title>
       <link>https://yufengtongpin.github.io/notes/2027-01-01-ode-ch1-first-order-elementary.html</link>

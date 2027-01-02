@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 有界线性算子与基本定理（一） · 与风同频</title>
+<meta name="description" content="算子空间完备、一致有界、Neumann 级数与谱、开映射/有界逆/闭图像、Hahn–Banach 延拓、分离与 Banach 共轭算子。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/fanhanfenxi.html">泛函分析</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-fa-ch1-metric-spaces.html">第一章 度量空间与拓扑空间</a></li><li><a href="2027-01-02-fa-ch2-normed-spaces.html">第二章 赋范线性空间与巴拿赫空间</a></li><li class="current"><a href="2027-01-02-fa-ch3-operators-1.html" aria-current="page">第三章 有界线性算子与基本定理（一）</a></li><li><a href="2027-01-02-fa-ch3-operators-2.html">第三章 对偶表示、弱收敛与紧算子（二）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-1.html">第四章 希尔伯特空间与正交展开（一）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-2.html">第四章 里斯表示与希尔伯特空间算子（二）</a></li><li class="rail-full"><a href="2027-01-02-fa-full-book.html">泛函分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/fanhanfenxi.html">泛函分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">泛函分析</span>
+      <h1 class="note-title">第三章 有界线性算子与基本定理（一）</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 4297 字</span>
+        <span class="dot">·</span>
+        <span>预计 12 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=有界线性算子">有界线性算子</a><a class="tag tag-click" href="../search.html?tag=一致有界原理">一致有界原理</a><a class="tag tag-click" href="../search.html?tag=Neumann级数">Neumann级数</a><a class="tag tag-click" href="../search.html?tag=谱">谱</a><a class="tag tag-click" href="../search.html?tag=开映射定理">开映射定理</a><a class="tag tag-click" href="../search.html?tag=闭图像定理">闭图像定理</a><a class="tag tag-click" href="../search.html?tag=Hahn-Banach定理">Hahn-Banach定理</a><a class="tag tag-click" href="../search.html?tag=共轭算子">共轭算子</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-fa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>本章研究赋范空间之间的有界线性算子，解决三问：算子空间何时完备？点态性质何时自动升级为一致或有界结论？如何造出足够的连续泛函分离点与子空间？工具是 Baire 纲（第一章定理 1.2）、Neumann 级数与 Hahn–Banach 延拓。</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题特征</th>
+<th>类型</th>
+<th>首选工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判连续并求范数</td>
+<td><code>[有界线性算子]</code></td>
+<td>估上界，构造逼近列取下界</td>
+</tr>
+<tr>
+<td>点态有界推统一界</td>
+<td><code>[一致有界原理]</code></td>
+<td>验定义域完备，用定理 3.2</td>
+</tr>
+<tr>
+<td>小扰动求逆与谱</td>
+<td><code>[Neumann级数]</code></td>
+<td>验 <span class="arithmatex">\(\lVert T^{-1}E\rVert&lt;1\)</span>，用定理 3.3</td>
+</tr>
+<tr>
+<td>满射/双射/图闭</td>
+<td><code>[开映射与闭图像]</code></td>
+<td>验双完备与全定义，定理 3.4–3.5</td>
+</tr>
+<tr>
+<td>受控泛函延拓</td>
+<td><code>[Hahn–Banach]</code></td>
+<td>实域次线性；复域相位旋转</td>
+</tr>
+<tr>
+<td>点与闭子空间分离</td>
+<td><code>[对偶分离]</code></td>
+<td>用定理 3.7 造支撑/消去泛函</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<p>赋范空间、Banach 空间、距离与商空间沿用第一章与第二章定义。设 <span class="arithmatex">\(X,Y,Z\)</span> 为 <span class="arithmatex">\(\mathbb{K}\)</span> 上赋范空间（<span class="arithmatex">\(\mathbb{K}\in\{\mathbb{R},\mathbb{C}\}\)</span>）。</p>
+<ul>
+<li><strong>有界线性算子</strong>（bounded linear operator）：线性 <span class="arithmatex">\(T:X\to Y\)</span> 存在 <span class="arithmatex">\(C\ge 0\)</span> 使 <span class="arithmatex">\(\|Tx\|\le C\|x\|\)</span>。全体记 <span class="arithmatex">\(B(X,Y)\)</span>，<span class="arithmatex">\(B(X)=B(X,X)\)</span>。</li>
+<li><strong>算子范数</strong>（operator norm）：<span class="arithmatex">\(\|T\|=\sup_{\|x\|\le 1}\|Tx\|\)</span>（兼容 <span class="arithmatex">\(X=\{0\}\)</span>）。</li>
+<li><strong>图像</strong>（graph）与<strong>闭算子</strong>（closed operator）：<span class="arithmatex">\(G(T)=\{(x,Tx):x\in D(T)\}\subset X\times Y\)</span> 在和范数 <span class="arithmatex">\(\|(x,y)\|=\|x\|+\|y\|\)</span> 下闭。</li>
+<li><strong>正则集与谱</strong>（resolvent set, spectrum）：复 Banach 空间中使 <span class="arithmatex">\(R_\lambda(T)=(T-\lambda I)^{-1}\in B(X)\)</span> 存在的 <span class="arithmatex">\(\lambda\)</span> 构成 <span class="arithmatex">\(\rho(T)\)</span>；<span class="arithmatex">\(\sigma(T)=\mathbb{C}\setminus\rho(T)\)</span>。<span class="arithmatex">\(R_\lambda(T)\)</span> 称<strong>预解式</strong>（resolvent）。</li>
+<li><strong>开映射</strong>（open mapping）：把开集映为开集。</li>
+<li><strong>次线性泛函</strong>（sublinear functional）：实空间上 <span class="arithmatex">\(p(x+y)\le p(x)+p(y)\)</span>，<span class="arithmatex">\(p(tx)=tp(x)\)</span>（<span class="arithmatex">\(t\ge 0\)</span>）。</li>
+<li><strong>Banach 共轭算子</strong>（conjugate operator）：<span class="arithmatex">\(T':Y^*\to X^*\)</span>，<span class="arithmatex">\((T'g)(x)=g(Tx)\)</span>，满足 <span class="arithmatex">\((\alpha T)'=\alpha T'\)</span>。</li>
+<li><strong>对偶零化子</strong>（annihilator）：<span class="arithmatex">\(M^\circ=\{f\in X^*:f(m)=0,\,\forall m\in M\}\)</span>。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算子空间、单位算子</td>
+<td><span class="arithmatex">\(B(X,Y),\,B(X),\,I\)</span></td>
+<td>默认 <span class="arithmatex">\(D(T)=X\)</span></td>
+</tr>
+<tr>
+<td>开单位球</td>
+<td><span class="arithmatex">\(B_X=B(0,1)\)</span></td>
+<td><span class="arithmatex">\(B_Y(0,\delta)\)</span> 表 <span class="arithmatex">\(Y\)</span> 中开球</td>
+</tr>
+<tr>
+<td>对偶空间与作用</td>
+<td><span class="arithmatex">\(X^*=B(X,\mathbb{K}),\,f(x)\)</span></td>
+<td>不用尖括号</td>
+</tr>
+<tr>
+<td>对偶零化子</td>
+<td><span class="arithmatex">\(M^\circ\)</span></td>
+<td>区别于第四章正交补 <span class="arithmatex">\(M^\perp\)</span></td>
+</tr>
+<tr>
+<td>Banach 共轭算子</td>
+<td><span class="arithmatex">\(T':Y^*\to X^*\)</span></td>
+<td><span class="arithmatex">\((\alpha T)'=\alpha T'\)</span>，非 Hilbert 伴随</td>
+</tr>
+<tr>
+<td>预解式与谱</td>
+<td><span class="arithmatex">\(R_\lambda(T)=(T-\lambda I)^{-1},\,\rho(T),\,\sigma(T)\)</span></td>
+<td>与 <span class="arithmatex">\((\lambda I-T)^{-1}\)</span> 差负号</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.1（有界与连续等价及 <span class="arithmatex">\(B(X,Y)\)</span> 完备性）</p>
+<p><strong>一句话</strong>：线性算子局部连续即全局有界，值域完备即得算子空间完备。</p>
+<p>设 <span class="arithmatex">\(X,Y\)</span> 赋范，<span class="arithmatex">\(T:X\to Y\)</span> 线性。</p>
+<p>（i）一点连续 <span class="arithmatex">\(\iff\)</span> <span class="arithmatex">\(0\)</span> 点连续 <span class="arithmatex">\(\iff\)</span> 处处连续 <span class="arithmatex">\(\iff\)</span> 有界。</p>
+<p>（ii）<span class="arithmatex">\(B(X,Y)\)</span> 为赋范空间；若 <span class="arithmatex">\(Y\)</span> Banach，则 <span class="arithmatex">\(B(X,Y)\)</span> Banach（不需 <span class="arithmatex">\(X\)</span> 完备），故 <span class="arithmatex">\(X^*\)</span> 恒 Banach。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.2（Banach–Steinhaus 一致有界原理与强收敛推广）</p>
+<p><strong>一句话</strong>：Banach 空间上点态有界算子族必一致有界，靠稠密集可推广强收敛。</p>
+<p>（i）设 <span class="arithmatex">\(X\)</span> Banach，<span class="arithmatex">\(Y\)</span> 赋范，<span class="arithmatex">\(\mathcal{A}\subset B(X,Y)\)</span>。若每 <span class="arithmatex">\(x\in X\)</span> 有 <span class="arithmatex">\(\sup_{T\in\mathcal{A}}\|Tx\|&lt;\infty\)</span>，则 <span class="arithmatex">\(\sup_{T\in\mathcal{A}}\|T\|&lt;\infty\)</span>。</p>
+<p>（ii）设 <span class="arithmatex">\(X\)</span> 赋范，<span class="arithmatex">\(Y\)</span> Banach，<span class="arithmatex">\((T_n)\subset B(X,Y)\)</span> 且 <span class="arithmatex">\(\sup_n\|T_n\|\le M\)</span>，在稠密集 <span class="arithmatex">\(D\subset X\)</span> 上各 <span class="arithmatex">\((T_nu)\)</span> 收敛。则 <span class="arithmatex">\(Tx=\lim_n T_nx\)</span> 处处存在，<span class="arithmatex">\(T\in B(X,Y)\)</span> 且 <span class="arithmatex">\(\|T\|\le\liminf_n\|T_n\|\le M\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.3（Neumann 级数、逆扰动与谱的闭有界性）</p>
+<p><strong>一句话</strong>：小扰动保可逆并展开为几何级数；有界算子谱闭且有界。</p>
+<p>（i）设 <span class="arithmatex">\(X\)</span> Banach，<span class="arithmatex">\(A\in B(X)\)</span> 且 <span class="arithmatex">\(\|A\|&lt;1\)</span>，则 <span class="arithmatex">\((I-A)^{-1}=\sum_{n=0}^\infty A^n\in B(X)\)</span>，范数 <span class="arithmatex">\(\le(1-\|A\|)^{-1}\)</span>。</p>
+<p>（ii）若 <span class="arithmatex">\(T\in B(X,Y)\)</span> 有有界逆，<span class="arithmatex">\(E\in B(X,Y)\)</span> 且 <span class="arithmatex">\(\|T^{-1}E\|&lt;1\)</span>（如 <span class="arithmatex">\(\|E\|&lt;\|T^{-1}\|^{-1}\)</span>），则 <span class="arithmatex">\((T+E)^{-1}=\sum_{n=0}^\infty(-T^{-1}E)^nT^{-1}\in B(Y,X)\)</span>。</p>
+<p>（iii）设 <span class="arithmatex">\(X\)</span> 复 Banach，<span class="arithmatex">\(T\in B(X)\)</span>。则 <span class="arithmatex">\(\rho(T)\)</span> 开，<span class="arithmatex">\(\sigma(T)\)</span> 闭且含于 <span class="arithmatex">\(\{|\lambda|\le\|T\|\}\)</span>；<span class="arithmatex">\(|\lambda|&gt;\|T\|\)</span> 时 <span class="arithmatex">\(\|R_\lambda(T)\|\le(|\lambda|-\|T\|)^{-1}\)</span>。（注：<span class="arithmatex">\(\rho(T)\)</span> 开性直接由定义与（ii）得到，不依赖定理 3.4；若结合定理 3.4 的有界逆定理，则只需 <span class="arithmatex">\(T-\lambda I\)</span> 为代数双射即自动保证 <span class="arithmatex">\(R_\lambda(T)\in B(X)\)</span>。）</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.4（开映射定理与有界逆定理）</p>
+<p><strong>一句话</strong>：Banach 空间间有界满射必开，双射则逆有界。</p>
+<p>设 <span class="arithmatex">\(X,Y\)</span> Banach，<span class="arithmatex">\(T\in B(X,Y)\)</span>。</p>
+<p>（i）<span class="arithmatex">\(T\)</span> 满射 <span class="arithmatex">\(\implies\)</span> <span class="arithmatex">\(T\)</span> 开映射。</p>
+<p>（ii）<span class="arithmatex">\(T\)</span> 双射 <span class="arithmatex">\(\implies\)</span> <span class="arithmatex">\(T^{-1}\in B(Y,X)\)</span>。推论：同空间两完备范数若 <span class="arithmatex">\(\|x\|_2\le C\|x\|_1\)</span> 则等价。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.5（闭图像定理）</p>
+<p><strong>一句话</strong>：全空间定义的 Banach 间线性算子，图闭即有界。</p>
+<p>设 <span class="arithmatex">\(X,Y\)</span> Banach，<span class="arithmatex">\(T:X\to Y\)</span> 线性且 <span class="arithmatex">\(D(T)=X\)</span>。则 <span class="arithmatex">\(T\in B(X,Y)\iff G(T)\)</span> 闭（即 <span class="arithmatex">\(x_n\to x,\,Tx_n\to y\implies Tx=y\)</span>）。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.6（Hahn–Banach 延拓定理）</p>
+<p><strong>一句话</strong>：受次线性或范数控制的局部泛函可不放大控制地延至全空间。</p>
+<p>（i）（实次线性）实空间 <span class="arithmatex">\(X\)</span> 上 <span class="arithmatex">\(p\)</span> 次线性，子空间 <span class="arithmatex">\(M\)</span> 上线性 <span class="arithmatex">\(f\le p\)</span>。则存在线性 <span class="arithmatex">\(F:X\to\mathbb{R}\)</span> 使 <span class="arithmatex">\(F|_M=f\)</span> 且 <span class="arithmatex">\(-p(-x)\le F(x)\le p(x)\)</span>。</p>
+<p>（ii）（保范）赋范空间 <span class="arithmatex">\(X\)</span> 的子空间 <span class="arithmatex">\(M\)</span> 上 <span class="arithmatex">\(f\in M^*\)</span>，则存在 <span class="arithmatex">\(F\in X^*\)</span> 使 <span class="arithmatex">\(F|_M=f\)</span> 且 <span class="arithmatex">\(\|F\|=\|f\|\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 3.7（分离、对偶范数表示与 Banach 共轭算子）</p>
+<p><strong>一句话</strong>：对偶泛函区分点与闭子空间，Banach 共轭保算子范数。</p>
+<p>（i）若 <span class="arithmatex">\(x_0\ne 0\)</span>，存在 <span class="arithmatex">\(f\in X^*\)</span> 使 <span class="arithmatex">\(\|f\|=1\)</span>、<span class="arithmatex">\(f(x_0)=\|x_0\|\)</span>；对所有 <span class="arithmatex">\(x\in X\)</span> 有 <span class="arithmatex">\(\|x\|=\sup_{\|f\|\le 1}|f(x)|\)</span>。</p>
+<p>（ii）若子空间 <span class="arithmatex">\(M\)</span> 与 <span class="arithmatex">\(x_0\)</span> 满足 <span class="arithmatex">\(d=d(x_0,M)&gt;0\)</span>（如 <span class="arithmatex">\(M\)</span> 闭且 <span class="arithmatex">\(x_0\notin M\)</span>），则存在 <span class="arithmatex">\(F\in X^*\)</span> 使 <span class="arithmatex">\(F|_M=0\)</span>、<span class="arithmatex">\(F(x_0)=1\)</span>、<span class="arithmatex">\(\|F\|=d^{-1}\)</span>。</p>
+<p>（iii）对 <span class="arithmatex">\(T\in B(X,Y),\,S\in B(Y,Z)\)</span>：<span class="arithmatex">\(\|T'\|=\|T\|\)</span>，<span class="arithmatex">\((ST)'=T'S'\)</span>，<span class="arithmatex">\((\alpha T)'=\alpha T'\)</span>；<span class="arithmatex">\(T\)</span> 有有界逆则 <span class="arithmatex">\((T')^{-1}=(T^{-1})'\)</span>；<span class="arithmatex">\(\ker T'=T(X)^\circ\)</span>，故 <span class="arithmatex">\(\overline{T(X)}=Y\iff T'\)</span> 单射。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-31">4.1 有界等价连续与算子空间完备（定理 3.1）</h3>
+<p>（i）有界得 <span class="arithmatex">\(\|Tx-Ty\|\le C\|x-y\|\)</span>，即连续。反之若在 <span class="arithmatex">\(x_0\)</span> 连续，由 <span class="arithmatex">\(T(h)=T(x_0+h)-Tx_0\)</span> 知在 <span class="arithmatex">\(0\)</span> 点连续，从而给 <span class="arithmatex">\(\delta&gt;0\)</span> 使 <span class="arithmatex">\(\|u\|&lt;\delta\Rightarrow\|Tu\|&lt;1\)</span>；对 <span class="arithmatex">\(x\ne 0\)</span> 取 <span class="arithmatex">\(u=\delta x/(2\|x\|)\)</span> 得 <span class="arithmatex">\(\|Tx\|&lt;2\|x\|/\delta\)</span>（<span class="arithmatex">\(x=0\)</span> 时亦成立）。</p>
+<p>（ii）设 <span class="arithmatex">\(Y\)</span> 完备，<span class="arithmatex">\((T_n)\)</span> 为 Cauchy 列。因 <span class="arithmatex">\(\|T_nx-T_mx\|\le\|T_n-T_m\|\|x\|\)</span>，可定义 <span class="arithmatex">\(Tx=\lim_n T_nx\in Y\)</span>。极限保线性；由 <span class="arithmatex">\(\sup_n\|T_n\|\le M\)</span> 得 <span class="arithmatex">\(\|Tx\|\le M\|x\|\)</span>。给 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，取 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(m,n\ge N\)</span> 时 <span class="arithmatex">\(\|T_n-T_m\|&lt;\varepsilon/2\)</span>；固定 <span class="arithmatex">\(n\ge N\)</span> 与 <span class="arithmatex">\(x\)</span>，令 <span class="arithmatex">\(m\to\infty\)</span> 得 <span class="arithmatex">\(\|(T_n-T)x\|\le(\varepsilon/2)\|x\|\)</span>，取上确界得 <span class="arithmatex">\(\|T_n-T\|\le\varepsilon/2&lt;\varepsilon\)</span>。未用 <span class="arithmatex">\(X\)</span> 完备。</p>
+<h3 id="42-32">4.2 一致有界与强收敛推广（定理 3.2）</h3>
+<p>（i）令 <span class="arithmatex">\(F_m=\bigcap_{T\in\mathcal{A}}\{x:\|Tx\|\le m\}\)</span>。各 <span class="arithmatex">\(\{x:\|Tx\|\le m\}\)</span> 因 <span class="arithmatex">\(T\)</span> 连续而闭，任意交仍闭；点态有界给 <span class="arithmatex">\(X=\bigcup_{m=1}^\infty F_m\)</span>。由第一章定理 1.2，某 <span class="arithmatex">\(F_M\)</span> 含开球 <span class="arithmatex">\(B(x_0,r)\)</span>。对任意 <span class="arithmatex">\(\|u\|\le 1\)</span>，<span class="arithmatex">\(x_0\)</span> 与 <span class="arithmatex">\(x_0+(r/2)u\)</span> 均在 <span class="arithmatex">\(B(x_0,r)\subset F_M\)</span> 内，故</p>
+<div class="arithmatex">\[
+\frac{r}{2}\|Tu\|=\|T(x_0+(r/2)u)-Tx_0\|\le\|T(x_0+(r/2)u)\|+\|Tx_0\|\le 2M,
+\]</div>
+<p>得 <span class="arithmatex">\(\|T\|\le 4M/r\)</span>（与 <span class="arithmatex">\(T,u\)</span> 均无关）。</p>
+<p>（ii）给 <span class="arithmatex">\(x\in X\)</span> 与 <span class="arithmatex">\(\varepsilon&gt;0\)</span>，选 <span class="arithmatex">\(u\in D\)</span> 使 <span class="arithmatex">\(2M\|x-u\|&lt;\varepsilon/2\)</span>（<span class="arithmatex">\(M=0\)</span> 时 <span class="arithmatex">\(T_n\equiv 0\)</span> 直接成立）。因 <span class="arithmatex">\((T_nu)\)</span> 在 <span class="arithmatex">\(Y\)</span> 中收敛故为 Cauchy 列，选 <span class="arithmatex">\(N\)</span> 使 <span class="arithmatex">\(m,n\ge N\)</span> 时 <span class="arithmatex">\(\|T_nu-T_mu\|&lt;\varepsilon/2\)</span>，则</p>
+<div class="arithmatex">\[
+\|T_nx-T_mx\|\le\|T_n(x-u)\|+\|T_nu-T_mu\|+\|T_m(u-x)\|\le 2M\|x-u\|+\|T_nu-T_mu\|&lt;\varepsilon.
+\]</div>
+<p>由 <span class="arithmatex">\(Y\)</span> 完备定义 <span class="arithmatex">\(Tx=\lim_n T_nx\)</span>（若仅已知 <span class="arithmatex">\(Y\)</span> 赋范但已假设逐点极限 <span class="arithmatex">\(Tx\in Y\)</span> 存在，则不另需 <span class="arithmatex">\(Y\)</span> 完备）；线性与 <span class="arithmatex">\(\|Tx\|\le\liminf_n\|T_n\|\|x\|\)</span> 直接对 <span class="arithmatex">\(\|T_nx\|\le\|T_n\|\|x\|\)</span> 取下极限得到。</p>
+<h3 id="43-neumann-33">4.3 Neumann 级数与谱（定理 3.3）</h3>
+<p>（i）因 <span class="arithmatex">\(\sum_{n=0}^\infty\|A^n\|\le\sum_{n=0}^\infty\|A\|^n&lt;\infty\)</span>，由定理 3.1 与第二章定理 2.1，<span class="arithmatex">\(S=\sum_{n=0}^\infty A^n\in B(X)\)</span>。部分和 <span class="arithmatex">\(S_N=\sum_{n=0}^N A^n\)</span> 满足 <span class="arithmatex">\((I-A)S_N=S_N(I-A)=I-A^{N+1}\)</span>，令 <span class="arithmatex">\(N\to\infty\)</span>（<span class="arithmatex">\(\|A^{N+1}\|\le\|A\|^{N+1}\to 0\)</span>）得 <span class="arithmatex">\((I-A)S=S(I-A)=I\)</span>，范数 <span class="arithmatex">\(\le(1-\|A\|)^{-1}\)</span>。</p>
+<p>（ii）写 <span class="arithmatex">\(T+E=T(I+T^{-1}E)\)</span>，对 <span class="arithmatex">\(-T^{-1}E\)</span> 用（i）即得 <span class="arithmatex">\((T+E)^{-1}=\sum_{n=0}^\infty(-T^{-1}E)^nT^{-1}\in B(Y,X)\)</span>。</p>
+<p>（iii）若 <span class="arithmatex">\(\lambda\in\rho(T)\)</span>，按 <span class="arithmatex">\(\rho(T)\)</span> 定义 <span class="arithmatex">\(R_\lambda=R_\lambda(T)=(T-\lambda I)^{-1}\in B(X)\)</span> 已存在。当 <span class="arithmatex">\(|h|&lt;\|R_\lambda\|^{-1}\)</span>（<span class="arithmatex">\(R_\lambda=0\)</span> 不可能，因 <span class="arithmatex">\(X=\{0\}\)</span> 时 <span class="arithmatex">\(\rho(T)=\mathbb{C}\)</span> 开）时，分解 <span class="arithmatex">\(T-(\lambda+h)I=(T-\lambda I)-hI=(T-\lambda I)(I-hR_\lambda)\)</span>，由 <span class="arithmatex">\(\|hR_\lambda\|&lt;1\)</span> 及（ii）得 <span class="arithmatex">\(\lambda+h\in\rho(T)\)</span>，故 <span class="arithmatex">\(\rho(T)\)</span> 开、<span class="arithmatex">\(\sigma(T)\)</span> 闭（不循环依赖定理 3.4）。<span class="arithmatex">\(|\lambda|&gt;\|T\|\)</span> 时写 <span class="arithmatex">\(T-\lambda I=-\lambda(I-T/\lambda)\)</span>，由（i）得 <span class="arithmatex">\(\lambda\in\rho(T)\)</span> 及 <span class="arithmatex">\(\|R_\lambda\|\le|\lambda|^{-1}(1-\|T\|/|\lambda|)^{-1}=(|\lambda|-\|T\|)^{-1}\)</span>。注：在复 Banach 空间中结合定理 3.4（ii）可知，判定 <span class="arithmatex">\(\lambda\in\rho(T)\)</span> 只需核验 <span class="arithmatex">\(T-\lambda I\)</span> 双射，其逆自动有界。</p>
+<h3 id="44-3435">4.4 开映射、有界逆与闭图像（定理 3.4–3.5）</h3>
+<p><strong>开映射两步</strong>：满射给 <span class="arithmatex">\(Y=\bigcup_{n\ge 1}\overline{T(nB_X)}\)</span>。由 <span class="arithmatex">\(Y\)</span> 完备与第一章定理 1.2，某 <span class="arithmatex">\(\overline{T(nB_X)}\)</span> 含 <span class="arithmatex">\(B_Y(y_0,r)\)</span>。对任意 <span class="arithmatex">\(\|y\|&lt;r\)</span>，<span class="arithmatex">\(y_0+y\)</span> 与 <span class="arithmatex">\(y_0\)</span> 皆在 <span class="arithmatex">\(\overline{T(nB_X)}\)</span> 内；给 <span class="arithmatex">\(\varepsilon&gt;0\)</span> 分别取 <span class="arithmatex">\(u,v\in nB_X\)</span> 使 <span class="arithmatex">\(\|T u-(y_0+y)\|&lt;\varepsilon/2\)</span> 与 <span class="arithmatex">\(\|Tv-y_0\|&lt;\varepsilon/2\)</span>，则 <span class="arithmatex">\(u-v\in 2nB_X\)</span> 且 <span class="arithmatex">\(\|T(u-v)-y\|&lt;\varepsilon\)</span>，故 <span class="arithmatex">\(y\in\overline{T(2nB_X)}\)</span>。令 <span class="arithmatex">\(\delta=r/(2n)\)</span>，缩放得 <span class="arithmatex">\(B_Y(0,\delta)\subset\overline{T(B_X)}\)</span>。</p>
+<p>再取 <span class="arithmatex">\(\|y\|&lt;\delta/2\)</span>，递归构造 <span class="arithmatex">\(\|x_k\|&lt;2^{-k}\)</span>：记 <span class="arithmatex">\(r_0=y\)</span>、<span class="arithmatex">\(r_k=y-T\sum_{j=1}^k x_j\)</span>。第 1 步 <span class="arithmatex">\(r_0\in B_Y(0,\delta/2)\subset\overline{T(\frac{1}{2}B_X)}\)</span>，可选 <span class="arithmatex">\(\|x_1\|&lt;2^{-1}\)</span> 使 <span class="arithmatex">\(\|r_1\|=\|r_0-Tx_1\|&lt;\delta 2^{-2}\)</span>。若 <span class="arithmatex">\(\|r_{k-1}\|&lt;\delta 2^{-k}\)</span>，则 <span class="arithmatex">\(r_{k-1}\in\overline{T(2^{-k}B_X)}\)</span>，可选 <span class="arithmatex">\(\|x_k\|&lt;2^{-k}\)</span> 使 <span class="arithmatex">\(\|r_k\|=\|r_{k-1}-Tx_k\|&lt;\delta 2^{-(k+1)}\)</span>。由 <span class="arithmatex">\(\sum_{k=1}^\infty\|x_k\|&lt;\sum_{k=1}^\infty 2^{-k}=1\)</span>、<span class="arithmatex">\(X\)</span> 完备与第二章定理 2.1 得 <span class="arithmatex">\(x=\sum_{k=1}^\infty x_k\in B_X\)</span>。<span class="arithmatex">\(T\)</span> 连续给</p>
+<div class="arithmatex">\[
+\|y-Tx\|=\lim_{k\to\infty}\left\|y-T\sum_{j=1}^k x_j\right\|=\lim_{k\to\infty}\|r_k\|\le\lim_{k\to\infty}\delta 2^{-(k+1)}=0,
+\]</div>
+<p>故 <span class="arithmatex">\(B_Y(0,\delta/2)\subset T(B_X)\)</span>。对开集 <span class="arithmatex">\(U\subset X\)</span> 内任一点 <span class="arithmatex">\(x\)</span>，取 <span class="arithmatex">\(x+sB_X\subset U\)</span>，得 <span class="arithmatex">\(Tx+B_Y(0,s\delta/2)\subset T(U)\)</span>，即 <span class="arithmatex">\(T\)</span> 开。</p>
+<p><strong>有界逆</strong>：双射时对 <span class="arithmatex">\(y\ne 0\)</span> 缩放 <span class="arithmatex">\(w=\delta y/(4\|y\|)\in B_Y(0,\delta/2)\subset T(B_X)\)</span>，得 <span class="arithmatex">\(\|T^{-1}w\|&lt;1\)</span> 即 <span class="arithmatex">\(\|T^{-1}y\|&lt;(4/\delta)\|y\|\)</span>。范数等价对恒等映射 <span class="arithmatex">\(I:(X,\|\cdot\|_1)\to(X,\|\cdot\|_2)\)</span> 用之。</p>
+<p><strong>闭图像</strong>：<span class="arithmatex">\(X\times Y\)</span> 完备，闭子空间 <span class="arithmatex">\(G(T)\)</span> 完备。投影 <span class="arithmatex">\(P:G(T)\to X\)</span>，<span class="arithmatex">\(P(x,Tx)=x\)</span>，满足 <span class="arithmatex">\(\|P(x,Tx)\|=\|x\|\le\|x\|+\|Tx\|\)</span> 且双射。定理 3.4（ii）给 <span class="arithmatex">\(P^{-1}\in B(X,G(T))\)</span>，即 <span class="arithmatex">\(\|x\|+\|Tx\|=\|P^{-1}x\|\le C\|x\|\)</span>，故 <span class="arithmatex">\(T\)</span> 有界。</p>
+<h3 id="45-hahnbanach-36">4.5 Hahn–Banach 延拓（定理 3.6）</h3>
+<p>（i）设 <span class="arithmatex">\(z\notin M\)</span>，在 <span class="arithmatex">\(M+\mathbb{R}z\)</span> 设 <span class="arithmatex">\(g(m+tz)=f(m)+tc\)</span>（<span class="arithmatex">\(c\in\mathbb{R}\)</span> 待定）。对任意 <span class="arithmatex">\(m,n\in M\)</span>，</p>
+<div class="arithmatex">\[
+f(m)+f(n)=f(m+n)\le p(m+n)=p\bigl((m-z)+(n+z)\bigr)\le p(m-z)+p(n+z),
+\]</div>
+<p>移项得 <span class="arithmatex">\(f(m)-p(m-z)\le p(n+z)-f(n)\)</span>。由此 <span class="arithmatex">\(\alpha:=\sup_{m\in M}(f(m)-p(m-z))\le\inf_{n\in M}(p(n+z)-f(n))=:\beta\)</span>，任取 <span class="arithmatex">\(c\in[\alpha,\beta]\)</span>。验证 <span class="arithmatex">\(g(m+tz)\le p(m+tz)\)</span>：<span class="arithmatex">\(t=0\)</span> 即原设；<span class="arithmatex">\(t&gt;0\)</span> 时由 <span class="arithmatex">\(c\le p(m/t+z)-f(m/t)\)</span> 乘 <span class="arithmatex">\(t\)</span> 得 <span class="arithmatex">\(f(m)+tc\le tp(m/t+z)=p(m+tz)\)</span>；<span class="arithmatex">\(t&lt;0\)</span> 时令 <span class="arithmatex">\(s=-t&gt;0\)</span>，由 <span class="arithmatex">\(c\ge f(m/s)-p(m/s-z)\)</span> 乘 <span class="arithmatex">\(s\)</span> 得 <span class="arithmatex">\(f(m)-sc\le sp(m/s-z)=p(m+tz)\)</span>。</p>
+<p>对所有 <span class="arithmatex">\((D,h)\)</span>（<span class="arithmatex">\(M\subset D\)</span> 子空间，<span class="arithmatex">\(h:D\to\mathbb{R}\)</span> 线性延拓 <span class="arithmatex">\(f\)</span> 且 <span class="arithmatex">\(h\le p\)</span>）按“定义域包含且延拓一致”偏序。非空链的并定义域为子空间，相容函数 <span class="arithmatex">\(h_\cup\)</span> 线性延拓 <span class="arithmatex">\(f\)</span> 且 <span class="arithmatex">\(h_\cup\le p\)</span>，故链有上界。Zorn 引理给极大元 <span class="arithmatex">\((D_0,F)\)</span>；若 <span class="arithmatex">\(D_0\ne X\)</span>，可按单步延拓再扩大，矛盾，故 <span class="arithmatex">\(D_0=X\)</span>。将 <span class="arithmatex">\(F(x)\le p(x)\)</span> 用于 <span class="arithmatex">\(-x\)</span> 得 <span class="arithmatex">\(-F(x)\le p(-x)\)</span>，即 <span class="arithmatex">\(F(x)\ge -p(-x)\)</span>。</p>
+<p>（ii）实域取 <span class="arithmatex">\(p(x)=\|f\|\|x\|\)</span> 得 <span class="arithmatex">\(|F(x)|\le\|f\|\|x\|\)</span>，故 <span class="arithmatex">\(\|F\|=\|f\|\)</span>。复域令 <span class="arithmatex">\(u=\operatorname{Re}f\le\|f\|\|x\|\)</span>，实延拓得实线性 <span class="arithmatex">\(U:X\to\mathbb{R}\)</span> 满足 <span class="arithmatex">\(U\le\|f\|\|x\|\)</span>，设 <span class="arithmatex">\(F(x)=U(x)-iU(ix)\)</span>。显然 <span class="arithmatex">\(F\)</span> 实线性；验算 <span class="arithmatex">\(F(ix)=U(ix)-iU(-x)=U(ix)+iU(x)=i(U(x)-iU(ix))=iF(x)\)</span>，故复线性；对 <span class="arithmatex">\(m\in M\)</span>，由 <span class="arithmatex">\(u(im)=\operatorname{Re}(if(m))=-\operatorname{Im}f(m)\)</span> 得 <span class="arithmatex">\(F(m)=u(m)+i\operatorname{Im}f(m)=f(m)\)</span>。对 <span class="arithmatex">\(F(x)\ne 0\)</span> 选 <span class="arithmatex">\(|\alpha|=1\)</span> 使 <span class="arithmatex">\(\alpha F(x)=|F(x)|\)</span>，则</p>
+<div class="arithmatex">\[
+|F(x)|=\operatorname{Re}F(\alpha x)=U(\alpha x)\le\|f\|\|\alpha x\|=\|f\|\|x\|,
+\]</div>
+<p>合延拓性 <span class="arithmatex">\(\|F\|\ge\|f\|\)</span> 得 <span class="arithmatex">\(\|F\|=\|f\|\)</span>。</p>
+<h3 id="46-37">4.6 分离与共轭算子（定理 3.7）</h3>
+<p>（i）<span class="arithmatex">\(x_0\ne 0\)</span> 时在 <span class="arithmatex">\(\operatorname{span}\{x_0\}\)</span> 设 <span class="arithmatex">\(f_0(\alpha x_0)=\alpha\|x_0\|\)</span>（范数 <span class="arithmatex">\(1\)</span>），由定理 3.6（ii）保范延拓得 <span class="arithmatex">\(f\)</span>。结合 <span class="arithmatex">\(|f(x)|\le\|f\|\|x\|\)</span> 得对偶范数公式。</p>
+<p>（ii）<span class="arithmatex">\(d&gt;0\implies x_0\notin M\)</span>。在 <span class="arithmatex">\(M+\mathbb{K}x_0\)</span> 设 <span class="arithmatex">\(g(m+\alpha x_0)=\alpha\)</span>。<span class="arithmatex">\(\alpha\ne 0\)</span> 时 <span class="arithmatex">\(\|m+\alpha x_0\|=|\alpha|\|x_0+m/\alpha\|\ge|\alpha|d\)</span>，故 <span class="arithmatex">\(\|g\|\le d^{-1}\)</span>；取 <span class="arithmatex">\(m_n\in M\)</span> 使 <span class="arithmatex">\(\|x_0-m_n\|\to d\)</span>，由 <span class="arithmatex">\(g(x_0-m_n)=1\)</span> 得 <span class="arithmatex">\(\|g\|=d^{-1}\)</span>。保范延拓得 <span class="arithmatex">\(F\)</span>。</p>
+<p>（iii）<span class="arithmatex">\(|T'g(x)|=|g(Tx)|\le\|g\|\|T\|\|x\|\)</span> 给 <span class="arithmatex">\(\|T'\|\le\|T\|\)</span>。反向用（i）：</p>
+<div class="arithmatex">\[
+\|Tx\|=\sup_{\|g\|\le 1}|g(Tx)|=\sup_{\|g\|\le 1}|(T'g)(x)|\le\|T'\|\|x\|,
+\]</div>
+<p>得 <span class="arithmatex">\(\|T'\|=\|T\|\)</span>。其余等式对 <span class="arithmatex">\(h\in Z^*\)</span> 与 <span class="arithmatex">\(x\in X\)</span> 直接验算（如 <span class="arithmatex">\(((ST)'h)(x)=h(STx)=(T'S'h)(x)\)</span>），逆由 <span class="arithmatex">\((T^{-1})'T'=(TT^{-1})'=I_{Y^*}\)</span> 与 <span class="arithmatex">\(T'(T^{-1})'=(T^{-1}T)'=I_{X^*}\)</span> 得。由定义 <span class="arithmatex">\(g\in\ker T'\iff g(Tx)=0\)</span>（<span class="arithmatex">\(\forall x\)</span>）<span class="arithmatex">\(\iff g\in T(X)^\circ\)</span>；结合例 3.2 得 <span class="arithmatex">\(\overline{T(X)}=Y\iff T(X)^\circ=\{0\}\iff\ker T'=\{0\}\iff T'\)</span> 单射。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 3.1 · 连续核积分算子的精确算子范数</p>
+<p><strong>题目</strong>：<span class="arithmatex">\(a&lt;b\)</span>，<span class="arithmatex">\(k\in C([a,b]^2,\mathbb{K})\)</span>。在 <span class="arithmatex">\((C[a,b],\|\cdot\|_\infty)\)</span> 上定义 <span class="arithmatex">\((Tf)(t)=\int_a^b k(t,s)f(s)\,ds\)</span>。求证 <span class="arithmatex">\(T\in B(C[a,b])\)</span> 且 <span class="arithmatex">\(\|T\|=\max_{t\in[a,b]}\int_a^b|k(t,s)|\,ds\)</span>。</p>
+<p><strong>思路</strong>：一致连续性保像连续，三角估计得上界，用连续化近似符号函数取下界。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\(k\)</span> 在 <span class="arithmatex">\([a,b]^2\)</span> 一致连续，故 <span class="arithmatex">\(|(Tf)(t_1)-(Tf)(t_2)|\le\|f\|_\infty\int_a^b|k(t_1,s)-k(t_2,s)|\,ds\to 0\)</span>，即 <span class="arithmatex">\(Tf\in C[a,b]\)</span>。记 <span class="arithmatex">\(\beta=\max_t\int_a^b|k(t,s)|\,ds\)</span>（连续函数在紧集达最值），三角不等式给 <span class="arithmatex">\(\|Tf\|_\infty\le\beta\|f\|_\infty\)</span>，故 <span class="arithmatex">\(\|T\|\le\beta\)</span>。</p>
+<p><strong>第 2 步</strong>：取 <span class="arithmatex">\(t_0\)</span> 使 <span class="arithmatex">\(\int_a^b|k(t_0,s)|\,ds=\beta\)</span>，记 <span class="arithmatex">\(h(s)=k(t_0,s)\)</span>。对 <span class="arithmatex">\(\eta&gt;0\)</span> 令 <span class="arithmatex">\(f_\eta=\overline{h}/(|h|+\eta)\)</span>（实域去共轭）。分母 <span class="arithmatex">\(\ge\eta&gt;0\)</span>，故 <span class="arithmatex">\(f_\eta\in C[a,b]\)</span> 且 <span class="arithmatex">\(\|f_\eta\|_\infty\le 1\)</span>。</p>
+<p><strong>第 3 步</strong>：由 <span class="arithmatex">\(|h|-\frac{|h|^2}{|h|+\eta}=\frac{\eta|h|}{|h|+\eta}\le\eta\)</span> 得</p>
+<div class="arithmatex">\[
+\|T\|\ge(Tf_\eta)(t_0)=\int_a^b\frac{|h(s)|^2}{|h(s)|+\eta}\,ds\ge\beta-\eta(b-a).
+\]</div>
+<p>令 <span class="arithmatex">\(\eta\to 0^+\)</span> 得 <span class="arithmatex">\(\|T\|\ge\beta\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(T\in B(C[a,b])\)</span>，且 <span class="arithmatex">\(\|T\|=\max_{t\in[a,b]}\int_a^b|k(t,s)|\,ds\)</span>。</p>
+<p><strong>验证</strong>：取 <span class="arithmatex">\(k\equiv 1\)</span>，公式给 <span class="arithmatex">\(b-a\)</span>；代入 <span class="arithmatex">\(f\equiv 1\)</span> 得 <span class="arithmatex">\(\|T1\|_\infty=b-a\)</span>，吻合。此法避开了不连续的 <span class="arithmatex">\(\operatorname{sgn}h\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 3.2 · 子空间闭包的对偶零化子刻画</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(X\)</span> 赋范，<span class="arithmatex">\(M\subset X\)</span> 为线性子空间。证 <span class="arithmatex">\(\overline{M}=\bigcap_{f\in M^\circ}\ker f\)</span>。</p>
+<p><strong>思路</strong>：正向靠连续核闭；反向对 <span class="arithmatex">\(\overline{M}\)</span> 外点用定理 3.7（ii）分离。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：对 <span class="arithmatex">\(f\in M^\circ\)</span>，<span class="arithmatex">\(M\subset\ker f\)</span>。连续泛函核闭，故 <span class="arithmatex">\(\overline{M}\subset\ker f\)</span>；取交得 <span class="arithmatex">\(\overline{M}\subset\bigcap_{f\in M^\circ}\ker f\)</span>。</p>
+<p><strong>第 2 步</strong>：任取 <span class="arithmatex">\(x_0\notin\overline{M}\)</span>。<span class="arithmatex">\(\overline{M}\)</span> 闭，故 <span class="arithmatex">\(d(x_0,\overline{M})&gt;0\)</span>。由定理 3.7（ii），存在 <span class="arithmatex">\(F\in X^*\)</span> 使 <span class="arithmatex">\(F|_{\overline{M}}=0\)</span> 且 <span class="arithmatex">\(F(x_0)=1\)</span>。</p>
+<p><strong>第 3 步</strong>：因 <span class="arithmatex">\(M\subset\overline{M}\)</span> 得 <span class="arithmatex">\(F\in M^\circ\)</span>，而 <span class="arithmatex">\(F(x_0)=1\)</span> 故 <span class="arithmatex">\(x_0\notin\ker F\)</span>，从而 <span class="arithmatex">\(x_0\notin\bigcap_{f\in M^\circ}\ker f\)</span>。反向包含成立。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(\overline{M}=\bigcap_{f\in M^\circ}\ker f\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(M=X\)</span> 时 <span class="arithmatex">\(M^\circ=\{0\}\)</span>，交集为 <span class="arithmatex">\(\ker 0=X\)</span>；<span class="arithmatex">\(M=\{0\}\)</span> 时 <span class="arithmatex">\(M^\circ=X^*\)</span>，由定理 3.7（i）非零向量总有泛函取非零值，交集为 <span class="arithmatex">\(\{0\}\)</span>。两端均吻合。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：混淆 <span class="arithmatex">\(B(X,Y)\)</span> 与一致有界的完备条件</summary>
+<p><strong>错在哪</strong>：误以为 <span class="arithmatex">\(X\)</span> 完备推 <span class="arithmatex">\(B(X,Y)\)</span> 完备，或 <span class="arithmatex">\(Y\)</span> 完备推一致有界。</p>
+<p><strong>为什么错</strong>：算子空间完备靠逐点极限在 <span class="arithmatex">\(Y\)</span> 收敛；一致有界靠 <span class="arithmatex">\(X\)</span> 上第一章定理 1.2。</p>
+<p><strong>正确做法</strong>：记口诀“<span class="arithmatex">\(B(X,Y)\)</span> 完备看 <span class="arithmatex">\(Y\)</span>，一致有界看 <span class="arithmatex">\(X\)</span>，开映射闭图像看双方”。</p>
+</details>
+<details class="note">
+<summary>卡点二：开映射停在 <span class="arithmatex">\(\overline{T(B_X)}\)</span> 含球</summary>
+<p><strong>错在哪</strong>：得到 <span class="arithmatex">\(B_Y(0,\delta)\subset\overline{T(B_X)}\)</span> 就宣布 <span class="arithmatex">\(T\)</span> 开。</p>
+<p><strong>为什么错</strong>：闭包含球只给逼近像，未证存在真正原像。</p>
+<p><strong>正确做法</strong>：补几何纠错：递归取 <span class="arithmatex">\(\|x_k\|&lt;2^{-k}\)</span> 使残差 <span class="arithmatex">\(&lt;\delta 2^{-(k+1)}\)</span>，再用 <span class="arithmatex">\(X\)</span> 完备求和与 <span class="arithmatex">\(T\)</span> 连续。</p>
+</details>
+<details class="note">
+<summary>卡点三：闭图像定理漏检全空间定义 <span class="arithmatex">\(D(T)=X\)</span></summary>
+<p><strong>错在哪</strong>：在 <span class="arithmatex">\((C[0,1],\|\cdot\|_\infty)\)</span> 上见求导算子 <span class="arithmatex">\(Df=f'\)</span>（<span class="arithmatex">\(D(D)=C^1[0,1]\)</span>）图闭就当有界。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(D(D)\ne C[0,1]\)</span>；事实上 <span class="arithmatex">\(f_n(t)=\sin(nt)\)</span>（<span class="arithmatex">\(n\ge 2\)</span>）满足 <span class="arithmatex">\(\|f_n\|_\infty=1\)</span> 而 <span class="arithmatex">\(\|Df_n\|_\infty=n\to\infty\)</span>。</p>
+<p><strong>正确做法</strong>：套定理 3.5 必检三项：<span class="arithmatex">\(X\)</span> Banach、<span class="arithmatex">\(Y\)</span> Banach、<span class="arithmatex">\(D(T)=X\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点四：复 Hahn–Banach 分延实虚部</summary>
+<p><strong>错在哪</strong>：分别保范延拓 <span class="arithmatex">\(\operatorname{Re}f,\operatorname{Im}f\)</span> 并以为范数不变。</p>
+<p><strong>为什么错</strong>：只得 <span class="arithmatex">\(\sqrt{2}\|f\|\)</span> 上界，且破坏复线性。</p>
+<p><strong>正确做法</strong>：只延实部 <span class="arithmatex">\(U\)</span>，令 <span class="arithmatex">\(F(x)=U(x)-iU(ix)\)</span>，取 <span class="arithmatex">\(|\alpha|=1\)</span> 使 <span class="arithmatex">\(\alpha F(x)=|F(x)|\)</span> 用实部控模。</p>
+</details>
+<details class="note">
+<summary>卡点五：混用 <span class="arithmatex">\(T'\)</span> 与 Hilbert 伴随，或由 <span class="arithmatex">\(T'\)</span> 单射推 <span class="arithmatex">\(T\)</span> 满射</summary>
+<p><strong>错在哪</strong>：写 <span class="arithmatex">\((\alpha T)'=\overline{\alpha}T'\)</span>，或由 <span class="arithmatex">\(\ker T'=\{0\}\)</span> 推 <span class="arithmatex">\(T(X)=Y\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(T'\)</span> 纯线性无共轭；<span class="arithmatex">\(\ker T'=T(X)^\circ=\{0\}\)</span> 只给稠密（例 3.2）。</p>
+<p><strong>正确做法</strong>：统一记 <span class="arithmatex">\(T'\)</span> 且 <span class="arithmatex">\((\alpha T)'=\alpha T'\)</span>；记住 <span class="arithmatex">\(T'\)</span> 单射 <span class="arithmatex">\(\iff\overline{T(X)}=Y\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心脉络</p>
+<p>本章以定理 3.1 建立 <span class="arithmatex">\(B(X,Y)\)</span> 完备性，展开三条主线：第一章定理 1.2 驱动一致有界与强收敛（定理 3.2）及开映射、有界逆与闭图像（定理 3.4–3.5）；Neumann 级数给出扰动逆与谱闭有界性（定理 3.3）；Hahn–Banach 延拓（定理 3.6）支撑分离、对偶范数及 <span class="arithmatex">\(\|T'\|=\|T\|\)</span>（定理 3.7）。两道例题分别示范连续逼近求范数下界与零化子刻画闭包。</p>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-fa-ch2-normed-spaces.html"><span class="pager-label">← 上一章</span><span class="pager-title">第二章 赋范线性空间与巴拿赫空间</span></a><a class="pager-item next" href="2027-01-02-fa-ch3-operators-2.html"><span class="pager-label">下一章 →</span><span class="pager-title">第三章 对偶表示、弱收敛与紧算子（二）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-31">4.1 有界等价连续与算子空间完备（定理 3.1）</a></li>
+<li><a href="#42-32">4.2 一致有界与强收敛推广（定理 3.2）</a></li>
+<li><a href="#43-neumann-33">4.3 Neumann 级数与谱（定理 3.3）</a></li>
+<li><a href="#44-3435">4.4 开映射、有界逆与闭图像（定理 3.4–3.5）</a></li>
+<li><a href="#45-hahnbanach-36">4.5 Hahn–Banach 延拓（定理 3.6）</a></li>
+<li><a href="#46-37">4.6 分离与共轭算子（定理 3.7）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>

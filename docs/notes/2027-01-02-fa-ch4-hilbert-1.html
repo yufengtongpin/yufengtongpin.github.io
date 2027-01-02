@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 希尔伯特空间与正交展开（一） · 与风同频</title>
+<meta name="description" content="以平行四边形法则刻画内积，推导完备凸集最近点、正交分解、Bessel/Parseval/Riesz–Fischer 与可分空间 \ell^2 坐标化。">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="与风同频 · RSS" href="../feed.xml">
+<script>
+  // 提前应用主题，避免深色模式闪白
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="">
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">与风同频</a>
+
+    <form class="topsearch" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索笔记、课程、知识点…" aria-label="全站搜索（顶栏）" autocomplete="off">
+      <button type="submit" aria-label="搜索">⌕</button>
+    </form>
+
+    <nav class="nav">
+      <a class="" href="../index.html">首页</a>
+      <a class="" href="../courses.html">课程库</a>
+      <a class="" href="../topics.html">专题库</a>
+      <a class="" href="../search.html">搜索</a>
+      <a class="" href="../about.html">关于</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="reader">
+
+  <aside class="rail" id="rail" aria-label="课程章节导航">
+    <div class="rail-inner">
+      <div class="rail-head"><a class="rail-course" href="../courses/fanhanfenxi.html">泛函分析</a><span class="rail-meta">6 章 · 含通读版</span></div><details class="rail-group" open><summary>章节目录</summary><ol class="rail-list"><li><a href="2027-01-02-fa-ch1-metric-spaces.html">第一章 度量空间与拓扑空间</a></li><li><a href="2027-01-02-fa-ch2-normed-spaces.html">第二章 赋范线性空间与巴拿赫空间</a></li><li><a href="2027-01-02-fa-ch3-operators-1.html">第三章 有界线性算子与基本定理（一）</a></li><li><a href="2027-01-02-fa-ch3-operators-2.html">第三章 对偶表示、弱收敛与紧算子（二）</a></li><li class="current"><a href="2027-01-02-fa-ch4-hilbert-1.html" aria-current="page">第四章 希尔伯特空间与正交展开（一）</a></li><li><a href="2027-01-02-fa-ch4-hilbert-2.html">第四章 里斯表示与希尔伯特空间算子（二）</a></li><li class="rail-full"><a href="2027-01-02-fa-full-book.html">泛函分析 全册通读</a></li></ol></details>
+    </div>
+  </aside>
+
+  <article class="note" id="note">
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a>
+      <span>/</span>
+      <a href="../courses.html">课程库</a>
+      <span>/</span>
+      <a href="../courses/fanhanfenxi.html">泛函分析</a>
+    </nav>
+
+    <header class="note-header">
+      <span class="note-eyebrow">泛函分析</span>
+      <h1 class="note-title">第四章 希尔伯特空间与正交展开（一）</h1>
+
+      <div class="meta">
+        <span>2027-01-02</span>
+        <span class="dot">·</span>
+        <span>约 3804 字</span>
+        <span class="dot">·</span>
+        <span>预计 11 分钟</span>
+        
+        <span class="tags"><a class="tag tag-click" href="../search.html?tag=希尔伯特空间">希尔伯特空间</a><a class="tag tag-click" href="../search.html?tag=内积">内积</a><a class="tag tag-click" href="../search.html?tag=Cauchy-Schwarz不等式">Cauchy-Schwarz不等式</a><a class="tag tag-click" href="../search.html?tag=平行四边形法则">平行四边形法则</a><a class="tag tag-click" href="../search.html?tag=正交投影">正交投影</a><a class="tag tag-click" href="../search.html?tag=Bessel不等式">Bessel不等式</a><a class="tag tag-click" href="../search.html?tag=Parseval等式">Parseval等式</a><a class="tag tag-click" href="../search.html?tag=Riesz-Fischer定理">Riesz-Fischer定理</a></span>
+      </div>
+    </header>
+
+    <div class="mode-bar"><span class="mode-note">本页是分章阅读。</span><a class="mode-link" href="2027-01-02-fa-full-book.html">想一次读完 → 全册通读版</a></div>
+
+    <div class="note-body">
+      <h2 id="1">1. 问题是什么</h2>
+<h3 id="11">1.1 为什么值得学</h3>
+<p>一般赋范空间只有长度与距离，没有夹角与垂直。当范数由内积诱导并完备时，就得到<strong>希尔伯特空间</strong>。本章用三个问题把欧氏几何推广到无限维：什么样的范数来自内积（定理 4.1）？点到完备凸集或闭子空间是否有唯一最近点与正交分解（定理 4.2、4.3）？正交级数收敛到何处、何时能建立 <span class="arithmatex">\(\ell^2\)</span> 坐标（定理 4.4–4.6）？</p>
+<h3 id="12">1.2 核心概念与方法识别表</h3>
+<table>
+<thead>
+<tr>
+<th>问题形态</th>
+<th>概念/类型</th>
+<th>第一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判定范数是否来自内积</td>
+<td><code>[内积空间]</code></td>
+<td>检验平行四边形法则，或由极化验证双线性</td>
+</tr>
+<tr>
+<td>范数等式判正交</td>
+<td><code>[内积空间]</code></td>
+<td>展开 <span class="arithmatex">\(\lVert x+\lambda y\rVert^2-\lVert x-\lambda y\rVert^2\)</span></td>
+</tr>
+<tr>
+<td>完备凸集最近点</td>
+<td><code>[希尔伯特空间]</code></td>
+<td>平行四边形化极小化列为 Cauchy 列</td>
+</tr>
+<tr>
+<td>子空间分解与稠密性</td>
+<td><code>[希尔伯特空间]</code></td>
+<td>构造 <span class="arithmatex">\(P_M\)</span>，用 <span class="arithmatex">\((S^\perp)^\perp=\overline{\mathrm{span}\,S}\)</span></td>
+</tr>
+<tr>
+<td>正交级数收敛与实现</td>
+<td><code>[标准正交系]</code></td>
+<td>有限投影误差恒等式结合完备性</td>
+</tr>
+<tr>
+<td>求正交基与最佳逼近</td>
+<td><code>[正交化]</code></td>
+<td>Gram–Schmidt 单位化后写 Fourier 投影</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 定义与记号</h2>
+<h3 id="21">2.1 核心定义</h3>
+<p>赋范空间、巴拿赫空间、最佳逼近与弱收敛沿用第二章与第三章定义，这里只列新概念：</p>
+<ul>
+<li><strong>内积</strong>（inner product）与<strong>内积空间</strong>（inner product space）：<span class="arithmatex">\(\mathbb{K}\in\{\mathbb{R},\mathbb{C}\}\)</span> 上线性空间 <span class="arithmatex">\(X\)</span> 的映射 <span class="arithmatex">\(\langle\cdot,\cdot\rangle:X\times X\to\mathbb{K}\)</span>，满足正定性（<span class="arithmatex">\(\langle x,x\rangle\ge 0\)</span>，取零当且仅当 <span class="arithmatex">\(x=0\)</span>）、共轭对称性（<span class="arithmatex">\(\langle x,y\rangle=\overline{\langle y,x\rangle}\)</span>）和第一变量线性（<span class="arithmatex">\(\langle\alpha x+\beta y,z\rangle=\alpha\langle x,z\rangle+\beta\langle y,z\rangle\)</span>，故第二变量共轭线性）。诱导范数 <span class="arithmatex">\(\|x\|=\sqrt{\langle x,x\rangle}\)</span>。</li>
+<li><strong>希尔伯特空间</strong>（Hilbert space）：在诱导范数下完备的内积空间，记为 <span class="arithmatex">\(H\)</span>。</li>
+<li><strong>正交</strong>（orthogonal）与<strong>正交补</strong>（orthogonal complement）：<span class="arithmatex">\(\langle x,y\rangle=0\)</span> 记 <span class="arithmatex">\(x\perp y\)</span>；非空子集 <span class="arithmatex">\(S\)</span> 的正交补为 <span class="arithmatex">\(S^\perp=\{x\in X:\langle x,s\rangle=0,\forall s\in S\}\)</span>。</li>
+<li><strong>标准正交系</strong>（orthonormal system）：向量族 <span class="arithmatex">\(\{e_n\}\)</span> 满足 <span class="arithmatex">\(\langle e_n,e_m\rangle=\delta_{nm}\)</span>。<span class="arithmatex">\(\langle x,e_n\rangle\)</span> 称为 <span class="arithmatex">\(x\)</span> 的 Fourier 系数。若对所有 <span class="arithmatex">\(x\in H\)</span> 成立 Parseval 等式则称<strong>完备</strong>；若 <span class="arithmatex">\(\{e_n\}^\perp=\{0\}\)</span> 则称<strong>完全</strong>。</li>
+</ul>
+<h3 id="22">2.2 记号统一说明</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>记号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内积</td>
+<td><span class="arithmatex">\(\langle x,y\rangle\)</span></td>
+<td>第一变量线性、第二变量共轭线性</td>
+</tr>
+<tr>
+<td>范数/空间</td>
+<td><span class="arithmatex">\(\lVert x\rVert,\ X,\ H\)</span></td>
+<td><span class="arithmatex">\(H\)</span> 默认完备，<span class="arithmatex">\(X\)</span> 一般内积空间</td>
+</tr>
+<tr>
+<td>正交补/投影</td>
+<td><span class="arithmatex">\(M^\perp,\ P_C,\ P_M\)</span></td>
+<td><span class="arithmatex">\(P_M\)</span> 线性，<span class="arithmatex">\(P_C\)</span> 一般非线性</td>
+</tr>
+<tr>
+<td>标准正交系</td>
+<td><span class="arithmatex">\(\{e_n\}\)</span></td>
+<td>满足 <span class="arithmatex">\(\langle e_n,e_m\rangle=\delta_{nm}\)</span></td>
+</tr>
+<tr>
+<td>闭包线性包</td>
+<td><span class="arithmatex">\(\overline{\mathrm{span}\,S}\)</span></td>
+<td>有限线性组合的范数闭包</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 主要结论</h2>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.1（Schwarz、极化与平行四边形法则）</p>
+<p><strong>一句话</strong>：内积范数必满足平行四边形法则，反之亦然且内积由极化唯一确定。</p>
+<p>设 <span class="arithmatex">\(X\)</span> 为 <span class="arithmatex">\(\mathbb{K}\)</span> 上内积空间。则：</p>
+<ol>
+<li><span class="arithmatex">\(|\langle x,y\rangle|\le\|x\|\|y\|\)</span>，等号当且仅当 <span class="arithmatex">\(x,y\)</span> 线性相关；内积联合连续。</li>
+<li><span class="arithmatex">\(\|x+y\|^2+\|x-y\|^2=2(\|x\|^2+\|y\|^2)\)</span>；<span class="arithmatex">\(\mathbb{R}\)</span> 上 <span class="arithmatex">\(\langle x,y\rangle=\frac{1}{4}(\|x+y\|^2-\|x-y\|^2)\)</span>，<span class="arithmatex">\(\mathbb{C}\)</span> 上</li>
+</ol>
+<div class="arithmatex">\[
+\langle x,y\rangle=\frac{1}{4}\bigl(\|x+y\|^2-\|x-y\|^2+i\|x+iy\|^2-i\|x-iy\|^2\bigr).
+\]</div>
+<ol>
+<li>赋范空间 <span class="arithmatex">\((X,\|\cdot\|)\)</span> 的范数满足平行四边形法则，当且仅当它由唯一内积诱导；若完备则为希尔伯特空间。</li>
+</ol>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.2（完备凸集最近点与变分不等式）</p>
+<p><strong>一句话</strong>：平行四边形将极小化列压成 Cauchy 列，给出唯一最近点与非扩张投影。</p>
+<p>设 <span class="arithmatex">\(C\)</span> 为内积空间 <span class="arithmatex">\(X\)</span> 的非空完备凸集（或 <span class="arithmatex">\(H\)</span> 的非空闭凸集）。则对任意 <span class="arithmatex">\(x\in X\)</span>，记 <span class="arithmatex">\(d=\inf_{y\in C}\|x-y\|\)</span>：存在唯一 <span class="arithmatex">\(p\in C\)</span> 使 <span class="arithmatex">\(\|x-p\|=d\)</span>；<span class="arithmatex">\(p\)</span> 为最近点当且仅当 <span class="arithmatex">\(\mathrm{Re}\langle x-p,y-p\rangle\le 0\)</span>（<span class="arithmatex">\(\forall y\in C\)</span>）；投影 <span class="arithmatex">\(P_Cx=p\)</span> 满足 <span class="arithmatex">\(\|P_Cx-P_Cz\|\le\|x-z\|\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.3（正交分解与双正交补）</p>
+<p><strong>一句话</strong>：闭子空间将 <span class="arithmatex">\(H\)</span> 劈为正交直和，投影为范数不超过 <span class="arithmatex">\(1\)</span> 的线性算子。</p>
+<p>设 <span class="arithmatex">\(M\)</span> 是希尔伯特空间 <span class="arithmatex">\(H\)</span> 的闭线性子空间。则 <span class="arithmatex">\(H=M\oplus M^\perp\)</span>（分解 <span class="arithmatex">\(x=p+r\)</span> 唯一）；<span class="arithmatex">\(P_Mx=p\)</span> 是有界线性算子，满足 <span class="arithmatex">\(P_M^2=P_M\)</span>、值域 <span class="arithmatex">\(M\)</span>、核 <span class="arithmatex">\(M^\perp\)</span>、<span class="arithmatex">\(\|x\|^2=\|P_Mx\|^2+\|x-P_Mx\|^2\)</span>，且 <span class="arithmatex">\(M\ne\{0\}\)</span> 时 <span class="arithmatex">\(\|P_M\|=1\)</span>（否则为 <span class="arithmatex">\(0\)</span>）。对非空 <span class="arithmatex">\(S\subset H\)</span> 有 <span class="arithmatex">\((S^\perp)^\perp=\overline{\mathrm{span}\,S}\)</span>，故 <span class="arithmatex">\(\overline{\mathrm{span}\,S}=H\iff S^\perp=\{0\}\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.4（Bessel 不等式与正交级数收敛）</p>
+<p><strong>一句话</strong>：有限正交投影给出最优误差；希尔伯特空间中 Fourier 级数总收敛于投影。</p>
+<p>设 <span class="arithmatex">\(\{e_n\}_{n=1}^\infty\)</span> 为 <span class="arithmatex">\(X\)</span> 中标准正交系，<span class="arithmatex">\(s_N=\sum_{n=1}^N\langle x,e_n\rangle e_n\)</span>。对任意 <span class="arithmatex">\(c_n\in\mathbb{K}\)</span>，</p>
+<div class="arithmatex">\[
+\left\|x-\sum_{n=1}^N c_ne_n\right\|^2=\|x-s_N\|^2+\sum_{n=1}^N|\langle x,e_n\rangle-c_n|^2,
+\]</div>
+<p>故 <span class="arithmatex">\(\|x-s_N\|^2=\|x\|^2-\sum_{n=1}^N|\langle x,e_n\rangle|^2\)</span>，进而 <span class="arithmatex">\(\sum_{n=1}^\infty|\langle x,e_n\rangle|^2\le\|x\|^2\)</span>（Bessel 不等式）。若 <span class="arithmatex">\(X=H\)</span> 完备且 <span class="arithmatex">\(N_0=\overline{\mathrm{span}\{e_n\}}\)</span>，则 <span class="arithmatex">\(s_N\to P_{N_0}x\)</span>，且 <span class="arithmatex">\(s_N\to x\iff x\in N_0\iff\sum|\langle x,e_n\rangle|^2=\|x\|^2\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.5（完备性等价刻画与 Riesz–Fischer）</p>
+<p><strong>一句话</strong>：希尔伯特空间中稠密、完全、逐点展开与 Parseval 等价，且 <span class="arithmatex">\(\ell^2\)</span> 系数总能实现。</p>
+<p>设 <span class="arithmatex">\(\{e_n\}_{n=1}^\infty\)</span> 是 <span class="arithmatex">\(H\)</span> 的标准正交系。则以下五条等价：（a）<span class="arithmatex">\(\overline{\mathrm{span}\{e_n\}}=H\)</span>；（b）<span class="arithmatex">\(\{e_n\}^\perp=\{0\}\)</span>；（c）<span class="arithmatex">\(x=\sum_n\langle x,e_n\rangle e_n\)</span>（<span class="arithmatex">\(\forall x\)</span>）；（d）<span class="arithmatex">\(\sum_n|\langle x,e_n\rangle|^2=\|x\|^2\)</span>（<span class="arithmatex">\(\forall x\)</span>）；（e）<span class="arithmatex">\(\langle x,y\rangle=\sum_n\langle x,e_n\rangle\overline{\langle y,e_n\rangle}\)</span>（<span class="arithmatex">\(\forall x,y\)</span>）。又对任意 <span class="arithmatex">\((c_n)\in\ell^2\)</span>，存在 <span class="arithmatex">\(N_0\)</span> 中唯一 <span class="arithmatex">\(u=\sum_n c_ne_n\)</span> 使 <span class="arithmatex">\(\langle u,e_n\rangle=c_n\)</span> 且 <span class="arithmatex">\(\|u\|^2=\sum|c_n|^2\)</span>。</p>
+</div>
+<div class="admonition theorem">
+<p class="admonition-title">定理 4.6（Gram–Schmidt 与 <span class="arithmatex">\(\ell^2\)</span> 同构）</p>
+<p><strong>一句话</strong>：Gram–Schmidt 构造同张成标准正交系；可分无限维希尔伯特空间等距同构于 <span class="arithmatex">\(\ell^2\)</span>。</p>
+<p>对 <span class="arithmatex">\(X\)</span> 中可数列 <span class="arithmatex">\(\{x_n\}\)</span>，依次选首个不在已有包内的 <span class="arithmatex">\(x_{n_k}\)</span>，令 <span class="arithmatex">\(v_k=x_{n_k}-\sum_{j&lt;k}\langle x_{n_k},e_j\rangle e_j\)</span>、<span class="arithmatex">\(e_k=v_k/\|v_k\|\)</span>，得同张成的标准正交系。<span class="arithmatex">\(H\)</span> 可分当且仅当它有至多可数完备标准正交系（可分内积空间的任意标准正交集至多可数）。可分无限维 <span class="arithmatex">\(H\)</span> 取其可数完备基 <span class="arithmatex">\(\{e_n\}_{n=1}^\infty\)</span> 后，经 <span class="arithmatex">\(Ux=(\langle x,e_n\rangle)\)</span> 与 <span class="arithmatex">\(\ell^2\)</span> 保内积等距同构。</p>
+</div>
+<h2 id="4">4. 推导与证明</h2>
+<h3 id="41-schwarz-41">4.1 Schwarz、极化与由范数恢复内积（定理 4.1）</h3>
+<p><strong>Schwarz</strong>：<span class="arithmatex">\(y=0\)</span> 退化；<span class="arithmatex">\(y\ne 0\)</span> 时取 <span class="arithmatex">\(c=\langle x,y\rangle/\|y\|^2\)</span> 消去交叉项，得 <span class="arithmatex">\(0\le\|x-cy\|^2=\|x\|^2-|\langle x,y\rangle|^2/\|y\|^2\)</span>。等号恰在 <span class="arithmatex">\(x=cy\)</span> 时取到。连续性由 <span class="arithmatex">\(|\langle x_n,y_n\rangle-\langle x,y\rangle|\le\|x_n-x\|\|y_n\|+\|x\|\|y_n-y\|\to 0\)</span> 得。</p>
+<p><strong>极化与正交</strong>：展开 <span class="arithmatex">\(\|x\pm y\|^2=\|x\|^2\pm 2\mathrm{Re}\langle x,y\rangle+\|y\|^2\)</span>，相加得平行四边形，相减得实部；复域再以 <span class="arithmatex">\(iy\)</span> 代 <span class="arithmatex">\(y\)</span>，由 <span class="arithmatex">\(\mathrm{Re}\langle x,iy\rangle=\mathrm{Im}\langle x,y\rangle\)</span> 得虚部。且 <span class="arithmatex">\(\|x+\lambda y\|^2-\|x-\lambda y\|^2=4\mathrm{Re}(\overline{\lambda}\langle x,y\rangle)\)</span>，故复域正交需同时测 <span class="arithmatex">\(\lambda=1\)</span> 与 <span class="arithmatex">\(i\)</span>。</p>
+<p><strong>反推内积</strong>：设 <span class="arithmatex">\(Q(x)=\|x\|^2\)</span>，<span class="arithmatex">\(B(x,y)=\frac{1}{4}(Q(x+y)-Q(x-y))\)</span>，则 <span class="arithmatex">\(B\)</span> 对称且 <span class="arithmatex">\(B(x,x)=Q(x),B(0,y)=0\)</span>。对 <span class="arithmatex">\(Q(x\pm y+z)+Q(x\pm y-z)=2Q(x\pm y)+2Q(z)\)</span> 相减除 <span class="arithmatex">\(4\)</span> 得中点方程 <span class="arithmatex">\(B(x+z,y)+B(x-z,y)=2B(x,y)\)</span>。取 <span class="arithmatex">\(z=x\)</span> 得 <span class="arithmatex">\(B(2x,y)=2B(x,y)\)</span>；令 <span class="arithmatex">\(x=\frac{u+v}{2},z=\frac{u-v}{2}\)</span> 得可加性 <span class="arithmatex">\(B(u+v,y)=B(u,y)+B(v,y)\)</span>。由可加性与 <span class="arithmatex">\(B(0,y)=0\)</span> 依次推得：对 <span class="arithmatex">\(m\in\mathbb{N}\)</span> 有 <span class="arithmatex">\(B(mx,y)=mB(x,y)\)</span>；由 <span class="arithmatex">\(B(x,y)+B(-x,y)=B(0,y)=0\)</span> 得 <span class="arithmatex">\(B(-x,y)=-B(x,y)\)</span>，故对整数 <span class="arithmatex">\(k\in\mathbb{Z}\)</span> 成立；对 <span class="arithmatex">\(n\in\mathbb{N}\)</span> 由 <span class="arithmatex">\(nB(\frac{k}{n}x,y)=B(kx,y)=kB(x,y)\)</span> 得有理齐次 <span class="arithmatex">\(B(rx,y)=rB(x,y)\)</span>（<span class="arithmatex">\(r\in\mathbb{Q}\)</span>）。最后对 <span class="arithmatex">\(t\in\mathbb{R}\)</span> 取有理列 <span class="arithmatex">\(r_n\to t\)</span>，借范数连续性知 <span class="arithmatex">\(Q\)</span> 及 <span class="arithmatex">\(B(\cdot,y)\)</span> 连续，令 <span class="arithmatex">\(n\to\infty\)</span> 得实齐次 <span class="arithmatex">\(B(tx,y)=tB(x,y)\)</span>。</p>
+<p>复空间中先视作实空间得 <span class="arithmatex">\(B\)</span>。由 <span class="arithmatex">\(Q(ix)=Q(x)\)</span> 得 <span class="arithmatex">\(B(ix,iy)=B(x,y)\)</span> 及 <span class="arithmatex">\(B(ix,y)=\frac{1}{4}(Q(x-iy)-Q(x+iy))=-B(x,iy)\)</span>。令 <span class="arithmatex">\(\langle x,y\rangle=B(x,y)+iB(x,iy)\)</span>，则 <span class="arithmatex">\(\langle ix,y\rangle=-B(x,iy)+iB(x,y)=i\langle x,y\rangle\)</span>；结合对称性得共轭对称。又 <span class="arithmatex">\(B(x,ix)=-B(ix,x)=-B(x,ix)\)</span> 故为 <span class="arithmatex">\(0\)</span>，于是 <span class="arithmatex">\(\langle x,x\rangle=Q(x)\)</span>。反例：<span class="arithmatex">\(C[0,1]\)</span> 上确界范数取 <span class="arithmatex">\(f=1,g=2t-1\)</span> 时平行四边形左 <span class="arithmatex">\(8\)</span> 右 <span class="arithmatex">\(4\)</span>，不由内积诱导。</p>
+<h3 id="42-4243">4.2 最近点、变分与正交分解（定理 4.2–4.3）</h3>
+<p><strong>最近点</strong>：对比第二章定理 2.6，此处平行四边形消灭存在性障碍。取 <span class="arithmatex">\(y_n\in C\)</span> 使 <span class="arithmatex">\(\|x-y_n\|\to d\)</span>；凸性给 <span class="arithmatex">\(\|x-\frac{y_n+y_m}{2}\|\ge d\)</span>，代入平行四边形得</p>
+<div class="arithmatex">\[
+\|y_n-y_m\|^2\le 2\|x-y_n\|^2+2\|x-y_m\|^2-4d^2\longrightarrow 0.
+\]</div>
+<p>由 <span class="arithmatex">\(C\)</span> 完备得 <span class="arithmatex">\(p\in C\)</span>，范数连续给 <span class="arithmatex">\(\|x-p\|=d\)</span>；若 <span class="arithmatex">\(q\)</span> 亦达 <span class="arithmatex">\(d\)</span>，同式得 <span class="arithmatex">\(\|p-q\|^2\le 0\)</span> 故唯一。</p>
+<p><strong>变分与投影</strong>：若 <span class="arithmatex">\(p\)</span> 最优，对 <span class="arithmatex">\(y\in C,t\in(0,1]\)</span> 由 <span class="arithmatex">\(p+t(y-p)\in C\)</span> 得 <span class="arithmatex">\(0\le -2t\mathrm{Re}\langle x-p,y-p\rangle+t^2\|y-p\|^2\)</span>，除 <span class="arithmatex">\(t\)</span> 令 <span class="arithmatex">\(t\downarrow 0\)</span>。反之展开 <span class="arithmatex">\(\|x-y\|^2=\|x-p\|^2-2\mathrm{Re}\langle x-p,y-p\rangle+\|y-p\|^2\ge\|x-p\|^2\)</span>。对 <span class="arithmatex">\(p=P_Cx,q=P_Cz\)</span>，分别在变分不等式中取 <span class="arithmatex">\(y=q\)</span>（对 <span class="arithmatex">\(x,p\)</span>）与 <span class="arithmatex">\(y=p\)</span>（对 <span class="arithmatex">\(z,q\)</span>）得 <span class="arithmatex">\(\mathrm{Re}\langle x-p,q-p\rangle\le 0\)</span> 与 <span class="arithmatex">\(\mathrm{Re}\langle z-q,p-q\rangle\le 0\)</span>；将后者改写为 <span class="arithmatex">\(\mathrm{Re}\langle q-z,q-p\rangle\le 0\)</span> 并相加得 <span class="arithmatex">\(\mathrm{Re}\langle(x-z)-(p-q),q-p\rangle\le 0\)</span>，即</p>
+<div class="arithmatex">\[
+\|p-q\|^2\le\mathrm{Re}\langle x-z,p-q\rangle\le\|x-z\|\|p-q\|,
+\]</div>
+<p>故 <span class="arithmatex">\(\|p-q\|\le\|x-z\|\)</span>（<span class="arithmatex">\(p=q\)</span> 时直接成立）。</p>
+<p><strong>正交分解与双正交补</strong>：对闭子空间 <span class="arithmatex">\(M\subset H\)</span>，令 <span class="arithmatex">\(r=x-p\)</span>。对 <span class="arithmatex">\(z\in M,\lambda\in\mathbb{K}\)</span>，<span class="arithmatex">\(p+\lambda z\in M\)</span> 给 <span class="arithmatex">\(0\le -2\mathrm{Re}(\overline{\lambda}\langle r,z\rangle)+|\lambda|^2\|z\|^2\)</span>；<span class="arithmatex">\(z\ne 0\)</span> 时取 <span class="arithmatex">\(\lambda=\langle r,z\rangle/\|z\|^2\)</span> 得 <span class="arithmatex">\(\langle r,z\rangle=0\)</span>。由 <span class="arithmatex">\(M\cap M^\perp=\{0\}\)</span> 分解唯一，从而 <span class="arithmatex">\(P_M\)</span> 线性；<span class="arithmatex">\(M^\perp\)</span> 闭由内积连续保证。记 <span class="arithmatex">\(N=\overline{\mathrm{span}\,S}\)</span>，则 <span class="arithmatex">\(S^\perp=N^\perp\)</span> 且 <span class="arithmatex">\(N\subset(N^\perp)^\perp\)</span>；若 <span class="arithmatex">\(x\in(N^\perp)^\perp\)</span>，分解 <span class="arithmatex">\(x=p+r\)</span> 得 <span class="arithmatex">\(0=\langle x,r\rangle=\|r\|^2\)</span>，故 <span class="arithmatex">\(x=p\in N\)</span>。</p>
+<h3 id="43-parseval-rieszfischer-4445">4.3 有限投影、Parseval 与 Riesz–Fischer（定理 4.4–4.5）</h3>
+<p>正交性给 <span class="arithmatex">\(x-s_N\perp\mathrm{span}\{e_1,\dots,e_N\}\)</span>，勾股得最优恒等式；取 <span class="arithmatex">\(c_n=0\)</span> 并令 <span class="arithmatex">\(N\to\infty\)</span> 得 Bessel（不需完备）。<span class="arithmatex">\(H\)</span> 完备时 <span class="arithmatex">\(\|s_M-s_N\|^2=\sum_{N+1}^M|\langle x,e_n\rangle|^2\to 0\)</span>，故 <span class="arithmatex">\(s_N\to s\in N_0\)</span>；内积连续给 <span class="arithmatex">\(x-s\perp N_0\)</span>，即 <span class="arithmatex">\(s=P_{N_0}x\)</span>。等价链：（a）<span class="arithmatex">\(\Rightarrow\)</span>（c）<span class="arithmatex">\(\Rightarrow\)</span>（d）由上即得；（d）<span class="arithmatex">\(\Rightarrow\)</span>（e）对 <span class="arithmatex">\(x\pm y\)</span>、<span class="arithmatex">\(x\pm iy\)</span> 用极化；（e）<span class="arithmatex">\(\Rightarrow\)</span>（b）取 <span class="arithmatex">\(y=x\)</span>；（b）<span class="arithmatex">\(\Rightarrow\)</span>（a）用双正交补（需完备）。</p>
+<p>Riesz–Fischer：给 <span class="arithmatex">\((c_n)\in\ell^2\)</span>，部分和 <span class="arithmatex">\(u_N=\sum_1^N c_ne_n\)</span> 满足 <span class="arithmatex">\(\|u_M-u_N\|^2=\sum_{N+1}^M|c_n|^2\to 0\)</span>，收敛到 <span class="arithmatex">\(u\in N_0\)</span>；取极限得 <span class="arithmatex">\(\langle u,e_k\rangle=c_k\)</span>、<span class="arithmatex">\(\|u\|^2=\sum|c_n|^2\)</span>。若 <span class="arithmatex">\(u'\)</span> 同有这些系数则 <span class="arithmatex">\(u'-u\perp N_0\)</span>，在 <span class="arithmatex">\(N_0\)</span> 中或加范数等式后均唯一。</p>
+<h3 id="44-gramschmidt-46">4.4 Gram–Schmidt 与坐标化（定理 4.6）</h3>
+<p>所选 <span class="arithmatex">\(x_{n_k}\)</span> 不在已有有限包内确保 <span class="arithmatex">\(v_k\ne 0\)</span>，故可除 <span class="arithmatex">\(\|v_k\|\)</span> 且保持张成不变。可分空间对可数稠密集正交化得至多可数完备系；反之有限基的有理（或高斯有理）组合稠密。标准正交集互距 <span class="arithmatex">\(\sqrt{2}\)</span>，半径 <span class="arithmatex">\(1/3\)</span> 开球互不相交，可分时必至多可数。无限维可分 <span class="arithmatex">\(H\)</span> 中，<span class="arithmatex">\(Ux=(\langle x,e_n\rangle)\)</span> 线性（第一变量线性）、等距保内积（Parseval）且满射（Riesz–Fischer）。</p>
+<h2 id="5">5. 典型例题</h2>
+<div class="admonition example">
+<p class="admonition-title">例 4.1 · 正交化与最佳二次逼近</p>
+<p><strong>题目</strong>：在实 <span class="arithmatex">\(L^2[-1,1]\)</span>（<span class="arithmatex">\(\langle f,g\rangle=\int_{-1}^1 fg\,dt\)</span>）中对 <span class="arithmatex">\(\{1,t,t^2\}\)</span> 正交单位化，并求 <span class="arithmatex">\(t^3\)</span> 在 <span class="arithmatex">\(M=\mathrm{span}\{1,t,t^2\}\)</span> 上的最佳逼近与误差平方。</p>
+<p><strong>思路</strong>：逐项做 Gram–Schmidt 并单位化，再用 <span class="arithmatex">\(P_M(t^3)=\sum\langle t^3,e_k\rangle e_k\)</span> 与勾股公式计算。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：<span class="arithmatex">\(\|1\|^2=2\implies e_0=1/\sqrt{2}\)</span>。</p>
+<p><strong>第 2 步</strong>：奇偶性给 <span class="arithmatex">\(\langle t,e_0\rangle=0\)</span>；<span class="arithmatex">\(\|t\|^2=2/3\implies e_1=\sqrt{3/2}\,t\)</span>。</p>
+<p><strong>第 3 步</strong>：<span class="arithmatex">\(\langle t^2,e_1\rangle=0\)</span>，<span class="arithmatex">\(\langle t^2,e_0\rangle=\frac{1}{\sqrt{2}}\cdot\frac{2}{3}=\frac{\sqrt{2}}{3}\)</span>，故 <span class="arithmatex">\(v_2=t^2-\frac{1}{3}\)</span>。计算 <span class="arithmatex">\(\|v_2\|^2=\int_{-1}^1(t^4-\frac{2}{3}t^2+\frac{1}{9})\,dt=\frac{2}{5}-\frac{4}{9}+\frac{2}{9}=\frac{8}{45}\)</span>，单位化得 <span class="arithmatex">\(e_2=\sqrt{\frac{5}{8}}(3t^2-1)\)</span>。</p>
+<p><strong>第 4 步</strong>：奇偶性给 <span class="arithmatex">\(\langle t^3,e_0\rangle=\langle t^3,e_2\rangle=0\)</span>；<span class="arithmatex">\(\langle t^3,e_1\rangle=\sqrt{\frac{3}{2}}\int_{-1}^1 t^4\,dt=\frac{\sqrt{6}}{5}\)</span>。故 <span class="arithmatex">\(p=\frac{\sqrt{6}}{5}\sqrt{\frac{3}{2}}\,t=\frac{3}{5}t\)</span>，误差平方为 <span class="arithmatex">\(\frac{2}{7}-\frac{6}{25}=\frac{8}{175}\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(e_0=\frac{1}{\sqrt{2}},\ e_1=\sqrt{\frac{3}{2}}\,t,\ e_2=\sqrt{\frac{5}{8}}(3t^2-1)\)</span>；最佳逼近 <span class="arithmatex">\(p(t)=\frac{3}{5}t\)</span>，最小平方误差 <span class="arithmatex">\(\frac{8}{175}\)</span>。</p>
+<p><strong>验证</strong>：<span class="arithmatex">\(\langle e_2,e_0\rangle=\sqrt{\frac{5}{16}}(2-2)=0\)</span>，<span class="arithmatex">\(\|e_2\|^2=\frac{5}{8}(\frac{18}{5}-4+2)=1\)</span>；直接积分 <span class="arithmatex">\(\int_{-1}^1(t^3-\frac{3}{5}t)^2dt=\frac{2}{7}-\frac{12}{25}+\frac{6}{25}=\frac{8}{175}\)</span>，且 <span class="arithmatex">\(\langle t^3-\frac{3}{5}t,t\rangle=\frac{2}{5}-\frac{2}{5}=0\)</span>。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">例 4.2 · 弱收敛加范数收敛推出强收敛</p>
+<p><strong>题目</strong>：设 <span class="arithmatex">\(H\)</span> 是希尔伯特空间，<span class="arithmatex">\(x_n\rightharpoonup x\)</span>（第三章定理 3.11）且 <span class="arithmatex">\(\|x_n\|\to\|x\|\)</span>，证明 <span class="arithmatex">\(x_n\to x\)</span>。</p>
+<p><strong>思路</strong>：展开 <span class="arithmatex">\(\|x_n-x\|^2\)</span>，仅用 Schwarz 构造连续线性泛函，由弱收敛得交叉项极限。</p>
+<p><strong>关键步骤</strong></p>
+<p><strong>第 1 步</strong>：定义 <span class="arithmatex">\(f_x(z)=\langle z,x\rangle\)</span>。由第一变量线性与 Schwarz（<span class="arithmatex">\(|f_x(z)|\le\|x\|\|z\|\)</span>）知 <span class="arithmatex">\(f_x\in H^*\)</span>。</p>
+<p><strong>第 2 步</strong>：因 <span class="arithmatex">\(x_n\rightharpoonup x\)</span>，得 <span class="arithmatex">\(\langle x_n,x\rangle=f_x(x_n)\to f_x(x)=\|x\|^2\)</span>。</p>
+<p><strong>第 3 步</strong>：展开 <span class="arithmatex">\(\|x_n-x\|^2=\|x_n\|^2-2\mathrm{Re}\langle x_n,x\rangle+\|x\|^2\to\|x\|^2-2\|x\|^2+\|x\|^2=0\)</span>。</p>
+<p><strong>结果</strong>：<span class="arithmatex">\(\|x_n-x\|\to 0\)</span>，即 <span class="arithmatex">\(x_n\to x\)</span>。</p>
+<p><strong>验证</strong>：仅范数有界不够：在 <span class="arithmatex">\(\ell^2\)</span> 取 <span class="arithmatex">\(\{e_n\}\)</span>，由第三章定理 3.8 任意 <span class="arithmatex">\(f\in(\ell^2)^*\)</span> 对应 <span class="arithmatex">\(a\in\ell^2\)</span> 使 <span class="arithmatex">\(f(e_n)=a_n\to 0\)</span>，故 <span class="arithmatex">\(e_n\rightharpoonup 0\)</span> 且 <span class="arithmatex">\(\|e_n\|=1\)</span>，但 <span class="arithmatex">\(\|e_n-0\|=1\not\to 0\)</span>。</p>
+</div>
+<h2 id="6">6. 容易卡住的地方</h2>
+<h3 id="61">6.1 易错点清单</h3>
+<details class="note">
+<summary>卡点一：复空间共轭槽位写反</summary>
+<p><strong>错在哪</strong>：极化公式虚部符号取反，或把单位向量投影写作 <span class="arithmatex">\(\langle e,x\rangle e\)</span>。</p>
+<p><strong>为什么错</strong>：混淆第一、第二变量线性约定。</p>
+<p><strong>正确做法</strong>：固定第一变量线性，用 <span class="arithmatex">\(x=1,y=i\)</span> 验算 <span class="arithmatex">\(\langle 1,i\rangle=-i\)</span>；投影一律写 <span class="arithmatex">\(\langle x,e\rangle e\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点二：复空间仅用实标量判正交</summary>
+<p><strong>错在哪</strong>：由 <span class="arithmatex">\(\|x+ty\|=\|x-ty\|\)</span>（<span class="arithmatex">\(\forall t\in\mathbb{R}\)</span>）断定 <span class="arithmatex">\(x\perp y\)</span>。</p>
+<p><strong>为什么错</strong>：实 <span class="arithmatex">\(t\)</span> 只消去 <span class="arithmatex">\(\mathrm{Re}\langle x,y\rangle\)</span>，<span class="arithmatex">\(x=1,y=i\)</span> 是反例。</p>
+<p><strong>正确做法</strong>：复域须同时测试 <span class="arithmatex">\(\lambda=1\)</span> 与 <span class="arithmatex">\(i\)</span>（或全体 <span class="arithmatex">\(\mathbb{C}\)</span>）。</p>
+</details>
+<details class="note">
+<summary>卡点三：未完备空间滥用正交分解</summary>
+<p><strong>错在哪</strong>：在一般内积空间直接写 <span class="arithmatex">\(X=M\oplus M^\perp\)</span> 或 <span class="arithmatex">\(S^\perp=\{0\}\Rightarrow\)</span> 稠密。</p>
+<p><strong>为什么错</strong>：最近点存在依赖 <span class="arithmatex">\(M\)</span> 完备（如 <span class="arithmatex">\(c_{00}\)</span> 中连续泛函的核闭却不完备）。</p>
+<p><strong>正确做法</strong>：分解、双正交补和 Riesz–Fischer 前必查完备性；Bessel 不等式无需完备。</p>
+</details>
+<details class="note">
+<summary>卡点四：正交化漏做单位化或忘跳过相关项</summary>
+<p><strong>错在哪</strong>：停在 <span class="arithmatex">\(v_2=t^2-1/3\)</span> 当作标准正交基，或相关输入时除以零。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(v_k\)</span> 仅正交而不归一。</p>
+<p><strong>正确做法</strong>：按减投影、检非零、除以 <span class="arithmatex">\(\|v_k\|\)</span> 三步执行并验 <span class="arithmatex">\(\|e_k\|^2=1\)</span>。</p>
+</details>
+<details class="note">
+<summary>卡点五：双正交补漏写线性包</summary>
+<p><strong>错在哪</strong>：对任意非空 <span class="arithmatex">\(S\subset H\)</span> 写 <span class="arithmatex">\((S^\perp)^\perp=\overline{S}\)</span>。</p>
+<p><strong>为什么错</strong>：<span class="arithmatex">\(S^\perp\)</span> 的正交补恒为闭线性子空间（如 <span class="arithmatex">\(S=\{e_1,e_2\}\subset\mathbb{R}^2\)</span>）。</p>
+<p><strong>正确做法</strong>：一律写 <span class="arithmatex">\((S^\perp)^\perp=\overline{\mathrm{span}\,S}\)</span>。</p>
+</details>
+<h3 id="62">6.2 本章小结</h3>
+<div class="admonition summary">
+<p class="admonition-title">核心逻辑链</p>
+<ol>
+<li><strong>几何基石</strong>：Schwarz 给出连续性与三角不等式；平行四边形与极化确立内积和范数的充要对应（定理 4.1）。</li>
+<li><strong>投影分解</strong>：平行四边形使极小化列 Cauchy，得完备凸集唯一最近点（定理 4.2），进而得 <span class="arithmatex">\(H=M\oplus M^\perp\)</span> 与双正交补（定理 4.3）。</li>
+<li><strong>展开坐标</strong>：有限投影导 Bessel 与级数收敛目标（定理 4.4）；完备性打通 Parseval、完全性与 Riesz–Fischer（定理 4.5）；Gram–Schmidt 给出可分无限维空间到 <span class="arithmatex">\(\ell^2\)</span> 的等距同构（定理 4.6）。</li>
+</ol>
+</div>
+    </div>
+
+    <nav class="pager"><a class="pager-item prev" href="2027-01-02-fa-ch3-operators-2.html"><span class="pager-label">← 上一章</span><span class="pager-title">第三章 对偶表示、弱收敛与紧算子（二）</span></a><a class="pager-item next" href="2027-01-02-fa-ch4-hilbert-2.html"><span class="pager-label">下一章 →</span><span class="pager-title">第四章 里斯表示与希尔伯特空间算子（二）</span></a></nav>
+
+    <section class="comments" id="comments">
+  <h2 class="comments-title">评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="yufengtongpin/yufengtongpin.github.io"
+          data-repo-id="R_kgDOWqKQpg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOWqKQps4DO7DQ"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+  <p class="comments-note">评论由 GitHub Discussions 提供，需要登录 GitHub 账号。</p>
+</section>
+  </article>
+
+  <aside class="toc-wrap " id="toc-panel" aria-label="本文目录">
+    <div class="card toc">
+      <h3 class="card-title">本文目录</h3>
+      <div class="toc">
+<ul>
+<li><a href="#1">1. 问题是什么</a><ul>
+<li><a href="#11">1.1 为什么值得学</a></li>
+<li><a href="#12">1.2 核心概念与方法识别表</a></li>
+</ul>
+</li>
+<li><a href="#2">2. 定义与记号</a><ul>
+<li><a href="#21">2.1 核心定义</a></li>
+<li><a href="#22">2.2 记号统一说明</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 主要结论</a></li>
+<li><a href="#4">4. 推导与证明</a><ul>
+<li><a href="#41-schwarz-41">4.1 Schwarz、极化与由范数恢复内积（定理 4.1）</a></li>
+<li><a href="#42-4243">4.2 最近点、变分与正交分解（定理 4.2–4.3）</a></li>
+<li><a href="#43-parseval-rieszfischer-4445">4.3 有限投影、Parseval 与 Riesz–Fischer（定理 4.4–4.5）</a></li>
+<li><a href="#44-gramschmidt-46">4.4 Gram–Schmidt 与坐标化（定理 4.6）</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 典型例题</a></li>
+<li><a href="#6">6. 容易卡住的地方</a><ul>
+<li><a href="#61">6.1 易错点清单</a></li>
+<li><a href="#62">6.2 本章小结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </div>
+  </aside>
+
+</div>
+
+<div class="reader-toolbar" aria-label="阅读工具">
+  <button type="button" class="tool-btn" data-drawer="rail" aria-controls="rail">章节</button>
+  <button type="button" class="tool-btn" data-drawer="toc" aria-controls="toc-panel">目录</button>
+</div>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2027 与风同频 · <a href="https://github.com/yufengtongpin" rel="noopener">GitHub</a> · <a href="../feed.xml">RSS 订阅</a></p>
+  <p class="muted">本站内容为个人学习笔记，如有错误欢迎指正。</p>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部">↑</button>
+</body>
+</html>
