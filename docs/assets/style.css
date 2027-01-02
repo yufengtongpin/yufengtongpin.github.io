@@ -735,9 +735,9 @@ div.arithmatex { margin: 1.3em 0; padding: 2px 0; }
   .note-body .katex, .note-body .katex * { overflow-wrap: normal; white-space: nowrap; }
   /* 行内公式在窄屏改为可横向滚动的 inline-block，并用父容器宽度封顶，避免长公式在嵌套块里把页面撑宽 */
   .note-body .arithmatex { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
-  /* 表格单元格里再让公式可断行，否则单元格的最小宽度仍会把整页撑宽（表格自身仍可横向滚动） */
+  /* 表格单元格里的公式不再逐字符断行：公式保持完整，宽表格由表格自身横向滑动（中文说明文字仍可换行） */
   .note-body td .arithmatex, .note-body th .arithmatex { display: inline; max-width: none; overflow: visible; }
-  .note-body td .katex, .note-body td .katex *, .note-body th .katex, .note-body th .katex * { white-space: normal; overflow-wrap: anywhere; }
+  .note-body td .katex, .note-body td .katex *, .note-body th .katex, .note-body th .katex * { white-space: nowrap; overflow-wrap: normal; }
   .note-body thead th, .note-body tbody td { padding: 8px 10px; }
   .katex { font-size: 1em; }
   .back-to-top { right: 14px; bottom: 14px; }
